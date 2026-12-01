@@ -13,12 +13,12 @@ require_once "inc/leginon.inc";
 require_once "inc/viewer.inc";
 
 // Do these first to set processing database for particle labeling
-$imgId=$_GET['id'];
-$preset=$_GET['preset'];
+$imgId=$_GET['id'] ?? null;
+$preset=$_GET['preset'] ?? null;
 $newimage = $leginondata->findImage($imgId, $preset);
 $imgId = $newimage['id'];
 $imageinfo = $leginondata->getImageInfo($imgId);
-$sessionId = $imageinfo['sessionId'];
+$sessionId = $imageinfo['sessionId'] ?? null;
 
 $newexpId = $sessionId; // --- variable use by setdatabase() in inc/project.inc
 // These require statements need to be here after $newexpId is defined
@@ -44,9 +44,9 @@ $p[]='exposure time';
 $p[]='dose';
 $p[]='tilt';
 $str_tilt="";
-$viewfilename=$_GET['vf'];
-$showtilt=$_GET['tl'];
-$showexptime=$_GET['xt'];
+$viewfilename=$_GET['vf'] ?? null;
+$showtilt=$_GET['tl'] ?? null;
+$showexptime=$_GET['xt'] ?? null;
 if ($imgId) {
 	echo "<font style='font-size: 12px;'>";
 	$gridId	= $leginondata->getGridId($imgId);
@@ -55,9 +55,9 @@ if ($imgId) {
 		$gridinfo = $projectdata->getGridInfo($gridId);
 		if ($gridId)
 			echo '<a class="header" target="gridinfo" href="'.PROJECT_URL.'getgrid.php?gridId='
-				.$gridId.'">grid#'.$gridinfo[number].' info&raquo;</a>';
+				.$gridId.'">grid#'.$gridinfo['number'].' info&raquo;</a>';
 	}
-	list($filename) = $leginondata->getFilename($imgId);
+	$filename = ($leginondata->getFilename($imgId))[0] ?? null;
 	$presets = $leginondata->getPresets($imgId, $p);
 	if (is_array($presets)) {
 		$is_diffraction = $imageinfo['is_diffraction'];
@@ -97,7 +97,7 @@ if ($imgId) {
 		echo "&nbsp;<img src='imgangle.php?a=".$angle."'>";
 	}
 	//Phase Plate
-	if ($imageinfo['pp_usageId']) {
+	if (!empty($imageinfo['pp_usageId'])) {
 		$ppinfo = $leginondata->getPhasePlateInfo($imageinfo['pp_usageId']);
 		$str_pp = " <b> pp:</b> ".$ppinfo['phase plate number'].'-'.$ppinfo['patch position'];
 		echo $str_pp;
@@ -109,10 +109,10 @@ if ($imgId) {
 		echo " <br/>".$filename['filename'];
 
 	// --- Display Particle Labels --- //
-	$sessionId = $imageinfo['sessionId'];
+	$sessionId = $imageinfo['sessionId'] ?? null;
 
-	$nptclsel = ($_GET['psel']) ? $_GET['psel'] : 0;
-	$displaynptcl = ($_GET['nptcl']) ? true : false;
+	$nptclsel = ($_GET['psel'] ?? null) ?: 0;
+	$displaynptcl = ($_GET['nptcl'] ?? null) ? true : false;
 	$ptclparams= ($displaynptcl) ? trim($_GET['nptcl']) : false;
 	if (defined('PROCESSING') && $ptclparams) {
 			require_once "inc/image.inc";
@@ -141,11 +141,11 @@ if ($imgId) {
 		echo "<br /><b>particle labels:</b> ".join(', ', $formatlabels);
 
 	} else {
-		$format_timestamp = '<span style="color:20B2AA">'.$imageinfo['timestamp'].'</span>';
+		$format_timestamp = '<span style="color:20B2AA">'.($imageinfo['timestamp'] ?? '').'</span>';
 		$zlp_thickness = $leginondata->getZeroLossIceThicknessfromImage($sessionId,$imgId);
 		$obj_thickness = $leginondata->getObjIceThicknessfromImage($sessionId,$imgId);
-  		$obj_thickness = $obj_thickness[0];
-  		$zlp_thickness = $zlp_thickness[0];
+  		$obj_thickness = $obj_thickness[0] ?? null;
+  		$zlp_thickness = $zlp_thickness[0] ?? null;
 		echo "<br />".$format_timestamp;
 		if ( !empty($zlp_thickness['thickness'])) {
 			echo "&nbsp &nbsp <b>ZLP Thickness:</b> ",intval($zlp_thickness['thickness']), " nm";

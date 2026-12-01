@@ -845,7 +845,7 @@ class leginondata {
 				and a.`DEF_id` = '.$fileId.'
 		order by pi.`DEF_timestamp` desc limit 1
 		';
-		list($preset)=$this->mysql->getSQLResult($q);
+		$preset = ($this->mysql->getSQLResult($q))[0] ?? null;
 		return $preset;
 	}
 
@@ -1464,7 +1464,7 @@ class leginondata {
 		$eer_select =	in_array('eer frames', $cameraemfields) ? "c.`eer frames`, ":"";
 		// --- check if image has a parent
 		$parentinfo = $this->getParent($imgId);
-		$parentId = ($parentinfo['parentId']) ? $parentinfo['parentId'] : false;
+		$parentId = ($parentinfo['parentId'] ?? null) ?: false;
 		$parentselect = "";
 		$parentjoin = "";
 		// get target location on parent, even if fake
@@ -1570,7 +1570,7 @@ class leginondata {
 		if ($Rimageinfo === false) return array();
 		$imageinfo = mysqli_fetch_array($Rimageinfo,MYSQLI_ASSOC);
 		// All diffraction mode instrument should have 'Diffr' as a part of the name
-		$imageinfo['is_diffraction'] = (strpos($imageinfo['scope'],'Diffr')!== false) ? true: false;
+		$imageinfo['is_diffraction'] = (strpos($imageinfo['scope'] ?? '','Diffr')!== false) ? true: false;
 		return $imageinfo;
 	}
 
@@ -1750,12 +1750,12 @@ class leginondata {
 		$newimage=array();
 		$imageinfo = $this->getImageInfo($imgId);
 		if (	empty($preset)
-			|| $imageinfo['preset']==$preset
+			|| ($imageinfo['preset'] ?? null)==$preset
 			|| in_array($preset, $this->defaulttypes)
 			|| $preset == $this->manualtype
 		) {
-			$newimage['id'] = ($imageinfo['imageId']) ? $imageinfo['imageId'] : $imgId;
-			$newimage['preset'] = ($imageinfo['preset']) ? $imageinfo['preset'] : $preset;
+			$newimage['id'] = ($imageinfo['imageId'] ?? null) ?: $imgId;
+			$newimage['preset'] = ($imageinfo['preset'] ?? null) ?: $preset;
 			return $newimage;
 		}
 		if ($preset == $this->rcttype ) {
