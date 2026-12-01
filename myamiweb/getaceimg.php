@@ -5,17 +5,17 @@ require_once "inc/project.inc";
 require_once "inc/particledata.inc";
 require_once "inc/ace.inc";
 
-$imgid=$_GET['id'];
-$runid=$_GET['r'];
-$preset=$_GET['preset'];
-$imgsize=$_GET['s'];
-$graphsc_x=$_GET['scx'];
-$graphsc_y=$_GET['scy'];
+$imgid=($_GET['id'] ?? null);
+$runid=($_GET['r'] ?? null);
+$preset=($_GET['preset'] ?? null);
+$imgsize=($_GET['s'] ?? null);
+$graphsc_x=($_GET['scx'] ?? null);
+$graphsc_y=($_GET['scy'] ?? null);
 if (!is_numeric($graphsc_x)) $graphsc_x=1;
 if (!is_numeric($graphsc_y)) $graphsc_y=1;
 
 // check the graph
-switch($_GET['g']){
+switch($_GET['g'] ?? null){
 	case 2: $graph="graph2"; break;
 	case 3: $graph="graph3"; break;
 	case 4: $graph="graph4"; break;
@@ -24,7 +24,7 @@ switch($_GET['g']){
 }
 
 // check the method
-switch($_GET['m']){
+switch($_GET['m'] ?? null){
 	case 2: $ctfmethod="ace1"; break;
 	case 3: $ctfmethod="ace2"; break;
 	case 4: $ctfmethod="ctffind"; break;
@@ -34,19 +34,19 @@ switch($_GET['m']){
 $newimage = $leginondata->findImage($imgid, $preset);
 $imgid = $newimage['id'];
 $ctf = new particledata();
-list($ctfdata) = $ctf->getCtfInfoFromImageId($imgid, $order=False, $ctfmethod, $runid);
-$aceparams = $ctf->getAceParams($ctfdata['acerunId']);
+$ctfinfo = $ctf->getCtfInfoFromImageId($imgid, $order=False, $ctfmethod, $runid);
+$ctfdata = (is_array($ctfinfo)) ? ($ctfinfo[0] ?? null) : null;
+$aceparams = $ctf->getAceParams($ctfdata['acerunId'] ?? null);
 
 // get the filename -- too many conventions...
 // package 2D graph may have been moved to graph 1 when there is no appion fitting successful.
-$basename = $ctfdata[$graph];
-if ($_GET['g'] == 3 && !$basename) $basename = $ctfdata["graph1"];
+$basename = $ctfdata[$graph] ?? null;
+if (($_GET['g'] ?? null) == 3 && !$basename) $basename = $ctfdata["graph1"] ?? null;
 
 if (!$basename) {
 	header('Content-type: image/png');
 	$blkimg = blankimage(256, 64, "CTF $graph not created");
 	imagepng($blkimg);
-	imagedestroy($blkimg);
 	exit(1);
 }
 
@@ -77,7 +77,6 @@ error_log($img);
 header('Content-type: image/png');
 $blkimg = blankimage(256, 64, "CTF $graph file not found");
 imagepng($blkimg);
-imagedestroy($blkimg);
 
 exit(1);
 
@@ -91,7 +90,6 @@ else {
 	header('Content-type: '.$imagemime);
 	$blkimg = blankimage(256, 64, "CTF $graph file not found");
 	imagepng($blkimg);
-	imagedestroy($blkimg);
 	exit(1);
 }
 
@@ -112,7 +110,6 @@ if ($img=@$imagecreate($filename)) {
 	header('Content-type: '.$imagemime);
 	$blkimg = blankimage(256, 64, "CTF $graph file not found");
 	imagepng($blkimg);
-	imagedestroy($blkimg);
 }
 
 function rescaleArray($vals,$scx,$scy) {

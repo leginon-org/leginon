@@ -13,19 +13,19 @@ require_once "inc/image.inc";
 @require_once "inc/project.inc";
 
 $g=true;
-if (!$sessionId=stripslashes($_GET['session'])) {
+if (!$sessionId=stripslashes($_GET['session'] ?? '')) {
 	$g=false;
 }
 
 //Block unauthorized user
 checkExptAccessPrivilege($sessionId,'data');
 
-if (!$id=stripslashes($_GET['id'])) {
+if (!$id=stripslashes($_GET['id'] ?? '')) {
 	$g=false;
 }
 
-$preset = stripslashes($_GET['preset']);
-$t = $_GET['t'];
+$preset = stripslashes($_GET['preset'] ?? '');
+$t = ($_GET['t'] ?? null);
 if ($t=='png') {
         $type = "image/png";
 	$ext = "png";
@@ -36,38 +36,37 @@ if ($t=='png') {
 }
 
 
-$gradient= ($_GET['gr']) ? $_GET['gr']:false;
-$autoscale = ($_GET['autoscale']) ? $_GET['autoscale'] : false;
-$minpix = ($_GET['np']) ? $_GET['np'] : 0;
-$maxpix = ($_GET['xp']) ? $_GET['xp'] : 255;
-$size = $_GET['s'];
-$displaytarget = ($_GET['tg']==1) ? true : false;
-$nptclsel = ($_GET['psel']) ? $_GET['psel'] : 0;
-$displaynptcl = ($_GET['nptcl']) ? true : false;
-$displayscalebar = ($_GET['sb']==1) ? true : false;
-$fft = ($_GET['fft']==1) ? true : false;
-if (!$filter=$_GET['flt']) 
+$gradient= ($_GET['gr'] ?? null) ?:false;
+$autoscale = ($_GET['autoscale'] ?? null) ?: false;
+$minpix = ($_GET['np'] ?? null) ?: 0;
+$maxpix = ($_GET['xp'] ?? null) ?: 255;
+$size = ($_GET['s'] ?? null);
+$displaytarget = (($_GET['tg'] ?? null)==1) ? true : false;
+$nptclsel = ($_GET['psel'] ?? null) ?: 0;
+$displaynptcl = ($_GET['nptcl'] ?? null) ? true : false;
+$displayscalebar = (($_GET['sb'] ?? null)==1) ? true : false;
+$fft = (($_GET['fft'] ?? null)==1) ? true : false;
+if (!$filter=($_GET['flt'] ?? null)) 
 	$filter = 'default';
-if (!$binning=$_GET['binning']) 
+if (!$binning=($_GET['binning'] ?? null)) 
 	$binning = 'auto';
-if (!$fftbin=$_GET['fftbin']) 
+if (!$fftbin=($_GET['fftbin'] ?? null)) 
 	$fftbin = 'a';
 
 $displayloadingtime = false;
-$displayfilename = ($_GET['df']&1) ? true : false;
-$displaysample= ($_GET['df']&2) ? true : false;
-$loadjpg= ($_GET['lj']==1) ? true : false;
-$cacheonly= ($_GET['conly']==1) ? true : false;
-$displaynptcl = ($_GET['nptcl']) ? true : false;
-$displaylabel = ($_GET['dlbl']) ? true : false;
-$colorby = ($_GET['pcb']) ? $_GET['pcb'] : false;
-$ptclparams= ($displaynptcl) ? array('colorby'=>$colorby, 'displaylabel'=>$displaylabel, 'info'=>trim($_GET['nptcl'])) : false;
+$displayfilename = (($_GET['df'] ?? null)&1) ? true : false;
+$displaysample= (($_GET['df'] ?? null)&2) ? true : false;
+$loadjpg= (($_GET['lj'] ?? null)==1) ? true : false;
+$cacheonly= (($_GET['conly'] ?? null)==1) ? true : false;
+$displaynptcl = ($_GET['nptcl'] ?? null) ? true : false;
+$displaylabel = ($_GET['dlbl'] ?? null) ? true : false;
+$colorby = ($_GET['pcb'] ?? null) ?: false;
+$ptclparams= ($displaynptcl) ? array('colorby'=>$colorby, 'displaylabel'=>$displaylabel, 'info'=>trim($_GET['nptcl'] ?? null)) : false;
 
 if (!$g) {
 	header("Content-type: image/png");
 	$blkimg = blankimage(256, 64, "missing sessionid or imgid");
 	imagepng($blkimg);
-	imagedestroy($blkimg);
 } else {
 	$params = array (
 		'size'=> $size,
@@ -129,7 +128,6 @@ if (!$g) {
 		header("Content-type: image/png");
 		$blkimg = blankimage(256, 64, "image not found");
 		imagepng($blkimg);
-		imagedestroy($blkimg);
 		exit();
 	}
 	

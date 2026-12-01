@@ -11,7 +11,7 @@
  * $path = Path::formatEndPath($path)
  * 
  */
-define('DS', "/");
+if (!defined('DS')) define('DS', "/");
 class Path 
 {
 	// make sure a path ends with a single path separator.

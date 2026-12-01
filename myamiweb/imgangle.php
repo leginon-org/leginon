@@ -2,7 +2,7 @@
 
 require_once "inc/graphutil.inc";
 
-$angle=$_GET['a'];
+$angle=($_GET['a'] ?? null);
 $w=16;
 $h=16;
 $cx=$w/2;
@@ -17,8 +17,8 @@ imagefill($img,0,0, $b);
 imagecolortransparent($img,$b);
 $t=imagecolorallocate($img,189,206,221);
 $rt=imagecolorallocate($img,255,0,0);
-imageellipse($img,$cx,$cy,$cw+2,$ch+2,$t);
-imageline($img,$cx-$cw/2,$cy,$cx+$cw/2,$cy,$t);
+imageellipse($img,(int)$cx,(int)$cy,(int)($cw+2),(int)($ch+2),$t);
+imageline($img,(int)($cx-$cw/2),(int)$cy,(int)($cx+$cw/2),(int)$cy,$t);
 $poly = array 
 			(
 			$cx-$cw/2,$cy,
@@ -29,9 +29,8 @@ $poly = array
 
 $graphutil = new graphutil();
 $poly = $graphutil->rotatePoly($poly, $angle_rad, $cx, $cy);
-imagepolygon($img, $poly,count($poly)/2, $rt);
+imagepolygon($img, $poly, $rt);
 
 header("Content-type: image/png");
 imagepng($img);
-imagedestroy($img);
 ?>

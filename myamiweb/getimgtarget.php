@@ -12,8 +12,8 @@ $size = 15;
 $angle = 45;
 $shadow=false;
 $arc = 0;
-$target = trim($_GET['target']);
-$c=$_GET['c'];
+$target = trim($_GET['target'] ?? null);
+$c=($_GET['c'] ?? null);
 if (is_numeric($c)) {
 	$hexc = $pick_colors[$c];
 	$col = imagecolorallocatehex($img, $hexc);
@@ -41,6 +41,5 @@ switch ($target) {
 
 header("Content-type: image/png");
 imagepng($img);
-imagedestroy($img);
 
 ?>

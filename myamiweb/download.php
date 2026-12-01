@@ -2,11 +2,11 @@
 require_once 'inc/leginon.inc';
 require_once 'inc/image.inc';
 require_once "inc/imagerequest.inc";
-$imgId  = $_GET['id'];
-$preset = $_GET['preset'];
-$fft = ($_GET['fft']==1) ? true : false;
-$format = ($_GET['f']) ? $_GET['f']: false;
-$sb = ($_GET['sb']==1) ? true : false;
+$imgId  = ($_GET['id'] ?? null);
+$preset = ($_GET['preset'] ?? null);
+$fft = (($_GET['fft'] ?? null)==1) ? true : false;
+$format = ($_GET['f'] ?? null) ?: false;
+$sb = (($_GET['sb'] ?? null)==1) ? true : false;
 $newimage = $leginondata->findImage($imgId, $preset);
 $imgId = $newimage['id'];
 $imageinfo = $leginondata->getImageInfo($imgId);

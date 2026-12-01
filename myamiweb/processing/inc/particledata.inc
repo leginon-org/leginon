@@ -90,7 +90,7 @@ class particledata {
 		//echo $q."<br/><br/>\n";
 		$r = $this->mysql->getSQLResult($q);
 		//echo print_r($r)."<br/><br/>\n";
-		$filename = $r[0]['filename'];
+		$filename = $r[0]['filename'] ?? null;
 		//echo "$filename<br/><br/>\n";
 		return $filename;
 	}
@@ -1064,6 +1064,7 @@ class particledata {
 			."where acerun.`DEF_id` = '$acerunId'";
 		//echo $q."<br/><br/>\n";
 		$r = $this->mysql->getSQLResult($q);
+		$result = null;
 		if ($r) $result = end($r);
 		//print_r($r)."<br/><br/>\n";
 
@@ -1236,7 +1237,7 @@ class particledata {
 		// cross_correlation (ctffind) and confidence (ace1 and ace2). After sorting by resolution, old runs should all be tied with 999, so the
 		// final sort will sort by whichever is not null, the ctffind correlation or the Appion overall conf.
 		$c = (empty($ctftable_alias)) ? '':$ctftable_alias.'.';
-		$q .= "	ORDER BY coalesce(".$c."ctffind4_resolution,999) ASC ";
+		$q = "	ORDER BY coalesce(".$c."ctffind4_resolution,999) ASC ";
 		$q .= "	, coalesce(".$c."resolution_80_percent,999) ASC ";
 		$q .= " , coalesce(".$c."resolution_50_percent,999) ASC ";
 		$q .= " , coalesce(".$c."`cross_correlation`, ";
@@ -2541,7 +2542,8 @@ class particledata {
 			."FROM `ApDDAlignImagePairData` pair "
 			."WHERE pair.`REF|leginondata|AcquisitionImageData|result` = ".$imgid." "
 			."ORDER BY pair.`DEF_timestamp` DESC ";
-		list($r)=$this->mysql->getSQLResult($q);
+		$rows = $this->mysql->getSQLResult($q);
+		$r = (is_array($rows)) ? ($rows[0] ?? null) : null;
 		// Find from source
 		if ( is_array($r) && $r ) {
 		$q = "SELECT pair.`REF|leginondata|AcquisitionImageData|result` result_imgid "
@@ -2610,16 +2612,17 @@ class particledata {
 			."LEFT JOIN `ApDDStackParamsData` params "
 			."ON run.`REF|ApDDStackParamsData|params` = params.`DEF_id` "
 			."WHERE pair.`REF|leginondata|AcquisitionImageData|result` = ".$result_imgid;
-		list($r) = $this->mysql->getSQLResult($q);
+		$rows = $this->mysql->getSQLResult($q);
+		$r = (is_array($rows)) ? ($rows[0] ?? null) : null;
 		// Log filename depends on the binning
-		$bin = ((int) $r['bin'] < 1) ? 1:(int) $r['bin'];
+		$bin = ((int) ($r['bin'] ?? 0) < 1) ? 1:(int) $r['bin'];
 		$bin_text = ($bin == 1) ? '':'_'.$bin.'x';
-		$source_image_name = $this->getImageNameFromId($r['source_imgid']);
+		$source_image_name = $this->getImageNameFromId($r['source_imgid'] ?? null);
 		// refs #4544 default log without bin_text
-		$default_align_log = $r['rundir'].'/'.$source_image_name.'_st_Log.txt';
+		$default_align_log = ($r['rundir'] ?? '').'/'.$source_image_name.'_st_Log.txt';
 		if (file_exists ($default_align_log)) return $default_align_log;
 		// back compatibility older alignment still use the original binned log
-		$align_log = $r['rundir'].'/'.$source_image_name.'_st'.$bin_text.'_Log.txt';
+		$align_log = ($r['rundir'] ?? '').'/'.$source_image_name.'_st'.$bin_text.'_Log.txt';
 		return $align_log;
 	}
 
