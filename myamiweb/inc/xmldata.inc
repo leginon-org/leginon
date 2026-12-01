@@ -22,7 +22,6 @@ class xmldata {
         xml_parser_set_option($parser,XML_OPTION_CASE_FOLDING,0);
         xml_parser_set_option($parser,XML_OPTION_SKIP_WHITE,1);
 	xml_parse_into_struct($parser,$data,$values,$tags);
-	xml_parser_free($parser);
 	$this->xmlvalues=$values;
 	$this->xmltags=$tags;
 
@@ -139,7 +138,7 @@ class xmldata {
 		if (is_array($indexes))
 		foreach ($indexes as $k=>$index) {
 			$value = $this->xmlvalues[$index];
-			if ($v=$value[$type])
+			if ($v=$value[$type] ?? null)
 				$values[]=$v;
 		}
 		if ($k)

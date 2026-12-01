@@ -7,7 +7,7 @@
  *	see  http://leginon.org
  */
 //initialization
-$HTTP_USER_AGENT = $_SERVER["HTTP_USER_AGENT"];
+$HTTP_USER_AGENT = $_SERVER['HTTP_USER_AGENT'] ?? '';
 $BName = '';
 $BVersion = '';
 $BPlatform = '';

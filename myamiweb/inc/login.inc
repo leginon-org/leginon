@@ -260,7 +260,7 @@ function login_header($title="", $javascript="", $onload="",$athome=false) {
 
 		$username = $login_check[0];
 	}
-	$url = "ln=".urlencode($_SERVER['REQUEST_URI']);
+	$url = "ln=".urlencode($_SERVER['REQUEST_URI'] ?? '');
 	$path = Path::getPathFromString($_SERVER['SCRIPT_NAME']);
 	$onload = (empty($onload)) ? '' : 'onload="'.$onload.'"';
 	echo '
