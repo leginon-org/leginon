@@ -46,6 +46,14 @@ class ScaleBar {
 	var $labelfontsize=4;
 	var $offsetbarX=10;
 	var $offsetbarY=20;
+	var $img;
+	var $size;
+	var $imgheight;
+	var $value;
+	var $is_diffraction;
+	var $nbpixels;
+	var $label;
+	var $color;
 
 	function __construct($img, $size, $value, $imgheight=0, $is_diffraction=false) {
 		// --- value should be in meter --- //
@@ -97,14 +105,14 @@ class ScaleBar {
 	function display($h="") {
 		// --- display label / scale bar
 		$h = ($h) ? $h : $this->imgheight;
-		$offsetbarlabelX = $this->offsetbarX + $this->nbpixels/2;
+		$offsetbarlabelX = (int)($this->offsetbarX + $this->nbpixels/2);
 		
 		$offsetbarlabelY = $h - $this->offsetbarY - $this->labelfontsize * 4;
 		if ($this->labelfontsize<3) {
 			$offsetbarlabelY -= 4;
 		}
 		$barX1 = $this->offsetbarX;
-		$barX2 = $this->nbpixels+$this->offsetbarX;
+		$barX2 = (int)($this->nbpixels+$this->offsetbarX);
 		$barY1 = $h-$this->offsetbarY;
 		$barY2 = $h-$this->offsetbarY+1;
 		if ($this->size > 2000) {

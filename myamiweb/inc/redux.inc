@@ -23,6 +23,7 @@ class redux{
 	private $histMin;		// float
 	private $histMax;		// float
 	private $lpf;			// low pass filter, float (the default is not use at all)
+	private $frameValue;
 	private $scaleMin;		// float
 	private $scaleMax;		// float
 	private $scaleType;		// image scale type [choices ("minmax", "stdev", "cdf")]
@@ -321,7 +322,7 @@ class redux{
 		function setPipeline($pipeline='standard'){ 
 		
 		global $validator;
-		switch($pieline){
+		switch($pipeline){
 			case "standard":
 			case "histdata":
 				break;
@@ -340,6 +341,7 @@ class redux{
 	function constructRequestString(){
 		/* Comment out some functions because Redux server has not fully tested yet */
 		
+		$str = '';
 		$str .= empty($this->pipeline) ? '' : 'pipeline=' . $this->getPipeline().'&';
 		$str .= 'filename=' . $this->getFilename();
 		//$str .= empty($this->padShape) ? '' : '&padshape=' . $this->getPadShape();

@@ -12,15 +12,17 @@ require_once 'inc/xmldata.inc';
 require_once 'inc/image.inc';
 
 $g=true;
-if (!$sessionId=stripslashes($_GET['session'])) {
+if (!$sessionId=stripslashes($_GET['session'] ?? '')) {
 	$g=false;
 }
-if (!$id=stripslashes($_GET['id'])) {
+if (!$id=stripslashes($_GET['id'] ?? '')) {
 	$g=false;
 }
 
-$preset = stripslashes($_GET['preset']);
-$t = $_GET['t'];
+$preset = stripslashes($_GET['preset'] ?? '');
+$t = $_GET['t'] ?? null;
+$quality = null;
+$filename = '';
 if ($t=='png') {
         $type = "image/png";
 	$ext = "png";
@@ -30,20 +32,20 @@ if ($t=='png') {
 	$ext = "jpg";
 }
 
-if (!$displayparticle = $_GET['psel']) 
+if (!$displayparticle = $_GET['psel'] ?? null) 
 	$displayparticle = false;
 
-$gradient= ($_GET['gr']) ? $_GET['gr']:false;
-$autoscale = ($_GET['autoscale']) ? $_GET['autoscale'] : false;
-$minpix = ($_GET['np']) ? $_GET['np'] : 0;
-$maxpix = ($_GET['xp']) ? $_GET['xp'] : 255;
-$size = $_GET['s'];
-$displaytarget = ($_GET['tg']==1) ? true : false;
-$displayscalebar = ($_GET['sb']==1) ? true : false;
-$fft = ($_GET['fft']==1) ? true : false;
-if (!$filter=$_GET['flt']) 
+$gradient= ($_GET['gr'] ?? null) ?: false;
+$autoscale = ($_GET['autoscale'] ?? null) ?: false;
+$minpix = ($_GET['np'] ?? null) ?: 0;
+$maxpix = ($_GET['xp'] ?? null) ?: 255;
+$size = $_GET['s'] ?? null;
+$displaytarget = (($_GET['tg'] ?? null)==1) ? true : false;
+$displayscalebar = (($_GET['sb'] ?? null)==1) ? true : false;
+$fft = (($_GET['fft'] ?? null)==1) ? true : false;
+if (!$filter=$_GET['flt'] ?? null) 
 	$filter = 'default';
-if (!$binning=$_GET['binning']) 
+if (!$binning=$_GET['binning'] ?? null) 
 	$binning = 'auto';
 
 $displayloadingtime = false;
@@ -71,7 +73,6 @@ if ($g) {
 } else {
 	Header("Content-type: image/png");
 	$blkimg = blankimage();
-	imagedestroy($blkimg);
 }
 
 ?>

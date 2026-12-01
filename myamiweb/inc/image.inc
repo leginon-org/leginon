@@ -124,6 +124,9 @@ function getImageXML($xmlfile, $imageId, $preset, $params = array()) {
 		'loadtime' => false,
 		'newptlc' => false,
 		'autoscale' => false,
+		'fftbin' => 'a',
+		'loadjpg' => false,
+		'iscache' => false,
 		'mrc' => false
 	);
 
@@ -199,6 +202,7 @@ function getImageFromRequester($pic,$imginfo,$p) {
 	$arg1 = $iscalearray[1];
 	$arg2 = $iscalearray[2];
 	//filtering
+	$lpf_sigma = null;
 	if (function_exists($p['filter']))
 		$lpf_sigma = $p['filter']() * $xyDim[0] / $dimx;
 
@@ -231,13 +235,12 @@ function getImageFromRequester($pic,$imginfo,$p) {
 		$src_coords = $imageUtil->getResampleCoordinates($dimx,$dimy,$xyDim, $binning, $default_size);
 		$img = imagecreatetruecolor($xyDim[0],$xyDim[1]);
 		imagecopyresampled($img,$tmpimg,0,0,$src_coords[0],$src_coords[1],$xyDim[0],$xyDim[1],$src_coords[2],$src_coords[3]);
-		imagedestroy($tmpimg);
 	} else {
 		$img = imagecreatefromstring($imgstr);
 	}
 	$display_pixelsize = getDisplayPixelSize($img,$imginfo,$p['fft'],$p['fftbin'],$prefftDim,$p['iscache']);
 	if ($p['scalebar']) 
-		$img = addScaleBarRingToImage($img,$display_pixelsize,$p['fft'],$p['fftbin'],$imginfo['is_diffraction']);
+		$img = addScaleBarRingToImage($img,$display_pixelsize,$p['fft'],$p['fftbin'],$imginfo['is_diffraction'] ?? false);
 
 	// This is for future implementation of radialplot overlay.
 	if (false && $p['fft']) {
@@ -250,7 +253,7 @@ function getImageFromRequester($pic,$imginfo,$p) {
 	}
 
 	// This is a good place to add debug message as a string on the image
-	$debug_message .= '';
+	$debug_message = '';
 	imagestring($img, 4, 11, 21, $debug_message, imagecolorallocate($img,0,0,255));
 	imagestring($img, 4, 10, 20, $debug_message, imagecolorallocate($img,255,255,255));
 	return $img;
@@ -277,7 +280,7 @@ function getIntensityScale($p,$imgheaderinfo) {
 			$type = 'stdev';
 			$arg1 = 5;
 		} else {
-			list($type,$arg1, $arg2)=explode(";", $p['autoscale']);
+			list($type,$arg1, $arg2)=array_pad(explode(";", $p['autoscale']), 3, null);
 		}
 	else $type = '0';
 	

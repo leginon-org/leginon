@@ -20,15 +20,15 @@ class imageRequester {
 		if ($shape) {
 			$redux->setShape($shape);
 		}
-		$redux->setPadShape(array($_POST['padShapeX'], $_POST['padShapeY']));
-		$redux->setPadPos(array($_POST['padPosX'], $_POST['padPoxY']));
-		$redux->setPadValue($_POST['padValue']);
+		$redux->setPadShape(array($_POST['padShapeX'] ?? null, $_POST['padShapeY'] ?? null));
+		$redux->setPadPos(array($_POST['padPosX'] ?? null, $_POST['padPoxY'] ?? null));
+		$redux->setPadValue($_POST['padValue'] ?? null);
 		$powerValue = ($power == false) ? false : true;
 		$cacheOffValue = ($cacheOff == false) ? false : true;
 		$rgbValue = ($rgb == false) ? false : true;
 		$redux->setPower($powerValue);
 		$redux->setCacheOff($cacheOffValue);
-		if ($powerValue) $maskRadius = 0.01 * $shape[0];
+		$maskRadius = ($powerValue) ? 0.01 * $shape[0] : null;
 		$redux->setMaskRadius($maskRadius);
 		$redux->setLpf($lpf);
 		$redux->setRGB($rgbValue);
@@ -106,8 +106,6 @@ class imageRequester {
 			imagepng($img);
 		if (strtoupper($format) == 'JPEG')
 			imagejpeg($img,NULL,$quality);
-		
-		imagedestroy($img);
 	}
 
 	function displayJPEGString($imgstr,$fileroot='') {
