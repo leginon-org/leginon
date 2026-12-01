@@ -54,6 +54,18 @@ class viewer {
     var $addsessionsel = false;
     var $addscopesel = false;
     var $addautolabel = false;
+    // declared for PHP 8.2+ (no dynamic properties); null = previous implicit value
+    var $addcommentbox;
+    var $addfiltersel;
+    var $addloicontrol;
+    var $addloijavascript;
+    var $commentId;
+    var $comment_box_val;
+    var $displaytargetstats;
+    var $filterId;
+    var $qcountbox;
+    var $username;
+    var $views;
 
 	function __construct() {
 	}
@@ -691,6 +703,43 @@ class view {
 		// tag?
 	var $jstagpar1 = "1";
 	var $jstagpar2 = "1";
+	// declared for PHP 8.2+ (no dynamic properties); null = previous implicit value
+	var $autoscalememo;
+	var $binningmemo;
+	var $btacememo;
+	var $btacestate;
+	var $btddmemo;
+	var $btfftmemo;
+	var $btnptclmemo;
+	var $btscalememo;
+	var $btsortstate;
+	var $bttagmemo;
+	var $bttargetmemo;
+	var $cacheonlymemo;
+	var $comment;
+	var $datatypes;
+	var $displayexportbt;
+	var $displayfilenamememo;
+	var $fftbinnmemo;
+	var $filtermemo;
+	var $gradientmemo;
+	var $imageId;
+	var $ismaster;
+	var $jsacescx;
+	var $jsacescy;
+	var $jsdwdformat;
+	var $loadjpgmemo;
+	var $maxpix;
+	var $maxpixmemo;
+	var $minpix;
+	var $minpixmemo;
+	var $newitems;
+	var $preset;
+	var $ptclselmemo;
+	var $qualitymemo;
+	var $selecteddatatype;
+	var $span;
+	var $useauto;
 
 	function __construct($title, $name) {
 		global $VIEWNB;

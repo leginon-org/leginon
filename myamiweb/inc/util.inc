@@ -234,6 +234,10 @@ class dropdown {
 	var $height=80;
 	var $width=80;
 	var $closeval="x";
+	// declared for PHP 8.2+ (no dynamic properties); null = previous implicit value
+	var $html;
+	var $menuname;
+	var $menunameid;
 
 	function __construct($menuname, $id="") {
 		$this->menuname=$menuname;
