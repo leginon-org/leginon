@@ -77,7 +77,7 @@ class particledata {
 			."`REF|leginondata|AcquisitionImageData|image` = '$imageId' "
 			."LIMIT 1 ";
 			$r = $this->mysql->getSQLResult($q);
-			return $r[0];
+			return $r[0] ?? null;
 	}
 	
 	function getImageNameFromId ($imageId) {
@@ -2198,7 +2198,7 @@ class particledata {
 		list($r) = $this->mysql->getSQLResult($q);
 		$tracestats = $this->getTraceStats($runId);
 		# not to replace $r['lastimage'] if no real trace stats
-		if (!$tracestats['lastimage']) $tracestats['lastimge'] = $r['lastimage'];
+		if (empty($tracestats['lastimage'])) $tracestats['lastimage'] = $r['lastimage'];
 		$r = array_merge($r,$tracestats);
 		$q = "select p.`name` "
 			." from ".DB_LEGINON.".AcquisitionImageData a"
@@ -2231,7 +2231,7 @@ class particledata {
 				." AND "
 				." c.`DEF_id` is not null "
 				." GROUP BY sr.`DEF_id` ";
-		list($r)=$this->mysql->getSQLResult($q);
+		$r = ($this->mysql->getSQLResult($q))[0] ?? null;
 		if (!$r) $r=array('total_object_traced'=>0);
 		return $r;
 	}
@@ -2464,8 +2464,8 @@ class particledata {
 			."from `".$table."` "
 			."where `REF|leginondata|SessionData|session` = '$sessionId' "
 			."order by DEF_id desc limit 1";
-		list($r) = $this->mysql->getSQLResult($q);
-		return $r['runId'];
+		$r = ($this->mysql->getSQLResult($q))[0] ?? null;
+		return $r['runId'] ?? null;
 	}
 	
 	function getLastParticleRun($sessionId) 
@@ -6429,6 +6429,7 @@ function simplify($e) {
 function displayCTFstats($stats, $display_keys) {
 	if (!is_array($stats) || !is_array($display_keys))
 		return ;
+	$head = false;
 	$html = "<table class='paleBlueRows'>";
 	foreach($stats as  $field=>$data) {
 		$field_shown = ($field == 'resolution_appion') ? "resolution<br/><br>highest of res(pkg),<br/>res(0.5),res(0.8)": $field;

@@ -18,7 +18,7 @@
 	<body>
 <?php
 require_once 'inc/leginon.inc';
-$sessionId=$_GET['id'];
+$sessionId=($_GET['id'] ?? null);
 $qtargetlistIds = $leginondata->getQueueTargetListIds($sessionId,'',$limit=500);
 $nqtargetlistIds = $leginondata->getQueueTargetListIds($sessionId,'',$limit=500);
 if (count($qtargetlistIds)+count($nqtargetlistIds) >= 500) {

@@ -355,6 +355,7 @@ function getImageXYDimFromBinningParams($imginfo,$p) {
 }
 
 function addAppionOverlays($leginondata,$img,$childinfo,$imginfo,$p) {
+	$diam = null;
 	//$imginfo is the information of the image that the overlay is put on.
 	//$childinfo is the information of the original image that getimg is passed in
 	// create image overlay on image object
@@ -456,7 +457,7 @@ function addAppionOverlays($leginondata,$img,$childinfo,$imginfo,$p) {
 			drawcircle($img, $cx, $cy, $diam, $col, true);
 		}
 		//draw object trace
-		if ($selectionparams['trace']) {
+		if (!empty($selectionparams['trace'])) {
 			$traces = getTraces($particlerun, $imageId);
 			if (!empty($traces)) {
 				$col = imagecolorallocate($img, 0,255,0);
@@ -525,6 +526,7 @@ function getTraces($particlerun, $imageId) {
 	return $particledata->getTracesFromImageId($particlerun, $imageId);
 }
 function getParticles($sessionId,$ptclsel,$newptcl,$imginfo,$binning) {
+		$diam = null;
 		require_once "inc/particledata.inc";
 		require_once "inc/histogram.inc";
 		$particledata = new particledata();

@@ -861,8 +861,9 @@ class view {
 
 	function __setJSNames() {
 		if ($_POST) {
-			$this->jstagpar1 = ($_REQUEST[$this->name.'tagp1']) ? "1" : $_POST[$this->name.'tagp1'];
-			$this->jstagpar2 = ($_REQUEST[$this->name.'tagp2']) ? "1" : "0";
+			// unchecked checkboxes are not posted
+			$this->jstagpar1 = ($_REQUEST[$this->name.'tagp1'] ?? null) ? "1" : ($_POST[$this->name.'tagp1'] ?? null);
+			$this->jstagpar2 = ($_REQUEST[$this->name.'tagp2'] ?? null) ? "1" : "0";
 		}
 		// memos are used to send the state to javascript
 		$this->ptclselmemo = $this->name.'psel';
@@ -1484,9 +1485,9 @@ class view {
 			$ptclmenu->width="";
 			$ptclform='Picks:<br /><select name="'.$name.'ptclrun" id="'.$name.'ptclparam" onchange="getParticleStat(\''.$name.'\');setPtclParam(\''.$name.'\');setPtclLabels(\''.$name.'\');newfile(\''.$name.'\')" >';
 			$runIndex = 0;
-			if (is_array($this->params['ptclparams'])) {
+			if (is_array($this->params['ptclparams'] ?? null)) {
 				foreach ($this->params['ptclparams'] as $index=>$v) {
-					if ($_POST[$name.'ptclrun']==$v['DEF_id']) {
+					if (($_POST[$name.'ptclrun'] ?? null)==$v['DEF_id']) {
 						$sel = "selected";
 						$runIndex = $index;
 					} else {
@@ -1501,7 +1502,7 @@ class view {
 				$labels=$this->params['ptclparams'][$runIndex]['labels'];
 				$ptclform.='Color by:<br /><select name="'.$name.'ptclcolor" id="'.$name.'ptclcolor" onchange="setPtclParam(\''.$name.'\');newfile(\''.$name.'\')" >';
 				foreach (array('d'=>'diameter', 'l'=>'label') as $k=>$paramcolor) {
-					$sel = ($_POST[$name.'ptclcolor']==$k) ? "selected" : "";
+					$sel = (($_POST[$name.'ptclcolor'] ?? null)==$k) ? "selected" : "";
 					$ptclform.= "<option value=\"".$k."\" $sel >".$paramcolor."</option>\n"; 
 				}
 				$ptclform.='</select><br />';

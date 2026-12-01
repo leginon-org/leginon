@@ -8,37 +8,37 @@
  */
 
 $title = "Image Adjust";
-if ($displayname=$_GET['displayname'])
+if ($displayname=($_GET['displayname'] ?? null))
 	$title .=" - ".$displayname;
 
 $defaultmax = 100;
-if (!$min=$_GET['pmin'])
+if (!$min=($_GET['pmin'] ?? null))
 	$min=0;
-if (!$max=$_GET['pmax'])
+if (!$max=($_GET['pmax'] ?? null))
 	$max=$defaultmax;
-if (!$name=$_GET['name'])
+if (!$name=($_GET['name'] ?? null))
 	$name='v';
-if (!$currentfilter=$_GET['filter'])
+if (!$currentfilter=($_GET['filter'] ?? null))
 	$currentfilter='default';
-if (!$currentbinning=$_GET['binning'])
+if (!$currentbinning=($_GET['binning'] ?? null))
 	$currentbinning='auto';
-if (!$currentfftbin=$_GET['fftbin'])
+if (!$currentfftbin=($_GET['fftbin'] ?? null))
 	$currentfftbin='a';
-if (!$currentquality=$_GET['t'])
+if (!$currentquality=($_GET['t'] ?? null))
 	$currentquality='80';
-if (!$currentgradient=$_GET['gr'])
+if (!$currentgradient=($_GET['gr'] ?? null))
 	$currentgradient='';
 if ($min > $defaultmax)
 	$min = $defaultmax;
 if ($max > $defaultmax)
 	$max = $defaultmax;
-if (!$autoscale=$_GET['autoscale']) //this refers to scale type and values
+if (!$autoscale=($_GET['autoscale'] ?? null)) //this refers to scale type and values
 	$autoscale=0;
 
-if (!$loadcache=$_GET['lj']) //using myamiweb imcache. This is not manipulated in this module
+if (!$loadcache=($_GET['lj'] ?? null)) //using myamiweb imcache. This is not manipulated in this module
 	$loadcache=0;
 
-if ($useauto=$_GET['useauto']) //auto adjust
+if ($useauto=($_GET['useauto'] ?? null)) //auto adjust
 	$useauto=1;
 
 $state = $useauto ? "disabled":"";
@@ -59,9 +59,9 @@ $sel_auto = ($useauto==1) ? "checked" : "";
 $sel_man = ($useauto==0) ? "checked" : "";
 
 
-list($scaletype, $arg1, $arg2)=explode(';', $autoscale);
+list($scaletype, $arg1, $arg2)=array_pad(explode(';', $autoscale), 3, null);
 
-if ($_GET['autoscale']==0) {
+if (($_GET['autoscale'] ?? null)==0) {
 	$sel_mnmx="checked";
 	$sel_std="";
 	$sel_cdf="";

@@ -2,11 +2,11 @@
 require_once 'inc/leginon.inc';
 require_once "inc/imagerequest.inc";
 require_once "inc/image.inc";
-$id=$_GET['id'];
-$preset=$_GET['pr'];
+$id=($_GET['id'] ?? null);
+$preset=($_GET['pr'] ?? null);
 $newimage = $leginondata->findImage($id, $preset);
 $id=$newimage['id'];
-$lj=boolval($_GET['lj']);
+$lj=boolval($_GET['lj'] ?? null);
 $filename=$leginondata->getFilenameFromId($id, true);
 $filename=getImageFile($leginondata,$id,$preset,$lj,$is_fft=false,$cacheonly=false);
 $imagerequest = new imageRequester();

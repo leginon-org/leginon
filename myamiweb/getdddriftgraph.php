@@ -7,9 +7,10 @@
  *	see  http://leginon.org
  */
 
-$aligned_imgid=$_GET['id'];
-$size = ($_GET['s']) ? $_GET['s'] : 255;
-$sessionid = $_GET['expId'];
+$aligned_imgid=($_GET['id'] ?? null);
+$size = ($_GET['s'] ?? null) ?: 255;
+$sessionid = ($_GET['expId'] ?? null);
+$filename = '';
 ?>
 <html>
 <head>

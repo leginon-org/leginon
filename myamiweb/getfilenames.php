@@ -1,8 +1,9 @@
 <?php
 require_once "inc/leginon.inc";
 
-$sessionId = $_GET['sessionId'];
-$preset = $_GET['pre'];
+$sessionId = ($_GET['sessionId'] ?? null);
+$preset = ($_GET['pre'] ?? null);
+$filenames = array();
 if ($preset && $sessionId)
 	$filenames = $leginondata->getFilenames($sessionId, $preset);
 

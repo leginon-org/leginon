@@ -96,10 +96,10 @@ function editSessionPurposeTable($expId, $purposev) {
 		$leginondata->updateSessionPurpose($expId, $_POST['purpose']);
 		$purposev = $_POST['purpose'];
 	}
-	$display .= '
+	$display = '
 		<table border="0" cellpadding="0" >
 			<tr><td>
-			<form name="purposeform" method="POST" action="'.$_SERVER['REQUEST_URI'].'">
+			<form name="purposeform" method="POST" action="'.($_SERVER['REQUEST_URI'] ?? '').'">
 				<table border="0" cellpadding="0" >
 					<tr valign="bottom" width=50>
 						<td>
@@ -161,6 +161,7 @@ if (!empty($summary)) {
 		$summary_fields[]="between<br />mean";
 		$summary_fields[]="between<br />stdev";
 	}
+	$table_head = '';
 	foreach($summary_fields as $s_f) {
 		$table_head.="<th>$s_f</th>";
 	}
@@ -168,6 +169,7 @@ if (!empty($summary)) {
 	echo divtitle("Images Acquired");
 	echo "<table class='tableborder' border='1' cellspacing='1' cellpadding='5'>\n";
 	echo "<tr >". $table_head."</tr>";
+	$tot_imgs = 0;
 	foreach($summary as $s) {
 		echo formatArrayHtmlRow(
 				$s['name'],
@@ -204,6 +206,7 @@ echo "<a href='driftreport.php?Id=$expId&maxr=50'>report &raquo;</a>";
 echo "<table border='0'>\n";
 	echo "<tr>";
 		echo "<td>";
+		$graph_prefix = '';
 		if (in_array("esn",$presets)) {
 			$graph_prefix = 'dddriftstatsgraph.php?expId='.$expId.'&preset=esn&w=512';
 		}
@@ -507,7 +510,7 @@ $defocusresults = $leginondata->getFocusResultData($expId, 'both','all','ok');
 	}
 	$display_keys = array ( 'preset', 'nb', 'min', 'max', 'avg', 'stddev', 'img');
 	if ($ptcl) {
-		echo displayCTFstats($ds, $display_keys);
+		echo displayCTFstats($ds ?? null, $display_keys);
 	}
 ?>
 </td>
@@ -525,7 +528,7 @@ if (!empty($xpresets)) {
 		echo "</td>";
 	echo "</tr>";
 	foreach($xpresets as $preset_name) {
-		$stats = $leginondata->getImageScopeXYValues($expId,$presetname,'phase plate plane shift',True);
+		$stats = $leginondata->getImageScopeXYValues($expId,$preset_name,'phase plate plane shift',True);
 		if (!$stats['x']['stddev']) continue;
 		echo "<tr><td colspan='2'>";
 		foreach (array_keys($stats) as $key) 
@@ -581,8 +584,8 @@ if (!empty($comments)) {
 <tr>
 <td colspan="2">
 <?php
-$minres = (is_numeric($_POST['mres'])) ? $_POST['mres'] 
-		: (is_numeric($_GET['mres']) ? $_GET['mres'] : false);
+$minres = (is_numeric($_POST['mres'] ?? null)) ? $_POST['mres'] 
+		: (is_numeric($_GET['mres'] ?? null) ? $_GET['mres'] : false);
 
 if ($ptcl) {
 echo divtitle("CTF");

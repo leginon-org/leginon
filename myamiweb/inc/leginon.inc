@@ -1329,7 +1329,7 @@ class leginondata {
 			."a.`DEF_id` ='".$imgId."' "
 			."order by mcal.`DEF_id` desc limit 1";
 
-		list($parent) = $this->mysql->getSQLResult($q);
+		$parent = ($this->mysql->getSQLResult($q))[0] ?? null;
 		return $parent;
 	}
 
@@ -1662,6 +1662,7 @@ class leginondata {
 
 	function getImageRelation($imgId, $preset='', $matchtargetnb=true) {
 		if (!$this->mysql->isTable('PresetData') ||!$this->mysql->isTable('AcquisitionImageTargetData')) return array();
+		$targetnbwhere = '';
 		if ($matchtargetnb) {
 			$targetnbwhere = "siblingtarget.`number`= parenttarget.`number` and ";
 		}
@@ -1738,7 +1739,7 @@ class leginondata {
         if (!$imgId) return;
 		$q = 'select status from ViewerImageStatus '
 				.'where `REF|AcquisitionImageData|image` = '.$imgId.' ';
-		list($r) = $this->mysql->getSQLResult($q);
+		$r = ($this->mysql->getSQLResult($q))[0] ?? null;
         if (!$r) return;
 		return $r['status'];
 	}
@@ -2810,6 +2811,10 @@ class leginondata {
 	}
 
 	function getImageStats($sessionId="", $preset="") {
+		$where = array();
+		$sqlwhere = '';
+		$preselect = '';
+		$prejoin = '';
 
 		if ($sessionId) {
 			$where[] = "`a`.`REF|SessionData|session` = $sessionId";
@@ -2917,6 +2922,7 @@ class leginondata {
 			."GROUP BY `p`.`name` ";
 		$results = $this->mysql->getSQLResult($q);
 		$defaultname = 'en';
+		$maxcount = 0;
 		foreach ($results as $r) {
 			if ($maxcount < $r['count']) {
 				$maxcount = $r['count'];
@@ -4088,6 +4094,7 @@ class leginondata {
 				$esttime= ($totalActive) * $avgtime;
 			} else {
 				$avgtime = 0;
+				$esttime = 0;
 			}
 			$qcount_by_targettype[$ttype] = array($pretext,$totalNew,$totalActive,(int)($avgtime), (int)($esttime));
 		}
