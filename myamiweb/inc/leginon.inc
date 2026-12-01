@@ -3192,7 +3192,7 @@ class leginondata {
 	}
 
 	function getTiming($sessionId, $preset="", $getquery=false) {
-		$test = $this->_getTiming($sessionId, $preset, $false);
+		$ret = $this->_getTiming($sessionId, $preset, false);
 		if (!empty($ret)) {
 			$ret = $this->_getTiming($sessionId, $preset, $getquery,'target');
 		} else {
