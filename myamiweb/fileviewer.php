@@ -29,14 +29,14 @@ $session=$sessioninfo['Name'];
 $scopes = $leginondata->getScopesForSelection();
 $scopeId = (empty($scopeId)) ? false:$scopeId;
 
-if(!$sessions) {
+if (empty($sessions)) {
 	$sessions = $leginondata->getSessions('description', $projectId, '', $scopeId);
 }
 
 $projectdata = new project();
 $projectdb = $projectdata->checkDBConnection();
 
-if(!$sessions) {
+if (empty($sessions)) {
 	$sessions = $leginondata->getSessions('description', $projectId);
 }
 
@@ -64,7 +64,7 @@ if (!$sessionId_exists) {
 	$sessionId=$sessions[0]['id'];
 }
 
-if (!$filenames) {
+if (empty($filenames)) {
 	$filenames = $leginondata->getFilenames($sessionId, $preset);
 }
 

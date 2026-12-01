@@ -44,6 +44,7 @@ class button {
 		$imgname = $this->name.'img';
 		$llink=$this->link;
 		$laction=$this->jsaction;
+		$onclick='';
 		if (!$llink)
 			$llink=$laction;
 		else

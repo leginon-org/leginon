@@ -22,6 +22,7 @@ function readACENormFile($filename) {
 
 function getAceViewerForm($name, $aceruns) {
 	global $ACE;
+	$runselect = '';
 
 	if (is_array($aceruns) && count($aceruns) > 1) {
 		$runselect = '<p>Choose run: <br/>';

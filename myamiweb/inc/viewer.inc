@@ -107,7 +107,7 @@ class viewer {
 		$projectselector = '<select name="projectId" onchange="newexp()">'.$this->crlf;
 		foreach ($projects as $project) {
 			if ($project['id']==$this->projectId) $s='selected'; else $s='';
-			if ($project['age'] && $project['age'] < 30) $style="style='background-color: Beige;'"; else $style='';
+			if (!empty($project['age']) && $project['age'] < 30) $style="style='background-color: Beige;'"; else $style='';
 			$projectselector .= "<option $style value=".$project['id']." ".$s." >"
 						.substr($project['name'],0,32)." (".$project['id'].")</option>".$this->crlf; 
 		}
@@ -1497,7 +1497,7 @@ class view {
 			}
 			$ptclform.='</select><br />';
 			// Bug: ptclrun is never posted so that $runIndex is always 0
-			if (is_array($this->params['ptclparams'][$runIndex]['labels'])) {
+			if (is_array($this->params['ptclparams'][$runIndex]['labels'] ?? null)) {
 				$labels=$this->params['ptclparams'][$runIndex]['labels'];
 				$ptclform.='Color by:<br /><select name="'.$name.'ptclcolor" id="'.$name.'ptclcolor" onchange="setPtclParam(\''.$name.'\');newfile(\''.$name.'\')" >';
 				foreach (array('d'=>'diameter', 'l'=>'label') as $k=>$paramcolor) {
@@ -1821,15 +1821,15 @@ function getParticleInfo($sessionId) {
 
 function getPredefinedVars() {
 	### used in xxviewer.php redirected from ,for example, project/report.php
-	$projectId = ($_POST['projectId']) ? $_POST['projectId'] : $_GET['projectId'];
-	$sessionId = ($_POST['sessionId']) ? $_POST['sessionId'] : $_GET['expId'];
-	$scopeId = ($_POST['scopeId']) ? $_POST['scopeId'] : $_GET['scopeId'];
-	$imageId = $_GET['imageId'];
-	$preset = ($_POST) ? $_POST[$_POST['controlpre']] : $_GET['pre'];
+	$projectId = ($_POST['projectId'] ?? null) ?: ($_GET['projectId'] ?? null);
+	$sessionId = ($_POST['sessionId'] ?? null) ?: ($_GET['expId'] ?? null);
+	$scopeId = ($_POST['scopeId'] ?? null) ?: ($_GET['scopeId'] ?? null);
+	$imageId = $_GET['imageId'] ?? null;
+	$preset = ($_POST) ? ($_POST[$_POST['controlpre'] ?? ''] ?? null) : ($_GET['pre'] ?? null);
 	$runId = '';
-	if ($sessionId == $_POST['sessionIdmemo']) {
-		$imageId = ($_POST['imageId']) ? $_POST['imageId'] : $imageId;
-		$runId = $_POST[$_POST['controlview'].'ptclrun'];
+	if ($sessionId == ($_POST['sessionIdmemo'] ?? null)) {
+		$imageId = ($_POST['imageId'] ?? null) ?: $imageId;
+		$runId = $_POST[($_POST['controlview'] ?? '').'ptclrun'] ?? null;
 	}
 	return array($projectId, $sessionId, $imageId, $preset, $runId,$scopeId);
 }

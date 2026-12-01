@@ -104,6 +104,7 @@ class leginondata {
 			return $this->sessions;
 		} else {
 			$comment="description";
+			$wherelike = "";
 			if ($like)
 				$wherelike = "AND s.`name` LIKE '$like' ";
 
@@ -716,6 +717,8 @@ class leginondata {
 		$has_ViewerImageStatus = $this->mysql->isTable('ViewerImageStatus');
 		$has_PresetData = $this->mysql->isTable('PresetData');
 		$sessionwhere = "a.`REF|SessionData|session`='$sessionId' ";
+		$sessionjoin = "";
+		$defaultname = "";
 		if (!is_numeric($sessionId)) {
 			$sessionwhere = "s.`Name` like '$sessionId' ";
 			$sessionjoin = "left join SessionData s on (s.`DEF_id`=a.`REF|SessionData|session`) ";

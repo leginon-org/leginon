@@ -15,7 +15,7 @@ if( !file_exists(dirname(__FILE__).'/../../config.php') ){
 	exit();
 }
 
-define('DS', "/");
+if (!defined('DS')) define('DS', "/");
 require_once dirname(__FILE__).'/../../config.php';
 require_once "inc/mysql.inc";
 require_once "inc/path.inc";
@@ -23,6 +23,7 @@ require_once "inc/path.inc";
 class particledata {
 
 	var $crlf="\n";
+	var $mysql;
 	var $baseurl=PROCESSING_BASE_URL;
 	var $ace_method_map=array(
 					'ace1'=>array('ApAceParamsData','aceparams'),

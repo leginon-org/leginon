@@ -17,6 +17,8 @@ class mysql {
 	var $db;
 	var $sqldefault = array();
 	var $sqlquery;
+	var $mysqlerror;
+	var $mysqlerrornb;
 	var $SQL = array ( 
 		'showcolumns'=>1,
 		'where'=>" WHERE 1 "

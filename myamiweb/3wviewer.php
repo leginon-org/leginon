@@ -32,7 +32,7 @@ $scopeId = (empty($scopeId)) ? false:$scopeId;
 $projectdata = new project();
 $projectdb = $projectdata->checkDBConnection();
 
-if(!$sessions) {
+if (empty($sessions)) {
 	$sessions = $leginondata->getSessions('description', $projectId, '', $scopeId);
 }
 
@@ -60,7 +60,7 @@ if (!$sessionId_exists) {
 	$sessionId=$sessions[0]['id'];
 }
 
-if (!$filenames) {
+if (empty($filenames)) {
 	$filenames = $leginondata->getFilenames($sessionId, $preset);
 }
 
