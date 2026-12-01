@@ -84,7 +84,7 @@ function jobform($extra=false) {
 	$particle = new particledata();
 	$reclassData = $particle->getImagicReclassFromSessionId($expId);
 	foreach ($reclassData as $key => $reclassinfo) {
-		if ($reclassinfo[DEF_id] == $reclassId)	{
+		if ($reclassinfo['DEF_id'] == $reclassId)	{
 			$position = $key;
 			$reclassparams = array();
 			foreach ($reclassData[$position] as $key => $param) {
@@ -95,7 +95,7 @@ function jobform($extra=false) {
 	// get reference-free classification parameters from the norefId
 	$norefclassdata = $particle->getNoRefClassRuns($norefId);
 	foreach ($norefclassdata as $key => $classinfo) {
-		if ($classinfo[DEF_id] == $norefClassId) {
+		if ($classinfo['DEF_id'] == $norefClassId) {
 			$position = $key;
 			$norefclassparams = array();
 			foreach ($norefclassdata[$position] as $key => $param) {
@@ -107,7 +107,7 @@ function jobform($extra=false) {
 	$clusterdata = $particle->getClusteringStacks($expId,"$projectId","False");
 	//print_r($clusterdata);
 	foreach ($clusterdata as $key => $clusterinfo) {
-		if ($clusterinfo[DEF_id] == $clusterId) {
+		if ($clusterinfo['DEF_id'] == $clusterId) {
 			$position = $key;
 			$clusterparams = array();
 			foreach ($clusterdata[$position] as $key => $param) {
@@ -119,7 +119,7 @@ function jobform($extra=false) {
 	$tsdata = $particle->getTemplateStacksFromSession($expId);
 	if ($tsdata && count($tsdata)) {
 		foreach ($tsdata as $key => $tsinfo) {
-			if ($tsinfo[DEF_id] == $tsId) {
+			if ($tsinfo['DEF_id'] == $tsId) {
 				$position = $key;
 				$tsparams = array();
 				foreach ($tsdata[$position] as $key => $param) {
@@ -255,9 +255,9 @@ function jobform($extra=false) {
 	// set commit on by default when first loading page, else set
 	$commitcheck = ($_POST['commit']=='on' || !$_POST['process']) ? 'checked' : '';
 	// define default variables
-	$outdir = ($_POST[output_directory]) ? $_POST[output_directory] : $outdir;
-	$runid = ($_POST[runid]) ? $_POST[runid] : "model".$newrun;
-	$symmetry = ($_POST[symmetry]) ? $_POST[symmetry] : "c1";
+	$outdir = ($_POST['output_directory']) ? $_POST['output_directory'] : $outdir;
+	$runid = ($_POST['runid']) ? $_POST['runid'] : "model".$newrun;
+	$symmetry = ($_POST['symmetry']) ? $_POST['symmetry'] : "c1";
 
 	// define documentation
 	$doc_runname = docpop('runid', '<t><b>Run Name:</b>');

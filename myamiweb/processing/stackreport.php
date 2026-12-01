@@ -46,7 +46,7 @@ $particle = new particledata();
 
 //Report stack parameters
 	$exclude_fields = array('DEF_id','DEF_timestamp','count','REF|ApPathData|path','boxSize','selectionstacks');
-	for ($i=1;$i < $s[count]; $i++) $exclude_fields[]=$i;
+	for ($i=1;$i < $s['count']; $i++) $exclude_fields[]=$i;
 	$title = "stack parameters";
 	$particle->displayParameters($title,$s,$exclude_fields,$expId);
 
@@ -62,7 +62,7 @@ $particle = new particledata();
 //Report individual stack run parameters if combined
 //This need rework along with getStackParams to handle multiple layers----AC
 	if ($s['count'] > 1) {
-		for ($i=0; $i < $s[count]; $i++) {
+		for ($i=0; $i < $s['count']; $i++) {
 			$selectionstackId = $s['selectionstacks'][$i];
 			$sr=$particle->getStackParams($selectionstackId);
 			#for ($i=1;$i < $sr[count]; $i++) $exclude_fields[]=$i;
@@ -72,7 +72,7 @@ $particle = new particledata();
 	}
 //Report stack run particle picking parameters
 	echo "<table><tr><td>";
-	for ($i=0; $i < $s[count]; $i++) {
+	for ($i=0; $i < $s['count']; $i++) {
 		$selectionstackId = $s['selectionstacks'][$i];
 		$selectionruninfo=$particle->getStackSelectionRun($selectionstackId);
 		$a = array('stackId'=>$selectionstackId);

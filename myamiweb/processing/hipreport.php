@@ -98,7 +98,7 @@ function showReport () {
 		'description'=>$hiprun['description'],
 		'path'=>$hiprun['path'],
 		'refine package'=>$hiprun['package'],
-		'best resolution'=>	sprintf("% 2.2f / % 2.2f &Aring; (%d)", $res[half],$res[rmeas],$res[iter]),
+		'best resolution'=>	sprintf("% 2.2f / % 2.2f &Aring; (%d)", $res['half'],$res['rmeas'],$res['iter']),
 	);
 
 	$particle->displayParameters($title,$reconinfo,array(),$expId);

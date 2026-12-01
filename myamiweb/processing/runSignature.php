@@ -68,9 +68,9 @@ function createTemplateForm($extra=False) {
 			else
 				$templatetable.="<td align='left'>\n";
 			if (is_array($templateinfo)) {
-				$filename = $templateinfo[path] ."/".$templateinfo[templatename];
+				$filename = $templateinfo['path'] ."/".$templateinfo['templatename'];
 				$checkboxname='template'.$templatenum;
-				$templaterundata = $particle->getRecentTemplateRunFromId($templateinfo[DEF_id]);
+				$templaterundata = $particle->getRecentTemplateRunFromId($templateinfo['DEF_id']);
 				// create the javascript functions to enable/disable the templates
 				$javafunctions.="function enable".$checkboxname."() {
 					if (document.viewerform.$checkboxname.checked){
@@ -185,7 +185,7 @@ function createSigForm($extra=false, $title='Signature Launcher',
 					$defdiam = $tempdiam*1.3;
 			}
 
-			$filename=$templateinfo[path]."/".$templateinfo[templatename];
+			$filename=$templateinfo['path']."/".$templateinfo['templatename'];
 			$templateTable.="<td VALIGN='TOP'><img src='loadimg.php?filename=$filename&rescale=True' WIDTH='200'><br>\n";
 			if (!$start && !$end && !$incr) $templateTable.="<b>no rotation</b>\n";
 			elseif ($start=='' || !$end || !$incr) {

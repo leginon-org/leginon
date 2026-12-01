@@ -7,10 +7,10 @@ if (defined('PROCESSING')) {
 	$ptcl = (@require_once "inc/particledata.inc") ? true : false;
 }
 
-$sessionId = ($_POST[sessionId]) ? $_POST[sessionId] : $_GET[expId];
-$projectId = ($_POST[projectId]) ? $_POST[projectId] : 'all';
-$imageId = $_POST[imageId];
-$preset = $_POST[$_POST[controlpre]];
+$sessionId = ($_POST['sessionId']) ? $_POST['sessionId'] : $_GET['expId'];
+$projectId = ($_POST['projectId']) ? $_POST['projectId'] : 'all';
+$imageId = $_POST['imageId'];
+$preset = $_POST[$_POST['controlpre']];
 
 // --- Set sessionId
 $lastId = $leginondata->getLastSessionId();
@@ -43,7 +43,7 @@ if ($ptcl) {
 // --- update SessionId while a project is selected
 $sessionId_exists = $leginondata->sessionIdExists($sessions, $sessionId);
 if (!$sessionId_exists)
-	$sessionId=$sessions[0][id];
+	$sessionId=$sessions[0]['id'];
 if (!$filenames) {
 	$filenames = $leginondata->getFilenames($sessionId, $preset);
 }

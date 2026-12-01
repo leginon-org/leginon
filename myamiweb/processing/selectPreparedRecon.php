@@ -174,15 +174,15 @@ function jobForm($extra=false)
 	// Get refine stack preparation parameters
 	// TODO: this may need to be modified if we have multiple stacks???
 	$stacks		= $particle->getPreparedRefineStackData($refineID);
-	$lastPart 	= $stacks[0][last_part];
-	$lp 		= $stacks[0][lowpass];
-	$hp 		= $stacks[0][highpass];
-	$bin 		= $stacks[0][bin];	
-	$apix 		= $stacks[0][apix];	
-	$cs 		= $stacks[0][cs];	
-	$boxsize 	= $stacks[0][boxsize];	
-	$phaseflipped 	= $stacks[0][phaseflipped];	
-	$stackfilename  = $stacks[0][filename]; 
+	$lastPart 	= $stacks[0]['last_part'];
+	$lp 		= $stacks[0]['lowpass'];
+	$hp 		= $stacks[0]['highpass'];
+	$bin 		= $stacks[0]['bin'];	
+	$apix 		= $stacks[0]['apix'];	
+	$cs 		= $stacks[0]['cs'];	
+	$boxsize 	= $stacks[0]['boxsize'];	
+	$phaseflipped 	= $stacks[0]['phaseflipped'];	
+	$stackfilename  = $stacks[0]['filename']; 
 	$pstackid = $stacks[0]['parent_id'];
 	# camera physical pixel size is in meters, dstep is in micron	
 	$cam_phys_psize = $particle->getStackCameraPhysicalPixelSize ($pstackid);

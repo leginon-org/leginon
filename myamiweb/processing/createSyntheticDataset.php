@@ -239,7 +239,7 @@ function syntheticDatasetForm($extra=false, $title='Synthetic Dataset Creation',
 	$padval = ($_POST['padval']) ? $_POST['padval'] : 2;
 	$snr1 = ($_POST['snr1']) ? $_POST['snr1'] : 1.4;
 	$snrtot = ($_POST['snrtot']) ? $_POST['snrtot'] : 0.05;
-	$radius = ($_POST['radius']) ? $_POST['radius'] : $modeldata[boxsize]/2;
+	$radius = ($_POST['radius']) ? $_POST['radius'] : $modeldata['boxsize']/2;
 	$df1 = ($_POST['df1']) ? $_POST['df1'] : 1.5;
 	$df2 = ($_POST['df2']) ? $_POST['df2'] : 1.5;
 	$astigmatism = ($_POST['astigmatism']) ? $_POST['astigmatism'] : 0;

@@ -190,9 +190,9 @@ class tray extends abstractgridbox {
 		$gridboxinfo = $this->getGridLocations($gridboxId);
 		$gridlocations = array();
 		foreach ($gridboxinfo as $gl) {
-			$gridlocations[] = $gl[location];
-			if ($this->selectedgridId == $gl[gridId])
-				$selectedlocation = $gl[location];
+			$gridlocations[] = $gl['location'];
+			if ($this->selectedgridId == $gl['gridId'])
+				$selectedlocation = $gl['location'];
 				
 		}
 
@@ -242,9 +242,9 @@ class tray extends abstractgridbox {
 		$gridboxinfo = $this->getGridLocations($gridboxId);
 		$gridlocations = array();
 		foreach ($gridboxinfo as $gl) {
-			$gridlocations[] = $gl[location];
-			if ($this->selectedgridId == $gl[gridId])
-				$selectedlocation = $gl[location];
+			$gridlocations[] = $gl['location'];
+			if ($this->selectedgridId == $gl['gridId'])
+				$selectedlocation = $gl['location'];
 		}
 
 		$this->setImages();
@@ -356,9 +356,9 @@ class drawgridbox extends abstractgridbox {
 		$gridboxinfo = $this->getGridLocations($gridboxId);
 		$gridlocations = array();
 		foreach ($gridboxinfo as $gl) {
-			$gridlocations[] = $gl[location];
-			if ($this->selectedgridId == $gl[gridId])
-				$selectedlocation = $gl[location];
+			$gridlocations[] = $gl['location'];
+			if ($this->selectedgridId == $gl['gridId'])
+				$selectedlocation = $gl['location'];
 				
 		}
 
@@ -461,9 +461,9 @@ class gridboxcryo extends abstractgridbox {
 		$gridboxinfo = $this->getGridLocations($gridboxId);
 		$gridlocations = array();
 		foreach ($gridboxinfo as $gl) {
-			$gridlocations[] = $gl[location];
-			if ($this->selectedgridId == $gl[gridId])
-				$selectedlocation = $gl[location];
+			$gridlocations[] = $gl['location'];
+			if ($this->selectedgridId == $gl['gridId'])
+				$selectedlocation = $gl['location'];
 				
 		}
 
@@ -594,8 +594,8 @@ class abstractgridbox {
 		  .' gridboxId="'.$gridboxId.'" and location="'.$location.'"';
 		$RgridlocationInfo = $this->mysql->SQLQuery($q);
 		$gridlocationInfo = mysqli_fetch_array($RgridlocationInfo);
-		return array (	'locationId' => $gridlocationInfo[gridlocationId],
-				'gridId' => $gridlocationInfo[gridId] );
+		return array (	'locationId' => $gridlocationInfo['gridlocationId'],
+				'gridId' => $gridlocationInfo['gridId'] );
 	}
 
 	function deleteGridBoxLocation($gridId) {

@@ -43,7 +43,7 @@ if ($summary) {
 			$pp_ctfruns[] = $params['acerun'];
 	}
 } else {
-	$runId= ($_GET[rId]);
+	$runId= ($_GET['rId']);
 	$ctfinfo = $ctf->getCtfInfo($runId);
 	$pp_ctfruns[] = $runId;
 }

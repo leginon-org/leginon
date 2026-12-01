@@ -62,23 +62,23 @@ function runPyAce() {
 	$outdir  = $_POST['outdir'];
 	$runname = $_POST['runname'];
 	// parse params
-	$edgethcarbon=$_POST[edgethcarbon];
-	$edgethice=$_POST[edgethice];
-	$pfcarbon=$_POST[pfcarbon];
-	$pfice=$_POST[pfice];
-	$overlap=$_POST[overlap];
-	$fieldsize=$_POST[fieldsize];
-	$resamplefr=$_POST[resamplefr];
-	$medium=$_POST[medium];
-	$nominal=$_POST[nominal];
-	$reprocess=$_POST[reprocess];
-	$display = ($_POST[display]=="on") ? "1" : '0';
-	$newnominal = ($_POST[newnominal]=="on") ? "1" : '0';
-	$drange = ($_POST[drange]=="on") ? "1" : '0';
-	$stig = ($_POST[stig]=="on") ? "1" : '0';
-	$continue = ($_POST[cont]=="on") ? "1" : '0';
-	$commit = ($_POST[commit]=="on") ? "1" : '0';
-	$proc = $_POST[processor];
+	$edgethcarbon=$_POST['edgethcarbon'];
+	$edgethice=$_POST['edgethice'];
+	$pfcarbon=$_POST['pfcarbon'];
+	$pfice=$_POST['pfice'];
+	$overlap=$_POST['overlap'];
+	$fieldsize=$_POST['fieldsize'];
+	$resamplefr=$_POST['resamplefr'];
+	$medium=$_POST['medium'];
+	$nominal=$_POST['nominal'];
+	$reprocess=$_POST['reprocess'];
+	$display = ($_POST['display']=="on") ? "1" : '0';
+	$newnominal = ($_POST['newnominal']=="on") ? "1" : '0';
+	$drange = ($_POST['drange']=="on") ? "1" : '0';
+	$stig = ($_POST['stig']=="on") ? "1" : '0';
+	$continue = ($_POST['cont']=="on") ? "1" : '0';
+	$commit = ($_POST['commit']=="on") ? "1" : '0';
+	$proc = $_POST['processor'];
 	
 	/* *******************
 	PART 2: Check for conflicts, if there is an error display the form again

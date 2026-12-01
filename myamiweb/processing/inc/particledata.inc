@@ -1846,7 +1846,7 @@ class particledata {
 			if (preg_match('~.img~', $s['name'])) $opvals.='|--|'.preg_replace('~img~','hed',$s['name']);
 			
 			// Add this stack to the options dictionary
-			$options[$opvals] = $stackParams[runname]." ID: ".$stackid[alignstackid]." (".$nump." particles, ".$showapix." &Aring;/pix, ".$box."x".$box.")";
+			$options[$opvals] = $stackParams['runname']." ID: ".$stackid['alignstackid']." (".$nump." particles, ".$showapix." &Aring;/pix, ".$box."x".$box.")";
 		}
 		
 		return $options;
@@ -3071,7 +3071,7 @@ class particledata {
 		}
 		//handle multiple runs in stack
 		if (count($stackrunIds) > 1) {
-			$patharray = explode('/',$stack_primary_array[path]);
+			$patharray = explode('/',$stack_primary_array['path']);
 			$runname = $patharray[count($patharray)-1];
 			$extra=0;
 		} else {
@@ -4260,7 +4260,7 @@ class particledata {
 		$q = "select max(DEF_id) as runId "
 			."from `ApMaskMakerRunData` where `REF|leginondata|SessionData|session` = '$sessionId'";
 		list($r) = $this->mysql->getSQLResult($q);
-		return $r[runId];
+		return $r['runId'];
 	}
 
 	function getMaskMakerRunByPath( $sessionId, $path ) 
@@ -4274,7 +4274,7 @@ class particledata {
 			echo "error -> $dberror query -> $q \n";
 			error_log("Error: database error in particledata.inc, updateMaskAssessmentByImage(): $dberror /n");
 		}
-		return $r[runId];
+		return $r['runId'];
 	}
 	
 	function getMaskMakerParams ($runId) {
@@ -4389,7 +4389,7 @@ class particledata {
 		$r = $this->mysql->getSQLResult($q);
 		if ($r) {
 			$names=array();
-			foreach ($r as $ra) $names[]=$ra[name];
+			foreach ($r as $ra) $names[]=$ra['name'];
 		}
 		return $names;
 	}

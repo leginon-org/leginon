@@ -195,9 +195,9 @@ function jobform($extra=false) {
 	
 	// define default variables for directory and runid
 	$reconruns = (count($particle->getReconIdsFromSession($expId))) ? count($particle->getReconIdsFromSession($expId)) : 0;
-	$outdir = ($_POST[output_directory]) ? $_POST[output_directory] : $sessionpath;
+	$outdir = ($_POST['output_directory']) ? $_POST['output_directory'] : $sessionpath;
 	while (file_exists($outdir.'/imagicRefine'.($reconruns+1))) $reconruns += 1;
-	$runid = ($_POST[runid]) ? $_POST[runid] : "imagicRefine".($reconruns+1);
+	$runid = ($_POST['runid']) ? $_POST['runid'] : "imagicRefine".($reconruns+1);
 	
 	$doc_runname = docpop('runid', '<t><b>Run Name:</b>');
 	$doc_outdir = docpop('outdir', '<b>Output Directory:</b>');

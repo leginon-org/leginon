@@ -153,9 +153,9 @@ function runDogPicker() {
 	$expId   = $_GET['expId'];
 	$outdir  = $_POST['outdir'];
 	$runname = $_POST['runname'];
-	$numslices = (int) $_POST[numslices];
-	$sizerange = $_POST[sizerange];
-	$kfactor = $_POST[kfactor];
+	$numslices = (int) $_POST['numslices'];
+	$sizerange = $_POST['sizerange'];
+	$kfactor = $_POST['kfactor'];
 	
 	
 	/* *******************

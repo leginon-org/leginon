@@ -36,7 +36,7 @@ else {
 //***************************************
 function createTemplateForm() {
 	// check if coming directly from a session
-	$expId = $_GET[expId];
+	$expId = $_GET['expId'];
 	$formAction=$_SERVER['PHP_SELF'];	
 	$projectId=getProjectId();
 
@@ -61,7 +61,7 @@ function createTemplateForm() {
 			else
 				$templatetable.="<td>\n";
 			if (is_array($templateinfo)) {
-				$filename = $templateinfo[path] ."/".$templateinfo[templatename];
+				$filename = $templateinfo['path'] ."/".$templateinfo['templatename'];
 				$checkboxname='template'.$i;
 				// create the image template table
 				$templatetable.="<img src='loadimg.php?filename=$filename&s=90' WIDTH='90'>\n";
@@ -73,9 +73,9 @@ function createTemplateForm() {
 				$templatetable.="Diameter:  $templateinfo[diam]<br>\n";
 				$templatetable.="Pixel Size: $templateinfo[apix]<br>\n";
 				$templatetable.="File:&nbsp;<I>\n";
-				$templatetable.=$templateinfo[templatename]."</I><br/>\n";
+				$templatetable.=$templateinfo['templatename']."</I><br/>\n";
 				$templatetable.="Description:&nbsp;<I>\n";
-				$templatetable.=$templateinfo[description]."</I>\n";
+				$templatetable.=$templateinfo['description']."</I>\n";
 				$i++;
 			}
 			if ($i%2 == 1)
@@ -192,7 +192,7 @@ function createAlignmentForm($extra=false, $title='refBasedAlignment.py Launcher
 				$templateId=$_POST[$templateIdName];
 				$templateList.=$i.":".$templateId.",";
 				$templateinfo=$particle->getTemplatesFromId($templateId);
-				$filename=$templateinfo[path]."/".$templateinfo['templatename'];
+				$filename=$templateinfo['path']."/".$templateinfo['templatename'];
 				$templateTable.="<TR><TD VALIGN='TOP'><img src='loadimg.php?w=125&filename=$filename' WIDTH='125'></TD></tr>\n";
 				$templateTable.="<TR><TD VALIGN='TOP'>".$templateinfo['templatename']."</TD></tr>\n";
 				$templateForm.="<INPUT TYPE='hidden' NAME='$templateIdName' VALUE='$templateId'>\n";
@@ -214,7 +214,7 @@ function createAlignmentForm($extra=false, $title='refBasedAlignment.py Launcher
 		foreach ($templatearray as $templateId) {
 			$templateTable.="<TD VALIGN='TOP'><TABLE CLASS='tableborder'>\n";
 			$templateinfo=$particle->getTemplatesFromId($templateId);
-			$filename=$templateinfo[path]."/".$templateinfo['templatename'];
+			$filename=$templateinfo['path']."/".$templateinfo['templatename'];
 			$templateTable.="<TR><TD VALIGN='TOP'><img src='loadimg.php?w=125&filename=$filename' WIDTH='125'></TD></tr>\n";
 			$templateTable.="<TR><TD VALIGN='TOP'>".$templateinfo['templatename']."</TD></tr>\n";
 			$templateTable.="</table></TD>\n";

@@ -48,10 +48,10 @@ if ($g) {
 	// --- get parent image info
 	$parent = $leginondata->getParent($id, $preset);
 	// --- get filename
-	$id = $parent[parentId];
+	$id = $parent['parentId'];
 	$filename = $leginondata->getFilenameFromId($Id);
 	$pic = $path.$filename;
-	if (file_exists($pic) && $parent[parentpreset]==$preset) {
+	if (file_exists($pic) && $parent['parentpreset']==$preset) {
 		$img = $mrc->imagecreatefromMRC($pic,$new_w,$new_h,$minpix, $maxpix, $quality);
 		$white = imagecolorallocate($img, 255, 255, 255);
 		$black = imagecolorallocate($img, 0, 0, 0);
@@ -63,8 +63,8 @@ if ($g) {
 		$diam=20;
 		$tn=0;
 		foreach ($targets as $target) {
-			if (abs($target[x]-$parent[targetx])<5
-				&& abs($target[y]-$parent[targety])<5 ){
+			if (abs($target['x']-$parent['targetx'])<5
+				&& abs($target['y']-$parent['targety'])<5 ){
 				$col = $blue;
 				$crosscol = $yellow;
 			} else {
@@ -72,13 +72,13 @@ if ($g) {
 				$crosscol = $white;
 			}
 			$tn++;
-			$ratioX = ($size) ? $size/$target[dimx] : 1;
-			$ratioY = ($size) ? $size/$target[dimy] : 1;
-			$xc = $target[x]*$ratioX;
-			$yc = $target[y]*$ratioY;
-			imagearc($img, ($target[x]*$ratioX), ($target[y]*$ratioY), $diam*$ratioX, $diam*$ratioY, 0, 360, $crosscol);
-			imageline($img, ($target[x]-$line)*$ratioX, ($target[y]*$ratioY), ($target[x]+$line)*$ratioX, ($target[y]*$ratioY), $crosscol); 
-			imageline($img, $target[x]*$ratioX, ($target[y]-$line)*$ratioY, $target[x]*$ratioX, ($target[y]+$line)*$ratioY, $crosscol); 
+			$ratioX = ($size) ? $size/$target['dimx'] : 1;
+			$ratioY = ($size) ? $size/$target['dimy'] : 1;
+			$xc = $target['x']*$ratioX;
+			$yc = $target['y']*$ratioY;
+			imagearc($img, ($target['x']*$ratioX), ($target['y']*$ratioY), $diam*$ratioX, $diam*$ratioY, 0, 360, $crosscol);
+			imageline($img, ($target['x']-$line)*$ratioX, ($target['y']*$ratioY), ($target['x']+$line)*$ratioX, ($target['y']*$ratioY), $crosscol); 
+			imageline($img, $target['x']*$ratioX, ($target['y']-$line)*$ratioY, $target['x']*$ratioX, ($target['y']+$line)*$ratioY, $crosscol); 
 			imagestring($img, 4, $xc+1, $yc+1, $tn, $black);
 			imagestring($img, 4, $xc, $yc, $tn, $col);
 		}
@@ -88,21 +88,21 @@ if ($g) {
 		$diam=20;
 		$tn='focus';
 		foreach ($targets as $target) {
-			if (abs($target[x]-$parent[targetx])<5
-				&& abs($target[y]-$parent[targety])<5 ){
+			if (abs($target['x']-$parent['targetx'])<5
+				&& abs($target['y']-$parent['targety'])<5 ){
 				$col = $blue;
 				$crosscol = $yellow;
 			} else {
 				$col = $white;
 				$crosscol = $white;
 			}
-			$ratioX = ($size) ? $size/$target[dimx] : 1;
-			$ratioY = ($size) ? $size/$target[dimy] : 1;
-			$xc = $target[x]*$ratioX;
-			$yc = $target[y]*$ratioY;
-			imagearc($img, ($target[x]*$ratioX), ($target[y]*$ratioY), $diam*$ratioX, $diam*$ratioY, 0, 360, $crosscol);
-			imageline($img, ($target[x]-$line)*$ratioX, ($target[y]*$ratioY), ($target[x]+$line)*$ratioX, ($target[y]*$ratioY), $crosscol); 
-			imageline($img, $target[x]*$ratioX, ($target[y]-$line)*$ratioY, $target[x]*$ratioX, ($target[y]+$line)*$ratioY, $crosscol); 
+			$ratioX = ($size) ? $size/$target['dimx'] : 1;
+			$ratioY = ($size) ? $size/$target['dimy'] : 1;
+			$xc = $target['x']*$ratioX;
+			$yc = $target['y']*$ratioY;
+			imagearc($img, ($target['x']*$ratioX), ($target['y']*$ratioY), $diam*$ratioX, $diam*$ratioY, 0, 360, $crosscol);
+			imageline($img, ($target['x']-$line)*$ratioX, ($target['y']*$ratioY), ($target['x']+$line)*$ratioX, ($target['y']*$ratioY), $crosscol); 
+			imageline($img, $target['x']*$ratioX, ($target['y']-$line)*$ratioY, $target['x']*$ratioX, ($target['y']+$line)*$ratioY, $crosscol); 
 			imagestring($img, 4, $xc+1, $yc+1, $tn, $black);
 			imagestring($img, 4, $xc, $yc, $tn, $col);
 		}

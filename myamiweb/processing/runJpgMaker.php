@@ -184,20 +184,20 @@ function runjpgmaker() {
 	$process = $_POST['process'];
 	if (substr($outdir,-1,1)!='/') $outdir.='/';
 	$alldbimages = $_POST['alldbimages'];
-	$dbimages = $_POST[sessionname].",".$_POST[preset];
-	$norejects = ($_POST[norejects]=="on") ? "0" : "1";
-	$nowait = ($_POST[nowait]=="on") ? "0" : "1";
+	$dbimages = $_POST['sessionname'].",".$_POST['preset'];
+	$norejects = ($_POST['norejects']=="on") ? "0" : "1";
+	$nowait = ($_POST['nowait']=="on") ? "0" : "1";
 	$commit = 1;
-	$apcontinue = $_POST[apcontinue];
-	$scale = $_POST[scale];
+	$apcontinue = $_POST['apcontinue'];
+	$scale = $_POST['scale'];
 	if ($scale == "fixed") {
-		$max = $_POST[max];
-		$min = $_POST[min];
+		$max = $_POST['max'];
+		$min = $_POST['min'];
 	}
-	$quality = $_POST[quality];
-	$imgsize = $_POST[imgsize];
+	$quality = $_POST['quality'];
+	$imgsize = $_POST['imgsize'];
 	
-	$fft = ($_POST[fft]=="on") ? "True" : "";
+	$fft = ($_POST['fft']=="on") ? "True" : "";
 
 	if ($_POST['testimage']=="on") {
 		if ($_POST['testfilename']) {

@@ -41,7 +41,7 @@ class mrc {
 function setBinning($filename) {
 	$binning = 1;
 	$fileinfo = imagemrcinfo($filename);
-	$w = $fileinfo[nx];
+	$w = $fileinfo['nx'];
 	switch ($w) {
 		case ($w <= 1024):
 			$binning = 1;

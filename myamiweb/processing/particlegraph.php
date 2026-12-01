@@ -15,7 +15,7 @@ require_once "inc/jpgraph_bar.php";
 require_once "inc/histogram.inc";
 require_once "inc/image.inc";
 
-$particleRunId= $_GET[run];
+$particleRunId= $_GET['run'];
 $viewdata = ($_GET['vd']==1) ? true : false;
 $histogram = ($_GET['hg']==1) ? true : false;
 

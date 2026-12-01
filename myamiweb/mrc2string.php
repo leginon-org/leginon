@@ -58,13 +58,13 @@ if ($g) {
 		$tn=0;
 		foreach ($targets as $target) {
 			$tn++;
-			$ratioX = $size/$target[dimx];
-			$ratioY = $size/$target[dimy];
-			$xc = $target[x]*$ratioX;
-			$yc = $target[y]*$ratioY;
-			imagearc($img, ($target[x]*$ratioX), ($target[y]*$ratioY), $diam*$ratioX, $diam*$ratioY, 0, 360, $white);
-			imageline($img, ($target[x]-$line)*$ratioX, ($target[y]*$ratioY), ($target[x]+$line)*$ratioX, ($target[y]*$ratioY), $white); 
-			imageline($img, $target[x]*$ratioX, ($target[y]-$line)*$ratioY, $target[x]*$ratioX, ($target[y]+$line)*$ratioY, $white); 
+			$ratioX = $size/$target['dimx'];
+			$ratioY = $size/$target['dimy'];
+			$xc = $target['x']*$ratioX;
+			$yc = $target['y']*$ratioY;
+			imagearc($img, ($target['x']*$ratioX), ($target['y']*$ratioY), $diam*$ratioX, $diam*$ratioY, 0, 360, $white);
+			imageline($img, ($target['x']-$line)*$ratioX, ($target['y']*$ratioY), ($target['x']+$line)*$ratioX, ($target['y']*$ratioY), $white); 
+			imageline($img, $target['x']*$ratioX, ($target['y']-$line)*$ratioY, $target['x']*$ratioX, ($target['y']+$line)*$ratioY, $white); 
 			imagestring($img, 4, $xc+1, $yc+1, $tn, $black);
 			imagestring($img, 4, $xc, $yc, $tn, $col);
 		}
@@ -74,13 +74,13 @@ if ($g) {
 		$diam=20;
 		$tn='focus';
 		foreach ($targets as $target) {
-			$ratioX = $size/$target[dimx];
-			$ratioY = $size/$target[dimy];
-			$xc = $target[x]*$ratioX;
-			$yc = $target[y]*$ratioY;
-			imagearc($img, ($target[x]*$ratioX), ($target[y]*$ratioY), $diam*$ratioX, $diam*$ratioY, 0, 360, $white);
-			imageline($img, ($target[x]-$line)*$ratioX, ($target[y]*$ratioY), ($target[x]+$line)*$ratioX, ($target[y]*$ratioY), $white); 
-			imageline($img, $target[x]*$ratioX, ($target[y]-$line)*$ratioY, $target[x]*$ratioX, ($target[y]+$line)*$ratioY, $white); 
+			$ratioX = $size/$target['dimx'];
+			$ratioY = $size/$target['dimy'];
+			$xc = $target['x']*$ratioX;
+			$yc = $target['y']*$ratioY;
+			imagearc($img, ($target['x']*$ratioX), ($target['y']*$ratioY), $diam*$ratioX, $diam*$ratioY, 0, 360, $white);
+			imageline($img, ($target['x']-$line)*$ratioX, ($target['y']*$ratioY), ($target['x']+$line)*$ratioX, ($target['y']*$ratioY), $white); 
+			imageline($img, $target['x']*$ratioX, ($target['y']-$line)*$ratioY, $target['x']*$ratioX, ($target['y']+$line)*$ratioY, $white); 
 			imagestring($img, 4, $xc+1, $yc+1, $tn, $black);
 			imagestring($img, 4, $xc, $yc, $tn, $col);
 		}
@@ -109,10 +109,10 @@ if ($g) {
 
 		$imginfo = $leginondata->getImageInfo($id);
 		if ($imginfo) {
-			$pixelsize = $imginfo[pixelsize];
-			$binning = $imginfo[binning];
-			$size = ($size) ? $size : $imginfo[dimx];
-			$ratio = $imginfo[dimx]/$size ;
+			$pixelsize = $imginfo['pixelsize'];
+			$binning = $imginfo['binning'];
+			$size = ($size) ? $size : $imginfo['dimx'];
+			$ratio = $imginfo['dimx']/$size ;
 			$nbpixels = 0;
 			$label = "";
 			foreach ($scales as $label=>$scale) {
@@ -122,7 +122,7 @@ if ($g) {
 					break;
 			}
 
-			$h = ($new_h) ? $new_h : $imginfo[dimy];
+			$h = ($new_h) ? $new_h : $imginfo['dimy'];
 			$labelfontsize=4;
 			$offsetbarX=10;
 			$offsetbarY=20;

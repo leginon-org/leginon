@@ -42,7 +42,7 @@ if (is_array($sel_channels)) {
 }
 
 $defaultId= 1445;
-$sessionId= ($_GET[Id]) ? $_GET[Id] : $defaultId;
+$sessionId= ($_GET['Id']) ? $_GET['Id'] : $defaultId;
 $maxtemp= (is_numeric($_POST['maxr'])) ? $_POST['maxr'] 
 		: (is_numeric($_GET['maxr']) ? $_GET['maxr'] : false);
 $mintemp= (is_numeric($_POST['minr'])) ? $_POST['minr'] 
@@ -53,7 +53,7 @@ $mintemp= (is_numeric($_POST['minr'])) ? $_POST['minr']
 // $lastId = $leginondata->getLastSessionId();
 // $sessionId = (empty($_GET[Id])) ? $lastId : $_GET[sessionId];
 $sessioninfo = $leginondata->getSessionInfo($sessionId);
-$title = $sessioninfo[Name];
+$title = $sessioninfo['Name'];
 
 ?>
 <html>
@@ -109,7 +109,7 @@ foreach ($channelinfo as $k=>$a) {
 	$channel = $k; 
 	if (!in_array($k, $displaychannels))
 		continue;
-	$labels[$channel] = (empty($a[description])) ? $channel : $a[description];
+	$labels[$channel] = (empty($a['description'])) ? $channel : $a['description'];
 	$colors[$channel] = $a['color'];
 	$sel = ($sel_channels[$a['name']]) ? 'checked' : '';
 	echo "<input type='checkbox' name='".$a['name']."' ".$sel." >".$labels[$channel];

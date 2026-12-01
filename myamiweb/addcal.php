@@ -15,8 +15,8 @@ $limit=1;
 $hostkeys = array_keys($SQL_HOSTS);
 
 // --- set import hosts / instruments
-$importfilehostId = ($_POST[importfilehostId]) ? $_POST[importfilehostId] : current($hostkeys);
-$importhostId = ($_POST[importhostId]) ? $_POST[importhostId] : current($hostkeys);
+$importfilehostId = ($_POST['importfilehostId']) ? $_POST['importfilehostId'] : current($hostkeys);
+$importhostId = ($_POST['importhostId']) ? $_POST['importhostId'] : current($hostkeys);
 $leginondata->mysql->setSQLHost($SQL_HOSTS[$importhostId]);
 $importinstrumenthost = $_POST['importinstrumenthost'];
 $importscopeId = $_POST['importscopeId'];
@@ -26,12 +26,12 @@ $importcameras = $leginondata->getCameras($importinstrumenthost);
 
 // --- set export hosts / instrumenits
 $instrumenthosts = $leginondata->getInstrumentHosts();
-$instrumenthost = ($_POST[instrumenthost]) ? $_POST[instrumenthost] : $instrumenthosts[0];
+$instrumenthost = ($_POST['instrumenthost']) ? $_POST['instrumenthost'] : $instrumenthosts[0];
 
 $scopes  = $leginondata->getScopes($instrumenthost);
 $cameras = $leginondata->getCameras($instrumenthost);
 
-$hostId = ($_POST[hostId]) ? $_POST[hostId] : current($hostkeys);
+$hostId = ($_POST['hostId']) ? $_POST['hostId'] : current($hostkeys);
 $leginondata->mysql->setSQLHost($SQL_HOSTS[$hostId]);
 
 $calibrationtypes = $leginondata->getMatrixCalibrationTypes();
@@ -46,27 +46,27 @@ $calibrations = is_array($_POST['calibrations']) ? $_POST['calibrations'] : arra
 $types = $_POST['types'];
 
 
-if ($_POST[format]) {
-	$xmlradiochecked = ($_POST[format]=="xml") ? $check_str : '';
-	$tableradiochecked = ($_POST[format]=="table") ? $check_str : '';
-	$hostradiochecked = ($_POST[format]=="host") ? $check_str : '';
-	$filechecked  = ($_POST[saveasfile]) ? 'checked="checked"' : '';
+if ($_POST['format']) {
+	$xmlradiochecked = ($_POST['format']=="xml") ? $check_str : '';
+	$tableradiochecked = ($_POST['format']=="table") ? $check_str : '';
+	$hostradiochecked = ($_POST['format']=="host") ? $check_str : '';
+	$filechecked  = ($_POST['saveasfile']) ? 'checked="checked"' : '';
 } else {
 	$xmlradiochecked = $check_str;
 }
-if ($_POST[bt_export]) {
+if ($_POST['bt_export']) {
 	if(!empty($_POST['calibrations'])) {
 		$xmlcalibrations = $leginondata->dumpcalibrations($calibrations, $scopeId, $cameraId, $limit, $types);
-		if ($_POST[format]=='xml' && $_POST[saveasfile]) {
+		if ($_POST['format']=='xml' && $_POST['saveasfile']) {
 			$filename = $instrumentname.'-'.date('Ymd').'.xml';
 			$leginondata->download($filename, $xmlcalibrations);
 			exit;
 		}
 	}
 } 
-if ($_POST[bt_import]) {
-	if ($filename = $_FILES[import_file][name])
-		$xmldata = $_FILES[import_file][tmp_name];
+if ($_POST['bt_import']) {
+	if ($filename = $_FILES['import_file']['name'])
+		$xmldata = $_FILES['import_file']['tmp_name'];
 }
 
 admin_header();
@@ -275,13 +275,13 @@ To database Host:
 
 </form>
 <?php
-if ($_POST[bt_export]) {
+if ($_POST['bt_export']) {
 	echo "<hr>";
-	if ($_POST[format]=="xml") {
+	if ($_POST['format']=="xml") {
 		echo "<pre>";
 		echo htmlspecialchars($xmlcalibrations);
 		echo "</pre>";
-	} else if ($_POST[format]=="table") {
+	} else if ($_POST['format']=="table") {
 	   foreach ($calibrations as $calibration) {
 		echo "<b>".$calibration."</b>";
 			if (!$leginondata->mysql->SQLTableExists($calibration)) {
@@ -301,13 +301,13 @@ if ($_POST[bt_export]) {
 		}
 		echo "<br>";
 	    }
-	} else if ($_POST[format]=="host") {
+	} else if ($_POST['format']=="host") {
 		$xmldata = $xmlcalibrations;
 	}
 } 
 if ($xmldata) {
 	$leginondata->mysql->setSQLHost($SQL_HOSTS[$importhostId]);
-	if ($_POST[bt_import])
+	if ($_POST['bt_import'])
 		$leginondata->mysql->setSQLHost($SQL_HOSTS[$importfilehostId]);
 	if(!$leginondata->importCalibrations($xmldata, $importscopeId, $importcameraId))
 		echo "data not imported";

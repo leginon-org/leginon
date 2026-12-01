@@ -67,13 +67,13 @@ function createTemplateForm($extra=False) {
 			else
 				$templatetable.="<td align='left'>\n";
 			if (is_array($templateinfo)) {
-				$filename = $templateinfo[path] ."/".$templateinfo[templatename];
+				$filename = $templateinfo['path'] ."/".$templateinfo['templatename'];
 				$checkboxname='template'.$i;
-				$templaterundata = $particle->getRecentTemplateRunFromId($templateinfo[DEF_id]);
+				$templaterundata = $particle->getRecentTemplateRunFromId($templateinfo['DEF_id']);
 				//print_r($templaterundata);
-				$startval = (int) $templaterundata[range_start];
-				$endval = (int) $templaterundata[range_end];
-				$incrval = (int) $templaterundata[range_incr];
+				$startval = (int) $templaterundata['range_start'];
+				$endval = (int) $templaterundata['range_end'];
+				$incrval = (int) $templaterundata['range_incr'];
 				if ($endval==0 || $endval==10) $endval='';
 				if ($incrval==0 || $incrval==20) $incrval='';
 				if ($startval==0 && $endval=='') $startval='';
@@ -210,7 +210,7 @@ function createTCForm($extra=false, $title='Template Correlator Launcher',
 					$defdiam = round($tempdiam*1.3);
 			}
 
-			$filename=$templateinfo[path]."/".$templateinfo[templatename];
+			$filename=$templateinfo['path']."/".$templateinfo['templatename'];
 			$templateTable.="<td VALIGN='TOP'><img src='loadimg.php?filename=$filename&rescale=True' WIDTH='200'><br>\n";
 			if (!$start && !$end && !$incr) $templateTable.="<b>no rotation</b>\n";
 			elseif ($start=='' || !$end || !$incr) {

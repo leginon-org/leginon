@@ -71,8 +71,8 @@ $q = 'SELECT `name` , `channel_nb`, `description`, `color` '
 $channelinfo = $db->getSQLResult($q);
 if (is_array($channelinfo))
 foreach ($channelinfo as $a) {
-	$channel = $a[channel_nb]; 
-	$labels[$channel] = (empty($a[description])) ? $channel : $a[description];
+	$channel = $a['channel_nb']; 
+	$labels[$channel] = (empty($a['description'])) ? $channel : $a['description'];
 	$colors[$channel] = $a['color'];
 }
 
@@ -87,8 +87,8 @@ function reducearray($data,$delta) {
 	if (is_array($data)) {
 		$n = count($data);
 		foreach ($data as $k=>$d) {
-			$temp = $d[temperature];
-			$next = $data[$k+1][temperature];
+			$temp = $d['temperature'];
+			$next = $data[$k+1]['temperature'];
 			if (($k+2)>$n)
 				break;
 			if ($next-$temp>$delta)
@@ -164,8 +164,8 @@ foreach ($channels as $k=>$channel) {
 			continue;
 		if ($minrate && $d['temperature'] < $minrate)
 			continue;
-		$datax[$channel][] = $d[timestamp];
-		$datay[$channel][] = $d[temperature];
+		$datax[$channel][] = $d['timestamp'];
+		$datay[$channel][] = $d['temperature'];
 	}
 	$n[$channel] = count($datax[$channel]);
 }

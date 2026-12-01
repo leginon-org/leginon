@@ -74,15 +74,15 @@ function createMaskMakerTable ($cannyminthresh, $cannymaxthresh) {
 };
 
 function parseMaskMakerParams () {
-	$diam = $_POST[diam];
-	$cdiam = $_POST[cdiam];
-	$minthresh = $_POST[minthresh];
-	$maxthresh = $_POST[maxthresh];
-	$blur = $_POST[blur];
-	$bin = $_POST[bin];
-	$masktype = ($_POST[masktype]);
-	$crudstd = $_POST[crudstd];
-	$convolve = $_POST[convolve];
+	$diam = $_POST['diam'];
+	$cdiam = $_POST['cdiam'];
+	$minthresh = $_POST['minthresh'];
+	$maxthresh = $_POST['maxthresh'];
+	$blur = $_POST['blur'];
+	$bin = $_POST['bin'];
+	$masktype = ($_POST['masktype']);
+	$crudstd = $_POST['crudstd'];
+	$convolve = $_POST['convolve'];
 
 	$command .=" --diam=$diam";
 	if (is_numeric($cdiam)) $command .=" --cruddiam=$cdiam";
@@ -246,7 +246,7 @@ function runMaskMaker() {
 		createMMForm("<B>ERROR:</B> Specify a particle diameter");
 		exit;
 	}
-	if (!$convolve && $_POST[masktype] == "aggr") {
+	if (!$convolve && $_POST['masktype'] == "aggr") {
 		createMMForm("<B>ERROR:</B> Specify a convolution map threshold");
 		exit;
 	}
@@ -292,10 +292,10 @@ function runMaskMaker() {
 	if ($errors) {
 		createMMForm($errors);
 	} else if ($testimage) {
-		$outdir=$_POST[outdir];
+		$outdir=$_POST['outdir'];
 		// make sure outdir ends with '/'
 		if (substr($outdir,-1,1)!='/') $outdir.='/';
-		$runname=$_POST[runname];		// add the appion wrapper to the command for display
+		$runname=$_POST['runname'];		// add the appion wrapper to the command for display
 		$wrappedcmd = addAppionWrapper($command);
 			
 		if (substr($outdir,-1,1)!='/') $outdir.='/';

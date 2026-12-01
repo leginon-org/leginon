@@ -120,7 +120,7 @@ function createSubTomogramForm($extra=false, $title='subtomomaker.py Launcher', 
 
 	if ($regiontype=='p') {
 		if (!$prtlrunval) {
-			$runname = "subtomo_pick".$prtlrunIds[0][DEF_id];
+			$runname = "subtomo_pick".$prtlrunIds[0]['DEF_id'];
 		} else {
 			$runname = "subtomo_pick".$prtlrunval;
 		}
@@ -143,7 +143,7 @@ function createSubTomogramForm($extra=false, $title='subtomomaker.py Launcher', 
 	}
 	if ($regiontype=='s') {
 		if (!$stackidval) {
-			$runname = "subtomo_stack".$stackIds[0][stackid];
+			$runname = "subtomo_stack".$stackIds[0]['stackid'];
 		} else {
 			$runname = "subtomo_stack".$stackidval;
 		}

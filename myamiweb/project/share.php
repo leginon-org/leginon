@@ -3,10 +3,10 @@ require_once("inc/project.inc.php");
 require_once("inc/leginon.inc");
 require_once("inc/share.inc.php");
 
-if ($_GET[cp])
-	$selectedprojectId=$_GET[cp];
-if ($_POST[currentproject])
-	$selectedprojectId=$_POST[currentproject];
+if ($_GET['cp'])
+	$selectedprojectId=$_GET['cp'];
+if ($_POST['currentproject'])
+	$selectedprojectId=$_POST['currentproject'];
 $project = new project();
 $projects = $project->getProjects("order");
 

@@ -78,7 +78,7 @@ if ($refinedata) {
 		$title = "Alignment parameters";
 	}
 	$exclude_fields = array('DEF_id','DEF_timestamp','modelid','image','number','rotation','shift x','shift y');
-	for ($i=1;$i < $s[count]; $i++) $exclude_fields[]=$i;
+	for ($i=1;$i < $s['count']; $i++) $exclude_fields[]=$i;
 	$particle->displayParameters($title,$s,$exclude_fields,$expId);
 	$html .= "<br>\n";
 	echo $html;

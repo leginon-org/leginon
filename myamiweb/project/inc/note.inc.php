@@ -28,10 +28,10 @@ class notedata {
 		$RnoteInfo = $this->mysql->SQLQuery($q);
 		while ($row = mysqli_fetch_array($RnoteInfo))
 			$notes[]=array(
-			0 => $row[noteId], 'noteId' => $row[noteId],
-			1 => $row[timestamp], 'timestamp' => $row[timestamp],
-			2 => $row[date], 'date' => $row[date],
-			3 => $row[note], 'note' => $row[note] );
+			0 => $row['noteId'], 'noteId' => $row['noteId'],
+			1 => $row['timestamp'], 'timestamp' => $row['timestamp'],
+			2 => $row['date'], 'date' => $row['date'],
+			3 => $row['note'], 'note' => $row['note'] );
 		return $notes;
 	}
 
@@ -61,11 +61,11 @@ class notedata {
 		$RfileInfo = $this->mysql->SQLQuery($q);
 		while ($row = mysqli_fetch_array($RfileInfo))
 			$files[]=array(
-			0 => $row[fileId], 'fileId' => $row[fileId],
-			1 => $row[timestamp], 'timestamp' => $row[timestamp], 
-			2 => $row[date], 'date' => $row[date], 
-			3 => $row[filename], 'filename' => $row[filename],
-			5 => $row[filetype], 'filetype' => $row[filetype] );
+			0 => $row['fileId'], 'fileId' => $row['fileId'],
+			1 => $row['timestamp'], 'timestamp' => $row['timestamp'], 
+			2 => $row['date'], 'date' => $row['date'], 
+			3 => $row['filename'], 'filename' => $row['filename'],
+			5 => $row['filetype'], 'filetype' => $row['filetype'] );
 		return $files;
 	}
 
@@ -100,8 +100,8 @@ class notedata {
 	function deleteFile($fileId) {
 		if (!$fileId) return false;
 		$fileinfo = $this->getFile($fileId);
-		$projdir = $this->getFilePath($fileinfo[projectId]);
-		$filename = $projdir.stripslashes($fileinfo[filename]);
+		$projdir = $this->getFilePath($fileinfo['projectId']);
+		$filename = $projdir.stripslashes($fileinfo['filename']);
 		$q[]='delete from files where fileId="'.$fileId.'"';
 		$this->mysql->SQLQueries($q);
 		if (file_exists($filename))
@@ -114,7 +114,7 @@ class notedata {
 		$q=' select noteId from notes where note="'.$note.'"';
 		$RnoteInfo = $this->mysql->SQLQuery($q);
 		$noteInfo = mysqli_fetch_array($RnoteInfo);
-		return $noteInfo[noteId];
+		return $noteInfo['noteId'];
 	}
 
 	function checkIfNoteExistsbyId($noteId) {
@@ -122,7 +122,7 @@ class notedata {
 		$q=' select noteId from notes where noteId="'.$noteId.'"';
 		$RnoteInfo = $this->mysql->SQLQuery($q);
 		$noteInfo = mysqli_fetch_array($RnoteInfo);
-		return $noteInfo[noteId];
+		return $noteInfo['noteId'];
 	}
 
 	function checkIfFileExists($projectId, $filename) {
@@ -130,7 +130,7 @@ class notedata {
 		$q=' select fileId from files where projectId="'.$projectId.'" and filename="'.$filename.'"';
 		$RfileInfo = $this->mysql->SQLQuery($q);
 		$fileInfo = mysqli_fetch_array($RfileInfo);
-		return $fileInfo[fileId];
+		return $fileInfo['fileId'];
 	}
 
 	function checkIfFileExistsbyId($fileId) {
@@ -138,7 +138,7 @@ class notedata {
 		$q=' select fileId from files where fileId="'.$fileId.'"';
 		$RfileInfo = $this->mysql->SQLQuery($q);
 		$fileInfo = mysqli_fetch_array($RfileInfo);
-		return $fileInfo[fileId];
+		return $fileInfo['fileId'];
 	}
 
 	function addNote($projectId, $note="") {
@@ -207,21 +207,21 @@ class notedata {
 		foreach($notes as $note) {
 			$html_str .='<tr valign="top">'
 				  .'<td width="235">'
-				  .nl2br(htmlentities($note[note]))
+				  .nl2br(htmlentities($note['note']))
 				  .'</td>'
 				  .'<td>'
-				  .$note[date]
+				  .$note['date']
 				  .'</td>'
 				  .'<td>'
 				  .'<a target="pdb_note" href="viewnote.php?id='
-				  .$note[noteId].'">'
+				  .$note['noteId'].'">'
 				  .'<img border="0" src="'
 				  .$this->image_path.'btn-file-view.gif"></a>'
 				  .'</td>';
 			if ($this->isadmin) {
 				$html_str .= '<td>'
 					.'<a href="deletenote.php?'.$redirect_str.'id='
-					.$note[noteId].'"><img src="'
+					.$note['noteId'].'"><img src="'
 					.$this->image_path.'btn-trash.png" border="0"></a>'
 					.'</td>';
 			}
@@ -242,30 +242,30 @@ class notedata {
 		foreach($files as $file) {
 			$html_str .='<tr>'
 				  .'<td>'
-				  .$file[filename]
+				  .$file['filename']
 				  .'</td>'
 				  .'<td>'
-				  .$file[date]
+				  .$file['date']
 				  .'</td>';
-			if ($this->isImage($path.$file[filename])) {
+			if ($this->isImage($path.$file['filename'])) {
 				$html_str .='<td>'
 					  .'<a href="getfilethumb.php?f='
-					  .$file[fileId].'">'
+					  .$file['fileId'].'">'
 					  .'<img border="0" src="getfilethumb.php?w=40&f='
-					  .$file[fileId].'">'
+					  .$file['fileId'].'">'
 					  .'</a>'
 					  .'</td>';
 			} else {
 				$html_str .='<td>'
 					  .'<img src="'
 					  .$this->image_path
-					  .$this->getFileIcon($file[filetype])
+					  .$this->getFileIcon($file['filetype'])
 					  .'" border="0">'
 					  .'</td>';
 			}
 			$html_str .='<td>'
 				  .'<a href="downloadfile.php?id='
-				  .$file[fileId].'"><img src="'
+				  .$file['fileId'].'"><img src="'
 				  .$this->image_path.'btn-download.gif" border="0"></a>'
 				  .'</td>'
 				  .'</tr>';
@@ -282,7 +282,7 @@ class notedata {
 	  <strong>'.$note['date'].'</strong><br />
 	   '.$date.'
 	  <div class="text">
-		'.nl2br(htmlentities(stripslashes($note[note]))).'
+		'.nl2br(htmlentities(stripslashes($note['note']))).'
 	  </div>
 	 </div>
 	';
@@ -291,13 +291,13 @@ class notedata {
 	function displayFile($file) {
 	echo '
 	 <div class="file">
-	  <strong>'.$file[filename].'</strong><br />
+	  <strong>'.$file['filename'].'</strong><br />
 	   '.$date.'
 	  <div class="text">
-		'.$file[filetype].'
+		'.$file['filetype'].'
 	  </div>
 	  <div class="text">
-		'.$file[date].'
+		'.$file['date'].'
 	  </div>
 	 </div>
 	';

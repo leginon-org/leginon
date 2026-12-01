@@ -27,7 +27,7 @@ if ($templateparams) {
 	echo "<h4>Template images and parameters</h4>\n";
 	echo "<table>";
 	foreach($templateparams as $template){
-		$templatepath=$template[path]."/".$template[tname];
+		$templatepath=$template['path']."/".$template['tname'];
 		echo '<tr><td>';
 			echo "<table class='tableborder' border='1' cellspacing='1' cellpadding='2'>";
 			echo "<tr>\n";

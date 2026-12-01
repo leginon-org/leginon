@@ -9,8 +9,8 @@ $fileId=$_GET['f'];
 
 $note = new notedata();
 $fileinfo = $note->getFile($fileId);
-$path = $note->getFilePath($fileinfo[projectId]);
-$filename = $fileinfo[filename];
+$path = $note->getFilePath($fileinfo['projectId']);
+$filename = $fileinfo['filename'];
 $file = $path.$filename;
 
 if (!$source = @imagecreatefromstring(file_get_contents($file))) {

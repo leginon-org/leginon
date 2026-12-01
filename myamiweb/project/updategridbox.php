@@ -24,9 +24,9 @@ if (empty($gridboxId) || !($gridbox->checkGridBoxExistsbyId($gridboxId))) {
 } else {
 	$curgridbox = $gridbox->getGridBoxInfo($gridboxId);
 //	print_r($curgridbox);
-	$label = $curgridbox[gridboxlabel];
-	$boxtypeId = $curgridbox[boxtypeId];
-	$container = $curgridbox[container];
+	$label = $curgridbox['gridboxlabel'];
+	$boxtypeId = $curgridbox['boxtypeId'];
+	$container = $curgridbox['container'];
 	$title ='- update gridbox: '.$label;
 	$action='update';
 }

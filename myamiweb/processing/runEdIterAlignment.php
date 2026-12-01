@@ -36,7 +36,7 @@ else {
 //***************************************
 function createTemplateForm() {
 	// check if coming directly from a session
-	$expId = $_GET[expId];
+	$expId = $_GET['expId'];
 	$formAction=$_SERVER['PHP_SELF'];	
 	$projectId=getProjectId();
 
@@ -204,7 +204,7 @@ function createAlignmentForm($extra=false, $title='edIterAlign.py Launcher', $he
 				$templateId=$_POST[$templateIdName];
 				$templateList.=$i.":".$templateId.",";
 				$templateinfo=$particle->getTemplatesFromId($templateId);
-				$filename=$templateinfo[path]."/".$templateinfo['templatename'];
+				$filename=$templateinfo['path']."/".$templateinfo['templatename'];
 				$templateTable.="<TR><TD VALIGN='TOP'><img src='loadimg.php?w=125&filename=$filename' WIDTH='125'></TD></tr>\n";
 				$templateTable.="<TR><TD VALIGN='TOP'>".$templateinfo['templatename']."</TD></tr>\n";
 				$templateForm.="<INPUT TYPE='hidden' NAME='$templateIdName' VALUE='$templateId'>\n";
@@ -227,7 +227,7 @@ function createAlignmentForm($extra=false, $title='edIterAlign.py Launcher', $he
 		foreach ($templatearray as $templateId) {
 			$templateTable.="<TD VALIGN='TOP'><TABLE CLASS='tableborder'>\n";
 			$templateinfo=$particle->getTemplatesFromId($templateId);
-			$filename=$templateinfo[path]."/".$templateinfo['templatename'];
+			$filename=$templateinfo['path']."/".$templateinfo['templatename'];
 			$templateTable.="<TR><TD VALIGN='TOP'><img src='loadimg.php?w=125&filename=$filename' WIDTH='125'></TD></tr>\n";
 			$templateTable.="<TR><TD VALIGN='TOP'>".$templateinfo['templatename']."</TD></tr>\n";
 			$templateTable.="</table></TD>\n";

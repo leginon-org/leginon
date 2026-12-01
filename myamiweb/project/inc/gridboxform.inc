@@ -7,7 +7,7 @@
           </font><font color=red>*</font>&nbsp;:&nbsp;</div>
       </td>
       <td><font face="Arial, Helvetica, sans-serif" size="2"> 
-        <input type="text" name="label" value="<?php echo $curgridbox[gridboxlabel]?>" class="field" size="40" tabindex="1" />
+        <input type="text" name="label" value="<?php echo $curgridbox['gridboxlabel']?>" class="field" size="40" tabindex="1" />
         </font></td>
     </tr>
     <tr> 
@@ -19,10 +19,10 @@
 	<script>
 	imgs = new Array();
 	<?php  foreach($boxtypes as $bt) {
-		$id = $bt[boxtypeId];
+		$id = $bt['boxtypeId'];
 		$imgId = 'img'.$id;
 		echo	$imgId.' = new Image();'."\n"
-			.$imgId.'.src = "img/'.$bt[image_tiny].'";'."\n "
+			.$imgId.'.src = "img/'.$bt['image_tiny'].'";'."\n "
 			.'imgs['.$id.'] = '.$imgId.";\n";
 
 	}
@@ -38,14 +38,14 @@
 	<font face="Arial, Helvetica, sans-serif" size="2"> 
 	<select name="boxtypeId" onChange="updateimg()">
 	<?php  foreach($boxtypes as $bt) {
-		$sg = ($bt[boxtypeId]==$boxtypeId) ? 'selected' : '';
-		echo'<option value="'.$bt[boxtypeId].'" '.$sg.'>'.$bt[label];
+		$sg = ($bt['boxtypeId']==$boxtypeId) ? 'selected' : '';
+		echo'<option value="'.$bt['boxtypeId'].'" '.$sg.'>'.$bt['label'];
 	}
 	?>
 	</select>
 	<br>
-	<?php $curimg = (empty($curgridbox[image_tiny])) ? $boxtypes[0][image_tiny]
-			: $curgridbox[image_tiny]; ?>
+	<?php $curimg = (empty($curgridbox['image_tiny'])) ? $boxtypes[0]['image_tiny']
+			: $curgridbox['image_tiny']; ?>
 	<img name="fr" src="img/<?php echo $curimg?>">
         </font>
       </td>

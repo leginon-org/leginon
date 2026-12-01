@@ -66,20 +66,20 @@ abstract class BasicRefineForm extends BasicForm
 	private function setStackInfo( $stacks ) 
 	{
 		foreach ( $stacks as $stack ) {
-			$isReconStack = $stack[recon];
+			$isReconStack = $stack['recon'];
 
 			// make sure we are getting refine stack info rather than recon info
 			if ( !$isReconStack ) {
-				$this->stackInfo['lp'] 		= $stack[lowpass];
-				$this->stackInfo['hp'] 		= $stack[highpass];
-				$this->stackInfo['bin'] 	= $stack[bin];	
-				$this->stackInfo['apix'] 	= $stack[apix];	
-				$this->stackInfo['cs'] 		= $stack[cs];	
-				$this->stackInfo['boxsize'] = $stack[boxsize];	
-				$this->stackInfo['lastPart'] = $stack[last_part];
-				$this->stackInfo['stackfilename'] = $stack[filename];
-				$this->stackInfo['parent_apix'] = $stack[parent_pixelsize] / 1e-10; // the angstroms per pixel for the original stack the refine stack was made from
-				$this->stackInfo['dstep'] = $stack[dstep];	
+				$this->stackInfo['lp'] 		= $stack['lowpass'];
+				$this->stackInfo['hp'] 		= $stack['highpass'];
+				$this->stackInfo['bin'] 	= $stack['bin'];	
+				$this->stackInfo['apix'] 	= $stack['apix'];	
+				$this->stackInfo['cs'] 		= $stack['cs'];	
+				$this->stackInfo['boxsize'] = $stack['boxsize'];	
+				$this->stackInfo['lastPart'] = $stack['last_part'];
+				$this->stackInfo['stackfilename'] = $stack['filename'];
+				$this->stackInfo['parent_apix'] = $stack['parent_pixelsize'] / 1e-10; // the angstroms per pixel for the original stack the refine stack was made from
+				$this->stackInfo['dstep'] = $stack['dstep'];	
 				
 				break;
 			}			

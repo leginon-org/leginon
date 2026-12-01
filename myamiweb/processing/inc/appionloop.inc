@@ -300,7 +300,7 @@ function particleLoopSummaryTable () {
 	$overlapmult = $_POST['overlapmult'];
 	$peaktype = $_POST['peaktype'];
 	$invert = ($_POST['invert']=="on") ? "<font color='green'>true</font>" : "<font color='red'>false</font>";
-	$diam = $_POST[diam];
+	$diam = $_POST['diam'];
 	$doubles = ($_POST['doubles']=="on") ? "<font color='green'>true</font>" : "<font color='red'>false</font>";
 	$planereg = ($_POST['planereg']=="on") ? "<font color='green'>true</font>" : "<font color='red'>false</font>";
 	$spectral = ($_POST['spectral']=="on") ? "<font color='green'>true</font>" : "<font color='red'>false</font>";

@@ -45,7 +45,7 @@ if ($summary) {
 	else $ctfinfo = $ctf->getBestCtfInfoByResolution($sessionId, $minimum);
 	
 } else {
-	$runId= ($_GET[rId]);
+	$runId= ($_GET['rId']);
 	$ctfinfo = $ctf->getCtfInfo($runId);
 }
 

@@ -219,7 +219,7 @@ function runImgRejector() {
 	$outdir = $_POST['outdir'];
 	$commit = ($_POST['commit']=="on") ? 'commit' : '';
 
-	if ($_POST[preset]) $dbimages=$_POST['sessionname'].",".$_POST['preset'];
+	if ($_POST['preset']) $dbimages=$_POST['sessionname'].",".$_POST['preset'];
 	
 	// check defocus cutoffs
 	$dfmin = ($_POST['dfmin']==$_POST['dbmin'] || $_POST['dfmin']>$_POST['dbmin']) ? '' : $_POST['dfmin'];

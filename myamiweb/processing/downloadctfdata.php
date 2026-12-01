@@ -62,9 +62,9 @@ if ($relion >= 1) {
 	# image shift coma is not mag dependent
 	$m = $leginon->getImageMatrixCalibration($imgid, $type='image-shift coma', $mag_depend=false);
 	# if no matrix is defined, leave it as unit vector so raw image shift will be output
-	if ($m[a11] ==0 and $m[a12] ==0 and $m[a21] ==0 and $m[a22] ==0) {
-		$m[a11] = 1;
-		$m[a22] = 1;
+	if ($m['a11'] ==0 and $m['a12'] ==0 and $m['a21'] ==0 and $m['a22'] ==0) {
+		$m['a11'] = 1;
+		$m['a22'] = 1;
 	}
 }
 else $data[] = "image #\tnominal_def\tdefocus_1\tdefocus_2\tangle_astig\tamp_cont\textra_phase_shift\tres(0.8)\tres(0.5)\tres(pkg)\tconf(30/10)\tconf(5_peak)\tconf\tconf(appion)\timage_name\n";

@@ -135,7 +135,7 @@ function showReport () {
 		'description'=>$refinerun['description'],
 		'path'=>$refinerun['path'],
 		'refine package'=>$refinerun['package'],
-		'best resolution'=>	sprintf("% 2.2f / % 2.2f &Aring; (%d)", $res[half],$res[rmeas],$res[iter]),
+		'best resolution'=>	sprintf("% 2.2f / % 2.2f &Aring; (%d)", $res['half'],$res['rmeas'],$res['iter']),
 		'median euler jump'=>$avgmedjumpstr,
 	);
 
@@ -444,9 +444,9 @@ function showReport () {
 	echo "<input type='submit' name='compare' value='compare'>\n";
 	echo "<input type='hidden' name='reconId' value='$reconId'>\n";
 	echo "</FORM>\n";
-	$comm_param = ($_POST[comm_param]) ? $_POST[comm_param] : 'bad';
-	$iter1 = ($_POST[iter1]) ? $_POST[iter1] : $iterations[0][iteration];
-	$iter2 = ($_POST[iter2]) ? $_POST[iter2] : $iterations[0][iteration];
+	$comm_param = ($_POST['comm_param']) ? $_POST['comm_param'] : 'bad';
+	$iter1 = ($_POST['iter1']) ? $_POST['iter1'] : $iterations[0]['iteration'];
+	$iter2 = ($_POST['iter2']) ? $_POST['iter2'] : $iterations[0]['iteration'];
 	$formaction =  'viewstack.php?expId='.$expId.'&recon='.$reconId.'&subtype='.$comm_param.'&refinetype='.$rtype;
 	echo "<P><FORM NAME='showcommon' target='stackview' METHOD='POST' ACTION=$formaction>
 		Show Common Particles Between Iterations:";
@@ -465,13 +465,13 @@ function showReport () {
 	echo "</select>\n";
 	echo "From Iteration: <select name='iter1'>\n";
 	foreach ($iterations as $iteration){
-		$s = ($iter1==$iteration[iteration]) ? 'selected' : '';
+		$s = ($iter1==$iteration['iteration']) ? 'selected' : '';
 		echo "<option $s>$iteration[iteration]</option>\n";
 	}
 	echo "</select>\n";
 	echo "To: <select name='iter2'>\n";
 	foreach ($iterations as $iteration){
-		$s = ($iter2==$iteration[iteration]) ? 'selected' : '';
+		$s = ($iter2==$iteration['iteration']) ? 'selected' : '';
 		echo "<option $s>$iteration[iteration]</option>\n";
 	}
 	echo "</select>\n";

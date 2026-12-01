@@ -1580,7 +1580,7 @@ class leginondata {
 		$imginfo = $this->getImageInfo($imgid);
 		// image-shift coma is not mag dependent
 		$m = $this->getImageMatrixCalibration($imgid, $type='image-shift coma', $mag_depend=false);
-		$matrix = matrix($m[a11],$m[a12],$m[a21],$m[a22]);
+		$matrix = matrix($m['a11'],$m['a12'],$m['a21'],$m['a22']);
 		$is_x = $imginfo['image shift x'];
 		$is_y = $imginfo['image shift y'];
 		$vector = array($is_x,$is_y);
@@ -1762,8 +1762,8 @@ class leginondata {
 			$rctfilename = $this->getRCTfilename($imgId);
 			// --- get most recent fields
 			$filename = end($this->getFilename($rctfilename,$imageinfo['sessionId']));
-			$newimage[id] = $filename[id];
-			$newimage[preset] = $imageinfo[preset];
+			$newimage['id'] = $filename['id'];
+			$newimage['preset'] = $imageinfo['preset'];
 			return $newimage;
 		}
 

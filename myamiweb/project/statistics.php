@@ -54,15 +54,15 @@ function count_tbl_rows($dbc, $table) {
 
 function getStatistic($db_info) {
 	$stats = array(
-		'db_name' => $db_info[database],
+		'db_name' => $db_info['database'],
 		'tot_cell' => 0,
 		'tbl_cnt' => 0,
 		'data_sz' => 0,
 		'idx_sz' => 0,
 		'tot_sz' => 0
 	);
-	$legdb = new mysql(DB_HOST, DB_USER, DB_PASS, $db_info[database]);
-	$res = $legdb->SQLQuery('SHOW TABLE STATUS FROM `'.$db_info[database].'`'); 
+	$legdb = new mysql(DB_HOST, DB_USER, DB_PASS, $db_info['database']);
+	$res = $legdb->SQLQuery('SHOW TABLE STATUS FROM `'.$db_info['database'].'`'); 
 	while ($row = mysqli_fetch_array($res, MYSQLI_ASSOC)) {
 		$stats['tbl_cnt']++;
 		$stats['data_sz'] += $row['Data_length'];
@@ -99,9 +99,9 @@ $experimentdata = new experimentdata();
 $stats = array();
 $experiments = array();
 $info=array('name'=>'leginon database','host'=>DB_HOST,'database'=>DB_LEGINON);
-$experiments[$info[name]] = mysqli_num_rows($experimentdata->getExperiments());
-$nbimages[$info[name]] = $experimentdata->getNbImages();
-$stats[$info[name]] = getStatistic($info);
+$experiments[$info['name']] = mysqli_num_rows($experimentdata->getExperiments());
+$nbimages[$info['name']] = $experimentdata->getNbImages();
+$stats[$info['name']] = getStatistic($info);
 
 project_header("Database Statistics");
 ?>
@@ -120,7 +120,7 @@ $name = array(
 	);
 echo "
 <h4>$name[$k]</h4>
-database name: <b>".$stats[$k][db_name]."</b>
+database name: <b>".$stats[$k]['db_name']."</b>
 <br>
 Image records: <b>$nbimages[$k]</b>
 <br>
