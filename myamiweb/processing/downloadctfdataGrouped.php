@@ -8,12 +8,13 @@ require_once "inc/processing.inc";
 
 //This file dumps the best CTF parameters for all images in the session
 
-$expId = $_GET['expId'];
-$runId = $_GET['runId'];
-$relion = (int)$_GET['relion'];
-$preset = $_GET['preset'];
-$ncluster = $_POST['ncluster']; //n_kmeans
-$rversion = $_POST['rversion']; //Relion version
+$expId = ($_GET['expId'] ?? null);
+$runId = ($_GET['runId'] ?? null);
+$relion = (int)($_GET['relion'] ?? 0);
+$preset = ($_GET['preset'] ?? null);
+// both go into the shell command below: integers only (prevents command injection)
+$ncluster = (int)($_POST['ncluster'] ?? 0); //n_kmeans
+$rversion = (int)($_POST['rversion'] ?? 0); //Relion version
 checkExptAccessPrivilege($expId,'data');
 $appiondb = new particledata();
 $leginon = new leginondata();
@@ -61,9 +62,9 @@ if ($relion >= 1) {
 	$cs = $leginon->getCsValueFromSession($expId);
 	$m = $leginon->getImageMatrixCalibration($imgid, $type='image-shift coma', $mag_depend=false);
 	# if no matrix is defined, leave it as unit vector so raw image shift will be output
-	if ($m['a11'] ==0 and $m['a12'] ==0 and $m['a21'] ==0 and $m['a22'] ==0) {
-		$m['a11'] = 1;
-		$m['a22'] = 1;
+	if (empty($m) || (($m['a11'] ?? 0) ==0 and ($m['a12'] ?? 0) ==0 and ($m['a21'] ?? 0) ==0 and ($m['a22'] ?? 0) ==0)) {
+		// identity (missing entries were treated as 0 before)
+		$m = array('a11'=>1, 'a12'=>0, 'a21'=>0, 'a22'=>1);
 	}
 }
 else $data[] = "image #\tnominal_def\tdefocus_1\tdefocus_2\tangle_astig\tamp_cont\textra_phase_shift\tres(0.8)\tres(0.5)\tres(pkg)\tconf(30/10)\tconf(5_peak)\tconf\tconf(appion)\timage_name\n";
@@ -72,9 +73,10 @@ else $data[] = "image #\tnominal_def\tdefocus_1\tdefocus_2\tangle_astig\tamp_con
 foreach ($ctfdatas as $ctfdata) {
 	$imgid = $ctfdata['imageid'];
 	$filename = $appiondb->getImageNameFromId($imgid);
-	if (!empty($preset))
+	if (!empty($preset)) {
 		$p = $leginon->getPresetFromImageId($imgid);
-		if ($preset != $p['name'] ) continue;
+		if ($preset != ($p['name'] ?? null) ) continue;
+	}
 	if ($relion >= 1) {
 		$data_string=sprintf("micrographs/%s.mrc micrographs/%s.ctf:mrc %.6f %.6f %.6f %.6f %.6f %.6f %.6f %.6f %.6f",
 			$filename,
@@ -164,6 +166,12 @@ fclose($handle);
 // exit(0);
 
 $output = exec('cd '.$dir.'; /usr/local/bin/tiltgroup_wrangler_cli.py '.$tmp.' -n_kmeans='.$ncluster.' -r_version='.$rversion );
-$file = file_get_contents($dir.'/tw_out.star');
+$outfile = $dir.'/tw_out.star';
+if (!is_file($outfile)) {
+	// tiltgroup_wrangler_cli.py is missing or produced no output
+	echo "Grouped CTF data unavailable: /usr/local/bin/tiltgroup_wrangler_cli.py produced no tw_out.star\n";
+	exit;
+}
+$file = file_get_contents($outfile);
 echo $file;
 ?>
