@@ -864,7 +864,7 @@ class leginondata {
 			."LEFT JOIN `PresetData` AS `p` ON (`p`.`DEF_id`=`a`.`REF|PresetData|preset`) "
 			."LEFT JOIN `SessionData` AS `s` ON (`s`.`DEF_id`=`a`.`REF|SessionData|session`) "
 			."WHERE `a`.`DEF_id` = '$imageId' ";
-		list($r) = $this->mysql->getSQLResult($q);
+		$r = ($this->mysql->getSQLResult($q))[0] ?? null;
 		return $r;
 	}
 
@@ -913,7 +913,7 @@ class leginondata {
 		."LEFT JOIN `AcquisitionImageTargetData` AS `t` ON "
 		."(`t`.`DEF_id`=`a`.`REF|AcquisitionImageTargetData|target`) "
 		."WHERE `a`.`DEF_id`=".$imageId;
-		list($r) = $this->mysql->getSQLResult($q);
+		$r = ($this->mysql->getSQLResult($q))[0] ?? null;
 		$gridId = $r['grid ID'];
 		$insertion = $r['insertion'];
 
@@ -928,7 +928,7 @@ class leginondata {
 		."WHERE `g`.`grid ID`=".$gridId." AND "
 		."`t`.`number`=0 AND "
 		."`g`.`insertion`>$insertion";
-		list($r) = $this->mysql->getSQLResult($q);
+		$r = ($this->mysql->getSQLResult($q))[0] ?? null;
 		$id = $r['id'];
 		return $id;
 	}
@@ -999,7 +999,7 @@ class leginondata {
 		."FROM "
 		."`AcquisitionImageData` AS `a` "
 		."WHERE `a`.`DEF_id`=$id";
-		list($R) = $this->mysql->getSQLResult($q);
+		$R = ($this->mysql->getSQLResult($q))[0] ?? null;
 
 		$q="SELECT "
 		."`a`.`DEF_id` as `id` "
@@ -1045,7 +1045,7 @@ class leginondata {
 			."ON (a2.`REF|PresetData|preset`=p2.`DEF_id`) "
 			."WHERE a1.DEF_id=$imageId "
 			."AND p1.`name`=p2.`name` ";
-		list($r)=$this->mysql->getSQLResult($q);
+		$r = ($this->mysql->getSQLResult($q))[0] ?? null;
 		if ($r['filename']) {
 			return $r['filename'];
 		}
@@ -1396,7 +1396,7 @@ class leginondata {
 			."where "
 			."fft.`REF|AcquisitionImageData|source` ='".$imgId."' ";
 
-		list($parent) = $this->mysql->getSQLResult($q);
+		$parent = ($this->mysql->getSQLResult($q))[0] ?? null;
 		return $parent;
 	}
 
@@ -1448,7 +1448,7 @@ class leginondata {
 		$q = "select `REF|SessionData|session` as sessionId "
 				."from `AcquisitionImageData` "
 				."where `DEF_id` = ".$imgId;
-		list($r) = $this->mysql->getSQLResult($q);
+		$r = ($this->mysql->getSQLResult($q))[0] ?? null;
 		return $r;
 	}
 
@@ -1600,7 +1600,7 @@ class leginondata {
 	function getPhasePlateInfo($pp_usageId) {
 		if ($this->mysql->isTable('PhasePlateUsageData') && $pp_usageId) {
 			$q = "select * from PhasePlateUsageData where `DEF_id`=".$pp_usageId." ";
-			list($r) = $this->mysql->getSQLResult($q);
+			$r = ($this->mysql->getSQLResult($q))[0] ?? null;
 			return $r;
 		}
 	}
@@ -2071,7 +2071,7 @@ class leginondata {
 			foreach($ref_tables as $table) {
 		$w = ($table=="SessionData") ? $where : " `REF|SessionData|session` = $sessionId ";
 		$q = "select count(DEF_id) as nb from `$table` where $w ";
-		list($r) = $this->mysql->getSQLResult($q);
+		$r = ($this->mysql->getSQLResult($q))[0] ?? null;
 		$nb = $r['nb'];
 		if ($nb) {
 			// $q = "delete from `$table` where $w ";
@@ -2607,7 +2607,7 @@ class leginondata {
 			.'	and p.`REF|SessionData|session` = '.$id.' '
 			.'order by pi.`DEF_timestamp` desc limit 1 '
 			;
-		list($preset)=$this->mysql->getSQLResult($q);
+		$preset = ($this->mysql->getSQLResult($q))[0] ?? null;
 
 		return $preset['pixelsize'] * $preset['binning'];
 	}
@@ -2858,7 +2858,7 @@ class leginondata {
 		."ON (`p`.`DEF_id`=`a`.`REF|PresetData|preset`) "
 		."WHERE `a`.`REF|SessionData|session`=$sessionId "
 		.$sqlpreset." limit 1";
-		list($r) = $this->mysql->getSQLResult($q);
+		$r = ($this->mysql->getSQLResult($q))[0] ?? null;
 		$imageId = $r['id'];
 		return $this->getSiblings($imageId);
 	}
@@ -2986,7 +2986,7 @@ class leginondata {
 			.$join_filename
 			."WHERE a.`DEF_id`=".$Id ;
 		$r = $this->mysql->getSQLResult($q);
-		return $r[0];
+		return $r[0] ?? null;
 	}
 
 	function getImageScopeValues($sessionId, $preset="", $scaler_fieldnames=array('intensity',), $xy_fieldnames=array('image shift',), $stats=false) {
@@ -3122,7 +3122,7 @@ class leginondata {
 				."avg(c.`$field`) as `avg`, "
 				."stddev(c.`$field`) as `stddev` "
 				."from ($sub_q) c ";
-			list($r)=$this->mysql->getSQLResult($q);
+			$r = ($this->mysql->getSQLResult($q))[0] ?? null;
 			return $r;
 	}
 
@@ -3601,7 +3601,7 @@ class leginondata {
 			."LEFT JOIN ImageTargetListData tl "
 			."ON t.`REF|ImageTargetListData|list`=tl.DEF_id "
 			."where a.`DEF_id`=".$imgId." ";
-	list($r) = $this->mysql->getSQLResult($q);
+	$r = ($this->mysql->getSQLResult($q))[0] ?? null;
 	return $r;
 	}
 

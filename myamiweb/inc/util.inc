@@ -587,7 +587,7 @@ function display_table($title, $content) {
 }
 
 function array2table($data, $columns=array(), $display_header=false, $tableoption="class='tableborder' border='1' cellpadding='5'") {
-	$fields = ($columns) ? $columns : array_keys((array)$data[0]);
+	$fields = ($columns) ? $columns : array_keys((array)($data[0] ?? null));
 	$html = "<table $tableoption >";
 	if ($display_header) {
 		$html .= "<thead><tr>\n";
