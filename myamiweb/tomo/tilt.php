@@ -31,7 +31,7 @@ $lastparents = null;
         if($i + 1 < $n_results - 1) {
             $d_id1 = abs($results[$i]['id'] - $results[$i + 1]['id']);
             $d_id2 = abs($results[$i - 1]['id'] - $results[$i + 1]['id']);
-            if($d_id1 > $id_id2) {
+            if($d_id1 > $d_id2) {
                 $temp = $results[$i];
                 $results[$i] = $results[$i - 1];
                 $results[$i - 1] = $temp;
@@ -39,7 +39,7 @@ $lastparents = null;
         } else {
             $d_id1 = abs($results[$i]['id'] - $results[$i - 2]['id']);
             $d_id2 = abs($results[$i - 1]['id'] - $results[$i - 2]['id']);
-            if($d_id1 < $id_id2) {
+            if($d_id1 < $d_id2) {
                 $temp = $results[$i];
                 $results[$i] = $results[$i - 1];
                 $results[$i - 1] = $temp;
