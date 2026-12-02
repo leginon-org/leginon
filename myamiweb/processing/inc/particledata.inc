@@ -383,7 +383,7 @@ class particledata {
 		return $r;
 	}
 
-	function getTomoAlignerInfoFromAlignmentRun($alignid,$showiHidden=false) {
+	function getTomoAlignerInfoFromAlignmentRun($alignid,$showHidden=false) { // was $showiHidden (typo); body reads $showHidden
 		// Workaround the possibility of missing these fields in appion_extra.xml
 		// refs #1223
 		$refinefields = $this->mysql->getFields('ApProtomoRefinementParamsData');
@@ -810,6 +810,7 @@ class particledata {
 	}
 
 	function getTiltSeriesSelector($tiltSeries, $tiltSeriesId=NULL,$selectname='tiltseriesId') {
+		$selected_number = null;
 		$selector = '<select name="'.$selectname.'" '
 				.'size=5 '
 				.'onchange=submit()>';
@@ -837,6 +838,7 @@ class particledata {
 	}
 
 	function getTomoAlignerSelector($aligners, $alignerId=NULL,$selectname='goodalignerId') {
+		$selected_number = null;
 		$selector = '<select name="'.$selectname.'" '
 				.'size=1 '
 				.'onchange=submit()>';
