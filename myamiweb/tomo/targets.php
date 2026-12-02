@@ -20,7 +20,7 @@ class Target {
     var $parent_image;
     var $child_images;
 
-    function Target($array) {
+    function __construct($array) {
         $this->id = $array['id'];
         $this->number = $array['number'];
         $this->version = $array['version'];
@@ -56,7 +56,7 @@ class TargetNumber {
     var $targets;
     var $target_list;
 
-    function TargetNumber($number) {
+    function __construct($number) {
         $this->number = $number;
         $this->target_list = null;
         $this->targets = array();
@@ -83,7 +83,7 @@ class Image {
     var $mosaic_tiles;
     var $reference_targets;
 
-    function Image($array) {
+    function __construct($array) {
         $this->id = $array['id'];
         $this->preset = $array['preset'];
         $this->parent_target_id = $array['target_id'];
@@ -137,7 +137,7 @@ class TargetList {
     var $reference_targets;
     var $dequeueds;
 
-    function TargetList($array) {
+    function __construct($array) {
         $this->id = $array['id'];
         $this->sub_list = $array['sub_list'];
         $this->parent_image_id =  $array['image_id'];
@@ -192,7 +192,7 @@ class ImageList {
     var $target_list;
     var $mosaic_tiles;
 
-    function ImageList($array) {
+    function __construct($array) {
         $this->id = $array['id'];
         $this->target_list_id = $array['target_list_id'];
         $this->target_list = null;
@@ -212,7 +212,7 @@ class TiltSeries {
     var $id;
     var $images;
 
-    function TiltSeries($array) {
+    function __construct($array) {
         $this->id = $array['id'];
         $this->images = array();
     }
@@ -227,7 +227,7 @@ class Queue {
     var $target_lists;
     var $dequeueds;
 
-    function Queue($array) {
+    function __construct($array) {
         $this->id = $array['id'];
         $this->target_lists = array();
         $this->dequeueds = array();
@@ -249,7 +249,7 @@ class Dequeued {
     var $queue_id;
     var $queue;
 
-    function Dequeued($array) {
+    function __construct($array) {
         $this->id = $array['id'];
         $this->target_list_id = $array['target_list_id'];
         $this->queue_id = $array['queue_id'];
@@ -273,7 +273,7 @@ class MosaicTile {
     var $image_list_id;
     var $image_list;
 
-    function MosaicTile($array) {
+    function __construct($array) {
         $this->id = $array['id'];
         $this->image_id = $array['image_id'];
         $this->image_list_id = $array['image_list_id'];

@@ -2,7 +2,7 @@
 
 class experimentdata {
 
-	function experimentdata($mysql=""){
+	function __construct($mysql=""){
 		$this->mysql = ($mysql) ? $mysql : new mysql(DB_HOST, DB_USER, DB_PASS, DB_LEGINON);
 	}
 

@@ -5,7 +5,7 @@ function blank() {
 
 class gridbox {
 
-	function gridbox($mysql=""){
+	function __construct($mysql=""){
 		$this->mysql = ($mysql) ? $mysql : new mysql(DB_HOST, DB_USER, DB_PASS, DB_PROJECT);
 	}
 
@@ -140,7 +140,7 @@ class tray extends abstractgridbox {
 	var $gridbox_img_str='tray.png';
 	var $gridtype='tgb';
 
-	function tray($size="") {
+	function __construct($size="") {
 		$this->mysql = new mysql(DB_HOST, DB_USER, DB_PASS, DB_PROJECT);
 		$this->size=$size;
 		$this->setSize($size);
@@ -299,7 +299,7 @@ class drawgridbox extends abstractgridbox {
 	var $gridbox_img_str='grid_box.jpg';
 	var $gridtype='gb';
 
-	function drawgridbox($size="") {
+	function __construct($size="") {
 		$this->mysql = new mysql(DB_HOST, DB_USER, DB_PASS, DB_PROJECT);
 
 		$this->size=$size;
@@ -441,7 +441,7 @@ class gridboxcryo extends abstractgridbox {
 	var $offXfont=0;
 	var $offYfont=20;
 
-	function gridboxcryo() {
+	function __construct() {
 		$this->mysql = new mysql(DB_HOST, DB_USER, DB_PASS, DB_PROJECT);
 		$coords[] = array ($this->org_x_1, $this->org_y_1);
 		for ($i=0; $i<$this->nbgrids; $i++) {
@@ -616,7 +616,7 @@ class abstractgridbox {
 		$coords = $this->getGridCoords();
 		foreach($coords as $coord) {
 		$str = '
-			<area shape="circle" href="'.$PHP_SELF.'?g='.$gcoord.$link.'" '.
+			<area shape="circle" href="'.htmlspecialchars($_SERVER['PHP_SELF'] ?? '').'?g='.$gcoord.$link.'" '.
 			'coords="'.($coord[0]+$this->offsetx).', '.($coord[1]+$this->offsety).', '.$this->gridsize.'" '.
 			'alt="grid '.$gcoord.'" >';
 		echo $str;
@@ -642,7 +642,7 @@ class abstractgridbox {
 		$lgridId = "&amp;gid=".$gridlocation['gridId'];
 		$lspId =  (func_num_args()>2) ? "&amp;spid=".func_get_arg(2) : '';
 		$str = '
-			<area shape="circle" href="'.$PHP_SELF.'?g='.$gcoord.$lgridId.$lgridboxId.$lspId.'" '.
+			<area shape="circle" href="'.htmlspecialchars($_SERVER['PHP_SELF'] ?? '').'?g='.$gcoord.$lgridId.$lgridboxId.$lspId.'" '.
 			'coords="'.($coords[$location-1][0]+$this->offsetx).', '.($coords[$location-1][1]+$this->offsety).', '.$this->gridsize.'" '.
 			'alt="grid '.$gcoord.'" >';
 		echo $str;
@@ -651,7 +651,7 @@ class abstractgridbox {
 /*
 		foreach($coords as $coord) {
 		$str = '
-			<area shape="circle" href="'.$PHP_SELF.'?gl='.$gcoord.$link.'" '.
+			<area shape="circle" href="'.htmlspecialchars($_SERVER['PHP_SELF'] ?? '').'?gl='.$gcoord.$link.'" '.
 			'coords="'.($coord[0]+$this->offsetx).', '.($coord[1]+$this->offsety).', '.$this->gridsize.'" '.
 			'alt="grid '.$gcoord.'" >';
 		echo $str;

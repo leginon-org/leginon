@@ -6,7 +6,7 @@ class notedata {
 	var $image_path = 'img/';
 	var $isadmin = false;
 
-	function notedata($mysql=""){
+	function __construct($mysql=""){
 		$this->mysql = ($mysql) ? $mysql : new mysql(DB_HOST, DB_USER, DB_PASS, DB);
 	}
 

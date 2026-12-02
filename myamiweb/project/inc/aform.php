@@ -19,7 +19,7 @@ class form {
 	var $fieldprefix="f";
 	var $alert=false;
 
-  function form($name="") {
+  function __construct($name="") {
     $this->name=$name;
 		$this->formclass="aform";
   }

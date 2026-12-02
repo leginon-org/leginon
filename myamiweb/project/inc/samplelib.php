@@ -6,11 +6,13 @@
  */
 
 class Sample {
+	var $mysql;
+
 
 	var $fieldc=10;
 	var $fields=array('sampleId', 'packageId', 'number', 'label', 'volume', 'description', 'concentration1', 'concentration2', 'stored', 'notes');
 
-	function Sample($mysql=""){
+	function __construct($mysql=""){
 		$this->mysql = ($mysql) ? $mysql : new mysql(DB_HOST, DB_USER, DB_PASS, DB_PROJECT);
 	}
 
