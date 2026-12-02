@@ -39,7 +39,7 @@ class Protomo2CoarseAlignForm extends BasicLayoutForm
 	$grow='0', $window_area='0.95', $mask_apod_x='', $mask_apod_y='', $mask_width_x='', $mask_width_y='', $dimx='', $dimy='',$correlation_size_x='192',
 	$correlation_size_y='192', $peak_search_radius_x='1000', $peak_search_radius_y='1000', $logging='true', $loglevel='2', $slab='true', $map_size_x='512',
 	$map_size_y='512', $filename_prefix='', $image_file_type='', $cachedir='cache', $protomo_outdir='out', $grid_limit='2.0', $grid_step='0.1',
-	$create_reconstruction='true', $show_window_size='true', $create_tilt_video='true', $keep_recons='false', $region_x='512', $video_type='', $imod_coarse_align='True',
+	$create_reconstruction='true', $show_window_size='true', $create_tilt_video='true', $keep_recons='false', $video_type='', $imod_coarse_align='True',
 	$shift_limit='90' , $angle_limit='60', $parallel='', $ctf_correct='', $amp_contrast_ctf='0.07', $iWidth='20', $DefocusTol='200',
 	$dose_presets='', $dose_a='', $dose_b='', $dose_c='', $frame_aligned='', $negative='', $positive='', $defocus_min='', $defocus_max='',
 	$defocus_estimate='', $defocus_difference='0.2', $defocus_ang_negative='', $defocus_ang_positive='', $amp_contrast_defocus='0.07',
@@ -999,6 +999,7 @@ class Protomo2CoarseAlignForm extends BasicLayoutForm
 	// to the next step of the Protomo workflow.
 	public function generateFormFooter()
 	{
+		$html = '';
 		global $imageinfo;
 		
 		$tiltseries = $_SESSION['tiltseries'] = $_SESSION['tiltseries'];
