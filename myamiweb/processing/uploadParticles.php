@@ -244,7 +244,7 @@ function runUploadParticles() {
 
 	// if error display them
 	if ($errors)
-		createAppionForm($errors);
+		createUploadParticlesForm($errors);
 	exit;
 }
 

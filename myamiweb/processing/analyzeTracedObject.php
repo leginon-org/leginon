@@ -170,7 +170,7 @@ function runAppionScript() {
 
 	// if error display them
 	if ($errors)
-		createAppionForm($errors);
+		createAppionScriptForm($errors);
 	exit;
 }
 ?>

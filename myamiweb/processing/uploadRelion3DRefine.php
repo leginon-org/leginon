@@ -128,10 +128,10 @@ function runUploadRefine3DRefine() {
 
 	// make sure box files are entered
 	//if (!$emanboxfiles && !$appionpartfile && !$_FILES['uploadpdb']['name'])
-	//	createUploadParticlesForm("<b>Error:</b> Specify particle files for uploading");
+	//	createUploadRelion3DRefineForm("<b>Error:</b> Specify particle files for uploading");
 	//make sure a diam was provided
 	//if (!$diam)
-	//	createUploadParticlesForm("<B>ERROR:</B> Enter the particle diameter");
+	//	createUploadRelion3DRefineForm("<B>ERROR:</B> Enter the particle diameter");
 
 	/* *******************
 	PART 3: Create program command
@@ -151,7 +151,7 @@ function runUploadRefine3DRefine() {
 		echo "UPLOAD FILE: '".$uploadfile."'<br/>";
 		if (!move_uploaded_file($_FILES['uploadfile']['tmp_name'], $uploadfile)) {
 			print_r($_FILES['uploadfile']);
-			createUploadParticlesForm("<B>ERROR:</B> Possible file upload attack! ".$_FILES['uploadfile']['tmp_name']);
+			createUploadRelion3DRefineForm("<B>ERROR:</B> Possible file upload attack! ".$_FILES['uploadfile']['tmp_name']);
 			exit;
 		}
 	}
@@ -182,7 +182,7 @@ function runUploadRefine3DRefine() {
 
 	// if error display them
 	if ($errors)
-		createAppionForm($errors);
+		createUploadRelion3DRefineForm($errors);
 	exit;
 }
 
