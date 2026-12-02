@@ -17,78 +17,78 @@ require_once "inc/summarytables.inc";
 require_once "inc/path.inc";
 
 $selectedcluster=$CLUSTER_CONFIGS[0];
-if ($_POST['cluster']) {
-	$selectedcluster=$_POST['cluster'];
+if (($_POST['cluster'] ?? null)) {
+	$selectedcluster=($_POST['cluster'] ?? null);
 }
 $selectedcluster=strtolower($selectedcluster);
 @include_once $selectedcluster.".php";
 
-if ($_POST['write']) {
+if (($_POST['write'] ?? null)) {
 	// write job file
 	$particle = new particledata();
 
-	if (!$_POST['nodes']) jobForm("ERROR: No nodes specified, setting default=".C_NODES_DEF);
-	if (!$_POST['ppn']) jobForm("ERROR: No processors per node specified, setting default=".C_PPN_DEF);
-	if ($_POST['ppn'] > C_PPN_MAX ) jobForm("ERROR: Max processors per node is ".C_PPN_MAX);
-	if ($_POST['nodes'] > C_NODES_MAX ) jobForm("ERROR: Max nodes on ".C_NAME." is ".C_NODES_MAX);
-	if (!$_POST['walltime']) jobForm("ERROR: No walltime specified, setting default=".C_WALLTIME_DEF);
-	if ($_POST['walltime'] > C_WALLTIME_MAX ) jobForm("ERROR: Max walltime is ".C_WALLTIME_MAX);
-	if (!$_POST['cput']) jobForm("ERROR: No CPU time specified, setting default=".C_CPUTIME_DEF);
-	if ($_POST['cput'] > C_CPUTIME_MAX) jobForm("ERROR: Max CPU time is ".C_CPUTIME_MAX);
-	if (!$_POST['rprocs']) jobForm("ERROR: No reconstruction ppn specified, setting default=".C_RPROCS_DEF);
-	if ($_POST['rprocs'] > $_POST['ppn'])
+	if (!($_POST['nodes'] ?? null)) jobForm("ERROR: No nodes specified, setting default=".C_NODES_DEF);
+	if (!($_POST['ppn'] ?? null)) jobForm("ERROR: No processors per node specified, setting default=".C_PPN_DEF);
+	if (($_POST['ppn'] ?? null) > C_PPN_MAX ) jobForm("ERROR: Max processors per node is ".C_PPN_MAX);
+	if (($_POST['nodes'] ?? null) > C_NODES_MAX ) jobForm("ERROR: Max nodes on ".C_NAME." is ".C_NODES_MAX);
+	if (!($_POST['walltime'] ?? null)) jobForm("ERROR: No walltime specified, setting default=".C_WALLTIME_DEF);
+	if (($_POST['walltime'] ?? null) > C_WALLTIME_MAX ) jobForm("ERROR: Max walltime is ".C_WALLTIME_MAX);
+	if (!($_POST['cput'] ?? null)) jobForm("ERROR: No CPU time specified, setting default=".C_CPUTIME_DEF);
+	if (($_POST['cput'] ?? null) > C_CPUTIME_MAX) jobForm("ERROR: Max CPU time is ".C_CPUTIME_MAX);
+	if (!($_POST['rprocs'] ?? null)) jobForm("ERROR: No reconstruction ppn specified, setting default=".C_RPROCS_DEF);
+	if (($_POST['rprocs'] ?? null) > ($_POST['ppn'] ?? null))
 	  jobForm("ERROR: Asking to reconstruct on more processors than available");
 
 
-	if (!$_POST['ang_inc']) jobForm("ERROR: no angular increment set for iteration $i");
-	if (!$_POST['mask']) jobForm("ERROR: no mask set for iteration $i");
+	if (!($_POST['ang_inc'] ?? null)) jobForm("ERROR: no angular increment set for iteration $i");
+	if (!($_POST['mask'] ?? null)) jobForm("ERROR: no mask set for iteration $i");
 
-	$lastring=($_POST['lastring']) ? $_POST['lastring']:$_POST['mask'];
+	$lastring=(($_POST['lastring'] ?? null)) ? ($_POST['lastring'] ?? null):($_POST['mask'] ?? null);
 	// make sure that xysearch & lastring are appropriate
-	$stackinfo=explode('|--|',$_POST['stackval']);
+	$stackinfo=explode('|--|',($_POST['stackval'] ?? null));
 	$halfbox=$stackinfo[2]/2-2;
-	if (($_POST['xysearch']+$lastring) > $halfbox) jobForm("ERROR: lastring + xysearch must be less than $halfbox");
+	if ((($_POST['xysearch'] ?? null)+$lastring) > $halfbox) jobForm("ERROR: lastring + xysearch must be less than $halfbox");
 
 	// check that job file doesn't already exist
-	$outdir = Path::formatEndPath($_POST['outdir']);
-	$outdir .= $_POST['jobname'];
+	$outdir = Path::formatEndPath(($_POST['outdir'] ?? null));
+	$outdir .= ($_POST['jobname'] ?? null);
 
 	// jobname ends with .job
-	$jobname = $_POST['jobname'];
+	$jobname = ($_POST['jobname'] ?? null);
 	$jobname .= '.job';
 	$exists = $particle->getJobFileFromPath($outdir,$jobname);
 	writeJobFile();
 }
 
-elseif ($_POST['submitstackmodel']) {
+elseif (($_POST['submitstackmodel'] ?? null)) {
 	// create job form
 	## make sure a stack and model were selected
-	if (!$_POST['model']) stackModelForm("ERROR: no initial model selected");
-	if (!$_POST['stackval']) stackModelForm("ERROR: no stack selected");
+	if (!($_POST['model'] ?? null)) stackModelForm("ERROR: no initial model selected");
+	if (!($_POST['stackval'] ?? null)) stackModelForm("ERROR: no stack selected");
 	jobForm();
 }
 
-elseif ($_POST['submitjob']) {
+elseif (($_POST['submitjob'] ?? null)) {
 	// submit job
 	$particle = new particledata();
 	$clusterdata->post_data();
 
-	$expId = $_GET['expId'];
+	$expId = ($_GET['expId'] ?? null);
 	$projectId = getProjectId();
 	$host = $clusterdata->hostname;
-	$user = $_SESSION['username'];
-	$pass = $_SESSION['password'];
+	$user = ($_SESSION['username'] ?? null);
+	$pass = ($_SESSION['password'] ?? null);
 	if (!($user && $pass)) writeJobFile("<B>ERROR:</B> Enter a user name and password");
 
-	$jobname = $_POST['jobname'];
-	$outdir = $_POST['outdir'].$jobname;
+	$jobname = ($_POST['jobname'] ?? null);
+	$outdir = ($_POST['outdir'] ?? null).$jobname;
 
 	$dmfpath=null;
 	if (!empty($_POST['dmfpath'])) {
-		$dmfpath=$_POST['dmfpath'].$jobname;
+		$dmfpath=($_POST['dmfpath'] ?? null).$jobname;
 	}
 
-	$clusterpath=$_POST['clusterpath'].$jobname;
+	$clusterpath=($_POST['clusterpath'] ?? null).$jobname;
 	$jobfile="$jobname.job";
 	$tmpjobfile = "/tmp/$jobfile";
 	
@@ -96,7 +96,7 @@ elseif ($_POST['submitjob']) {
 
 	// add header & job id to the beginning of the script
 	// convert /\n's back to \n for the script
-	$header = explode('|--|',$_POST['header']);
+	$header = explode('|--|',($_POST['header'] ?? null));
 	$clusterjob = "## $jobname\n";
 	foreach ($header as $l) $clusterjob.="$l\n";
 
@@ -206,7 +206,7 @@ else stackModelForm();
 
 function stackModelForm($extra=False) {
 	// check if session provided
-	$expId = $_GET['expId'];
+	$expId = ($_GET['expId'] ?? null);
 	$projectId = getProjectId();
 
 	$javafunc="<script src='../js/viewer.js'></script>\n";
@@ -225,7 +225,7 @@ function stackModelForm($extra=False) {
 
 	// find each stack entry in database
 	$stackIds = $particle->getStackIds($expId);
-	$stackinfo = explode('|--|', $_POST['stackval']);
+	$stackinfo = explode('|--|', ($_POST['stackval'] ?? null));
 	$stackidval = $stackinfo[0];
 	$apix = $stackinfo[1];
 	$box = $stackinfo[2];
@@ -242,7 +242,7 @@ function stackModelForm($extra=False) {
 	echo "<P><B>Model:</B><br><A HREF='uploadmodel.php?expId=$expId'>[Upload a new initial model]</A><br>\n";
 	echo "<P><input type='SUBMIT' NAME='submitstackmodel' VALUE='Use this stack and model'><br>\n";
 
-	$minf = explode('|--|',$_POST['model']);
+	$minf = explode('|--|',($_POST['model'] ?? null));
 	if (is_array($models) && count($models)>0) {
 		echo "<table class='tableborder' border='1'>\n";
 		foreach ($models as $model) {
@@ -276,10 +276,10 @@ function stackModelForm($extra=False) {
 
 function jobForm($extra=false) {
 	global $clusterdata, $CLUSTER_CONFIGS, $selectedcluster;
-	$expId = $_GET['expId'];
+	$expId = ($_GET['expId'] ?? null);
 
-	$user = $_SESSION['username'];
-	$pass = $_SESSION['password'];
+	$user = ($_SESSION['username'] ?? null);
+	$pass = ($_SESSION['password'] ?? null);
 
 	// get path data for this session for output
 	$leginondata = new leginondata();
@@ -295,35 +295,35 @@ function jobForm($extra=false) {
 
 
 	// get stack data
-	$stackinfo = explode('|--|',$_POST['stackval']);
+	$stackinfo = explode('|--|',($_POST['stackval'] ?? null));
 	$box = $stackinfo[2];
 
 	// get model data
-	$modelinfo = explode('|--|',$_POST['model']);
+	$modelinfo = explode('|--|',($_POST['model'] ?? null));
 	$syminfo = explode(' ',$modelinfo[4]);
 	$modsym=$syminfo[0];
 	if ($modsym == 'Icosahedral') $modsym='icos';
 
-	$clusterdefaults = ($selectedcluster==$_POST['clustermemo']) ? true : false;
+	$clusterdefaults = ($selectedcluster==($_POST['clustermemo'] ?? null)) ? true : false;
 	
 
-	$outdir = ($_POST['outdir']) ? $_POST['outdir'] : $sessionpath;
+	$outdir = (($_POST['outdir'] ?? null)) ? ($_POST['outdir'] ?? null) : $sessionpath;
 	$reconruns = count($particle->getJobIdsFromSession($expId, 'recon'));
 	while (file_exists($outdir.'recon'.($reconruns+1)))
 		$reconruns += 1;
 	$defrunid = 'recon'.($reconruns+1);
-	$jobname = ($_POST['jobname']) ? $_POST['jobname'] : $defrunid;
+	$jobname = (($_POST['jobname'] ?? null)) ? ($_POST['jobname'] ?? null) : $defrunid;
 
-	$nodes = ($_POST['nodes'] && $clusterdefaults) ? $_POST['nodes'] : C_NODES_DEF;
-	$ppn = ($_POST['ppn'] && $clusterdefaults) ? $_POST['ppn'] : C_PPN_DEF;
-	$rprocs = ($_POST['rprocs'] && $clusterdefaults) ? $_POST['rprocs'] : C_RPROCS_DEF;
-	$walltime = ($_POST['walltime'] && $clusterdefaults) ? $_POST['walltime'] : C_WALLTIME_DEF;
-	$cput = ($_POST['cput'] && $clusterdefaults) ? $_POST['cput'] : C_CPUTIME_DEF;
+	$nodes = (($_POST['nodes'] ?? null) && $clusterdefaults) ? ($_POST['nodes'] ?? null) : C_NODES_DEF;
+	$ppn = (($_POST['ppn'] ?? null) && $clusterdefaults) ? ($_POST['ppn'] ?? null) : C_PPN_DEF;
+	$rprocs = (($_POST['rprocs'] ?? null) && $clusterdefaults) ? ($_POST['rprocs'] ?? null) : C_RPROCS_DEF;
+	$walltime = (($_POST['walltime'] ?? null) && $clusterdefaults) ? ($_POST['walltime'] ?? null) : C_WALLTIME_DEF;
+	$cput = (($_POST['cput'] ?? null) && $clusterdefaults) ? ($_POST['cput'] ?? null) : C_CPUTIME_DEF;
 
-	$numiters= ($_POST['numiters']) ? $_POST['numiters'] : 1;
-	if ($_POST['duplicate']) {
+	$numiters= (($_POST['numiters'] ?? null)) ? ($_POST['numiters'] ?? null) : 1;
+	if (($_POST['duplicate'] ?? null)) {
 		$numiters+=1;
-		$j=$_POST['duplicate'];
+		$j=($_POST['duplicate'] ?? null);
 	}
 	else $j=$numiters;
 
@@ -338,8 +338,8 @@ function jobForm($extra=false) {
 	echo "<form name='spiderjob' method='post' action='$formaction'><br />\n";
 	echo "<input type='hidden' name='submitstackmodel' value='true'>\n";
 	echo "<input type='hidden' name='clustermemo' value='".$selectedcluster."'>\n";
-	echo "<input type='hidden' name='model' value='".$_POST['model']."'>\n";
-	echo "<input type='hidden' name='stackval' value='".$_POST['stackval']."'>\n";
+	echo "<input type='hidden' name='model' value='".($_POST['model'] ?? null)."'>\n";
+	echo "<input type='hidden' name='stackval' value='".($_POST['stackval'] ?? null)."'>\n";
 
 	echo "<table border='0' cellpadding='0' cellspacing='0' width='600'>\n";
 	echo "<tr><td>\n";
@@ -350,7 +350,7 @@ function jobForm($extra=false) {
 		<td><select name='cluster' onchange='spiderjob.submit()'>
 		";
 		foreach ($CLUSTER_CONFIGS as $cluster) {
-			$s = ($cluster == $_POST['cluster']) ? 'selected' : '';
+			$s = ($cluster == ($_POST['cluster'] ?? null)) ? 'selected' : '';
 			echo '<option value="'.$cluster.'" '.$s.' >'.$cluster.'</option>'."\n";
 		}
 	echo "
@@ -432,14 +432,14 @@ function jobForm($extra=false) {
 	echo "</tr>\n";
 	echo "<tr>\n";
 	foreach ($display_keys as $p) {
-		if ($p == 'sym') $sym = ($_POST['sym']) ? $_POST['sym'] : $modsym;
-		else ${$p} = ($_POST[$p]!='') ? $_POST[$p] : '';
-		echo "<td><input type='text' name='$p' size='4' value='${$p}'></td>\n";
+		if ($p == 'sym') $sym = (($_POST['sym'] ?? null)) ? ($_POST['sym'] ?? null) : $modsym;
+		else ${$p} = (($_POST[$p] ?? null)!='') ? ($_POST[$p] ?? null) : '';
+		echo "<td><input type='text' name='$p' size='4' value='{${$p}}'></td>\n";
 	}
 	echo "</tr>\n";
 	echo "</table>\n";
 	echo "<br>\n";
-	$ang_inc = ($_POST['ang_inc']) ? $_POST['ang_inc'] : '';
+	$ang_inc = (($_POST['ang_inc'] ?? null)) ? ($_POST['ang_inc'] ?? null) : '';
 	echo docpop('ang_inc',"Angular Increments:");
 	echo "<input type='text' name='ang_inc' value='$ang_inc' size='30'>\n";
 	echo "<br>\n";
@@ -454,10 +454,10 @@ function jobForm($extra=false) {
 
 function getPBSMemoryNeeded($boxsize) {
 	$particle = new particledata();
-	$angles=explode(',',$_POST['ang_inc']);
+	$angles=explode(',',($_POST['ang_inc'] ?? null));
 	$numiters=count($angles);
 	$maxang=$angles[$numiters-1];
-	$emansym=$_POST["sym"];
+	$emansym=($_POST["sym"] ?? null);
 	$symdata = $particle->getSymmetryDataFromEmanName($emansym);
 	$foldsym = (int) $symdata['fold_symmetry'];
 	$numproj = 18000.0/($foldsym*$maxang*$maxang);
@@ -470,19 +470,19 @@ function getPBSMemoryNeeded($boxsize) {
 function writeJobFile ($extra=False) {
 	global $clusterdata;
 	$particle = new particledata();
-	$expId = $_GET['expId'];
+	$expId = ($_GET['expId'] ?? null);
 	$projectId = getProjectId();
 
 	$formAction=$_SERVER['PHP_SELF']."?expId=$expId";
 
-	$dmfpath = $_POST['dmfpath'];
+	$dmfpath = ($_POST['dmfpath'] ?? null);
 
-	$jobname = $_POST['jobname'];
+	$jobname = ($_POST['jobname'] ?? null);
 	$jobfile ="$jobname.job";
 	$logfile ="$jobname.log";
 	
 	$clustername = C_NAME;
-	$outdir = Path::formatEndPath($_POST['outdir']);
+	$outdir = Path::formatEndPath(($_POST['outdir'] ?? null));
 
 	$clusterpath=$clusterdata->get_path();
 	$clusterpath = Path::formatEndPath($clusterpath);
@@ -490,19 +490,19 @@ function writeJobFile ($extra=False) {
 	$clusterdata->post_data();
 
 	// get the stack info (pixel size, box size)
-	$stackinfo=explode('|--|',$_POST['stackval']);
+	$stackinfo=explode('|--|',($_POST['stackval'] ?? null));
 	$stackidval=$stackinfo[0];
 	$apix=$stackinfo[1];
 	$box=$stackinfo[2];
 
 	// get the model id
-	$modelinfo=explode('|--|',$_POST['model']);
+	$modelinfo=explode('|--|',($_POST['model'] ?? null));
 	$modelid=$modelinfo[0];
 	$initmodel = $particle->getInitModelInfo($modelid);
 	if ($initmodel['boxsize'] != $box) $rebox = True; 
 	if (round($initmodel['pixelsize'],2) != round($apix,2)) $rescale = "scale=".$initmodel['pixelsize']/$apix;
 
-	$angles=explode(',',$_POST['ang_inc']);
+	$angles=explode(',',($_POST['ang_inc'] ?? null));
 	$numiters=count($angles);
 	
 	// insert the job file into the database
@@ -510,9 +510,9 @@ function writeJobFile ($extra=False) {
 		$javafunc.=$clusterdata->get_javascript();
 	}
 	processing_header("SPIDER Job Generator","SPIDER Job Generator", $javafunc);
-	$header.= "#PBS -l nodes=".$_POST['nodes'].":ppn=".$_POST['ppn']."\n";
-	$header.= "#PBS -l walltime=".$_POST['walltime'].":00:00\n";
-	$header.= "#PBS -l cput=".$_POST['cput'].":00:00\n";
+	$header.= "#PBS -l nodes=".($_POST['nodes'] ?? null).":ppn=".($_POST['ppn'] ?? null)."\n";
+	$header.= "#PBS -l walltime=".($_POST['walltime'] ?? null).":00:00\n";
+	$header.= "#PBS -l cput=".($_POST['cput'] ?? null).":00:00\n";
 	$header.= "#PBS -l mem=".getPBSMemoryNeeded($box)."\n";
 	$header.= "#PBS -m e\n";
 	$header.= "#PBS -r n\n";
@@ -520,21 +520,21 @@ function writeJobFile ($extra=False) {
 	$clusterjob = "# stackId: $stackidval\n";
 	$clusterjob.= "# modelId: $modelid\n\n";
 	
-	$ang=$_POST["ang"];
-	$mask=$_POST["mask"];
-	$imask=$_POST["imask"];
-	$sym=$_POST["sym"];
-	$keep=$_POST["keep"];
-	$xyshift=$_POST["xyshift"];
-	$keep=$_POST['keep'];
-	$firstring=$_POST['firstring'];
-	$lastring=$_POST['lastring'];
-	$xysearch=$_POST['xysearch'];
-	$ang=$_POST['ang_inc'];
-	$xysearch=$_POST['xysearch'];
-	$lp=$_POST['lp'];
-	$hp=$_POST['hp'];
-	$proc=$_POST['nodes']*$_POST['ppn'];
+	$ang=($_POST["ang"] ?? null);
+	$mask=($_POST["mask"] ?? null);
+	$imask=($_POST["imask"] ?? null);
+	$sym=($_POST["sym"] ?? null);
+	$keep=($_POST["keep"] ?? null);
+	$xyshift=($_POST["xyshift"] ?? null);
+	$keep=($_POST['keep'] ?? null);
+	$firstring=($_POST['firstring'] ?? null);
+	$lastring=($_POST['lastring'] ?? null);
+	$xysearch=($_POST['xysearch'] ?? null);
+	$ang=($_POST['ang_inc'] ?? null);
+	$xysearch=($_POST['xysearch'] ?? null);
+	$lp=($_POST['lp'] ?? null);
+	$hp=($_POST['hp'] ?? null);
+	$proc=($_POST['nodes'] ?? null)*($_POST['ppn'] ?? null);
 
 	$line="apmqRefine.py ";
 	$line.="--stack=$stackidval ";

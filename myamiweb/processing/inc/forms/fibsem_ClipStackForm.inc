@@ -12,7 +12,7 @@ require_once "basicLayoutForm.inc";
 class fibsem_ClipStackForm extends BasicLayoutForm
 
 {
-	function __construct(  $expId, $errorHTML='', $infoHTML='', $first=0, $last)
+	function __construct(  $expId, $errorHTML='', $infoHTML='', $first=0, $last='')
 	{
 		parent::__construct($expId, $errorHTML, $infoHTML);
 

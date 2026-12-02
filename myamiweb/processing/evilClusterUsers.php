@@ -26,7 +26,7 @@ function searchScripps($searchstr, $eviluser) {
 	);
 
 	$context = stream_context_create($context_options);
-	$fp = fopen('http://www.'.$CLUSTER_HOSTNAME/directory/index.php', 'r', false, $context);
+	$fp = fopen('http://www.'.$CLUSTER_HOSTNAME.'/directory/index.php', 'r', false, $context);
 	$rawdata = '';
 	while (!feof($fp)) {
 		$buffer = fgets($fp, 1024);
@@ -122,8 +122,8 @@ function getUserUsage($eviluser) {
 *********************************** */
 function runCommand($cmd) {
 	global $CLUSTER_HOSTNAME;
-	$user = $_SESSION['username'];
-	$pass = $_SESSION['password'];
+	$user = ($_SESSION['username'] ?? null);
+	$pass = ($_SESSION['password'] ?? null);
 	$result = exec_over_ssh($CLUSTER_HOSTNAME, $user, $pass, $cmd, True);
 	return $result;
 };
