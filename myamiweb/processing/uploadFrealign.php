@@ -22,9 +22,9 @@ require_once "inc/summarytables.inc";
 */
 
 
-if ($_POST['process'])
+if (($_POST['process'] ?? null))
 	runUploadFrealign(); // submit job
-elseif ($_GET['prepId'])
+elseif (($_GET['prepId'] ?? null))
 	createUploadFrealignForm(); // submit job
 else
 	selectFrealignJob(); // select a prepared frealign job
@@ -37,7 +37,7 @@ else
 
 function selectFrealignJob($extra=False) {
 	// check if session provided
-	$expId = $_GET['expId'];
+	$expId = ($_GET['expId'] ?? null);
 	$projectid = getProjectId();
 	processing_header("Frealign Job Uploader", "Frealign Job Uploader", $javafunc);
 	if ($expId) {
@@ -111,9 +111,9 @@ function selectFrealignJob($extra=False) {
 
 function createUploadFrealignForm($extra=False) {
 	// check if session provided
-	$expId = $_GET['expId'];
+	$expId = ($_GET['expId'] ?? null);
 	$projectid = getProjectId();
-	$prepid = $_GET['prepId'];
+	$prepid = ($_GET['prepId'] ?? null);
 
 	if ($expId && $prepid) {
 		$formAction=$_SERVER['PHP_SELF']."?expId=$expId&prepId=$prepid";
@@ -142,11 +142,11 @@ function createUploadFrealignForm($extra=False) {
 	echo "<input type='hidden' name='outdir' value='$jobpath'>\n";
 
 	// Set any existing parameters in form
-	$mass = ($_POST['mass']) ? $_POST['mass'] : '';
-	$zoom = ($_POST['zoom']) ? $_POST['zoom'] : '1.0';
-	$description = $_POST['description'];
-	$runname = ($_POST['runname']) ? $_POST['runname'] : $jobname;
-	$rundir = ($_POST['rundir']) ? $_POST['rundir'] : $jobpath;
+	$mass = (($_POST['mass'] ?? null)) ? ($_POST['mass'] ?? null) : '';
+	$zoom = (($_POST['zoom'] ?? null)) ? ($_POST['zoom'] ?? null) : '1.0';
+	$description = ($_POST['description'] ?? null);
+	$runname = (($_POST['runname'] ?? null)) ? ($_POST['runname'] ?? null) : $jobname;
+	$rundir = (($_POST['rundir'] ?? null)) ? ($_POST['rundir'] ?? null) : $jobpath;
 
 	// main table
 	echo "<table border='3' class='tableborder'>\n";
@@ -226,14 +226,14 @@ function runUploadFrealign() {
 	/* *******************
 	PART 1: Get variables
 	******************** */
-	$expId = $_GET['expId'];
+	$expId = ($_GET['expId'] ?? null);
 	$projectid = getProjectId();
-	$prepid=$_GET['prepId'];
-	$zoom=$_POST['zoom'];
-	$mass=$_POST['mass'];
-	$runname=$_POST['runname'];
-	$rundir=$_POST['rundir'];
-	$description=$_POST['description'];
+	$prepid=($_GET['prepId'] ?? null);
+	$zoom=($_POST['zoom'] ?? null);
+	$mass=($_POST['mass'] ?? null);
+	$runname=($_POST['runname'] ?? null);
+	$rundir=($_POST['rundir'] ?? null);
+	$description=($_POST['description'] ?? null);
 
 	/* *******************
 	PART 2: Check for conflicts, if there is an error display the form again

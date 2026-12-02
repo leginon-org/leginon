@@ -72,7 +72,7 @@ class replaceRelion2DRefs extends BasicLayoutForm
 	    <br />
 	    <H4>Stack Selection</H4>
 	    <hr />";
-		$alignStackId = $_GET['astack'];
+		$alignStackId = ($_GET['astack'] ?? null);
 		if (!$alignStackId)
 			$alignoptions = $this->particle->getAlignedStackOptions($this->alignStackIds);
 		else 

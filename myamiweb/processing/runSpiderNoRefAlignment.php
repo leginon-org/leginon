@@ -15,7 +15,7 @@ require_once "inc/viewer.inc";
 require_once "inc/processing.inc";
 
 // IF VALUES SUBMITTED, EVALUATE DATA
-if ($_POST['process']) {
+if (($_POST['process'] ?? null)) {
 	runSpiderNoRefAlign();
 } else {
 	createSpiderNoRefAlignForm();
@@ -23,13 +23,13 @@ if ($_POST['process']) {
 
 function createSpiderNoRefAlignForm($extra=false, $title='spiderNoRefAlign.py Launcher', $heading='Spider Reference Free Alignment') {
 	// check if coming directly from a session
-	$expId=$_GET['expId'];
+	$expId=($_GET['expId'] ?? null);
 	if ($expId){
 		$sessionId=$expId;
 		$projectId=getProjectId();
 		$formAction=$_SERVER['PHP_SELF']."?expId=$expId";
 	} else {
-		$sessionId=$_POST['sessionId'];
+		$sessionId=($_POST['sessionId'] ?? null);
 		$formAction=$_SERVER['PHP_SELF'];
 		$projectId=getProjectId();
 	}
@@ -78,23 +78,23 @@ function createSpiderNoRefAlignForm($extra=false, $title='spiderNoRefAlign.py La
 	}
 
 	// set commit on by default when first loading page, else set
-	$commitcheck = ($_POST['commit']=='on' || !$_POST['process']) ? 'checked' : '';
+	$commitcheck = (($_POST['commit'] ?? null)=='on' || !($_POST['process'] ?? null)) ? 'checked' : '';
 	// Set any existing parameters in form
-	$rundescrval = $_POST['description'];
-	$stackidstr = $_POST['stackval'];
+	$rundescrval = ($_POST['description'] ?? null);
+	$stackidstr = ($_POST['stackval'] ?? null);
 	list($stackidval) = preg_split('%\|--\|%',$stackidstr);
-	$sessionpathval = ($_POST['outdir']) ? $_POST['outdir'] : $sessionpath;
+	$sessionpathval = (($_POST['outdir'] ?? null)) ? ($_POST['outdir'] ?? null) : $sessionpath;
 	while (file_exists($sessionpathval.'noref'.($alignruns+1)))
 		$alignruns += 1;
-	$runnameval = ($_POST['runname']) ? $_POST['runname'] : 'noref'.($alignruns+1);
-	$bin = ($_POST['bin']) ? $_POST['bin'] : '1';
-	$numpart = ($_POST['numpart']) ? $_POST['numpart'] : '3000';
-	$lowpass = ($_POST['lowpass']) ? $_POST['lowpass'] : '10';
-	$highpass = ($_POST['highpass']) ? $_POST['highpass'] : '2000';
-	$partrad = ($_POST['partrad']) ? $_POST['partrad'] : '150';
-	$firstring = ($_POST['numpart']) ? $_POST['firstring'] : '2';
-	$lastring = ($_POST['lastring']) ? $_POST['lastring'] : '150';
-	$templateid = ($_POST['templateid']) ? $_POST['templateid'] : '';
+	$runnameval = (($_POST['runname'] ?? null)) ? ($_POST['runname'] ?? null) : 'noref'.($alignruns+1);
+	$bin = (($_POST['bin'] ?? null)) ? ($_POST['bin'] ?? null) : '1';
+	$numpart = (($_POST['numpart'] ?? null)) ? ($_POST['numpart'] ?? null) : '3000';
+	$lowpass = (($_POST['lowpass'] ?? null)) ? ($_POST['lowpass'] ?? null) : '10';
+	$highpass = (($_POST['highpass'] ?? null)) ? ($_POST['highpass'] ?? null) : '2000';
+	$partrad = (($_POST['partrad'] ?? null)) ? ($_POST['partrad'] ?? null) : '150';
+	$firstring = (($_POST['numpart'] ?? null)) ? ($_POST['firstring'] ?? null) : '2';
+	$lastring = (($_POST['lastring'] ?? null)) ? ($_POST['lastring'] ?? null) : '150';
+	$templateid = (($_POST['templateid'] ?? null)) ? ($_POST['templateid'] ?? null) : '';
 	echo"
 	<table border='0' class='tableborder'>
 	<tr>
@@ -136,16 +136,16 @@ function createSpiderNoRefAlignForm($extra=false, $title='spiderNoRefAlign.py La
 	echo docpop('initmethod','<B>Alignment initialization method:</B>');
 	echo "<br/>";
 	echo "<INPUT TYPE='radio' NAME='initmethod' VALUE='allaverage' "
-		.($_POST['initmethod'] == 'allaverage' ? 'CHECKED' : '')
+		.(($_POST['initmethod'] ?? null) == 'allaverage' ? 'CHECKED' : '')
 		.">\n Average all particles in stack<br/>\n";
 	echo "<INPUT TYPE='radio' NAME='initmethod' VALUE='selectrand' "
-		.((!$_POST['initmethod'] || $_POST['initmethod'] == 'selectrand') ? 'CHECKED' : '')
+		.((!($_POST['initmethod'] ?? null) || ($_POST['initmethod'] ?? null) == 'selectrand') ? 'CHECKED' : '')
 		.">\n Average random 1% of partcles<br/>\n";
 	echo "<INPUT TYPE='radio' NAME='initmethod' VALUE='randpart' "
-		.($_POST['initmethod'] == 'randpart' ? 'CHECKED' : '')
+		.(($_POST['initmethod'] ?? null) == 'randpart' ? 'CHECKED' : '')
 		.">\n Pick a random particle<br/>\n";
 	echo "<INPUT TYPE='radio' NAME='initmethod' VALUE='template' "
-		.($_POST['initmethod'] == 'template' ? 'CHECKED' : '')
+		.(($_POST['initmethod'] ?? null) == 'template' ? 'CHECKED' : '')
 		.">\n Use a template image<br/>\n";
 	echo docpop('template','Template Id');
 	echo ":&nbsp;<INPUT TYPE='text' NAME='templateid' SIZE='4' VALUE='$templateid'>\n";
@@ -222,7 +222,7 @@ function createSpiderNoRefAlignForm($extra=false, $title='spiderNoRefAlign.py La
 	echo "</table>\n";
 	echo "</form>\n";
 	// first time loading page, set defaults:
-	if (!$_POST['process']) {
+	if (!($_POST['process'] ?? null)) {
 		echo "<script>switchDefaults(document.viewerform.stackval.options[0].value);</script>\n";
 	}
 
@@ -236,28 +236,28 @@ function runSpiderNoRefAlign() {
 	/* *******************
 	PART 1: Get variables
 	******************** */
-	$expId=$_GET['expId'];
-	$runname=$_POST['runname'];
-	$outdir=$_POST['outdir'];
+	$expId=($_GET['expId'] ?? null);
+	$runname=($_POST['runname'] ?? null);
+	$outdir=($_POST['outdir'] ?? null);
 
 
 
-	$stackval=$_POST['stackval'];
-	$partrad=$_POST['partrad'];
-	$lowpass=$_POST['lowpass'];
-	$highpass=$_POST['highpass'];
-	$firstring=$_POST['firstring'];
-	$lastring=$_POST['lastring'];
-	$numpart=$_POST['numpart'];
-	$bin=$_POST['bin'];
-	$initmethod=$_POST['initmethod'];
-	$templateid=$_POST['templateid'];
+	$stackval=($_POST['stackval'] ?? null);
+	$partrad=($_POST['partrad'] ?? null);
+	$lowpass=($_POST['lowpass'] ?? null);
+	$highpass=($_POST['highpass'] ?? null);
+	$firstring=($_POST['firstring'] ?? null);
+	$lastring=($_POST['lastring'] ?? null);
+	$numpart=($_POST['numpart'] ?? null);
+	$bin=($_POST['bin'] ?? null);
+	$initmethod=($_POST['initmethod'] ?? null);
+	$templateid=($_POST['templateid'] ?? null);
 
 	// get stack id, apix, & box size from input
 	list($stackid,$apix,$boxsz) = preg_split('%\|--\|%',$stackval);
 	
-	$commit = ($_POST['commit']=="on") ? '--commit' : '';
-	$description=$_POST['description'];
+	$commit = (($_POST['commit'] ?? null)=="on") ? '--commit' : '';
+	$description=($_POST['description'] ?? null);
 	
 	/* *******************
 	PART 2: Check for conflicts, if there is an error display the form again

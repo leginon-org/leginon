@@ -16,13 +16,13 @@ require_once "inc/project.inc";
 require_once "inc/summarytables.inc";
 
 // check for errors in submission form
-if ($_POST['process']) {
-	if (!$_POST['alignid']) jobform("error: no aligned stack specified");
-	if (!is_numeric($_POST['numiters'])) jobform("error: number of MSA iterations not specified");
-	if (!is_numeric($_POST['overcorrection'])) jobform("error: MSA overcorrection factor not specified");
-	if (!is_numeric($_POST['mask_radius'])) jobform("error: mask radius not specified");
-	if (!is_numeric($_POST['mask_dropoff'])) jobform("error: mask dropoff not specified");
-	if (!$_POST['MSAdistance']) jobform("error: method of calculating MSA distance not specified");
+if (($_POST['process'] ?? null)) {
+	if (!($_POST['alignid'] ?? null)) jobform("error: no aligned stack specified");
+	if (!is_numeric(($_POST['numiters'] ?? null))) jobform("error: number of MSA iterations not specified");
+	if (!is_numeric(($_POST['overcorrection'] ?? null))) jobform("error: MSA overcorrection factor not specified");
+	if (!is_numeric(($_POST['mask_radius'] ?? null))) jobform("error: mask radius not specified");
+	if (!is_numeric(($_POST['mask_dropoff'] ?? null))) jobform("error: mask dropoff not specified");
+	if (!($_POST['MSAdistance'] ?? null)) jobform("error: method of calculating MSA distance not specified");
 	runImagicMSA();
 }
 else jobform();
@@ -35,9 +35,9 @@ function jobform($extra=false)	{
 	$particle = new particledata();
 	
 	// get session info
-	$expId=$_GET['expId'];
+	$expId=($_GET['expId'] ?? null);
 	$projectId=getProjectId();
-	$alignId=$_GET['alignId'];
+	$alignId=($_GET['alignId'] ?? null);
 	$sessiondata=getSessionList($projectId,$expId);
 	$sessioninfo=$sessiondata['info'];
 	$sessionpath=getBaseAppionPath($sessioninfo).'/align/';
@@ -55,24 +55,24 @@ function jobform($extra=false)	{
 	if ($extra) echo "<font color='#cc3333' size='+2'>$extra</font>\n<hr/>\n";
 	
 	// set commit on by default when first loading page, else set
-	$commitcheck = ($_POST['commit']=='on' || !$_POST['process']) ? 'checked' : '';
+	$commitcheck = (($_POST['commit'] ?? null)=='on' || !($_POST['process'] ?? null)) ? 'checked' : '';
 	// Set any existing parameters in form
-        $sessionpathval = ($_POST['outdir']) ? $_POST['outdir'] : $sessionpath;
+        $sessionpathval = (($_POST['outdir'] ?? null)) ? ($_POST['outdir'] ?? null) : $sessionpath;
 	while ((file_exists($sessionpathval.'coran'.($analysisruns+1))) || (file_exists($sessionpathval.'imagicmsa'.($analysisruns+1))))
                 $analysisruns += 1;
-	$runname = ($_POST['runname']) ? $_POST['runname'] : 'imagicmsa'.($analysisruns+1);
-	$description = ($_POST['description']) ? $_POST['description'] : '';
+	$runname = (($_POST['runname'] ?? null)) ? ($_POST['runname'] ?? null) : 'imagicmsa'.($analysisruns+1);
+	$description = (($_POST['description'] ?? null)) ? ($_POST['description'] ?? null) : '';
 //	$alignidval = $_POST['alignid'];
-	$outdir = ($_POST['outdir']) ? $_POST['outdir'] : $sessionpath;
-	$bin = ($_POST['bin']) ? $_POST['bin'] : '1';
-	$numpart = ($_POST['numpart']) ? $_POST['numpart'] : '3000';
-	$lowpass = ($_POST['lowpass']) ? $_POST['lowpass'] : '5';
-	$highpass = ($_POST['highpass']) ? $_POST['highpass'] : '600';
-	$mask_radius = ($_POST['mask_radius']) ? $_POST['mask_radius'] : '0.9';	
-	$mask_dropoff = ($_POST['mask_dropoff']) ? $_POST['mask_dropoff'] : '0.1';
-	$MSAdistance = ($_POST['MSAdistance']) ? $_POST['MSAdistance'] : 'modulation';
-	$numiters = ($_POST['numiters']) ? $_POST['numiters'] : '50';
-	$overcorrection = ($_POST['overcorrection']) ? $_POST['overcorrection'] : '0.8';
+	$outdir = (($_POST['outdir'] ?? null)) ? ($_POST['outdir'] ?? null) : $sessionpath;
+	$bin = (($_POST['bin'] ?? null)) ? ($_POST['bin'] ?? null) : '1';
+	$numpart = (($_POST['numpart'] ?? null)) ? ($_POST['numpart'] ?? null) : '3000';
+	$lowpass = (($_POST['lowpass'] ?? null)) ? ($_POST['lowpass'] ?? null) : '5';
+	$highpass = (($_POST['highpass'] ?? null)) ? ($_POST['highpass'] ?? null) : '600';
+	$mask_radius = (($_POST['mask_radius'] ?? null)) ? ($_POST['mask_radius'] ?? null) : '0.9';	
+	$mask_dropoff = (($_POST['mask_dropoff'] ?? null)) ? ($_POST['mask_dropoff'] ?? null) : '0.1';
+	$MSAdistance = (($_POST['MSAdistance'] ?? null)) ? ($_POST['MSAdistance'] ?? null) : 'modulation';
+	$numiters = (($_POST['numiters'] ?? null)) ? ($_POST['numiters'] ?? null) : '50';
+	$overcorrection = (($_POST['overcorrection'] ?? null)) ? ($_POST['overcorrection'] ?? null) : '0.8';
 	
 	echo "<form name='viewerform' method='POST' action='$formaction'>\n";
 
@@ -148,7 +148,7 @@ function jobform($extra=false)	{
 	echo docpop('commit','<B>Commit to Database</B>');
 	echo "<br>";
 	// number of processors defaulted to 8
-	$nproc = ($_POST['nproc']) ? $_POST['nproc'] : 8;
+	$nproc = (($_POST['nproc'] ?? null)) ? ($_POST['nproc'] ?? null) : 8;
 	echo "<INPUT TYPE='text' SIZE='5' NAME='nproc' VALUE=$nproc> Number of Processors";
 	echo "<br></TD></tr>\n</table>\n";
 	echo "</TD>\n";
@@ -220,7 +220,7 @@ function jobform($extra=false)	{
 	echo "</table>\n";
 	echo "</form>\n";
 	// first time loading page, set defaults:
-	if (!$_POST['process']) {
+	if (!($_POST['process'] ?? null)) {
 		echo "<script>switchDefaults(document.viewerform.stackid.options[0].value);</script>\n";
 	}
 	
@@ -233,22 +233,22 @@ function jobform($extra=false)	{
 }
 
 function runImagicMSA($extra=false)	{
-	$expId=$_GET['expId'];
+	$expId=($_GET['expId'] ?? null);
 	$projectId=getProjectId();
-	$stackvalues=$_POST['alignid'];
-	$highpass=$_POST['highpass'];
-	$lowpass=$_POST['lowpass'];
-	$bin=$_POST['bin'];
-	$mask_radius=$_POST['mask_radius'];
-	$mask_dropoff=$_POST['mask_dropoff'];
-	$numiters=$_POST['numiters'];
-	$MSAdistance=$_POST['MSAdistance'];
-	$overcorrection=$_POST['overcorrection'];
-	$description=$_POST['description'];
-	$commit = ($_POST['commit']=="on") ? '--commit' : '';
-	$nproc = $_POST['nproc'];
-	$user = $_SESSION['username'];
-	$pass = $_SESSION['password'];
+	$stackvalues=($_POST['alignid'] ?? null);
+	$highpass=($_POST['highpass'] ?? null);
+	$lowpass=($_POST['lowpass'] ?? null);
+	$bin=($_POST['bin'] ?? null);
+	$mask_radius=($_POST['mask_radius'] ?? null);
+	$mask_dropoff=($_POST['mask_dropoff'] ?? null);
+	$numiters=($_POST['numiters'] ?? null);
+	$MSAdistance=($_POST['MSAdistance'] ?? null);
+	$overcorrection=($_POST['overcorrection'] ?? null);
+	$description=($_POST['description'] ?? null);
+	$commit = (($_POST['commit'] ?? null)=="on") ? '--commit' : '';
+	$nproc = ($_POST['nproc'] ?? null);
+	$user = ($_SESSION['username'] ?? null);
+	$pass = ($_SESSION['password'] ?? null);
 	
 	// get stack id, apix, box size, and total particles from input
 	list($alignid,$apix,$boxsize,$totpartls) = preg_split('%\|~~\|%',$stackvalues);

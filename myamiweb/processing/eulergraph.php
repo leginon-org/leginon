@@ -15,14 +15,14 @@ require_once "inc/jpgraph_bar.php";
 require_once "inc/histogram.inc";
 require_once "inc/image.inc";
 
-define (PARTICLE_DB, $_SESSION['processingdb']);
+define (PARTICLE_DB, ($_SESSION['processingdb'] ?? null));
 
-$reconRunId= $_GET['recon'];
-$multiModelReconRunId= $_GET['multimodelreconid'];
-$viewdata = ($_GET['vd']==1) ? true : false;
-$histogram = ($_GET['hg']==1) ? true : false;
-$width = $_GET['w'] ? (int) $_GET['w'] : 800 ;
-$height = $_GET['h'] ? (int) $_GET['h'] : (int) $width*0.75 ;
+$reconRunId= ($_GET['recon'] ?? null);
+$multiModelReconRunId= ($_GET['multimodelreconid'] ?? null);
+$viewdata = (($_GET['vd'] ?? null)==1) ? true : false;
+$histogram = (($_GET['hg'] ?? null)==1) ? true : false;
+$width = ($_GET['w'] ?? null) ? (int) ($_GET['w'] ?? null) : 800 ;
+$height = ($_GET['h'] ?? null) ? (int) ($_GET['h'] ?? null) : (int) $width*0.75 ;
 
 $particle = new particledata();
 

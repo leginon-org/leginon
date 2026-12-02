@@ -15,7 +15,7 @@ require_once "inc/viewer.inc";
 require_once "inc/processing.inc";
 
 // IF VALUES SUBMITTED, EVALUATE DATA
-if ($_POST['process']) {
+if (($_POST['process'] ?? null)) {
 	runCL2DAlign();
 } else {
 	createCL2DAlignForm();
@@ -23,13 +23,13 @@ if ($_POST['process']) {
 
 function createCL2DAlignForm($extra=false, $title='uploadXmippCL2D.py Launcher', $heading='Upload Clustering 2D Alignment') {
 	// check if coming directly from a session
-	$expId=$_GET['expId'];
+	$expId=($_GET['expId'] ?? null);
 	if ($expId){
 		$sessionId=$expId;
 		$projectId=getProjectId();
 		$formAction=$_SERVER['PHP_SELF']."?expId=$expId";
 	} else {
-		$sessionId=$_POST['sessionId'];
+		$sessionId=($_POST['sessionId'] ?? null);
 		$projectId=getProjectId();
 		$formAction=$_SERVER['PHP_SELF'];
 	}
@@ -47,7 +47,7 @@ function createCL2DAlignForm($extra=false, $title='uploadXmippCL2D.py Launcher',
 	$CL2Djobs = $particle->getFinishedCL2DJobs($projectId);
 
 	// set commit on by default when first loading page, else set
-	$commitcheck = ($_POST['commit']=='on' || !$_POST['process']) ? 'checked' : '';
+	$commitcheck = (($_POST['commit'] ?? null)=='on' || !($_POST['process'] ?? null)) ? 'checked' : '';
 
 	if (!$CL2Djobs) {
 		echo "<font color='red'><B>No Clustering 2D Jobs for this Project</B></FONT>\n";
@@ -61,10 +61,10 @@ function createCL2DAlignForm($extra=false, $title='uploadXmippCL2D.py Launcher',
 			$outdir = $CL2Djob['path'].$jobid;
 			echo "<input type='hidden' name='outdir' value='$outdir'>\n";
 			
-			if ($_POST['hideJob'.$jobid] == 'hide') {
+			if (($_POST['hideJob'.$jobid] ?? null) == 'hide') {
 				$particle->updateHide('ApCL2DJobData', $jobid, '1');
 				$CL2Djob['hidden']='1';
-			} elseif ($_POST['hideUndoJob'.$jobid] == 'unhide') {
+			} elseif (($_POST['hideUndoJob'.$jobid] ?? null) == 'unhide') {
 				$particle->updateHide('ApCL2DJobData', $jobid, '0');
 				$CL2Djob['hidden']='0';
 			}
@@ -146,7 +146,7 @@ function createCL2DAlignForm($extra=false, $title='uploadXmippCL2D.py Launcher',
 
 
 	// first time loading page, set defaults:
-	if (!$_POST['process']) {
+	if (!($_POST['process'] ?? null)) {
 		echo "<script>switchDefaults(document.viewerform.stackid.options[0].value);</script>\n";
 	}
 
@@ -163,11 +163,11 @@ function runCL2DAlign() {
 	/* *******************
 	PART 1: Get variables
 	******************** */
-	$expId=$_GET['expId'];
-	$jobid = $_GET['jobid'];
-	$timestamp=$_POST['timestamp'.$jobid];
-	$rundir=$_POST['path'.$jobid];
-	$commit = ($_POST['commit']=="on") ? true : false;
+	$expId=($_GET['expId'] ?? null);
+	$jobid = ($_GET['jobid'] ?? null);
+	$timestamp=($_POST['timestamp'.$jobid] ?? null);
+	$rundir=($_POST['path'.$jobid] ?? null);
+	$commit = (($_POST['commit'] ?? null)=="on") ? true : false;
 
 	//make sure a stack was selected
 	//if (!$rundir)

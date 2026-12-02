@@ -75,7 +75,7 @@ class ImgRejector2Form extends BasicLayoutForm
 		if ( $this->expId ) {
 			$sessionId = $this->expId;
 		} else {
-			$sessionId = $_POST['sessionId'];
+			$sessionId = ($_POST['sessionId'] ?? null);
 		}
 		
 		// Get the session data

@@ -16,9 +16,9 @@ require_once "inc/processing.inc";
 require_once "inc/summarytables.inc";
 
 // check if reconstruction is specified
-if (!$tomoId = $_GET['tomoId'])
+if (!$tomoId = ($_GET['tomoId'] ?? null))
 	$tomoId=false;
-$expId = $_GET['expId'];
+$expId = ($_GET['expId'] ?? null);
 
 $formAction=$_SERVER['PHP_SELF']."?expId=$expId&tomoId=$tomoId";
 $javascript="<script src='../js/viewer.js'></script>\n";

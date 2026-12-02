@@ -1,6 +1,6 @@
 <?php
 // --- Download a video file
-$filename=$_GET['filename'];
+$filename=($_GET['filename'] ?? null);
 
 if (empty($filename)) {
 	return;

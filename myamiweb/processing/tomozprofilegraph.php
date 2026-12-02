@@ -12,13 +12,13 @@ require_once "inc/project.inc";
 require_once "inc/processing.inc";
 
 $defaultId= 1;
-$zprofilename = ($_GET['file']) ? $_GET['file'] : $defaultId;
-$zcenter = ($_GET['center']) ? $_GET['center'] : 0;
-$histogram = ($_GET['hg']==1) ? true : false;
-$maxrate = $_GET['maxr'];
-$minrate = $_GET['minr'];
-$viewdata = $_GET['vd'];
-$viewsql = $_GET['vs'];
+$zprofilename = (($_GET['file'] ?? null)) ? ($_GET['file'] ?? null) : $defaultId;
+$zcenter = (($_GET['center'] ?? null)) ? ($_GET['center'] ?? null) : 0;
+$histogram = (($_GET['hg'] ?? null)==1) ? true : false;
+$maxrate = ($_GET['maxr'] ?? null);
+$minrate = ($_GET['minr'] ?? null);
+$viewdata = ($_GET['vd'] ?? null);
+$viewsql = ($_GET['vs'] ?? null);
 
 $particle = new particledata();
 $profiledata = $particle->loadTomoZProfile($zprofilename);
@@ -47,8 +47,8 @@ if ($zcenter) {
 	$data1y = array($miny,$maxy);
 }
 
-$width = $_GET['w'];
-$height = $_GET['h'];
+$width = ($_GET['w'] ?? null);
+$height = ($_GET['h'] ?? null);
 if (!$datax && !$datay) {
 	$width = 12;
 	$height = 12;

@@ -96,8 +96,8 @@ class DogPicker2Form extends MathParticleForm
 		$pathToMaps = Path::join($outdir, $runname, "maps");
 
 		// Fix me, Not the best way to get binning
-		$bin = $_POST['bin'];		
-		if ($_POST['process'] != "Just Show Command") {
+		$bin = ($_POST['bin'] ?? null);		
+		if (($_POST['process'] ?? null) != "Just Show Command") {
 			$filePattern = $testjpg."*.jpg";
 			$pathPattern = Path::join($pathToMaps, $filePattern);
 			$dogmaplist = glob($pathPattern);

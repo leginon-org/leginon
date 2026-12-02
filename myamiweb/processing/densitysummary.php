@@ -14,13 +14,13 @@ require_once "inc/viewer.inc";
 require_once "inc/processing.inc";
   
 // check if coming directly from a session
-$expId = $_GET['expId'];
+$expId = ($_GET['expId'] ?? null);
 if ($expId) {
         $sessionId=$expId;
         $formAction=$_SERVER['PHP_SELF']."?expId=$expId";
 }
 else {
-        $sessionId=$_POST['sessionId'];
+        $sessionId=($_POST['sessionId'] ?? null);
         $formAction=$_SERVER['PHP_SELF'];
 }
 $projectId=getProjectId();
@@ -37,7 +37,7 @@ echo "<form name='templateform' method='post' action='$formAction'>\n";
 $particle = new particledata();
 
 // --- Get 3d Density Data
-$showhidden = ($_POST['showHidden'] == 'show hidden') ? true: false;
+$showhidden = (($_POST['showHidden'] ?? null) == 'show hidden') ? true: false;
 $allDensityRuns = $particle->get3dDensitysFromSession($sessionId, $showhidden);
 // --- Only show models
 if ($allDensityRuns) {
@@ -60,7 +60,7 @@ if ($densityRuns) {
 	foreach ($densityRuns as $densityrun) {
 		$densityid = $densityrun['DEF_id'];
 
-		if ($_POST['showHidden'] == 1 && $densityrun['hidden'] == 1) {
+		if (($_POST['showHidden'] ?? null) == 1 && $densityrun['hidden'] == 1) {
 			$html .= "<td>$densityrun[DEF_id]\n";
 			$html.= " <input class='edit' type='submit' name='unhideItem".$densityid."' value='unhide'>\n";
 			$html .= "</td>\n";
@@ -68,17 +68,17 @@ if ($densityRuns) {
 		}
 
 		// update description
-		if ($_POST['updateDesc'.$densityid]) {
-			updateDescription('Ap3dDensityData', $densityid, $_POST['newdescription'.$densityid]);
-			$densityrun['description']=$_POST['newdescription'.$densityid];
+		if (($_POST['updateDesc'.$densityid] ?? null)) {
+			updateDescription('Ap3dDensityData', $densityid, ($_POST['newdescription'.$densityid] ?? null));
+			$densityrun['description']=($_POST['newdescription'.$densityid] ?? null);
 			$html.= "<br/><font color='#cc0000'>HIDDEN</font>\n";
 			$html.= " <input class='edit' type='submit' name='unhideItem".$densityid."' value='unhide'>\n";
 		}
 
-		if ($_POST['hideItem'.$densityid] == 'hide') {
+		if (($_POST['hideItem'.$densityid] ?? null) == 'hide') {
 			$particle->updateHide('Ap3dDensityData', $densityid, '1');
 			$densityrun['hidden']=1;
-		} elseif ($_POST['unhideItem'.$densityid] == 'unhide') {
+		} elseif (($_POST['unhideItem'.$densityid] ?? null) == 'unhide') {
 			$particle->updateHide('Ap3dDensityData', $densityid, '0');
 			$densityrun['hidden']=0;
 		}
@@ -140,7 +140,7 @@ if ($densityRuns) {
 		$html .= "<td>".round($densityrun['resolution'],2)."</TD>\n";
 
 		# add edit button to description if logged in
-		$descDiv = ($_SESSION['username']) ? editButton($densityid,$densityrun['description']) : $densityrun['description'];
+		$descDiv = (($_SESSION['username'] ?? null)) ? editButton($densityid,$densityrun['description']) : $densityrun['description'];
 		$html .= "<td>$descDiv</td>\n";
 
 		$html .= "<td>$densityrun[path]</TD>\n";
@@ -155,7 +155,7 @@ if ($densityRuns) {
 }
 //Hide hidden
 $html = " <input class='edit' type='submit' name='showHidden' value='";
-$html.= ($_POST['showHidden'] == 'show hidden' ) ? 'hide hidden': 'show hidden';
+$html.= (($_POST['showHidden'] ?? null) == 'show hidden' ) ? 'hide hidden': 'show hidden';
 $html .= "'>\n";
 echo $html;
 

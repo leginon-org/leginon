@@ -14,15 +14,15 @@ require_once "inc/viewer.inc";
 require_once "inc/processing.inc";
   
 // check if coming directly from a session
-$expId = $_GET['expId'];
+$expId = ($_GET['expId'] ?? null);
 if ($expId) {
 	$sessionId=$expId;
 	$formAction=$_SERVER['PHP_SELF']."?expId=$expId";
 } else {
-	$sessionId=$_POST['sessionId'];
+	$sessionId=($_POST['sessionId'] ?? null);
 	$formAction=$_SERVER['PHP_SELF'];
 }
-if ($_GET['showHidden'])
+if (($_GET['showHidden'] ?? null))
 	$formAction.="&showHidden=1";
 $projectId = getProjectId();
 
@@ -40,7 +40,7 @@ $particle = new particledata();
 // --- Get RCT Data
 $rctRuns = $particle->getRctRunsFromSession($sessionId, False);
 
-if (!$_GET['showHidden']) {
+if (!($_GET['showHidden'] ?? null)) {
 	$rctRuns = $particle->getRctRunsFromSession($sessionId, False);
 	$hiderctRuns = $particle->getRctRunsFromSession($sessionId, True);
 } else {
@@ -48,10 +48,10 @@ if (!$_GET['showHidden']) {
 	$hiderctRuns = $rctRuns;
 }
 
-if (!$_GET['showHidden'] && count($rctRuns) != count($hiderctRuns)) {
+if (!($_GET['showHidden'] ?? null) && count($rctRuns) != count($hiderctRuns)) {
 	$numhidden = count($hiderctRuns) - count($rctRuns);
 	echo "<a href='".$_SERVER['PHP_SELF']."?expId=$expId&showHidden=1'>[Show ".$numhidden." hidden rct runs]</a><br/><br/>\n";
-} elseif ($_GET['showHidden']) {
+} elseif (($_GET['showHidden'] ?? null)) {
 	echo "<a href='".$_SERVER['PHP_SELF']."?expId=$expId&showHidden=0'>[Hide hidden rct runs]</a><br/><br/>\n";
 }
 
@@ -70,15 +70,15 @@ if ($rctRuns) {
 		$numpart = commafy($rctrun['numpart']);
 
 		// update description
-		if ($_POST['updateDesc'.$rctid]) {
-			updateDescription('ApRctRunData', $rctid, $_POST['newdescription'.$rctid]);
-			$rctrun['description']=$_POST['newdescription'.$rctrun];
+		if (($_POST['updateDesc'.$rctid] ?? null)) {
+			updateDescription('ApRctRunData', $rctid, ($_POST['newdescription'.$rctid] ?? null));
+			$rctrun['description']=($_POST['newdescription'.$rctrun] ?? null);
 		}
 
-		if ($_POST['hideItem'.$rctid] == 'hide') {
+		if (($_POST['hideItem'.$rctid] ?? null) == 'hide') {
 			$particle->updateHide('ApRctRunData', $rctid, '1');
 			$rctrun['hidden']=1;
-		} elseif ($_POST['unhideItem'.$rctid] == 'unhide') {
+		} elseif (($_POST['unhideItem'.$rctid] ?? null) == 'unhide') {
 			$particle->updateHide('ApRctRunData', $rctid, '0');
 			$rctrun['hidden']=0;
 		}
@@ -145,7 +145,7 @@ if ($rctRuns) {
 		}
 
 		# add edit button to description if logged in
-		$descDiv = ($_SESSION['username']) ? editButton($rctid,$rctrun['description']) : $rctrun['description'];
+		$descDiv = (($_SESSION['username'] ?? null)) ? editButton($rctid,$rctrun['description']) : $rctrun['description'];
 
 		$html .= "<td>$descDiv</td>\n";
 		$html .= "</tr>\n";
@@ -157,10 +157,10 @@ if ($rctRuns) {
 	echo "no rct volume information available";
 }
 
-if (!$_GET['showHidden'] && count($rctRuns) != count($hiderctRuns)) {
+if (!($_GET['showHidden'] ?? null) && count($rctRuns) != count($hiderctRuns)) {
 	$numhidden = count($hiderctRuns) - count($rctRuns);
 	echo "<a href='".$formAction."&showHidden=1'>[Show ".$numhidden." hidden rct runs]</a><br/><br/>\n";
-} elseif ($_GET['showHidden']) {
+} elseif (($_GET['showHidden'] ?? null)) {
 	echo "<a href='".$formAction."&showHidden=0'>[Hide hidden rct runs]</a><br/><br/>\n";
 }
 

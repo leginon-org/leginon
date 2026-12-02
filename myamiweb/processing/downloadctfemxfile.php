@@ -8,9 +8,9 @@ require_once "inc/processing.inc";
 
 //This file dumps the best CTF parameters for all images in the session to an EMX file format
 
-$sessionId = $_GET['expId'];
-$runId = $_GET['runId'];
-$preset = $_GET['preset'];
+$sessionId = ($_GET['expId'] ?? null);
+$runId = ($_GET['runId'] ?? null);
+$preset = ($_GET['preset'] ?? null);
 
 checkExptAccessPrivilege($sessionId,'data');
 $appiondb = new particledata();

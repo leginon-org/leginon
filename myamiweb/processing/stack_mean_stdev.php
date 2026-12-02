@@ -7,14 +7,14 @@ require_once "inc/jpgraph.php";
 require_once "inc/jpgraph_line.php";
 require_once "inc/jpgraph_scatter.php";
 
-define (PARTICLE_DB, $_SESSION['processingdb']);
+define (PARTICLE_DB, ($_SESSION['processingdb'] ?? null));
 
-$stackid = ($_GET['sId']);
-$minx = ($_GET['minx']);
-$miny = ($_GET['miny']);
-$maxx = ($_GET['maxx']);
-$maxy = ($_GET['maxy']);
-$rev = ($_GET['rev']);
+$stackid = (($_GET['sId'] ?? null));
+$minx = (($_GET['minx'] ?? null));
+$miny = (($_GET['miny'] ?? null));
+$maxx = (($_GET['maxx'] ?? null));
+$maxy = (($_GET['maxy'] ?? null));
+$rev = (($_GET['rev'] ?? null));
 
 if (!is_null($minx)) {
 	$linex[] = $minx;
@@ -61,8 +61,8 @@ if (!is_null($maxx)) {
 	$uliney[] = $maxy;
 }
 
-$width = $_GET['w'] ? (int) $_GET['w'] : 512 ;
-$height = $_GET['h'] ? (int) $_GET['h'] : (int) $width*0.75 ;
+$width = ($_GET['w'] ?? null) ? (int) ($_GET['w'] ?? null) : 512 ;
+$height = ($_GET['h'] ?? null) ? (int) ($_GET['h'] ?? null) : (int) $width*0.75 ;
 //echo "$width,$height<br/>\n";
 
 if (is_null($datax[0])) {

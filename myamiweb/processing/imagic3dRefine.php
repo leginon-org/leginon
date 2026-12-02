@@ -17,54 +17,54 @@ require_once "inc/summarytables.inc";
 
 
 
-$numiters = ($_POST['numiters']) ? $_POST['numiters'] : 1;
+$numiters = (($_POST['numiters'] ?? null)) ? ($_POST['numiters'] ?? null) : 1;
 	
 // if processing, write job file & process, checking for any errors in user input
-if ($_POST['process'])  {
-	if (!$_POST['output_directory']) jobform("error: no output directory specified");	
-	if (!$_POST['runid']) jobform("error: no run ID specified");
+if (($_POST['process'] ?? null))  {
+	if (!($_POST['output_directory'] ?? null)) jobform("error: no output directory specified");	
+	if (!($_POST['runid'] ?? null)) jobform("error: no run ID specified");
 
 	for ($i=1; $i<=$numiters; $i++) {	
 		// check for errors in user input values
-		if (!$_POST['symmetry'.$i]) jobform("error: no symmetry specified");
-		if (!$_POST['mask_val'.$i]) jobform("error: no particle mask radius specified (pixels)");
-		if ($_POST['autofiltstack']) {
-			if (!$_POST['auto_lp_filt_base']) jobform("error: please specify a baseline value for lp-filtering stack");
-			if (!$_POST['auto_lp_filt_fraction']) jobform("error: please specify a dropoff fraction for low-pass filtering value");
+		if (!($_POST['symmetry'.$i] ?? null)) jobform("error: no symmetry specified");
+		if (!($_POST['mask_val'.$i] ?? null)) jobform("error: no particle mask radius specified (pixels)");
+		if (($_POST['autofiltstack'] ?? null)) {
+			if (!($_POST['auto_lp_filt_base'] ?? null)) jobform("error: please specify a baseline value for lp-filtering stack");
+			if (!($_POST['auto_lp_filt_fraction'] ?? null)) jobform("error: please specify a dropoff fraction for low-pass filtering value");
 		}
-		if (!$_POST['mrarefs_ang_inc'.$i]) jobform("error: angular increment of forward projections for mra references not specified");
-		if (!$_POST['max_shift_orig'.$i]) jobform("error: no max shift specified as compared to originals (MRA)");
-		if (!$_POST['max_shift_this'.$i]) jobform("error: no max shift specified for this iteration (MRA)");
+		if (!($_POST['mrarefs_ang_inc'.$i] ?? null)) jobform("error: angular increment of forward projections for mra references not specified");
+		if (!($_POST['max_shift_orig'.$i] ?? null)) jobform("error: no max shift specified as compared to originals (MRA)");
+		if (!($_POST['max_shift_this'.$i] ?? null)) jobform("error: no max shift specified for this iteration (MRA)");
 //		if (!$_POST['samp_param'.$i]) jobform("error: no sampling parameter specified (MRA)");
-		if (!$_POST['minrad'.$i] && $_POST['minrad']!=0) jobform("error: no minimum radius specified for rotational alignment in MRA");
-		if (!$_POST['maxrad'.$i]) jobform("error: no maximum radius specified for rotational alignment in MRA");
-		if (!$_POST['ignore_images'.$i]) jobform("error: Please specify a value for percentage of images to ignore in MSA");	
-		if (!$_POST['ignore_members'.$i]) jobform("error: Please specify a value for percentage of members within each class to ignore in MSA");
-		if (!$_POST['num_classums'.$i]) jobform("error: need to specify how many classums to use for each iteration");
-		if (!$_POST['keep_classes'.$i]) jobform("error: Please specify the percentage of classes to keep after MSA");
-		if (!$_POST['forw_ang_inc'.$i]) jobform("error: angular increment of formward projections for anchor set not specified");
-		if (!$_POST['euler_ang_inc'.$i]) jobform("error: no increment specified for euler angle search (Angular Reconstitution)");
-		if (!$_POST['keep_ordered'.$i]) jobform("error: Please specify the percentage of ordered classes to keep after Angular Reconstitution");
+		if (!($_POST['minrad'.$i] ?? null) && ($_POST['minrad'] ?? null)!=0) jobform("error: no minimum radius specified for rotational alignment in MRA");
+		if (!($_POST['maxrad'.$i] ?? null)) jobform("error: no maximum radius specified for rotational alignment in MRA");
+		if (!($_POST['ignore_images'.$i] ?? null)) jobform("error: Please specify a value for percentage of images to ignore in MSA");	
+		if (!($_POST['ignore_members'.$i] ?? null)) jobform("error: Please specify a value for percentage of members within each class to ignore in MSA");
+		if (!($_POST['num_classums'.$i] ?? null)) jobform("error: need to specify how many classums to use for each iteration");
+		if (!($_POST['keep_classes'.$i] ?? null)) jobform("error: Please specify the percentage of classes to keep after MSA");
+		if (!($_POST['forw_ang_inc'.$i] ?? null)) jobform("error: angular increment of formward projections for anchor set not specified");
+		if (!($_POST['euler_ang_inc'.$i] ?? null)) jobform("error: no increment specified for euler angle search (Angular Reconstitution)");
+		if (!($_POST['keep_ordered'.$i] ?? null)) jobform("error: Please specify the percentage of ordered classes to keep after Angular Reconstitution");
 //		if (!$_POST['hamming_window'.$i]) jobform("error: no hamming window specified");
-		if (!$_POST['obj_size'.$i]) jobform("error: object size as fraction of image size not specified");
+		if (!($_POST['obj_size'.$i] ?? null)) jobform("error: object size as fraction of image size not specified");
 		imagic3dRefine();
 	}
 }
 
 // if a model chosen for refinement, go to regular refinement
-elseif ($_POST['submitstackmodel'])  {
-	if (!$_POST['model']) initModelForm("Error: No model selected");
-	if (!$_POST['stackval']) initModelForm("Error: No stack selected");
+elseif (($_POST['submitstackmodel'] ?? null))  {
+	if (!($_POST['model'] ?? null)) initModelForm("Error: No model selected");
+	if (!($_POST['stackval'] ?? null)) initModelForm("Error: No stack selected");
 	jobform();
 }	
 	
-elseif ($_POST['duplicate'])  {
-	$postdata = explode('|~~|', $_POST['duplicate']);
+elseif (($_POST['duplicate'] ?? null))  {
+	$postdata = explode('|~~|', ($_POST['duplicate'] ?? null));
 	jobform();
 }
 
-elseif ($_POST['import']) {
-	$postdata = explode('|~~|', $_POST['import']);
+elseif (($_POST['import'] ?? null)) {
+	$postdata = explode('|~~|', ($_POST['import'] ?? null));
 	jobform();
 }
 
@@ -78,7 +78,7 @@ else initModelForm();
 	
 function initModelForm($extra=False) {
 	// check if session provided
-	$expId = $_GET['expId'];
+	$expId = ($_GET['expId'] ?? null);
 	$projectId = getProjectId();
 	
 	$javafunc="<script src='../js/viewer.js'></script>\n";
@@ -94,7 +94,7 @@ function initModelForm($extra=False) {
 	
 	// find each stack entry in database
 	$stackIds = $particle->getStackIds($expId);
-	$stackinfo = explode('|--|', $_POST['stackval']);
+	$stackinfo = explode('|--|', ($_POST['stackval'] ?? null));
 	$stackid = $stackinfo[0];
 	$apix = $stackinfo[1];
 	$box = $stackinfo[2];
@@ -111,7 +111,7 @@ function initModelForm($extra=False) {
 	echo "<P><B>Model:</B><br><A HREF='uploadmodel.php?expId=$expId'>[Upload a new initial model]</A><br>\n";
 	echo "<P><input type='SUBMIT' NAME='submitstackmodel' VALUE='Use this stack and model'><br>\n";
 	
-	$minf = explode('|--|',$_POST['model']);
+	$minf = explode('|--|',($_POST['model'] ?? null));
 	if (is_array($models) && count($models)>0) {
 		echo "<table class='tableborder' border='1'>\n";
 		foreach ($models as $model) {
@@ -151,19 +151,19 @@ function jobform($extra=false) {
 	$particle = new particledata();	
 	
 	// get experiment & model info
-	$expId=$_GET['expId'];
+	$expId=($_GET['expId'] ?? null);
 	$projectId=getProjectId();
 	$sessiondata=getSessionList($projectId,$expId);
 	$sessioninfo=$sessiondata['info'];
 	$sessionpath=getBaseAppionPath($sessioninfo).'/recon';
 	
 	// get selected initial model data
-	$modelinfo = explode('|--|',$_POST['model']);
+	$modelinfo = explode('|--|',($_POST['model'] ?? null));
 	$modelid = $modelinfo[0];
 	$modeldata = $particle->getInitModelInfo($modelid);
 	
 	## get stack data
-	$stackinfo = explode('|--|',$_POST['stackval']);
+	$stackinfo = explode('|--|',($_POST['stackval'] ?? null));
 	$stackid=$stackinfo[0];
 	$nump=$particle->getNumStackParticles($stackid);
 	$apix=$stackinfo[1];
@@ -189,15 +189,15 @@ function jobform($extra=false) {
 //	$autofiltcheck = ($_POST['auto_filt_stack']=='on' || !$_POST['process']) ? 'checked' : '';
 //	$auto_lp_filt_base = ($_POST['auto_lp_filt_base']) ? $_POST['auto_lp_filt_base'] : '25';
 //	$auto_lp_filt_fraction = ($_POST['auto_lp_filt_fraction']) ? $_POST['auto_lp_filt_fraction'] : '0.8';
-	$centcheck = ($_POST['cent_stack']=='on' || !$_POST['process']) ? 'checked' : '';
-	$mirrorcheck = ($_POST['mirror']=='on' || !$_POST['process']) ? 'checked' : '';
-	$commitcheck = ($_POST['commit']=='on' || !$_POST['process']) ? 'checked' : '';
+	$centcheck = (($_POST['cent_stack'] ?? null)=='on' || !($_POST['process'] ?? null)) ? 'checked' : '';
+	$mirrorcheck = (($_POST['mirror'] ?? null)=='on' || !($_POST['process'] ?? null)) ? 'checked' : '';
+	$commitcheck = (($_POST['commit'] ?? null)=='on' || !($_POST['process'] ?? null)) ? 'checked' : '';
 	
 	// define default variables for directory and runid
 	$reconruns = (count($particle->getReconIdsFromSession($expId))) ? count($particle->getReconIdsFromSession($expId)) : 0;
-	$outdir = ($_POST['output_directory']) ? $_POST['output_directory'] : $sessionpath;
+	$outdir = (($_POST['output_directory'] ?? null)) ? ($_POST['output_directory'] ?? null) : $sessionpath;
 	while (file_exists($outdir.'/imagicRefine'.($reconruns+1))) $reconruns += 1;
-	$runid = ($_POST['runid']) ? $_POST['runid'] : "imagicRefine".($reconruns+1);
+	$runid = (($_POST['runid'] ?? null)) ? ($_POST['runid'] ?? null) : "imagicRefine".($reconruns+1);
 	
 	$doc_runname = docpop('runid', '<t><b>Run Name:</b>');
 	$doc_outdir = docpop('outdir', '<b>Output Directory:</b>');
@@ -248,16 +248,16 @@ function jobform($extra=false) {
 	$syms = $particle->getSymmetries();
 	
 	// set j to the number of iterations that were posted with the copy / duplicate function
-	$numiters = ($_POST['numiters']) ? $_POST['numiters'] : 1;
-	if ($_POST['duplicate']) {
+	$numiters = (($_POST['numiters'] ?? null)) ? ($_POST['numiters'] ?? null) : 1;
+	if (($_POST['duplicate'] ?? null)) {
 		$numiters+=1;
-		$j=$_POST['duplicate'];
+		$j=($_POST['duplicate'] ?? null);
 	}
 	else $j=$numiters;
 
 	// set number of iterations if importing
-	if ($_POST['import'] == "default1") $numiters = 5;
-	if ($_POST['import'] == "default2") $numiters = 10;
+	if (($_POST['import'] ?? null) == "default1") $numiters = 5;
+	if (($_POST['import'] ?? null) == "default2") $numiters = 10;
 
 	for ($i=1; $i<=$numiters; $i++)	{
 		// define names for user-inputted values for each iteration
@@ -286,12 +286,12 @@ function jobform($extra=false) {
 		$threedfiltn = "threedfilt".$i;
 
 		// if importing values, set them here
-		if ($_POST['import']=='default1') {
+		if (($_POST['import'] ?? null)=='default1') {
 			// default 1 parameters with 5 iterations
-			$nproc = ($_POST[$nproc]) ? $_POST[$nproc] : "8";
-			$mass = ($_POST[$mass]) ? $_POST[$mass] : "";
+			$nproc = (($_POST[$nproc] ?? null)) ? ($_POST[$nproc] ?? null) : "8";
+			$mass = (($_POST[$mass] ?? null)) ? ($_POST[$mass] ?? null) : "";
 			$symmetry = $modeldata['REF|ApSymmetryData|symmetry'];
-			$mask_val = ($_POST[$mask_valn]) ? $_POST[$mask_valn] : ($box/2)-2;
+			$mask_val = (($_POST[$mask_valn] ?? null)) ? ($_POST[$mask_valn] ?? null) : ($box/2)-2;
 			$lp_filt = "25";
 			$hp_filt = "600";
 			$auto_filt_stack = "CHECKED";
@@ -313,12 +313,12 @@ function jobform($extra=false) {
 			$obj_size = "0.8";
 			$threedfilt = "20";
 		}
-		elseif ($_POST['import']=='default2') {
+		elseif (($_POST['import'] ?? null)=='default2') {
 			// default 2 parameters with 10 iterations
-			$nproc = ($_POST[$nproc]) ? $_POST[$nproc] : "8";
-			$mass = ($_POST[$mass]) ? $_POST[$mass] : "";
+			$nproc = (($_POST[$nproc] ?? null)) ? ($_POST[$nproc] ?? null) : "8";
+			$mass = (($_POST[$mass] ?? null)) ? ($_POST[$mass] ?? null) : "";
 			$symmetry = $modeldata['REF|ApSymmetryData|symmetry'];
-			$mask_val = ($_POST[$mask_valn]) ? $_POST[$mask_valn] : ($box/2)-2;
+			$mask_val = (($_POST[$mask_valn] ?? null)) ? ($_POST[$mask_valn] ?? null) : ($box/2)-2;
 			$lp_filt = "25";
 			$hp_filt = "600";
 			$auto_filt_stack = "CHECKED";
@@ -343,61 +343,61 @@ function jobform($extra=false) {
 		else {
 			// define default parameters for 1st iteration
 			if ($i==1)	{
-				$nproc = ($_POST[$nproc]) ? $_POST[$nproc] : "8";
-				$mass = ($_POST[$mass]) ? $_POST[$mass] : "";
-				$symmetry = ($_POST[$symmetryn]) ? $_POST[$symmetryn] : $symmetry;
-				$lp_filt = ($_POST[$lp_filtn]) ? $_POST[$lp_filtn] : "25";
-				$hp_filt = ($_POST[$hp_filtn]) ? $_POST[$hp_filtn] : "600";
+				$nproc = (($_POST[$nproc] ?? null)) ? ($_POST[$nproc] ?? null) : "8";
+				$mass = (($_POST[$mass] ?? null)) ? ($_POST[$mass] ?? null) : "";
+				$symmetry = (($_POST[$symmetryn] ?? null)) ? ($_POST[$symmetryn] ?? null) : $symmetry;
+				$lp_filt = (($_POST[$lp_filtn] ?? null)) ? ($_POST[$lp_filtn] ?? null) : "25";
+				$hp_filt = (($_POST[$hp_filtn] ?? null)) ? ($_POST[$hp_filtn] ?? null) : "600";
 //				$auto_lp_filt_base = ($_POST[$auto_lp_filt_basen]) ? $_POST[$auto_lp_filt_basen] : "25";
 //				$auto_lp_filt_fraction = ($_POST[$auto_lp_filt_fractionn]) ? $_POST[$auto_lp_filt_fractionn] : "0.8";
-				$mask_val = ($_POST[$mask_valn]) ? $_POST[$mask_valn] : ($box/2)-2;
-				$mrarefs_ang_inc = ($_POST[$mrarefs_ang_incn]) ? $_POST[$mrarefs_ang_incn] : "25";
-				$max_shift_orig = ($_POST[$max_shift_orign]) ? $_POST[$max_shift_orign] : (int)($box/2*0.4);
-				$max_shift_this = ($_POST[$max_shift_thisn]) ? $_POST[$max_shift_thisn] : (int)($box/2*0.1);
-				$minrad = ($_POST[$minradn]) ? $_POST[$minradn] : "0";
-				$maxrad = ($_POST[$maxradn]) ? $_POST[$maxradn] : (int)($mask_val*0.8);
-				$ignore_images = ($_POST[$ignore_imagesn]) ? $_POST[$ignore_imagesn] : "10";
-				$ignore_members = ($_POST[$ignore_membersn]) ? $_POST[$ignore_membersn] : "10";
-				$num_classums = ($_POST[$num_classumsn]) ? $_POST[$num_classumsn] : "";
-				$num_eigenimages = ($_POST[$num_eigenimagesn]) ? $_POST[$num_eigenimagesn] : "5";
-				$keep_classes = ($_POST[$keep_classesn]) ? $_POST[$keep_classesn] : "0.9";
-				$forw_ang_inc = ($_POST[$forw_ang_incn]) ? $_POST[$forw_ang_incn] : "25";
-				$euler_ang_inc = ($_POST[$euler_ang_incn]) ? $_POST[$euler_ang_incn] : "10";
-				$keep_ordered = ($_POST[$keep_orderedn]) ? $_POST[$keep_orderedn] : "0.9";
-				$obj_size = ($_POST[$obj_sizen]) ? $_POST[$obj_sizen] : "0.8";
-				$threedfilt = ($_POST[$threedfiltn]) ? $_POST[$threedfiltn] : "20";
+				$mask_val = (($_POST[$mask_valn] ?? null)) ? ($_POST[$mask_valn] ?? null) : ($box/2)-2;
+				$mrarefs_ang_inc = (($_POST[$mrarefs_ang_incn] ?? null)) ? ($_POST[$mrarefs_ang_incn] ?? null) : "25";
+				$max_shift_orig = (($_POST[$max_shift_orign] ?? null)) ? ($_POST[$max_shift_orign] ?? null) : (int)($box/2*0.4);
+				$max_shift_this = (($_POST[$max_shift_thisn] ?? null)) ? ($_POST[$max_shift_thisn] ?? null) : (int)($box/2*0.1);
+				$minrad = (($_POST[$minradn] ?? null)) ? ($_POST[$minradn] ?? null) : "0";
+				$maxrad = (($_POST[$maxradn] ?? null)) ? ($_POST[$maxradn] ?? null) : (int)($mask_val*0.8);
+				$ignore_images = (($_POST[$ignore_imagesn] ?? null)) ? ($_POST[$ignore_imagesn] ?? null) : "10";
+				$ignore_members = (($_POST[$ignore_membersn] ?? null)) ? ($_POST[$ignore_membersn] ?? null) : "10";
+				$num_classums = (($_POST[$num_classumsn] ?? null)) ? ($_POST[$num_classumsn] ?? null) : "";
+				$num_eigenimages = (($_POST[$num_eigenimagesn] ?? null)) ? ($_POST[$num_eigenimagesn] ?? null) : "5";
+				$keep_classes = (($_POST[$keep_classesn] ?? null)) ? ($_POST[$keep_classesn] ?? null) : "0.9";
+				$forw_ang_inc = (($_POST[$forw_ang_incn] ?? null)) ? ($_POST[$forw_ang_incn] ?? null) : "25";
+				$euler_ang_inc = (($_POST[$euler_ang_incn] ?? null)) ? ($_POST[$euler_ang_incn] ?? null) : "10";
+				$keep_ordered = (($_POST[$keep_orderedn] ?? null)) ? ($_POST[$keep_orderedn] ?? null) : "0.9";
+				$obj_size = (($_POST[$obj_sizen] ?? null)) ? ($_POST[$obj_sizen] ?? null) : "0.8";
+				$threedfilt = (($_POST[$threedfiltn] ?? null)) ? ($_POST[$threedfiltn] ?? null) : "20";
 			}
 			// copy parameters from previous post
 			else 	{
-				$symmetry = ($i>$j) ? $_POST['symmetry'.($i-1)] : $_POST[$symmetryn];
-				$mask_val = ($i>$j) ? $_POST['mask_val'.($i-1)] : $_POST[$mask_valn];
-				$lp_filt = ($i>$j) ? $_POST['lp_filt'.($i-1)] : $_POST[$lp_filtn];
-				$hp_filt = ($i>$j) ? $_POST['hp_filt'.($i-1)] : $_POST[$hp_filtn];
+				$symmetry = ($i>$j) ? ($_POST['symmetry'.($i-1)] ?? null) : ($_POST[$symmetryn] ?? null);
+				$mask_val = ($i>$j) ? ($_POST['mask_val'.($i-1)] ?? null) : ($_POST[$mask_valn] ?? null);
+				$lp_filt = ($i>$j) ? ($_POST['lp_filt'.($i-1)] ?? null) : ($_POST[$lp_filtn] ?? null);
+				$hp_filt = ($i>$j) ? ($_POST['hp_filt'.($i-1)] ?? null) : ($_POST[$hp_filtn] ?? null);
 //				$auto_lp_filt_base = ($i>$j) ? $_POST['auto_lp_filt_base'.($i-1)] : $_POST[$auto_lp_filt_basen];
 //				$auto_lp_filt_fraction = ($i>$j) ? $_POST['auto_lp_filt_fraction'.($i-1)] : $_POST[$auto_lp_filt_fractionn];
-				$mrarefs_ang_inc = ($i>$j) ? $_POST['mrarefs_ang_inc'.($i-1)] : $_POST[$mrarefs_ang_incn];
-				$max_shift_orig = ($i>$j) ? $_POST['max_shift_orig'.($i-1)] : $_POST[$max_shift_orign];
-				$max_shift_this = ($i>$j) ? $_POST['max_shift_this'.($i-1)] : $_POST[$max_shift_thisn];
-				$samp_param = ($i>$j) ? $_POST['samp_param'.($i-1)] : $_POST[$samp_paramn];
-				$minrad = ($i>$j) ? $_POST['minrad'.($i-1)] : $_POST[$minradn];
-				$maxrad = ($i>$j) ? $_POST['maxrad'.($i-1)] : $_POST[$maxradn];
-				$ignore_images = ($i>$j) ? $_POST['ignore_images'.($i-1)] : $_POST[$ignore_imagesn];
-				$ignore_members = ($i>$j) ? $_POST['ignore_members'.($i-1)] : $_POST[$ignore_membersn];
-				$num_classums = ($i>$j) ? $_POST['num_classums'.($i-1)] : $_POST[$num_classumsn];
-				$num_eigenimages = ($i>$j) ? $_POST['num_eigenimages'.($i-1)] : $_POST[$num_eigenimagesn];
-				$keep_classes = ($i>$j) ? $_POST['keep_classes'.($i-1)] : $_POST[$keep_classesn];
-				$forw_ang_inc = ($i>$j) ? $_POST['forw_ang_inc'.($i-1)] : $_POST[$forw_ang_incn];
-				$euler_ang_inc = ($i>$j) ? $_POST['euler_ang_inc'.($i-1)] : $_POST[$euler_ang_incn];
-				$keep_ordered = ($i>$j) ? $_POST['keep_ordered'.($i-1)] : $_POST[$keep_orderedn];
-				$obj_size = ($i>$j) ? $_POST['obj_size'.($i-1)] : $_POST[$obj_sizen];
-				$threedfilt = ($i>$j) ? $_POST['threedfilt'.($i-1)] : $_POST[$threedfiltn];
+				$mrarefs_ang_inc = ($i>$j) ? ($_POST['mrarefs_ang_inc'.($i-1)] ?? null) : ($_POST[$mrarefs_ang_incn] ?? null);
+				$max_shift_orig = ($i>$j) ? ($_POST['max_shift_orig'.($i-1)] ?? null) : ($_POST[$max_shift_orign] ?? null);
+				$max_shift_this = ($i>$j) ? ($_POST['max_shift_this'.($i-1)] ?? null) : ($_POST[$max_shift_thisn] ?? null);
+				$samp_param = ($i>$j) ? ($_POST['samp_param'.($i-1)] ?? null) : ($_POST[$samp_paramn] ?? null);
+				$minrad = ($i>$j) ? ($_POST['minrad'.($i-1)] ?? null) : ($_POST[$minradn] ?? null);
+				$maxrad = ($i>$j) ? ($_POST['maxrad'.($i-1)] ?? null) : ($_POST[$maxradn] ?? null);
+				$ignore_images = ($i>$j) ? ($_POST['ignore_images'.($i-1)] ?? null) : ($_POST[$ignore_imagesn] ?? null);
+				$ignore_members = ($i>$j) ? ($_POST['ignore_members'.($i-1)] ?? null) : ($_POST[$ignore_membersn] ?? null);
+				$num_classums = ($i>$j) ? ($_POST['num_classums'.($i-1)] ?? null) : ($_POST[$num_classumsn] ?? null);
+				$num_eigenimages = ($i>$j) ? ($_POST['num_eigenimages'.($i-1)] ?? null) : ($_POST[$num_eigenimagesn] ?? null);
+				$keep_classes = ($i>$j) ? ($_POST['keep_classes'.($i-1)] ?? null) : ($_POST[$keep_classesn] ?? null);
+				$forw_ang_inc = ($i>$j) ? ($_POST['forw_ang_inc'.($i-1)] ?? null) : ($_POST[$forw_ang_incn] ?? null);
+				$euler_ang_inc = ($i>$j) ? ($_POST['euler_ang_inc'.($i-1)] ?? null) : ($_POST[$euler_ang_incn] ?? null);
+				$keep_ordered = ($i>$j) ? ($_POST['keep_ordered'.($i-1)] ?? null) : ($_POST[$keep_orderedn] ?? null);
+				$obj_size = ($i>$j) ? ($_POST['obj_size'.($i-1)] ?? null) : ($_POST[$obj_sizen] ?? null);
+				$threedfilt = ($i>$j) ? ($_POST['threedfilt'.($i-1)] ?? null) : ($_POST[$threedfiltn] ?? null);
 			}
 			// deal with checkboxes for each iteration
 			if ($i>$j) {
-				$auto_filt_stack = ($_POST['auto_filt_stack'.($i-1)]=='on') ? 'CHECKED' : '';
+				$auto_filt_stack = (($_POST['auto_filt_stack'.($i-1)] ?? null)=='on') ? 'CHECKED' : '';
 			}
 			else {
-				$auto_filt_stack = ($_POST[$auto_filt_stackn]=='on') ? 'CHECKED' : '';
+				$auto_filt_stack = (($_POST[$auto_filt_stackn] ?? null)=='on') ? 'CHECKED' : '';
 			}
 
 		}
@@ -409,9 +409,9 @@ function jobform($extra=false) {
 					<td bgcolor='$rcol'><SELECT NAME='$symmetryn'><OPTION VALUE='$symmetry'>Select One</OPTION>\n";
 	                	foreach ($syms as $sym) {
 	                        	echo "<OPTION VALUE='$sym[DEF_id]'";
-										if ($_POST['import'] && $sym['DEF_id']==$modeldata['REF|ApSymmetryData|symmetry']) echo " SELECTED";
-	                        	if ($sym['DEF_id']==$_POST[$symmetryn]) echo " SELECTED";
-										if ($sym['DEF_id']==$_POST["symmetry".($i-1)] && $symmetry == $_POST["symmetry".($i-1)]) echo " SELECTED";
+										if (($_POST['import'] ?? null) && $sym['DEF_id']==$modeldata['REF|ApSymmetryData|symmetry']) echo " SELECTED";
+	                        	if ($sym['DEF_id']==($_POST[$symmetryn] ?? null)) echo " SELECTED";
+										if ($sym['DEF_id']==($_POST["symmetry".($i-1)] ?? null) && $symmetry == ($_POST["symmetry".($i-1)] ?? null)) echo " SELECTED";
 										echo ">$sym[symmetry]";
 	                        	if ($sym['symmetry']=='C1') echo " (no symmetry)";
 	                        	echo "</OPTION>\n";
@@ -462,8 +462,8 @@ function jobform($extra=false) {
 	echo "<input type='hidden' NAME='modelid' VALUE='$modelid'><P>";
 	echo "<input type='hidden' NAME='norefClassId' VALUE='$norefClassId'><P>";
 	echo "<input type='hidden' NAME='clusterId' VALUE='$clusterId'><P>";
-	echo "<input type='hidden' NAME='stackval' value='".$_POST['stackval']."'>\n";
-	echo "<input type='hidden' NAME='model' value='".$_POST['model']."'>\n";
+	echo "<input type='hidden' NAME='stackval' value='".($_POST['stackval'] ?? null)."'>\n";
+	echo "<input type='hidden' NAME='model' value='".($_POST['model'] ?? null)."'>\n";
 	echo getSubmitForm("run imagic");
 	echo "</form><br><br>\n";
 	
@@ -488,29 +488,29 @@ function jobform($extra=false) {
 
 function imagic3dRefine() {
 	// get variables from $_POST[] array
-	$expId = $_GET['expId'];
+	$expId = ($_GET['expId'] ?? null);
 	$projectId=getProjectId();
-	$user = $_SESSION['username'];
-	$pass = $_SESSION['password'];
-	$outdir = $_POST['output_directory'];
-	$runid = $_POST['runid'];
-	$imagic3d0id = $_POST['imagic3d0id'];
-	$modelid = $_POST['modelid'];
-	$norefClassId = $_POST['norefClassId'];
-	$clusterId = $_POST['clusterId'];
-	$numiters = $_POST['numiters'];
-	$description = $_POST['description'];
-	$mass = $_POST['mass'];
-	$nproc = $_POST['nproc'];
-	$autofiltcheck = ($_POST['auto_filt_stack']=="on") ? '--auto_filt_stack' : '';
-	$auto_lp_filt_base = $_POST['auto_lp_filt_base'];
-	$auto_lp_filt_fraction = $_POST['auto_lp_filt_fraction'];
-	$mirror = ($_POST['mirror']=="on") ? '--mirror_refs' : '';
-	$cent_stack = ($_POST['cent_stack']=="on") ? '--cent_stack' : '';
-	$commit = ($_POST['commit']=="on") ? '--commit' : '';
+	$user = ($_SESSION['username'] ?? null);
+	$pass = ($_SESSION['password'] ?? null);
+	$outdir = ($_POST['output_directory'] ?? null);
+	$runid = ($_POST['runid'] ?? null);
+	$imagic3d0id = ($_POST['imagic3d0id'] ?? null);
+	$modelid = ($_POST['modelid'] ?? null);
+	$norefClassId = ($_POST['norefClassId'] ?? null);
+	$clusterId = ($_POST['clusterId'] ?? null);
+	$numiters = ($_POST['numiters'] ?? null);
+	$description = ($_POST['description'] ?? null);
+	$mass = ($_POST['mass'] ?? null);
+	$nproc = ($_POST['nproc'] ?? null);
+	$autofiltcheck = (($_POST['auto_filt_stack'] ?? null)=="on") ? '--auto_filt_stack' : '';
+	$auto_lp_filt_base = ($_POST['auto_lp_filt_base'] ?? null);
+	$auto_lp_filt_fraction = ($_POST['auto_lp_filt_fraction'] ?? null);
+	$mirror = (($_POST['mirror'] ?? null)=="on") ? '--mirror_refs' : '';
+	$cent_stack = (($_POST['cent_stack'] ?? null)=="on") ? '--cent_stack' : '';
+	$commit = (($_POST['commit'] ?? null)=="on") ? '--commit' : '';
 	
 	// get the stack info (pixel size, box size)
-	$stackinfo=explode('|--|',$_POST['stackval']);
+	$stackinfo=explode('|--|',($_POST['stackval'] ?? null));
 	$stackid=$stackinfo[0];
 	$stackpath=$stackinfo[4];
 	$stackname1=$stackinfo[5];
@@ -520,26 +520,26 @@ function imagic3dRefine() {
 	$command_array = array(); 	// separate command per iteration
 	for ($i=1; $i<=$numiters; $i++) {
 
-		$symmetry = $_POST['symmetry'.$i];
-		$mask_val = $_POST['mask_val'.$i];
-		$lp_filt = $_POST['lp_filt'.$i];
-		$hp_filt = $_POST['hp_filt'.$i];
-		$mrarefs_ang_inc = $_POST['mrarefs_ang_inc'.$i];
-		$max_shift_orig = $_POST['max_shift_orig'.$i];
-		$max_shift_this = $_POST['max_shift_this'.$i];
-		$samp_param = $_POST['samp_param'.$i];
-		$minrad = $_POST['minrad'.$i];
-		$maxrad = $_POST['maxrad'.$i];
-		$ignore_images = $_POST['ignore_images'.$i];
-		$ignore_members = $_POST['ignore_members'.$i];
-		$num_classums = $_POST['num_classums'.$i];
-		$num_eigenimages = $_POST['num_eigenimages'.$i];
-		$keep_classes = $_POST['keep_classes'.$i];
-		$forw_ang_inc = $_POST['forw_ang_inc'.$i];
-		$euler_ang_inc = $_POST['euler_ang_inc'.$i];
-		$keep_ordered = $_POST['keep_ordered'.$i];
-		$obj_size = $_POST['obj_size'.$i];
-		$threedfilt = $_POST['threedfilt'.$i];
+		$symmetry = ($_POST['symmetry'.$i] ?? null);
+		$mask_val = ($_POST['mask_val'.$i] ?? null);
+		$lp_filt = ($_POST['lp_filt'.$i] ?? null);
+		$hp_filt = ($_POST['hp_filt'.$i] ?? null);
+		$mrarefs_ang_inc = ($_POST['mrarefs_ang_inc'.$i] ?? null);
+		$max_shift_orig = ($_POST['max_shift_orig'.$i] ?? null);
+		$max_shift_this = ($_POST['max_shift_this'.$i] ?? null);
+		$samp_param = ($_POST['samp_param'.$i] ?? null);
+		$minrad = ($_POST['minrad'.$i] ?? null);
+		$maxrad = ($_POST['maxrad'.$i] ?? null);
+		$ignore_images = ($_POST['ignore_images'.$i] ?? null);
+		$ignore_members = ($_POST['ignore_members'.$i] ?? null);
+		$num_classums = ($_POST['num_classums'.$i] ?? null);
+		$num_eigenimages = ($_POST['num_eigenimages'.$i] ?? null);
+		$keep_classes = ($_POST['keep_classes'.$i] ?? null);
+		$forw_ang_inc = ($_POST['forw_ang_inc'.$i] ?? null);
+		$euler_ang_inc = ($_POST['euler_ang_inc'.$i] ?? null);
+		$keep_ordered = ($_POST['keep_ordered'.$i] ?? null);
+		$obj_size = ($_POST['obj_size'.$i] ?? null);
+		$threedfilt = ($_POST['threedfilt'.$i] ?? null);
 
 		// update actual job file that calls on the execution of each iteration
 
@@ -589,7 +589,7 @@ function imagic3dRefine() {
 	}
 
 	// check for errors in submission
-	if ($_POST['process']=="run imagic") {
+	if (($_POST['process'] ?? null)=="run imagic") {
 		if (!($user && $pass)) jobform("<B>ERROR:</B> Enter a user name and password");
 
 		$sub = submitAppionJob($command_array,$outdir,$runid,$expId,'imagic3dRefine',False,False,False,$nproc,8,1,$walltime="720:00:00",$cputime="1200:00:00");

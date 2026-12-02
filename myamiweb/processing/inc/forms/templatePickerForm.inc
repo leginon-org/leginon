@@ -164,8 +164,8 @@ class TemplatePickerForm extends MathParticleForm
 		$pathToMaps = Path::join($outdir, $runname, "maps");
 
 		// Fix me, Not the best way to get binning
-		$bin = $_POST['binval'];
-		$process = $_POST['process'];
+		$bin = ($_POST['binval'] ?? null);
+		$process = ($_POST['process'] ?? null);
 
 		$filePattern = $testjpg."*.jpg";
 		$pathPattern = Path::join($pathToMaps, $filePattern);

@@ -192,17 +192,17 @@ function createTCForm($extra=false, $title='Template Correlator Launcher',
 	$numtemplatesused = 0;
 	for ($i=1; $i<=$numtemplates; $i++) {
 		$templateimg="template".$i;
-		if ($_POST[$templateimg]){
+		if (($_POST[$templateimg] ?? null)){
 
 			$numtemplatesused++;
 			$templateIdName="templateId".$i;
 			$tmpltstrt=$templateimg."strt";
 			$tmpltend=$templateimg."end";
 			$tmpltincr=$templateimg."incr";
-			$templateId=$_POST[$templateIdName];
-			$start = $_POST[$tmpltstrt];
-			$end   = $_POST[$tmpltend];
-			$incr  = $_POST[$tmpltincr];
+			$templateId=($_POST[$templateIdName] ?? null);
+			$start = ($_POST[$tmpltstrt] ?? null);
+			$end   = ($_POST[$tmpltend] ?? null);
+			$incr  = ($_POST[$tmpltincr] ?? null);
 			$templateList.=$i.":".$templateId.",";
 			$templateinfo=$particle->getTemplatesFromId($templateId);
 
@@ -482,9 +482,9 @@ function runTemplateCorrelator() {
 		$end   = "template".$num."end";
 		$incr  = "template".$num."incr";
 		// check for invalid range
-		if ($_POST[$start]!='' && $_POST[$end]!='0' && $_POST[$incr]!='0') {
+		if (($_POST[$start] ?? null)!='' && ($_POST[$end] ?? null)!='0' && ($_POST[$incr] ?? null)!='0') {
 			// use user supplied values
-			$rangestr = $_POST[$start].",".$_POST[$end].",".$_POST[$incr];
+			$rangestr = ($_POST[$start] ?? null).",".($_POST[$end] ?? null).",".($_POST[$incr] ?? null);
 		} else {
 			// no rotation
 			$rangestr = "0,10,20";

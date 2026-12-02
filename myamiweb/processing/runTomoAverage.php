@@ -15,7 +15,7 @@ require_once "inc/viewer.inc";
 require_once "inc/processing.inc";
 
 // IF VALUES SUBMITTED, EVALUATE DATA
-if ($_POST['process']) {
+if (($_POST['process'] ?? null)) {
 	runAverageTomogram();
 }
 
@@ -26,7 +26,7 @@ else {
 
 function createAverageTomogramForm($extra=false, $title='tomoaverage.py Launcher', $heading='Average Sub-Tomogram according to Stack Alignment') {
 	// check if coming directly from a session
-	$expId=$_GET['expId'];
+	$expId=($_GET['expId'] ?? null);
 
 	$particle = new particledata();
 
@@ -62,12 +62,12 @@ function createAverageTomogramForm($extra=false, $title='tomoaverage.py Launcher
 	}
 
 	// Set any existing parameters in form
-	$stackval = ($_POST['stackval']) ? $_POST['stackval'] : NULL;
+	$stackval = (($_POST['stackval'] ?? null)) ? ($_POST['stackval'] ?? null) : NULL;
 	$avgruns = $particle->getAveragedTomogramsFromSession($expId);
 	$lastavgrunid = $avgruns[count($avgruns)-1]['avgid'];
 	$nextavgrun = $lastavgrunid+1;
-	$runname = ($_POST['runname']) ? $_POST['runname'] : 'average'.$nextavgrun;
-	$description = $_POST['description'];
+	$runname = (($_POST['runname'] ?? null)) ? ($_POST['runname'] ?? null) : 'average'.$nextavgrun;
+	$description = ($_POST['description'] ?? null);
 
 	// find each stack entry in database
 	$primarystackinfo = $particle->getSubTomogramStackIds($expId);
@@ -91,7 +91,7 @@ function createAverageTomogramForm($extra=false, $title='tomoaverage.py Launcher
 	foreach ($stackIds as $info) {
 		if (!array_key_exists($info['stackid'],$unique_stacks)) $unique_stacks[$info['stackid']]=$info;
 	}
-	$stackinfo=explode('|--|',$_POST['stackval']);
+	$stackinfo=explode('|--|',($_POST['stackval'] ?? null));
 	$stackidval=$stackinfo[0];
 	$apix=$stackinfo[1];
 	$box=$stackinfo[2];
@@ -137,7 +137,7 @@ function createAverageTomogramForm($extra=false, $title='tomoaverage.py Launcher
   </table>
   </form>\n";
 	// first time loading page, set defaults:
-	if (!$_POST['process']) {
+	if (!($_POST['process'] ?? null)) {
 		echo "<script>switchDefaults(document.viewerform.stackval.options[0].value);</script>\n";
 	}
 	echo initModelRef();
@@ -151,15 +151,15 @@ function runAverageTomogram() {
 	******************** */
 
 	$projectId=getProjectId();
-	$expId = $_GET['expId'];
-	$outdir = $_POST['outdir'];
+	$expId = ($_GET['expId'] ?? null);
+	$outdir = ($_POST['outdir'] ?? null);
 
 	$command = "tomoaverage.py ";
 
-	$runname=$_POST['runname'];
-	$stackinfo=explode('|--|',$_POST['stackval']);
+	$runname=($_POST['runname'] ?? null);
+	$stackinfo=explode('|--|',($_POST['stackval'] ?? null));
 	$stackidval=$stackinfo[0];
-	$sessionname=$_POST['sessionname'];
+	$sessionname=($_POST['sessionname'] ?? null);
 
 	/* *******************
 	PART 2: Check for conflicts, if there is an error display the form again
@@ -170,7 +170,7 @@ function runAverageTomogram() {
 	//make sure a particle run or stack is chosen
 	if (!$stackidval) createAverageTomogramForm("<B>ERROR:</B> Select a stack that is used in making subtomograms");
 	//make sure a description was provided
-	$description=$_POST['description'];
+	$description=($_POST['description'] ?? null);
 	if (!$description) createAverageTomogramForm("<B>ERROR:</B> Enter a brief description of the tomogram");
 
 	/* *******************

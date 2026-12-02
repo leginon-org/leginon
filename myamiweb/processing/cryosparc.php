@@ -12,10 +12,10 @@ require_once "inc/leginon.inc";
 require_once "inc/project.inc";
 require_once "inc/processing.inc";
 // --- Set  experimentId
-$expId = $_GET['expId'];
+$expId = ($_GET['expId'] ?? null);
 if (!is_numeric($expId) || $expId == 0) {
 	// special case for uploading images to a new session coming from a known project
-	$projectId = $_GET['projectId'];
+	$projectId = ($_GET['projectId'] ?? null);
 	checkProjectAccessPrivilege($projectId);
 } else {
 	checkExptAccessPrivilege($expId,'data');
@@ -35,11 +35,11 @@ if ($_POST) {
 }
 // CREATE FORM PAGE
 else {
-    if ($_GET['delId']) {
-        delete($_GET['delId']);
+    if (($_GET['delId'] ?? null)) {
+        delete(($_GET['delId'] ?? null));
     }
-    elseif ($_GET['id']) {
-        display($_GET['id']);
+    elseif (($_GET['id'] ?? null)) {
+        display(($_GET['id'] ?? null));
     }
     else {
         createForm();
@@ -85,7 +85,7 @@ function createForm($extra=false) {
         echo "<p>Administration privileges is needed to add new cryoSPARC job. Please ask an Administrator to add cryoSPARC job, if needed.</p>";
     }
     $particle = new particledata();
-    $expId = $_GET['expId'];
+    $expId = ($_GET['expId'] ?? null);
     $jobs = $particle->getCryosparcJobs($expId);
     if ($jobs) {
         echo "<h3>Available CryoSPARC Jobs</h3>";
@@ -119,10 +119,10 @@ function runProgram() {
     /* *******************
      PART 1: Get variables
      ******************** */
-    $expId = $_GET['expId'];
-    $projectId = $_POST['projectId'];
-    $jobId = $_POST['jobId'];
-    $host = $_POST['hosts'];
+    $expId = ($_GET['expId'] ?? null);
+    $projectId = ($_POST['projectId'] ?? null);
+    $jobId = ($_POST['jobId'] ?? null);
+    $host = ($_POST['hosts'] ?? null);
     if (!$projectId || !$jobId){
         createForm("Please provide a valid cryoSPARC project and job id");
         exit;
@@ -138,11 +138,11 @@ function runProgram() {
     $particle = new particledata();
     $id = $particle->insetCryosparcJob($expId, $projectId, $jobId, $host);
     $my_array = display($id);
-    if ($_SESSION['loggedin']) {
+    if (($_SESSION['loggedin'] ?? null)) {
     	global $outDir;
     	$processhost = getHosts()[0]['host'];
-    	$user = $_SESSION['username'];
-    	$pass = $_SESSION['password'];
+    	$user = ($_SESSION['username'] ?? null);
+    	$pass = ($_SESSION['password'] ?? null);
     	$cmd = "mkdir -p ".$outDir;
     	$cmd .= "; cd ".$outDir;
     	foreach ($my_array as $key => $value) {
@@ -161,7 +161,7 @@ function runProgram() {
 function display($id) {
     
     $particle = new particledata();
-    $job = $particle->getCryosparcJobs($_GET['expId'], $id);
+    $job = $particle->getCryosparcJobs(($_GET['expId'] ?? null), $id);
     $manager = new MongoDB\Driver\Manager("mongodb://".$job[0]['IP'].":".CRYOSPARC_PORT);
     $query = new MongoDB\Driver\Query(array('project_uid' => $job[0]['projectId'], 'job_uid' => $job[0]['jobId']));
     $cursor = $manager->executeQuery('meteor.events', $query);
@@ -272,7 +272,7 @@ function display($id) {
 
 function delete($id) {
     $particle = new particledata();
-    $particle->deleteCryosparcJob($_GET['expId'], $id);
+    $particle->deleteCryosparcJob(($_GET['expId'] ?? null), $id);
     createForm();
 }
 

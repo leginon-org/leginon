@@ -16,16 +16,16 @@ include_once ("inc/jpgraph_scatter.php");
 require_once ("inc/leginon.inc");
 require_once "inc/project.inc";
 
-define (PARTICLE_DB, $_SESSION['processingdb']);
+define (PARTICLE_DB, ($_SESSION['processingdb'] ?? null));
 
-$fsc=$_GET['fscfile'];
-$width=$_GET['width'];
-$height=$_GET['height'];
-$nomargin=$_GET['nomargin'];
-$apix=$_GET['apix'];
-$box=$_GET['box'];
-$fscid=$_GET['fscid'];
-$half=$_GET['half'];
+$fsc=($_GET['fscfile'] ?? null);
+$width=($_GET['width'] ?? null);
+$height=($_GET['height'] ?? null);
+$nomargin=($_GET['nomargin'] ?? null);
+$apix=($_GET['apix'] ?? null);
+$box=($_GET['box'] ?? null);
+$fscid=($_GET['fscid'] ?? null);
+$half=($_GET['half'] ?? null);
 
 if (!$width || !$height){
 	$width=800;

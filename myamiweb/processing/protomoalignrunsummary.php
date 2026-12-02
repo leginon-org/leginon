@@ -23,9 +23,9 @@ header("Refresh: 300; URL=$page");
 //print "_SESSION:" . "<br>";
 //var_dump($_SESSION);
 
-$expId = $_GET['expId'];
-$outdir = $_GET['outdir'];
-$videos = $_GET['videos'];
+$expId = ($_GET['expId'] ?? null);
+$outdir = ($_GET['outdir'] ?? null);
+$videos = ($_GET['videos'] ?? null);
 
 processing_header("Protomo Alignment and Reconstruction Summary","Protomo Alignment Summary", $javascript);
 
@@ -473,14 +473,14 @@ foreach($tiltseries_runs as $tiltseries_run) {
 	//Summary webpages
 	if (count($refine_iterations) > 1){
 		if (count($coarse_iterations) > 0){
-			$html .= '<td><a href="protomo2CoarseTiltSummary.php?expId='.$_GET['expId'].'&outdir='.$outdir.'&runname='.$path_chunks[1].'&tiltseries='.$tiltseriesnumber.'" target="_blank"><center>Coarse<br>Summary</center></a>';
+			$html .= '<td><a href="protomo2CoarseTiltSummary.php?expId='.($_GET['expId'] ?? null).'&outdir='.$outdir.'&runname='.$path_chunks[1].'&tiltseries='.$tiltseriesnumber.'" target="_blank"><center>Coarse<br>Summary</center></a>';
 			$html .= '<center>--------------</center>';
-			$html .= '<a href="protomo2TiltSummary.php?expId='.$_GET['expId'].'&outdir='.$outdir.'&runname='.$path_chunks[1].'&tiltseries='.$tiltseriesnumber.'" target="_blank"><center>Refinement<br>Summary</center></a></TD>';
+			$html .= '<a href="protomo2TiltSummary.php?expId='.($_GET['expId'] ?? null).'&outdir='.$outdir.'&runname='.$path_chunks[1].'&tiltseries='.$tiltseriesnumber.'" target="_blank"><center>Refinement<br>Summary</center></a></TD>';
 		}else{
-			$html .= '<td><a href="protomo2TiltSummary.php?expId='.$_GET['expId'].'&outdir='.$outdir.'&runname='.$path_chunks[1].'&tiltseries='.$tiltseriesnumber.'" target="_blank"><center>Refinement<br>Summary</center></a></TD>';
+			$html .= '<td><a href="protomo2TiltSummary.php?expId='.($_GET['expId'] ?? null).'&outdir='.$outdir.'&runname='.$path_chunks[1].'&tiltseries='.$tiltseriesnumber.'" target="_blank"><center>Refinement<br>Summary</center></a></TD>';
 		}
 	} elseif (count($coarse_iterations) > 0){
-		$html .= '<td><a href="protomo2CoarseTiltSummary.php?expId='.$_GET['expId'].'&outdir='.$outdir.'&runname='.$path_chunks[1].'&tiltseries='.$tiltseriesnumber.'" target="_blank"><center>Coarse<br>Alignment<br>Summary</center></a></TD>';
+		$html .= '<td><a href="protomo2CoarseTiltSummary.php?expId='.($_GET['expId'] ?? null).'&outdir='.$outdir.'&runname='.$path_chunks[1].'&tiltseries='.$tiltseriesnumber.'" target="_blank"><center>Coarse<br>Alignment<br>Summary</center></a></TD>';
 	} else {
 		$html .= "<td><center>--</center></TD>";
 	}

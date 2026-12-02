@@ -15,9 +15,9 @@ require_once "inc/processing.inc";
 require_once "inc/summarytables.inc";
 
 // IF VALUES SUBMITTED, EVALUATE DATA
-if ($_POST['count']) {
+if (($_POST['count'] ?? null)) {
 	runLoopAgain();
-} elseif ($_GET['progrunid']) {
+} elseif (($_GET['progrunid'] ?? null)) {
 	createLoopAgainForm();
 } else {
 	selectLoopAgainForm();
@@ -25,7 +25,7 @@ if ($_POST['count']) {
 
 function programTableRow($progrunid, $sessionname, $formAction) {
 	$particle = new particledata();
-	$currentuser = $_SESSION['username'];
+	$currentuser = ($_SESSION['username'] ?? null);
 
 	$html = "";
 	$html .= "<tr>\n";
@@ -42,7 +42,7 @@ function programTableRow($progrunid, $sessionname, $formAction) {
 		$html .= "  <td><font color='#339933'>".$progrunparams['username']."</font></td>\n";
 	else
 		$html .= "  <td><font color='#993333'>".$progrunparams['username']."</font></td>\n";
-	if ($_GET['progrunid']) {
+	if (($_GET['progrunid'] ?? null)) {
 		$html .= "  <td></td>\n";
 	} elseif ($sessionname != $progrunparams['sessionname'])	{
 		$html .= "  <td><a class='btp1' href='".$formAction."&progrunid=$progrunid'>"
@@ -57,11 +57,11 @@ function programTableRow($progrunid, $sessionname, $formAction) {
 }
 
 function selectLoopAgainForm($extra=false, $title='Loop Again Launcher', $heading='Loop Again Launcher') {
-	$expId = $_GET['expId'];
+	$expId = ($_GET['expId'] ?? null);
 	$projectId = getProjectId();
 	//echo "Project ID: ".$projectId." <br/>\n";
 	$formAction = $_SERVER['PHP_SELF']."?expId=$expId";
-	if ($_GET['showHidden']) $formAction.="&showHidden=True";
+	if (($_GET['showHidden'] ?? null)) $formAction.="&showHidden=True";
 
 	$javascript.= editTextJava();
 
@@ -97,7 +97,7 @@ function selectLoopAgainForm($extra=false, $title='Loop Again Launcher', $headin
 	}
 	echo "</tr>\n";
 
-	$currentuser = $_SESSION['username'];
+	$currentuser = ($_SESSION['username'] ?? null);
 	foreach ($loopruns as $looprun) {
 		$progrunid = $looprun['id'];
 		echo programTableRow($progrunid, $sessionname, $formAction);
@@ -111,9 +111,9 @@ function selectLoopAgainForm($extra=false, $title='Loop Again Launcher', $headin
 }
 
 function createLoopAgainForm($extra=false, $title='Loop Again Launcher', $heading='Loop Again Launcher') {
-	$expId = $_GET['expId'];
+	$expId = ($_GET['expId'] ?? null);
 	$projectId = getProjectId();
-	$progrunid = $_GET['progrunid'];
+	$progrunid = ($_GET['progrunid'] ?? null);
 	$formAction=$_SERVER['PHP_SELF']."?expId=$expId&progrunid=$progrunid";
 
 	$javascript.= editTextJava();
@@ -254,12 +254,12 @@ function runLoopAgain() {
 	/* *******************
 	PART 1: Get variables
 	******************** */
-	$expId = $_GET['expId'];
+	$expId = ($_GET['expId'] ?? null);
 	$projectId = getProjectId();
-	$runname=$_POST['runname'];
-	$outdir=$_POST['outdir'];
-	$progrunid = $_GET['progrunid'];
-	$count = $_POST['count'];
+	$runname=($_POST['runname'] ?? null);
+	$outdir=($_POST['outdir'] ?? null);
+	$progrunid = ($_GET['progrunid'] ?? null);
+	$count = ($_POST['count'] ?? null);
 
 	// --- Get Session Name --- //
 	$sessiondata = getSessionList($projectId,$expId);
@@ -293,7 +293,7 @@ function runLoopAgain() {
 	$command.="--session=$sessionname ";
 
 	for($i = 1; $i<=$count; $i++) {
-		$origarg = $_POST['param'.$i];
+		$origarg = ($_POST['param'.$i] ?? null);
 		$arg = trim($origarg);
 		$arg = preg_replace("%;.*$%", "", $arg);
 		$arg = preg_replace("%^[^-]*-%", "-", $arg);

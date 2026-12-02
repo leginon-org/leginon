@@ -20,16 +20,16 @@ $page = $_SERVER['REQUEST_URI'];
 header("Refresh: 300; URL=$page");
 
 session_start();
-$tiltseries=$_SESSION['tiltseries'];
-$sessionname=$_SESSION['sessionname'];
-$outdir=$_SESSION['outdir'];
-$runname=$_SESSION['runname'];
-$iters=$_SESSION['iters'];
-$imageinfo=$_SESSION['imageinfo'];
-$thickness=$_SESSION['thickness'];
-$preset_size = $_SESSION['preset_size'];
-$preset_search = $_SESSION['preset_search'];
-$preset_type = $_SESSION['preset_type'];
+$tiltseries=($_SESSION['tiltseries'] ?? null);
+$sessionname=($_SESSION['sessionname'] ?? null);
+$outdir=($_SESSION['outdir'] ?? null);
+$runname=($_SESSION['runname'] ?? null);
+$iters=($_SESSION['iters'] ?? null);
+$imageinfo=($_SESSION['imageinfo'] ?? null);
+$thickness=($_SESSION['thickness'] ?? null);
+$preset_size = ($_SESSION['preset_size'] ?? null);
+$preset_search = ($_SESSION['preset_search'] ?? null);
+$preset_type = ($_SESSION['preset_type'] ?? null);
 
 class Protomo2RefineSummary extends BasicLayoutForm
 {
@@ -43,8 +43,8 @@ class Protomo2RefineSummary extends BasicLayoutForm
 		//print "_SESSION:" . "<br>";
 		//var_dump($_SESSION);
 		
-		$_POST['runname']=$_SESSION['runname'];
-		$_POST['outdir']=$_SESSION['outdir'];
+		$_POST['runname']=($_SESSION['runname'] ?? null);
+		$_POST['outdir']=($_SESSION['outdir'] ?? null);
 		//------ Set Parameters for the parent class, BasicLoopForm (general Appion params) -----//
 
 		

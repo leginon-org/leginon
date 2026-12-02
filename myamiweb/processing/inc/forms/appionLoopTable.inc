@@ -216,7 +216,7 @@ class AppionLoopTable extends PresetTable
 		// CREATE COMMAND
 		$command .= " ";
 		$command .= " --projectid=".getProjectId()." ";
-		$command .= " --session=".$_POST['sessionname'];
+		$command .= " --session=".($_POST['sessionname'] ?? null);
 		
 		if ($norejects) $command.= " --no-rejects";
 		if ($bestimages)$command.= " --best-images";

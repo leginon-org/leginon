@@ -15,7 +15,7 @@ require_once "inc/project.inc";
 require_once "inc/summarytables.inc";
 
 // --- Set  experimentId
-$expId = $_GET['expId'];
+$expId = ($_GET['expId'] ?? null);
 $formAction=$_SERVER['PHP_SELF']."?expId=$expId";
 
 $javascript.= editTextJava();

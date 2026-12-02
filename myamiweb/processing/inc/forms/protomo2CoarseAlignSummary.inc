@@ -20,11 +20,11 @@ $page = $_SERVER['REQUEST_URI'];
 header("Refresh: 300; URL=$page");
 
 session_start();
-$tiltseries=$_SESSION['tiltseries'];
-$sessionname=$_SESSION['sessionname'];
-$outdir=$_SESSION['outdir'];
-$runname=$_SESSION['runname'];
-$imageinfo=$_SESSION['imageinfo'];
+$tiltseries=($_SESSION['tiltseries'] ?? null);
+$sessionname=($_SESSION['sessionname'] ?? null);
+$outdir=($_SESSION['outdir'] ?? null);
+$runname=($_SESSION['runname'] ?? null);
+$imageinfo=($_SESSION['imageinfo'] ?? null);
 
 class Protomo2CoarseAlignSummary extends BasicLayoutForm
 {
@@ -38,9 +38,9 @@ class Protomo2CoarseAlignSummary extends BasicLayoutForm
 		//print "_SESSION:" . "<br>";
 		//var_dump($_SESSION);
 		
-		$tiltseries=$_SESSION['tiltseries'];
-		$_POST['runname']=$_SESSION['runname'];
-		$_POST['outdir']=$_SESSION['outdir'];
+		$tiltseries=($_SESSION['tiltseries'] ?? null);
+		$_POST['runname']=($_SESSION['runname'] ?? null);
+		$_POST['outdir']=($_SESSION['outdir'] ?? null);
 		//------ Set Parameters for the parent class, BasicLoopForm (general Appion params) -----//
 
 		

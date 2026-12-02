@@ -23,7 +23,7 @@ require_once "inc/forms/stackPrepFormFrealign.inc";
 require_once "inc/forms/stackPrepFormRelion.inc";
 require_once "inc/forms/runParametersForm.inc";
 
-if ($_POST['process']) {
+if (($_POST['process'] ?? null)) {
 	createCommand(); // generate command
 } else {
 	jobForm(); // set parameters
@@ -37,9 +37,9 @@ if ($_POST['process']) {
  ****************************************** */
 
 function jobForm($extra=false) {
-	$expId 			= $_GET['expId'];
+	$expId 			= ($_GET['expId'] ?? null);
 	$projectId 		= getProjectId();
-	$reconMethod 	= $_POST['method'];
+	$reconMethod 	= ($_POST['method'] ?? null);
 	
 	// find any selected models
 	// we expect the key to be "model_" for single model, the value to be "model_#"
@@ -53,7 +53,7 @@ function jobForm($extra=false) {
 	
 	if (!$modelArray)
 		$error = "ERROR: no initial model selected";
-	if (!$_POST['stackval'])
+	if (!($_POST['stackval'] ?? null))
 		$error = "ERROR: no stack selected";
 
 	// get path data for this session for output
@@ -73,17 +73,17 @@ function jobForm($extra=false) {
 	$reconruns = $particle->getMaxRunNumber( $jobtype, $expId );
 	
 	// sanity check - make certain we are not going to overwrite data
-	$outdir = ($_POST['outdir']) ? $_POST['outdir'] : $sessionpath;
+	$outdir = (($_POST['outdir'] ?? null)) ? ($_POST['outdir'] ?? null) : $sessionpath;
 	
 	// TODO: should '*recon' be repaced with $jobtype??
 	while (file_exists($outdir.'*recon'.($reconruns+1))) {
 		$reconruns += 1;
 	}
 	$defrunid = $reconMethod."_recon".($reconruns+1);
-	$runname = ($_POST['runname']) ? $_POST['runname'] : $defrunid;
+	$runname = (($_POST['runname'] ?? null)) ? ($_POST['runname'] ?? null) : $defrunid;
 	
 	// get stack data
-	$stackinfo 	= explode('|--|',$_POST['stackval']);
+	$stackinfo 	= explode('|--|',($_POST['stackval'] ?? null));
 	$stackid	= $stackinfo[0];
 	$apix		= $stackinfo[1];
 	$box		= $stackinfo[2];
@@ -108,13 +108,13 @@ function jobForm($extra=false) {
 	foreach ( $modelArray as $model ) {
 		echo "<input type='hidden' name='".$model['name']."' value='".$model['name']."'>\n";
 	}
-	echo "<input type='hidden' name='stackval' value='".$_POST['stackval']."'>\n";
-	echo "<input type='hidden' name='method' value='".$_POST['method']."'>\n";
+	echo "<input type='hidden' name='stackval' value='".($_POST['stackval'] ?? null)."'>\n";
+	echo "<input type='hidden' name='method' value='".($_POST['method'] ?? null)."'>\n";
 	echo "<input type='hidden' name='jobtype' value='".$jobtype."'>\n";
 	echo "<input type='hidden' NAME='kv' value='$kv'>";
 	echo "<input type='hidden' NAME='apix' value='$apix'>";
-	if ($_POST['reconstackval'] && $stackid != $reconstackid) {
-		echo "<input type='hidden' name='reconstackval' value='".$_POST['reconstackval']."'>\n";
+	if (($_POST['reconstackval'] ?? null) && $stackid != $reconstackid) {
+		echo "<input type='hidden' name='reconstackval' value='".($_POST['reconstackval'] ?? null)."'>\n";
 	}
 	
 	// add Processing Run Parameter fields
@@ -152,7 +152,7 @@ function jobForm($extra=false) {
 	echo "</table>\n";
 
 	// add reference for selected refinement method
-	echo showReference($_POST['method']);
+	echo showReference(($_POST['method'] ?? null));
 
 	// add appion processing footer
 	processing_footer();
@@ -176,9 +176,9 @@ function createCommand ($extra=False)
 	$errorMsg = $runParametersForm->validate( $_POST );
 	
 	// validate stack preparation parameters
-	if ( $_POST['method'] == "frealign" ) {
+	if ( ($_POST['method'] ?? null) == "frealign" ) {
 		$stackPrepForm = new StackPrepFormFrealign();
-	} else if ( $_POST['method'] == "relion" ) {
+	} else if ( ($_POST['method'] ?? null) == "relion" ) {
 		$stackPrepForm = new StackPrepFormRelion();
 	} else { 
 		$stackPrepForm = new StackPrepForm();
@@ -192,7 +192,7 @@ function createCommand ($extra=False)
 	 PART 2: Create program command
 	 ******************** */
 	// make the first letter of the method upper case
-	$method = ucfirst($_POST['method']);
+	$method = ucfirst(($_POST['method'] ?? null));
 	$refineScript = "prepRefine".$method.".py ";
 	$command = $refineScript;
 	
@@ -203,7 +203,7 @@ function createCommand ($extra=False)
 	$command .= $stackPrepForm->buildCommand( $_POST );
 	
 	// collect the user selected stack id
-	$command.='--stackid='.$_POST['stackval'].' ';
+	$command.='--stackid='.($_POST['stackval'] ?? null).' ';
 	
 	// collect the user selected model id(s)
 	foreach( $_POST as $key=>$value ) {
@@ -219,12 +219,12 @@ function createCommand ($extra=False)
 	 PART 4: Create header info, i.e., references
 	 ******************** */
 	// Add reference to top of the page
-	$headinfo .= showReference( $_POST['method'] );
+	$headinfo .= showReference( ($_POST['method'] ?? null) );
 
 	/* *******************
 	 PART 5: Show or Run Command
 	 ******************** */
-	$jobtype = $_POST['jobtype'];
+	$jobtype = ($_POST['jobtype'] ?? null);
 	
 	// submit command
 	$errors = showOrSubmitCommand( $command, $headinfo, $jobtype, $nproc );

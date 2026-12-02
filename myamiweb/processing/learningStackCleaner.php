@@ -16,7 +16,7 @@ require_once "inc/processing.inc";
 require_once "inc/summarytables.inc";
 
 // IF VALUES SUBMITTED, EVALUATE DATA
-if ($_POST['process']) {
+if (($_POST['process'] ?? null)) {
 	runLearnStackCleaner();
 }
 
@@ -27,19 +27,19 @@ else {
 
 function createLearningStackCleanerForm($extra=false, $title='runLearnStackCleaner.py Launcher', $heading='Clean Particles in a Stack') {
         // check if coming directly from a session
-	$expId=$_GET['expId'];
+	$expId=($_GET['expId'] ?? null);
 
 	$projectId=getProjectId();
 	$formAction=$_SERVER['PHP_SELF']."?expId=$expId";
 
-	$stackId = $_GET['stackId'];
+	$stackId = ($_GET['stackId'] ?? null);
 	// save other params to url formaction
 	$formAction .=($stackId) ? "&stackId=$stackId" : "";
 
 	// Set any existing parameters in form
-	$runname = ($_POST['runname']) ? $_POST['runname'] : 'learn'.$stackId;
-	$commitcheck = ($_POST['commit']=='on' || !$_POST['process']) ? 'checked' : '';		
-	if (!$stackId) $stackId = $_POST['stackId'];
+	$runname = (($_POST['runname'] ?? null)) ? ($_POST['runname'] ?? null) : 'learn'.$stackId;
+	$commitcheck = (($_POST['commit'] ?? null)=='on' || !($_POST['process'] ?? null)) ? 'checked' : '';		
+	if (!$stackId) $stackId = ($_POST['stackId'] ?? null);
 
 	// get outdir path
 	$sessiondata=getSessionList($projectId, $expId);
@@ -132,8 +132,8 @@ function runLearnStackCleaner() {
 	/* *******************
 	PART 1: Get variables
 	******************** */
-	$stackId=$_POST['stackId'];
-	$commit=$_POST['commit'];
+	$stackId=($_POST['stackId'] ?? null);
+	$commit=($_POST['commit'] ?? null);
 
 	/* *******************
 	PART 2: Check for conflicts, if there is an error display the form again

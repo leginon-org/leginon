@@ -15,12 +15,12 @@ require_once "inc/viewer.inc";
 require_once "inc/processing.inc";
 
 // IF VALUES SUBMITTED, EVALUATE DATA
-if ($_POST['process']) {
+if (($_POST['process'] ?? null)) {
   runAlignment();
 }
 
  // Create the form page
-elseif ($_POST['templates']) {
+elseif (($_POST['templates'] ?? null)) {
   createAlignmentForm();
 }
 
@@ -36,7 +36,7 @@ else {
 //***************************************
 function createTemplateForm() {
 	// check if coming directly from a session
-	$expId = $_GET['expId'];
+	$expId = ($_GET['expId'] ?? null);
 	$formAction=$_SERVER['PHP_SELF'];	
 	$projectId=getProjectId();
 
@@ -118,7 +118,7 @@ function createTemplateForm() {
 function createAlignmentForm($extra=false, $title='edIterAlign.py Launcher', $heading='Perform Ed Iter Alignment') {
   // check if coming directly from a session
 
-	$expId=$_GET['expId'];
+	$expId=($_GET['expId'] ?? null);
 	$projectId=getProjectId();
 
 	if ($expId){
@@ -129,7 +129,7 @@ function createAlignmentForm($extra=false, $title='edIterAlign.py Launcher', $he
 
 	// connect to particle info
 	$particle = new particledata();
-	$templateid = $_POST['templateid'];
+	$templateid = ($_POST['templateid'] ?? null);
 	$templateinfo = $particle->getTemplatesFromId($templateid);
 	$stackIds = $particle->getStackIds($expId);
 	$alignrunsarray = $particle->getAlignStackIds($expId);
@@ -172,36 +172,36 @@ function createAlignmentForm($extra=false, $title='edIterAlign.py Launcher', $he
 	}
   
   // Set any existing parameters in form
-	$sessionpathval = ($_POST['outdir']) ? $_POST['outdir'] : $sessionpath;
+	$sessionpathval = (($_POST['outdir'] ?? null)) ? ($_POST['outdir'] ?? null) : $sessionpath;
 	while (file_exists($sessionpathval.'editer'.($alignruns+1)))
 		$alignruns += 1;
-	$runnameval = ($_POST['runname']) ? $_POST['runname'] : 'editer'.($alignruns+1);
-	$rundescrval = $_POST['description'];
-	$stackidstr = $_POST['stackval'];
+	$runnameval = (($_POST['runname'] ?? null)) ? ($_POST['runname'] ?? null) : 'editer'.($alignruns+1);
+	$rundescrval = ($_POST['description'] ?? null);
+	$stackidstr = ($_POST['stackval'] ?? null);
 	list($stackidval) = preg_split('%\|--\|%',$stackidstr);
-	$commitcheck = ($_POST['commit']=='on' || !$_POST['process']) ? 'checked' : '';
+	$commitcheck = (($_POST['commit'] ?? null)=='on' || !($_POST['process'] ?? null)) ? 'checked' : '';
 	// alignment params
-	$numpart = ($_POST['numpart']) ? $_POST['numpart'] : $initparts;
-	$iters = ($_POST['iters']) ? $_POST['iters'] : 10;
+	$numpart = (($_POST['numpart'] ?? null)) ? ($_POST['numpart'] ?? null) : $initparts;
+	$iters = (($_POST['iters'] ?? null)) ? ($_POST['iters'] ?? null) : 10;
 	// $freealigns = ($_POST['freealigns']) ? $_POST['freealigns'] : 1;
-	$lowpass = ($_POST['lowpass']) ? $_POST['lowpass'] : 10;
-	$highpass = ($_POST['highpass']) ? $_POST['highpass'] : 2000;
-	$orientref = $_POST['orientref'];
+	$lowpass = (($_POST['lowpass'] ?? null)) ? ($_POST['lowpass'] ?? null) : 10;
+	$highpass = (($_POST['highpass'] ?? null)) ? ($_POST['highpass'] ?? null) : 2000;
+	$orientref = ($_POST['orientref'] ?? null);
 
 	$boxsz = $firststack['boxsize'];
 	$bestbin = floor($boxsz/100)+1;
-	$radius = ($_POST['radius']) ? $_POST['radius'] : floor($boxsz/3.0/$bestbin*$firstmpix*1e10);
-	$bin = ($_POST['bin']) ? $_POST['bin'] : $bestbin;
-	$templateList=($_POST['templateList']) ? $_POST['templateList']: '';
+	$radius = (($_POST['radius'] ?? null)) ? ($_POST['radius'] ?? null) : floor($boxsz/3.0/$bestbin*$firstmpix*1e10);
+	$bin = (($_POST['bin'] ?? null)) ? ($_POST['bin'] ?? null) : $bestbin;
+	$templateList=(($_POST['templateList'] ?? null)) ? ($_POST['templateList'] ?? null): '';
 
 	if (!$templateList) {
 		$templateTable.="<table><TR>\n";
-		for ($i=1; $i<=$_POST['numtemplates']; $i++) {
+		for ($i=1; $i<=($_POST['numtemplates'] ?? null); $i++) {
 			$templateimg = "template".$i;
-			if ($_POST[$templateimg]){
+			if (($_POST[$templateimg] ?? null)){
 				$templateTable.="<TD VALIGN='TOP'><TABLE CLASS='tableborder'>\n";
 				$templateIdName="templateId".$i;
-				$templateId=$_POST[$templateIdName];
+				$templateId=($_POST[$templateIdName] ?? null);
 				$templateList.=$i.":".$templateId.",";
 				$templateinfo=$particle->getTemplatesFromId($templateId);
 				$filename=$templateinfo['path']."/".$templateinfo['templatename'];
@@ -359,24 +359,24 @@ function runAlignment() {
 	/* *******************
 	PART 1: Get variables
 	******************** */
-	$expId   = $_GET['expId'];
-	$outdir  = $_POST['outdir'];
-	$runname = $_POST['runname'];
+	$expId   = ($_GET['expId'] ?? null);
+	$outdir  = ($_POST['outdir'] ?? null);
+	$runname = ($_POST['runname'] ?? null);
 
-	$stackval=$_POST['stackval'];
+	$stackval=($_POST['stackval'] ?? null);
 	list($stackid,$apix,$boxsz) = preg_split('%\|--\|%',$stackval);
-	$radius=$_POST['radius'];
-	$bin=$_POST['bin'];
-	$lowpass=$_POST['lowpass'];
-	$highpass=$_POST['highpass'];
-	$templates=$_POST['refid'];
-	$orientref=$_POST['orientref'];
-	$iters=$_POST['iters'];
+	$radius=($_POST['radius'] ?? null);
+	$bin=($_POST['bin'] ?? null);
+	$lowpass=($_POST['lowpass'] ?? null);
+	$highpass=($_POST['highpass'] ?? null);
+	$templates=($_POST['refid'] ?? null);
+	$orientref=($_POST['orientref'] ?? null);
+	$iters=($_POST['iters'] ?? null);
 	// $freealigns=$_POST['freealigns'];
-	$commit = ($_POST['commit']=="on") ? 'commit' : '';
-	$inverttempl = ($_POST['inverttempl']=="on") ? 'inverttempl' : '';
-	$description=$_POST['description'];
-	$numpart=$_POST['numpart'];
+	$commit = (($_POST['commit'] ?? null)=="on") ? 'commit' : '';
+	$inverttempl = (($_POST['inverttempl'] ?? null)=="on") ? 'inverttempl' : '';
+	$description=($_POST['description'] ?? null);
+	$numpart=($_POST['numpart'] ?? null);
 	
 	/* *******************
 	PART 2: Check for conflicts, if there is an error display the form again
@@ -399,7 +399,7 @@ function runAlignment() {
 	if ($numpart > $totprtls) 
 		createAlignmentForm("<B>ERROR:</B> Number of particles to align ($numpart) exceeds number of particles in the stack ($totprtls)");
 
-	$fileformat = ($_POST['fileformat']=='spider') ? 'spider' : '';
+	$fileformat = (($_POST['fileformat'] ?? null)=='spider') ? 'spider' : '';
 
 	/* *******************
 	PART 3: Create program command
@@ -452,7 +452,7 @@ function runAlignment() {
 function templateIds () {
 	$command = "";
 	// get the list of templates
-	$templateList=$_POST['templateList'];
+	$templateList=($_POST['templateList'] ?? null);
 	$templates=preg_split("%,%", $templateList);
 	foreach ($templates as $tmplt) {
 		list($tmpltNum,$tmpltId)=preg_split("%:%",$tmplt);

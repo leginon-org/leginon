@@ -5,7 +5,7 @@ require_once "inc/leginon.inc";
 require_once "inc/project.inc";
 require_once "inc/processing.inc";
 
-if ($_POST['confirm'] == 'Abort Job') {
+if (($_POST['confirm'] ?? null) == 'Abort Job') {
 	doAbortJob();
 } else {
 	confirmAbortJob();
@@ -13,15 +13,15 @@ if ($_POST['confirm'] == 'Abort Job') {
 
 
 function confirmAbortJob() {
-	$expId = $_GET['expId'];
-	$jobid = $_GET['jobId'];
+	$expId = ($_GET['expId'] ?? null);
+	$jobid = ($_GET['jobId'] ?? null);
 	$projectId = getProjectId();
 
 	processing_header("Confirm Abort Job", "Confirm Abort Job", '');
 	$formAction=$_SERVER['PHP_SELF']."?expId=$expId&jobId=$jobid";
 
 	// make sure we are logged in
-	$user = $_SESSION['username'];
+	$user = ($_SESSION['username'] ?? null);
 	if (!$user || is_null($user)) {
 		echo "<font color='#cc3333' size='+2'>You cannot abort jobs unless you are logged in</font>\n";
 		exit;
@@ -63,14 +63,14 @@ function confirmAbortJob() {
 };
 
 function doAbortJob() {
-	$expId = $_GET['expId'];
-	$jobid = $_GET['jobId'];
+	$expId = ($_GET['expId'] ?? null);
+	$jobid = ($_GET['jobId'] ?? null);
 	$projectId = getProjectId();
 
 	processing_header("Aborted Job $jobid", "Aborted Job $jobid", '');
 	$formAction=$_SERVER['PHP_SELF']."?expId=$expId&jobId=$jobid";
 
-	$user = $_SESSION['username'];
+	$user = ($_SESSION['username'] ?? null);
 	if (!$user || is_null($user)) {
 		echo "<font color='#cc3333' size='+2'>You cannot abort jobs unless you are logged in</font>\n";
 		exit;
@@ -89,7 +89,7 @@ function doAbortJob() {
 	// abort the job
 	$clusterjobid = $jobdata['clusterjobid'];
 	$cmd = "qdel $clusterjobid";
-	$pass = $_SESSION['password'];
+	$pass = ($_SESSION['password'] ?? null);
 	$host = $jobdata['cluster'];
 	//echo "'$host', '$user', '$cmd'\n<br/>\n";
 	// this is not working on garibaldi??

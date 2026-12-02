@@ -15,7 +15,7 @@ require_once "inc/viewer.inc";
 require_once "inc/processing.inc";
 
 // IF valueS SUBMITTED, EVALUATE DATA
-if ($_POST['process']) {
+if (($_POST['process'] ?? null)) {
 	runTomoMaker();
 }
 
@@ -26,7 +26,7 @@ else {
 
 function createTomoMakerForm($extra=false, $title='tomomaker.py Launcher', $heading='Run Tomogram Maker') {
 	// check if coming directly from a session
-	$expId=$_GET['expId'];
+	$expId=($_GET['expId'] ?? null);
 
 	$particle = new particledata();
 
@@ -51,18 +51,18 @@ function createTomoMakerForm($extra=false, $title='tomomaker.py Launcher', $head
 	}
 
 	// Set any existing parameters in form
-	$extrabin = ($_POST['extrabin']) ? $_POST['extrabin'] : '1';
-	$thickness = ($_POST['thickness']) ? $_POST['thickness'] : '200';
-	$tiltseriesId = ($_POST['tiltseriesId']) ? $_POST['tiltseriesId'] : NULL;
-	$tiltseriesId2 = ($_POST['tiltseriesId2']) ? $_POST['tiltseriesId2'] : NULL;
+	$extrabin = (($_POST['extrabin'] ?? null)) ? ($_POST['extrabin'] ?? null) : '1';
+	$thickness = (($_POST['thickness'] ?? null)) ? ($_POST['thickness'] ?? null) : '200';
+	$tiltseriesId = (($_POST['tiltseriesId'] ?? null)) ? ($_POST['tiltseriesId'] ?? null) : NULL;
+	$tiltseriesId2 = (($_POST['tiltseriesId2'] ?? null)) ? ($_POST['tiltseriesId2'] ?? null) : NULL;
 	$alignruns = $particle->countFullTomograms($tiltseriesId);
-	$alignerId = ($_POST['alignerId']) ? $_POST['alignerId'] : NULL;
+	$alignerId = (($_POST['alignerId'] ?? null)) ? ($_POST['alignerId'] ?? null) : NULL;
 	$autorunname = ($alignruns) ? 'full'.($alignruns+1):'full1';
-	$runname = ($_POST['lasttiltseries']==$tiltseriesId) ? $_POST['runname']:$autorunname;
-	$excludednumber = (strlen($_POST['exclude'])) ? $_POST['exclude']:'';
-	$description = $_POST['description'];
+	$runname = (($_POST['lasttiltseries'] ?? null)==$tiltseriesId) ? ($_POST['runname'] ?? null):$autorunname;
+	$excludednumber = (strlen(($_POST['exclude'] ?? null))) ? ($_POST['exclude'] ?? null):'';
+	$description = ($_POST['description'] ?? null);
 	$defaultmethod = 'imodwbp';
-	$reconmethod = ($_POST['reconmethod']) ? $_POST['reconmethod'] : $defaultmethod;
+	$reconmethod = (($_POST['reconmethod'] ?? null)) ? ($_POST['reconmethod'] ?? null) : $defaultmethod;
 	$imodwbpcheck = ($reconmethod == 'imodwbp') ? "CHECKED" : "";
 	$samplecheck = ($reconmethod == 'etomosample') ? "CHECKED" : "";
 
@@ -207,17 +207,17 @@ function runTomoMaker() {
 	PART 1: Get variables
 	******************** */
 	$projectId=getProjectId();
-	$expId = $_GET['expId'];
-	$outdir = $_POST['outdir'];
+	$expId = ($_GET['expId'] ?? null);
+	$outdir = ($_POST['outdir'] ?? null);
 
-	$alignerId=$_POST['alignerId'];
-	$runname=$_POST['runname'];
-	$volume=$_POST['volume'];
-	$sessionname=$_POST['sessionname'];
-	$extrabin=$_POST['extrabin'];
-	$thickness=$_POST['thickness'];
-	$excludenumber=$_POST['exclude'];
-	$reconmethod = $_POST['reconmethod'];
+	$alignerId=($_POST['alignerId'] ?? null);
+	$runname=($_POST['runname'] ?? null);
+	$volume=($_POST['volume'] ?? null);
+	$sessionname=($_POST['sessionname'] ?? null);
+	$extrabin=($_POST['extrabin'] ?? null);
+	$thickness=($_POST['thickness'] ?? null);
+	$excludenumber=($_POST['exclude'] ?? null);
+	$reconmethod = ($_POST['reconmethod'] ?? null);
 
 	/* *******************
 	PART 2: Check for conflicts, if there is an error display the form again
@@ -225,7 +225,7 @@ function runTomoMaker() {
 	//make sure a tilt series was provided
 	if (!$alignerId) createTomoMakerForm("<b>ERROR:</b> Select the alignment");
 	//make sure a description was provided
-	$description=$_POST['description'];
+	$description=($_POST['description'] ?? null);
 	if (!$description) createTomoMakerForm("<b>ERROR:</b> Enter a brief description of the tomogram");
 
 	/* *******************

@@ -76,7 +76,7 @@ class BasicLayoutForm extends BasicForm
 		$advancedTableRight = $this->generateAdvancedTableRight();
 		if ( !$advancedTableRight ) { return false; };
 
-		$displayAdvanced = $_SESSION['advanced_user'];
+		$displayAdvanced = ($_SESSION['advanced_user'] ?? null);
 		if ( !$displayAdvanced ) {
 			$html.= "<a id='Advanced_Program_Options_toggle' href='javascript:toggle(\"Advanced_Program_Options\");' style='color:blue'>";
 			$html.= "Show Advanced Options</a><br/>\n";
@@ -133,7 +133,7 @@ class BasicLayoutForm extends BasicForm
 			$formClass = get_class($this);
 			$formAction = $_SERVER['PHP_SELF']."?expId=$this->expId&form=$formClass";
 		}	else {
-			$sessionId = $_POST['sessionId'];
+			$sessionId = ($_POST['sessionId'] ?? null);
 			$formAction = $_SERVER['PHP_SELF'];	
 		}
 		
@@ -158,7 +158,7 @@ class BasicLayoutForm extends BasicForm
 			$formClass = get_class($this);
 			$formAction = $_SERVER['PHP_SELF']."?expId=$this->expId&form=$formClass";
 		}	else {
-			$sessionId = $_POST['sessionId'];
+			$sessionId = ($_POST['sessionId'] ?? null);
 			$formAction = $_SERVER['PHP_SELF'];	
 		}
 		
@@ -452,7 +452,7 @@ class BasicLayoutForm extends BasicForm
 			// This i used normally in validation or buildCommand step where changehost is
 			// the desired host
 			global $PROCESSING_HOSTS;
-			$hostname =  (!empty($_POST['changehost'])) ? $_POST['changehost']: $_POST['processinghost'];
+			$hostname =  (!empty($_POST['changehost'])) ? ($_POST['changehost'] ?? null): ($_POST['processinghost'] ?? null);
 			foreach ($PROCESSING_HOSTS as $phost) {
 				if ( $phost['host'] == $hostname ) break;
 			}

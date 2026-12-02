@@ -12,11 +12,11 @@ ini_set('session.gc_maxlifetime', 604800);
 session_set_cookie_params(604800);
 
 session_start();
-$sessionname=$_SESSION['sessionname'];
-$imageinfo=$_SESSION['imageinfo'];
-$runname=$_GET['runname'];
-$tiltseries=$_GET['tiltseries'];
-$log=$_GET['log'];
+$sessionname=($_SESSION['sessionname'] ?? null);
+$imageinfo=($_SESSION['imageinfo'] ?? null);
+$runname=($_GET['runname'] ?? null);
+$tiltseries=($_GET['tiltseries'] ?? null);
+$log=($_GET['log'] ?? null);
 $rundir=dirname($log);
 
 $html .= "

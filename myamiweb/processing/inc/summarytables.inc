@@ -21,7 +21,7 @@ $jmol = false;
 function refine3dsummarytable($selectionid, $mini=false, $showOptions=True) {
 		$dlink = '';
 		$selectiontable = '';
-	$expId = $_GET['expId'];
+	$expId = ($_GET['expId'] ?? null);
 	$particle = new particledata();
 	$selectiontype = $particle->getSelectionParams($selectionid, true);
 	$selectiondatas = $particle->getSelectionParams($selectionid);
@@ -128,7 +128,7 @@ function refine3dsummarytable($selectionid, $mini=false, $showOptions=True) {
 function pickingsummarytable($selectionid, $mini=false, $showOptions=True) {
 		$dlink = '';
 		$selectiontable = '';
-	$expId = $_GET['expId'];
+	$expId = ($_GET['expId'] ?? null);
 	$particle = new particledata();
 	$selectiontype = $particle->getSelectionParams($selectionid, true);
 	$selectiondatas = $particle->getSelectionParams($selectionid);
@@ -238,12 +238,12 @@ function stacksummarytable($stackid, $mini=false, $tiny=false, $showOptions=True
 	$expId = ($selectdata[0]['sessionId'] ?? null);
 
 	//synthetic data do not come from a particle selection run
-	if (!$expId) $expId = $_SESSION['expId'];
+	if (!$expId) $expId = ($_SESSION['expId'] ?? null);
 
 	$stackdata = $particle->getStackParams($stackid);
 
 	if ($_POST['updateDesc'.$stackid] ?? null)
-		updateDescription('ApStackData', $stackid, $_POST['newdescription'.$stackid]);
+		updateDescription('ApStackData', $stackid, ($_POST['newdescription'.$stackid] ?? null));
 
 	if (($_POST['hideItem'.$stackid] ?? null) == 'hide') {
 		$particle->updateHide('ApStackData', $stackid, '1');
@@ -373,7 +373,7 @@ function stacksummarytable($stackid, $mini=false, $tiny=false, $showOptions=True
 	// break up really long descriptions
 	$descBreaks = addSpaces(($stackdata['description'] ?? null),50);
 	// add edit button to description if logged in
-	$descDiv = ($_SESSION['username'] && $showOptions) ? editButton($stackid,($stackdata['description'] ?? null)) : $descBreaks;
+	$descDiv = (($_SESSION['username'] ?? null) && $showOptions) ? editButton($stackid,($stackdata['description'] ?? null)) : $descBreaks;
 	if (!$mini) 
 		$display_keys['description']=$descDiv;
 	else
@@ -489,7 +489,7 @@ function ministacksummarytable($stackid) {
 /****************************************
 ****************************************/
 function alignstacksummarytable($alignstackid, $mini=false, $showOptions=True) {
-	$expId = $_GET['expId'];
+	$expId = ($_GET['expId'] ?? null);
 	$particle = new particledata();
 	$stackdata = $particle->getAlignStackParams($alignstackid);
 	//echo print_r($stackdata)."<br/>\n";
@@ -511,8 +511,8 @@ function alignstacksummarytable($alignstackid, $mini=false, $showOptions=True) {
 	else
 		$type = 'score';
 
-	if ($_POST['updateDesc'.$alignstackid])
-		updateDescription('ApAlignStackData', $alignstackid, $_POST['newdescription'.$alignstackid]);
+	if (($_POST['updateDesc'.$alignstackid] ?? null))
+		updateDescription('ApAlignStackData', $alignstackid, ($_POST['newdescription'.$alignstackid] ?? null));
 
 	if (($_POST['hideItem'.$alignstackid] ?? null) == 'hide') {
 		$particle->updateHide('ApAlignStackData', $alignstackid, '1');
@@ -592,7 +592,7 @@ function alignstacksummarytable($alignstackid, $mini=false, $showOptions=True) {
 	// break up really long descriptions
 	$descBreaks = addSpaces($stackdata['description'],50);
 	// add edit button to description if logged in
-	$descDiv = ($_SESSION['username']) ? editButton($alignstackid, $stackdata['description']) : $descBreaks;
+	$descDiv = (($_SESSION['username'] ?? null)) ? editButton($alignstackid, $stackdata['description']) : $descBreaks;
 
 	$display_keys['date time'] = $stackdata['DEF_timestamp'];
 	$display_keys['description']=$descDiv;
@@ -675,7 +675,7 @@ function alignstacksummarytable($alignstackid, $mini=false, $showOptions=True) {
 
 function recipetable($recipeinfo){
 	// Create an alignment stack recipe summary
-	$expId = $_GET['expId'];
+	$expId = ($_GET['expId'] ?? null);
 	$particle = new particledata();
 
 	# recipe info
@@ -829,20 +829,20 @@ function alignInfoForRecipe($astackid) {
 /****************************************
 ****************************************/
 function analysissummarytable($analysisid, $mini=false) {
-	$expId = $_GET['expId'];
+	$expId = ($_GET['expId'] ?? null);
 	$particle = new particledata();
 	$analysisdata = $particle->getAnalysisParams($analysisid);
 	if ($analysisdata['REF|ApImagicAlignAnalysisData|imagicMSArun']) {
 	        $imagicrun = $particle->getImagicAnalysisParams($analysisid);
 	}
 
-	if ($_POST['updateDesc'.$analysisid])
-		updateDescription('ApAlignAnalysisRunData', $analysisid, $_POST['newdescription'.$analysisid]);
+	if (($_POST['updateDesc'.$analysisid] ?? null))
+		updateDescription('ApAlignAnalysisRunData', $analysisid, ($_POST['newdescription'.$analysisid] ?? null));
 
-	if ($_POST['hideAnalysis'.$analysisid] == 'hide') {
+	if (($_POST['hideAnalysis'.$analysisid] ?? null) == 'hide') {
 		$particle->updateHide('ApAlignAnalysisRunData', $analysisid, '1');
 		$analysisdata['hidden']='1';
-	} elseif ($_POST['unhideAnalysis'.$analysisid] == 'unhide') {
+	} elseif (($_POST['unhideAnalysis'.$analysisid] ?? null) == 'unhide') {
 		$particle->updateHide('ApAlignAnalysisRunData', $analysisid, '0');
 		$analysisdata['hidden']='0';
 	}
@@ -910,7 +910,7 @@ function analysissummarytable($analysisid, $mini=false) {
 	$descBreaks = addSpaces($analysisdata['description'],50);
 
 	// add edit button to description if logged in
-	$descDiv = ($_SESSION['username']) ? editButton($analysisid, $analysisdata['description']) : $descBreaks;
+	$descDiv = (($_SESSION['username'] ?? null)) ? editButton($analysisid, $analysisdata['description']) : $descBreaks;
 
 	$display_keys['date time'] = $analysisdata['DEF_timestamp'];
 	$display_keys['description']=$descDiv;
@@ -964,7 +964,7 @@ function analysissummarytable($analysisid, $mini=false) {
 ****************************************/
 function clustersummarytable($clusterrunid, $mini=false) {
 	$clustertable = "";
-	$expId = $_GET['expId'];
+	$expId = ($_GET['expId'] ?? null);
 	$particle = new particledata();
 	$clusterrun = $particle->getClusteringRunParams($clusterrunid);
 	$clusterrunname = $clusterrun['runname'];
@@ -1083,7 +1083,7 @@ function modelsummarytable($modelid, $mini=false) {
 	$modellink = '';
 	// initialization
 	$modeltable = "";
-	$expId = $_GET['expId'];
+	$expId = ($_GET['expId'] ?? null);
 	$particle = new particledata();
 	$modeldata = $particle->getInitModelInfo($modelid);
 	$modelname = ($modeldata['name'] ?? null);
@@ -1215,11 +1215,11 @@ function JmolJavaScript($modeldata) {
 ****************************************/
 function templateStackEntry($stackInfo, $hidden=False, $mini=False){
         $templateId=$stackInfo['DEF_id'];
-        $expId = (int) $_GET['expId'];
+        $expId = (int) ($_GET['expId'] ?? null);
 	if (!$mini) {
-	        if ($_POST['updateDesc'.$templateId]) {
-	                updateDescription('ApTemplateImageData', $templateId, $_POST['newdescription'.$templateId]);
-	                $stackInfo['description']=$_POST['newdescription'.$templateId];
+	        if (($_POST['updateDesc'.$templateId] ?? null)) {
+	                updateDescription('ApTemplateImageData', $templateId, ($_POST['newdescription'.$templateId] ?? null));
+	                $stackInfo['description']=($_POST['newdescription'.$templateId] ?? null);
 	        }
 	}
         $filename = $stackInfo['path'] ."/".$stackInfo['templatename'];
@@ -1245,7 +1245,7 @@ function templateStackEntry($stackInfo, $hidden=False, $mini=False){
 
         # add edit button to description if logged in
 	if (!$mini) {
-        	$descDiv = ($_SESSION['username']) ? editButton($templateId,$stackInfo['description']) : $stackInfo['description'];
+        	$descDiv = (($_SESSION['username'] ?? null)) ? editButton($templateId,$stackInfo['description']) : $stackInfo['description'];
         	$templatetable.=$descDiv;
 	}
 	else $templatetable.=$stackInfo['description']."<br>\n";
@@ -1264,7 +1264,7 @@ function frealigntable($frealignprepid) {
 	// initialization
 	$table = "";
 
-	$expId = $_GET['expId'];
+	$expId = ($_GET['expId'] ?? null);
 	$particle = new particledata();
 
 	$datas = $particle->getPreparedFrealignJobs($frealignprepid);
@@ -1334,7 +1334,7 @@ function prepRefineTable($jobid) {
 	// initialization
 	$table = "";
 
-	$expId = $_GET['expId'];
+	$expId = ($_GET['expId'] ?? null);
 	$particle = new particledata();
 
 	$datas = $particle->getPreparedRefineJobs($jobid);

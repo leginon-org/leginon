@@ -10,10 +10,10 @@ require_once "inc/particledata.inc";
 require_once "inc/leginon.inc";
 require_once "inc/project.inc";
 
-$sessionId= $_GET['Id'];
-$minimum = ($_GET['mres']) ? $_GET['mres']: false;
-$viewdata = ($_GET['vd']==1) ? true : false;
-$viewsql = ($_GET['vs']==1) ? true : false;
+$sessionId= ($_GET['Id'] ?? null);
+$minimum = (($_GET['mres'] ?? null)) ? ($_GET['mres'] ?? null): false;
+$viewdata = (($_GET['vd'] ?? null)==1) ? true : false;
+$viewsql = (($_GET['vs'] ?? null)==1) ? true : false;
 
 $ctf = new particledata();
 

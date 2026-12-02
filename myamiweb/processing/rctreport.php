@@ -5,8 +5,8 @@ require_once "inc/project.inc";
 require_once "inc/processing.inc";
 require_once "inc/summarytables.inc";
 
-$expId= $_GET['expId'];
-$rctId= $_GET['rctId'];
+$expId= ($_GET['expId'] ?? null);
+$rctId= ($_GET['rctId'] ?? null);
 $formAction=$_SERVER['PHP_SELF']."?expId=$expId&rctId=$rctId";
 $projectId=getProjectId();
 
@@ -19,9 +19,9 @@ processing_header("RCT Run Report", "RCT Run Report", $javascript);
 
 
 // get updated description
-if ($_POST['updateDesc'.$rctId]) {
-	updateDescription('ApRctRunData', $rctId, $_POST['newdescription'.$rctId]);
-	$rctrun['description']=$_POST['newdescription'.$rctId];
+if (($_POST['updateDesc'.$rctId] ?? null)) {
+	updateDescription('ApRctRunData', $rctId, ($_POST['newdescription'.$rctId] ?? null));
+	$rctrun['description']=($_POST['newdescription'.$rctId] ?? null);
 }
 
     // display starting rctrun
@@ -29,7 +29,7 @@ $j = "RCT Run: <span class='aptitle'>".$rctrun['runname']."</span> (ID: $rctId)"
 $rcttable = apdivtitle($j);
 
 # add edit button to description if logged in
-$descDiv = ($_SESSION['username']) ? editButton($rctId, $rctrun['description']) : $rctrun['description'];
+$descDiv = (($_SESSION['username'] ?? null)) ? editButton($rctId, $rctrun['description']) : $rctrun['description'];
 
 $stackcount= commafy($particle->getNumStackParticles($rctrun['REF|ApStackData|tiltstack']));
 $stackmpix = $particle->getStackPixelSizeFromStackId($rctrun['REF|ApStackData|tiltstack']);

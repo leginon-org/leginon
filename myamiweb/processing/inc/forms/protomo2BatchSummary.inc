@@ -19,11 +19,11 @@ $page = $_SERVER['REQUEST_URI'];
 header("Refresh: 300; URL=$page");
 
 session_start();
-$sessionname=$_SESSION['sessionname'];
-$outdir=$_SESSION['outdir'];
-$runname=$_SESSION['runname'];
-$imageinfo=$_SESSION['imageinfo'];
-$refine=$_GET['refine'];
+$sessionname=($_SESSION['sessionname'] ?? null);
+$outdir=($_SESSION['outdir'] ?? null);
+$runname=($_SESSION['runname'] ?? null);
+$imageinfo=($_SESSION['imageinfo'] ?? null);
+$refine=($_GET['refine'] ?? null);
 
 class Protomo2BatchSummary extends BasicLayoutForm
 {
@@ -37,8 +37,8 @@ class Protomo2BatchSummary extends BasicLayoutForm
 		//print "_SESSION:" . "<br>";
 		//var_dump($_SESSION);
 		
-		$_POST['runname']=$_SESSION['runname'];
-		$_POST['outdir']=$_SESSION['outdir'];
+		$_POST['runname']=($_SESSION['runname'] ?? null);
+		$_POST['outdir']=($_SESSION['outdir'] ?? null);
 		//------ Set Parameters for the parent class, BasicLoopForm (general Appion params) -----//
 
 		// Set the publications to be references on the web pages
@@ -96,7 +96,7 @@ class Protomo2BatchSummary extends BasicLayoutForm
 					{
 						$ite=$i+1;
 						if ($ite <= count($qalist) AND $ite > 0) {
-							$html .= '<th><a href="protomo2BatchTiltSummary.php?expId='.$_GET['expId'].'&rundir='.$outdir.'&tiltseries='.$qalist[$i].'" target="_blank">Tilt-Series #'.intval($qalist[$i]).'</a></th>';
+							$html .= '<th><a href="protomo2BatchTiltSummary.php?expId='.($_GET['expId'] ?? null).'&rundir='.$outdir.'&tiltseries='.$qalist[$i].'" target="_blank">Tilt-Series #'.intval($qalist[$i]).'</a></th>';
 						}
 						if ($ite % $numcolumns == 0 OR $ite < 1) {
 							$html .= "</tr><tr>";
@@ -111,7 +111,7 @@ class Protomo2BatchSummary extends BasicLayoutForm
 						$ite=$i+1;
 						if ($ite <= count($qalist) AND $ite > 0) {
 							$ccms_gif = "loadimg.php?rawgif=1&filename=".$outdir.'/tiltseries'.$qalist[$i].'/media/quality_assessment/series'.$qalist[$i].'_quality_assessment.gif';
-							$html .= '<td><center><a href="protomo2BatchTiltSummary.php?expId='.$_GET['expId'].'&rundir='.$outdir.'&tiltseries='.$qalist[$i].'" target="_blank"><img src="'.$ccms_gif.'"width="350" /></a></center></td>';
+							$html .= '<td><center><a href="protomo2BatchTiltSummary.php?expId='.($_GET['expId'] ?? null).'&rundir='.$outdir.'&tiltseries='.$qalist[$i].'" target="_blank"><img src="'.$ccms_gif.'"width="350" /></a></center></td>';
 						}
 						if ($ite % $numcolumns == 0 OR $ite < 1) {
 							$html .= "</tr><tr>";

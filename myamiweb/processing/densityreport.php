@@ -4,8 +4,8 @@ require_once "inc/leginon.inc";
 require_once "inc/project.inc";
 require_once "inc/processing.inc";
 
-$expId= $_GET['expId'];
-$densityId= $_GET['densityId'];
+$expId= ($_GET['expId'] ?? null);
+$densityId= ($_GET['densityId'] ?? null);
 $formAction=$_SERVER['PHP_SELF']."?expId=$expId&densityId=$densityId";
 $projectId=getProjectId();
 
@@ -18,9 +18,9 @@ processing_header("3d Density Volume Report", "3d Density Volume Report", $javas
 
 
 // get updated description
-if ($_POST['updateDesc'.$densityId]) {
-	updateDescription('Ap3dDensityData', $densityId, $_POST['newdescription'.$densityId]);
-	$density['description']=$_POST['newdescription'.$densityId];
+if (($_POST['updateDesc'.$densityId] ?? null)) {
+	updateDescription('Ap3dDensityData', $densityId, ($_POST['newdescription'.$densityId] ?? null));
+	$density['description']=($_POST['newdescription'.$densityId] ?? null);
 }
 
 # get list of png files in directory
@@ -42,7 +42,7 @@ foreach ($pngfiles as $snapshot) {
 $sym=$particle->getSymInfo($density['REF|ApSymmetryData|symmetry']);
 
 # add edit button to description if logged in
-$descDiv = ($_SESSION['username']) ? editButton($densityid, $density['description']) : $density['description'];
+$descDiv = (($_SESSION['username'] ?? null)) ? editButton($densityid, $density['description']) : $density['description'];
 
 $densitytable.= "<br />\n";
 $densitytable.= "<b>pixel size:</b> $density[pixelsize]<br />\n";

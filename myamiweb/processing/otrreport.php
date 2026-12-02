@@ -5,8 +5,8 @@ require_once "inc/project.inc";
 require_once "inc/processing.inc";
 require_once "inc/summarytables.inc";
 
-$expId= $_GET['expId'];
-$otrId= $_GET['otrId'];
+$expId= ($_GET['expId'] ?? null);
+$otrId= ($_GET['otrId'] ?? null);
 $formAction=$_SERVER['PHP_SELF']."?expId=$expId&otrId=$otrId";
 $projectId=getProjectId();
 
@@ -19,9 +19,9 @@ processing_header("OTR Run Report", "OTR Run Report", $javascript);
 
 
 // get updated description
-if ($_POST['updateDesc'.$otrId]) {
-	updateDescription('ApOtrRunData', $otrId, $_POST['newdescription'.$otrId]);
-	$otrrun['description']=$_POST['newdescription'.$otrId];
+if (($_POST['updateDesc'.$otrId] ?? null)) {
+	updateDescription('ApOtrRunData', $otrId, ($_POST['newdescription'.$otrId] ?? null));
+	$otrrun['description']=($_POST['newdescription'.$otrId] ?? null);
 }
 
     // display starting otrrun
@@ -29,7 +29,7 @@ $j = "OTR Run: <span class='aptitle'>".$otrrun['runname']."</span> (ID: $otrId)"
 $otrtable = apdivtitle($j);
 
 # add edit button to description if logged in
-$descDiv = ($_SESSION['username']) ? editButton($otrId, $otrrun['description']) : $otrrun['description'];
+$descDiv = (($_SESSION['username'] ?? null)) ? editButton($otrId, $otrrun['description']) : $otrrun['description'];
 
 $stackcount= commafy($particle->getNumStackParticles($otrrun['REF|ApStackData|tiltstack']));
 $stackmpix = $particle->getStackPixelSizeFromStackId($otrrun['REF|ApStackData|tiltstack']);

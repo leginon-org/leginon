@@ -15,7 +15,7 @@ require_once "inc/processing.inc";
 require_once "inc/summarytables.inc";
   
 // IF VALUES SUBMITTED, EVALUATE DATA
-if ($_POST['process']) {
+if (($_POST['process'] ?? null)) {
 	runDeleteStack();
 }
 
@@ -25,10 +25,10 @@ else {
 }
 
 function createDeleteStackForm($extra=false, $title='Delete Stack', $heading='Delete Stack Page') {
-	$expId = $_GET['expId'];
+	$expId = ($_GET['expId'] ?? null);
 	$projectId = getProjectId();
-	$stackid=$_GET['sId'];
-	$alignstackid=$_GET['alignId'];
+	$stackid=($_GET['sId'] ?? null);
+	$alignstackid=($_GET['alignId'] ?? null);
 
 	$formAction=$_SERVER['PHP_SELF']."?expId=$expId";
 	if ($stackid) {
@@ -88,10 +88,10 @@ function runDeleteStack() {
 	/* *******************
 	PART 1: Get variables
 	******************** */
-	$expId = $_GET['expId'];
+	$expId = ($_GET['expId'] ?? null);
 	$projectId = getProjectId();
-	$stackid=$_GET['sId'];
-	$alignstackid=$_GET['alignId'];
+	$stackid=($_GET['sId'] ?? null);
+	$alignstackid=($_GET['alignId'] ?? null);
 
 	/* *******************
 	PART 2: Get stack info, then remove it from database 

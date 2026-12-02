@@ -5,7 +5,7 @@ require_once "inc/leginon.inc";
 require_once "inc/project.inc";
 require_once "inc/processing.inc";
 
-if ($_POST['confirm'] == 'Force Status to Done') {
+if (($_POST['confirm'] ?? null) == 'Force Status to Done') {
 	doForceStatus();
 } else {
 	confirmForceStatus();
@@ -13,15 +13,15 @@ if ($_POST['confirm'] == 'Force Status to Done') {
 
 
 function confirmForceStatus() {
-	$expId = $_GET['expId'];
-	$jobid = $_GET['jobId'];
+	$expId = ($_GET['expId'] ?? null);
+	$jobid = ($_GET['jobId'] ?? null);
 	$projectId = getProjectId();
 
 	processing_header("Confirm Force Status", "Confirm Force Status", '');
 	$formAction=$_SERVER['PHP_SELF']."?expId=$expId&jobId=$jobid";
 
 	// make sure we are logged in
-	$user = $_SESSION['username'];
+	$user = ($_SESSION['username'] ?? null);
 	if (!$user || is_null($user)) {
 		echo "<font color='#cc3333' size='+2'>You cannot change job status if you are not logged in.</font>\n";
 		exit;
@@ -51,14 +51,14 @@ function confirmForceStatus() {
 };
 
 function doForceStatus() {
-	$expId = $_GET['expId'];
-	$jobid = $_GET['jobId'];
+	$expId = ($_GET['expId'] ?? null);
+	$jobid = ($_GET['jobId'] ?? null);
 	$projectId = getProjectId();
 
 	processing_header("Force Job $jobid to Done", "Force Job $jobid to Done", '');
 	$formAction=$_SERVER['PHP_SELF']."?expId=$expId&jobId=$jobid";
 
-	$user = $_SESSION['username'];
+	$user = ($_SESSION['username'] ?? null);
 	if (!$user || is_null($user)) {
 		echo "<font color='#cc3333' size='+2'>You cannot modify job status unless you are logged in</font>\n";
 		exit;
@@ -90,7 +90,7 @@ function doForceStatus() {
 
 function displayJobInfo($jobdata)
 {
-	$jobid = $_GET['jobId'];
+	$jobid = ($_GET['jobId'] ?? null);
 	
 	// Display job info
 	$display_keys['name'] = $jobdata['name'];

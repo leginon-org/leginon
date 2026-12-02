@@ -94,14 +94,14 @@ class BasicForm
 		$clusterpath		= $directory;
 			
 		// if the user is not logged in, we cannot execute the copy for them
-		$user = $_SESSION['username'];
-		$pass = $_SESSION['password'];
+		$user = ($_SESSION['username'] ?? null);
+		$pass = ($_SESSION['password'] ?? null);
 		if (!($user && $pass)) {
 			$printCommandFlag = true;
 		}
 	
-		$runname = $_POST['runname'];
-		$rundir = $_POST['outdir'].$runname;
+		$runname = ($_POST['runname'] ?? null);
+		$rundir = ($_POST['outdir'] ?? null).$runname;
 		$clusterpath = $clusterpath.$runname;
 		
 		// create appion directory & copy list of files to copy

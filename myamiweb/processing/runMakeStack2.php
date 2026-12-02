@@ -342,7 +342,7 @@ function createMakestackForm($extra=false, $title='Makestack.py Launcher', $head
 	// Modify user profile to set to an advanced user. 
 	// NOTE: this assumes the Appion user name and the username that is used to log in to the processing page are the same.
 	// We may want to change that someday.
-	if ( !$_SESSION['advanced_user'] ) {	
+	if ( !($_SESSION['advanced_user'] ?? null) ) {	
 		echo "<a id='Advanced_Stack_Options_1_toggle' href='javascript:toggle(\"Advanced_Stack_Options_1\");' style='color:blue'>";
 		echo "Show Advanced Stack Options</a><br/>\n";
 		echo "<div id='Advanced_Stack_Options_1' style='display: none'>\n";
@@ -577,7 +577,7 @@ function createMakestackForm($extra=false, $title='Makestack.py Launcher', $head
 		// NOTE: this assumes the Appion user name and the username that is used to log in to the processing page are the same.
 		// We may want to change that someday.
 
-		if ( !$_SESSION['advanced_user'] ) {
+		if ( !($_SESSION['advanced_user'] ?? null) ) {
 			echo "<a id='Advanced_Ctf_Options_toggle' href='javascript:toggle(\"Advanced_Ctf_Options\");' style='color:blue'>";
 			echo "Show Advanced CTF Options</a><br/>\n";
 			echo "<div id='Advanced_Ctf_Options' style='display: none'>\n";
@@ -700,7 +700,7 @@ function createMakestackForm($extra=false, $title='Makestack.py Launcher', $head
 	// Modify user profile to set to an advanced user. 
 	// NOTE: this assumes the Appion user name and the username that is used to log in to the processing page are the same.
 	// We may want to change that someday.
-	if ( !$_SESSION['advanced_user'] ) {
+	if ( !($_SESSION['advanced_user'] ?? null) ) {
 		echo "<a id='Advanced_Stack_Options_2_toggle' href='javascript:toggle(\"Advanced_Stack_Options_2\");' style='color:blue'>";
 		echo "Show Advanced Stack Options</a><br/>\n";
 		echo "<div id='Advanced_Stack_Options_2' style='display: none'>\n";

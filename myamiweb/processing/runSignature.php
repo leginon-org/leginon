@@ -173,11 +173,11 @@ function createSigForm($extra=false, $title='Signature Launcher',
 	$numtemplatesused = 0;
 	for ($i=1; $i<=$numtemplates; $i++) {
 		$templateimg="template".$i;
-		if ($_POST[$templateimg]){
+		if (($_POST[$templateimg] ?? null)){
 
 			$numtemplatesused++;
 			$templateIdName="templateId".$i;
-			$templateId=$_POST[$templateIdName];
+			$templateId=($_POST[$templateIdName] ?? null);
 			$templateList.=$i.":".$templateId.",";
 			$templateinfo=$particle->getTemplatesFromId($templateId);
 

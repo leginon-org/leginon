@@ -74,7 +74,7 @@ class uploadRelion3DRefineForm extends BasicLayoutForm
 		$command = parent::buildCommand( $postArray );
 		$params = $this->getFormParams();
 
-		$sessionname=$_POST['sessionname'];
+		$sessionname=($_POST['sessionname'] ?? null);
 		var_dump($sessionname);
 		$command.= " --session=$sessionname ";
 		

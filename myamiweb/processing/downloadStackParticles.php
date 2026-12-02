@@ -8,8 +8,8 @@ require_once "inc/processing.inc";
 
 //This file dumps the best CTF parameters for all images in the session
 
-$expId = $_GET['expId'];
-$stackId = $_GET['stackId'];
+$expId = ($_GET['expId'] ?? null);
+$stackId = ($_GET['stackId'] ?? null);
 checkExptAccessPrivilege($expId,'data');
 
 $appiondb = new particledata();

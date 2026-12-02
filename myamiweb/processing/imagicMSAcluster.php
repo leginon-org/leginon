@@ -15,8 +15,8 @@ require_once "inc/viewer.inc";
 require_once "inc/project.inc";
 
 // check for errors in submission form
-if ($_POST['process']) {
-	if (!$_POST['num_classes']) jobform("error: number of classes not specified");
+if (($_POST['process'] ?? null)) {
+	if (!($_POST['num_classes'] ?? null)) jobform("error: number of classes not specified");
 	runImagicMSAcluster();
 }
 else jobform();
@@ -28,11 +28,11 @@ function jobform($extra=false)	{
 	$particle = new particledata();
 	
 	// get session info
-	$expId=$_GET['expId'];
+	$expId=($_GET['expId'] ?? null);
 	$projectId=getProjectId();
-	$analysisId=$_GET['analysisId'];
+	$analysisId=($_GET['analysisId'] ?? null);
 	$analysisdata=$particle->getImagicAnalysisParams($analysisId);
-	$alignId=$_GET['alignId'];
+	$alignId=($_GET['alignId'] ?? null);
 	$sessiondata=getSessionList($projectId,$expId);
 	$sessioninfo=$sessiondata['info'];
 	if (!empty($sessioninfo)) {
@@ -49,20 +49,20 @@ function jobform($extra=false)	{
 	if ($extra) echo "<font color='#cc3333' size='+2'>$extra</font>\n<hr/>\n";
 	
 	// set commit on by default when first loading page, else set
-	$commitcheck = ($_POST['commit']=='on' || !$_POST['process']) ? 'checked' : '';
+	$commitcheck = (($_POST['commit'] ?? null)=='on' || !($_POST['process'] ?? null)) ? 'checked' : '';
 	$alignparams = $particle->getAlignStackParams($alignId);
 	$nump=$alignparams['num_particles'];
 	// Set any existing parameters in form
-	$description = $_POST['description'];
-	$classidval = $_GET['imagicAnalysisId'];
-	$outdir = ($_POST['outdir']) ? $_POST['outdir'] : $sessionpath;
-	$ignore_images = ($_POST['ignore_images']) ? $_POST['ignore_images'] : '0';
-	$ignore_members = ($_POST['ignore_members']) ? $_POST['ignore_members'] : '0';
+	$description = ($_POST['description'] ?? null);
+	$classidval = ($_GET['imagicAnalysisId'] ?? null);
+	$outdir = (($_POST['outdir'] ?? null)) ? ($_POST['outdir'] ?? null) : $sessionpath;
+	$ignore_images = (($_POST['ignore_images'] ?? null)) ? ($_POST['ignore_images'] ?? null) : '0';
+	$ignore_members = (($_POST['ignore_members'] ?? null)) ? ($_POST['ignore_members'] ?? null) : '0';
 	$defaultNumClasses = round(sqrt($nump));
 	$defaultNumClasses.= ",".round(sqrt(4*$nump));
 	$defaultNumClasses.= ",".round(sqrt(16*$nump));
-	$num_classes = ($_POST['num_classes']) ? $_POST['num_classes'] : $defaultNumClasses;
-	$num_factors = ($_POST['num_factors']) ? $_POST['num_factors'] : '8';
+	$num_classes = (($_POST['num_classes'] ?? null)) ? ($_POST['num_classes'] ?? null) : $defaultNumClasses;
+	$num_factors = (($_POST['num_factors'] ?? null)) ? ($_POST['num_factors'] ?? null) : '8';
 	
 	echo "<form name='viewerform' method='POST' action='$formaction'>\n";
 	echo"
@@ -136,7 +136,7 @@ function jobform($extra=false)	{
 	echo "</table>\n";
 	echo "</form>\n";
 	// first time loading page, set defaults:
-	if (!$_POST['process']) {
+	if (!($_POST['process'] ?? null)) {
 		echo "<script>switchDefaults(document.viewerform.stackid.options[0].value);</script>\n";
 	}
 	
@@ -152,21 +152,21 @@ function runImagicMSAcluster($extra=false)	{
 	/* *******************
 	PART 1: Get variables
 	******************** */
-	$expId=$_GET['expId'];
+	$expId=($_GET['expId'] ?? null);
 	$projectId=getProjectId();
-	$analysisId=$_GET['analysisId'];
+	$analysisId=($_GET['analysisId'] ?? null);
 	$runname=date("yMd").random_letters();
 	$_POST['runname'] = $runname;
-	$outdir=$_POST['outdir'];
-	$classvalues=$_POST['imagicAnalysisId'];
-	$ignore_images=$_POST['ignore_images'];
-	$num_classes=$_POST['num_classes'];
-	$num_factors=$_POST['num_factors'];
-	$ignore_members=$_POST['ignore_members'];
-	$description=$_POST['description'];
-	$commit = ($_POST['commit']=="on") ? '--commit' : '';
-	$user = $_SESSION['username'];
-	$pass = $_SESSION['password'];
+	$outdir=($_POST['outdir'] ?? null);
+	$classvalues=($_POST['imagicAnalysisId'] ?? null);
+	$ignore_images=($_POST['ignore_images'] ?? null);
+	$num_classes=($_POST['num_classes'] ?? null);
+	$num_factors=($_POST['num_factors'] ?? null);
+	$ignore_members=($_POST['ignore_members'] ?? null);
+	$description=($_POST['description'] ?? null);
+	$commit = (($_POST['commit'] ?? null)=="on") ? '--commit' : '';
+	$user = ($_SESSION['username'] ?? null);
+	$pass = ($_SESSION['password'] ?? null);
 	
 	// get stack id, apix, box size, and total particles from input
 	list($stackid,$apix,$boxsize,$totpartls) = preg_split('%\|--\|%',$stackvalues);

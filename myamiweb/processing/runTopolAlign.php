@@ -16,7 +16,7 @@ require_once "inc/viewer.inc";
 require_once "inc/processing.inc";
 
 // IF VALUES SUBMITTED, EVALUATE DATA
-if ($_POST['process']) {
+if (($_POST['process'] ?? null)) {
 	runTopolAlign();
 } else {
 	createTopolAlignForm();
@@ -24,13 +24,13 @@ if ($_POST['process']) {
 
 function createTopolAlignForm($extra=false, $title='topologyAlignment.py Launcher', $heading='Topology Alignment') {
 	// check if coming directly from a session
-	$expId=$_GET['expId'];
+	$expId=($_GET['expId'] ?? null);
 	if ($expId){
 		$sessionId=$expId;
 		$projectId=getProjectId();
 		$formAction=$_SERVER['PHP_SELF']."?expId=$expId";
 	} else {
-		$sessionId=$_POST['sessionId'];
+		$sessionId=($_POST['sessionId'] ?? null);
 		$projectId=getProjectId();
 		$formAction=$_SERVER['PHP_SELF'];
 	}
@@ -121,38 +121,38 @@ function createTopolAlignForm($extra=false, $title='topologyAlignment.py Launche
 	$sessionpath=getBaseAppionPath($sessioninfo).'/align/';
 
 	// set commit on by default when first loading page, else set
-	$commitcheck = ($_POST['commit']=='on' || !$_POST['process']) ? 'checked' : '';
+	$commitcheck = (($_POST['commit'] ?? null)=='on' || !($_POST['process'] ?? null)) ? 'checked' : '';
 	// Set any existing parameters in form
-	$sessionpathval = ($_POST['outdir']) ? $_POST['outdir'] : $sessionpath;
+	$sessionpathval = (($_POST['outdir'] ?? null)) ? ($_POST['outdir'] ?? null) : $sessionpath;
 	while (file_exists($sessionpathval.'topol'.($alignruns+1)))
 		$alignruns += 1;
-	$runname = ($_POST['runname']) ? $_POST['runname'] : 'topol'.($alignruns+1);
-	$description = $_POST['description'];
-	$stackidstr = $_POST['stackval'];
+	$runname = (($_POST['runname'] ?? null)) ? ($_POST['runname'] ?? null) : 'topol'.($alignruns+1);
+	$description = ($_POST['description'] ?? null);
+	$stackidstr = ($_POST['stackval'] ?? null);
 	list($stackidval) = preg_split('%\|--\|%',$stackidstr);
-	$bin = ($_POST['bin']) ? $_POST['bin'] : '1';
-	$numpart = ($_POST['numpart']) ? $_POST['numpart'] : '3000';
-	$lowpass = ($_POST['lowpass']) ? $_POST['lowpass'] : '10';
-	$highpass = ($_POST['highpass']) ? $_POST['highpass'] : '2000';
-	$startnumcls = ($_POST['startnumcls']) ? $_POST['startnumcls'] : $numpart/30;
-	$endnumcls = ($_POST['endnumcls']) ? $_POST['endnumcls'] : $numpart/50;
-	$mask = ($_POST['mask']) ? $_POST['mask'] : 100;
-	$premaskcheck = ($_POST['premask']=='on') ? 'checked' : '';
-	$nocentercheck = ($_POST['nocenter']=='on') ? 'checked' : '';
-	$nomaskcheck = ($_POST['nomask']=='on') ? 'checked' : '';
-	$classitercheck = ($_POST['classiter']=='on') ? 'checked' : '';
-	$iter = (isset($_POST['iter'])) ? $_POST['iter'] : '5';
+	$bin = (($_POST['bin'] ?? null)) ? ($_POST['bin'] ?? null) : '1';
+	$numpart = (($_POST['numpart'] ?? null)) ? ($_POST['numpart'] ?? null) : '3000';
+	$lowpass = (($_POST['lowpass'] ?? null)) ? ($_POST['lowpass'] ?? null) : '10';
+	$highpass = (($_POST['highpass'] ?? null)) ? ($_POST['highpass'] ?? null) : '2000';
+	$startnumcls = (($_POST['startnumcls'] ?? null)) ? ($_POST['startnumcls'] ?? null) : $numpart/30;
+	$endnumcls = (($_POST['endnumcls'] ?? null)) ? ($_POST['endnumcls'] ?? null) : $numpart/50;
+	$mask = (($_POST['mask'] ?? null)) ? ($_POST['mask'] ?? null) : 100;
+	$premaskcheck = (($_POST['premask'] ?? null)=='on') ? 'checked' : '';
+	$nocentercheck = (($_POST['nocenter'] ?? null)=='on') ? 'checked' : '';
+	$nomaskcheck = (($_POST['nomask'] ?? null)=='on') ? 'checked' : '';
+	$classitercheck = (($_POST['classiter'] ?? null)=='on') ? 'checked' : '';
+	$iter = (isset($_POST['iter'])) ? ($_POST['iter'] ?? null) : '5';
 	// topology alignment parameters
-	$itermult = ($_POST['itermult']) ? $_POST['itermult'] : '10';
-	$learn = ($_POST['learn']) ? $_POST['learn'] : '0.01';
-	$ilearn = ($_POST['ilearn']) ? $_POST['ilearn'] : '0.0005';
-	$age = ($_POST['age']) ? $_POST['age'] : '25';
+	$itermult = (($_POST['itermult'] ?? null)) ? ($_POST['itermult'] ?? null) : '10';
+	$learn = (($_POST['learn'] ?? null)) ? ($_POST['learn'] ?? null) : '0.01';
+	$ilearn = (($_POST['ilearn'] ?? null)) ? ($_POST['ilearn'] ?? null) : '0.0005';
+	$age = (($_POST['age'] ?? null)) ? ($_POST['age'] ?? null) : '25';
 	// IMAGIC MSA parameters
-	$eigen = ($_POST['eigen']) ? $_POST['eigen'] : '69';
-	$msaiter = ($_POST['msaiter']) ? $_POST['msaiter'] : '50';
-	$overcor = ($_POST['overcor']) ? $_POST['overcor'] : '0.8';
-	$activeeigen = ($_POST['activeeigen']) ? $_POST['activeeigen'] : '10';
-	$msamethod = ($_POST['msamethod']) ? $_POST['msamethod'] : 'can';
+	$eigen = (($_POST['eigen'] ?? null)) ? ($_POST['eigen'] ?? null) : '69';
+	$msaiter = (($_POST['msaiter'] ?? null)) ? ($_POST['msaiter'] ?? null) : '50';
+	$overcor = (($_POST['overcor'] ?? null)) ? ($_POST['overcor'] ?? null) : '0.8';
+	$activeeigen = (($_POST['activeeigen'] ?? null)) ? ($_POST['activeeigen'] ?? null) : '10';
+	$msamethod = (($_POST['msamethod'] ?? null)) ? ($_POST['msamethod'] ?? null) : 'can';
 
 	echo "<table border='0' class='tableborder'>\n<tr><td valign='top'>\n";
 	echo "<table border='0' cellpadding='5'>\n";
@@ -324,7 +324,7 @@ function createTopolAlignForm($extra=false, $title='topologyAlignment.py Launche
 	echo "<select name='mramethod'>\n";
 	foreach ($mramethods as $mra){
 		echo "<option";
-		if ($_POST['mramethod']==$mra) echo " selected";
+		if (($_POST['mramethod'] ?? null)==$mra) echo " selected";
 		echo ">$mra</option>\n";
 	}
 	echo "</select>\n";
@@ -345,7 +345,7 @@ function createTopolAlignForm($extra=false, $title='topologyAlignment.py Launche
 	echo "</table>\n";
 	echo "</form>\n";
 	// first time loading page, set defaults:
-	if (!$_POST['process']) {
+	if (!($_POST['process'] ?? null)) {
 		echo "<script>switchDefaults(document.viewerform.stackval.options[0].value);</script>\n";
 	}
 
@@ -359,37 +359,37 @@ function runTopolAlign() {
 	/* *******************
 	PART 1: Get variables
 	******************** */
-	$expId=$_GET['expId'];
-	$runname=$_POST['runname'];
-	$outdir=$_POST['outdir'];
-	$stackval=$_POST['stackval'];
-	$highpass=$_POST['highpass'];
-	$lowpass=$_POST['lowpass'];
-	$numpart=$_POST['numpart'];
-	$startnumcls = $_POST['startnumcls'];
-	$endnumcls = $_POST['endnumcls'];
-	$iter=$_POST['iter'];
-	$bin=$_POST['bin'];
-	$mask=$_POST['mask'];
+	$expId=($_GET['expId'] ?? null);
+	$runname=($_POST['runname'] ?? null);
+	$outdir=($_POST['outdir'] ?? null);
+	$stackval=($_POST['stackval'] ?? null);
+	$highpass=($_POST['highpass'] ?? null);
+	$lowpass=($_POST['lowpass'] ?? null);
+	$numpart=($_POST['numpart'] ?? null);
+	$startnumcls = ($_POST['startnumcls'] ?? null);
+	$endnumcls = ($_POST['endnumcls'] ?? null);
+	$iter=($_POST['iter'] ?? null);
+	$bin=($_POST['bin'] ?? null);
+	$mask=($_POST['mask'] ?? null);
 	// CAN params
-	$itermult=$_POST['itermult'];
-	$learn=$_POST['learn'];
-	$ilearn=$_POST['ilearn'];
-	$age=$_POST['age'];
+	$itermult=($_POST['itermult'] ?? null);
+	$learn=($_POST['learn'] ?? null);
+	$ilearn=($_POST['ilearn'] ?? null);
+	$age=($_POST['age'] ?? null);
 	// IMAGIC params
-	$eigen = $_POST['eigen'];
-	$msaiter = $_POST['msaiter'];
-	$overcor = $_POST['overcor'];
-	$activeeigen = $_POST['activeeigen'];
+	$eigen = ($_POST['eigen'] ?? null);
+	$msaiter = ($_POST['msaiter'] ?? null);
+	$overcor = ($_POST['overcor'] ?? null);
+	$activeeigen = ($_POST['activeeigen'] ?? null);
 
-	$description=$_POST['description'];
-	$commit = ($_POST['commit']=="on") ? true : false;
-	$premask = ($_POST['premask']=="on") ? true : false;
-	$nocenter = ($_POST['nocenter']=="on") ? true : false;
-	$nomask = ($_POST['nomask']=="on") ? true : false;
-	$classiter = ($_POST['classiter']=="on") ? true : false;
-	$mramethod = strtolower($_POST['mramethod']);
-	$msamethod = ($_POST['msamethod']);
+	$description=($_POST['description'] ?? null);
+	$commit = (($_POST['commit'] ?? null)=="on") ? true : false;
+	$premask = (($_POST['premask'] ?? null)=="on") ? true : false;
+	$nocenter = (($_POST['nocenter'] ?? null)=="on") ? true : false;
+	$nomask = (($_POST['nomask'] ?? null)=="on") ? true : false;
+	$classiter = (($_POST['classiter'] ?? null)=="on") ? true : false;
+	$mramethod = strtolower(($_POST['mramethod'] ?? null));
+	$msamethod = (($_POST['msamethod'] ?? null));
 
 	// get stack id, apix, & box size from input
 	list($stackid,$apix,$boxsz) = preg_split('%\|--\|%',$stackval);

@@ -13,7 +13,7 @@ require_once "inc/project.inc";
 
 require_once "inc/graph.inc";
 
-define (PARTICLE_DB, $_SESSION['processingdb']);
+define (PARTICLE_DB, ($_SESSION['processingdb'] ?? null));
 
 $sessionId = ($_GET['expId'] ?? null);
 $viewdata = (($_GET['vd'] ?? null)==1) ? true : false;

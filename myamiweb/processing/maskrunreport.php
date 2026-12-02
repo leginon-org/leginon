@@ -6,8 +6,8 @@ require_once "inc/leginon.inc";
 require_once "inc/project.inc";
 require_once "inc/basicreport.inc";
 
-$expId= $_GET['expId'];
-$runId = $_GET['rId'];
+$expId= ($_GET['expId'] ?? null);
+$runId = ($_GET['rId'] ?? null);
 $particle = new particledata();
 
 

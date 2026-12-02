@@ -15,9 +15,9 @@ require_once "inc/jpgraph_bar.php";
 require_once "inc/histogram.inc";
 require_once "inc/image.inc";
 
-$particleRunId= $_GET['run'];
-$viewdata = ($_GET['vd']==1) ? true : false;
-$histogram = ($_GET['hg']==1) ? true : false;
+$particleRunId= ($_GET['run'] ?? null);
+$viewdata = (($_GET['vd'] ?? null)==1) ? true : false;
+$histogram = (($_GET['hg'] ?? null)==1) ? true : false;
 
 $particle = new particledata();
 
@@ -58,8 +58,8 @@ if ($viewdata) {
 	exit;
 }
 */
-$width = $_GET['w'];
-$height = $_GET['h'];
+$width = ($_GET['w'] ?? null);
+$height = ($_GET['h'] ?? null);
 if (!$data) {
 	$width = 12;
 	$height = 12;

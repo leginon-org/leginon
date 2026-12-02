@@ -1728,7 +1728,7 @@ class particledata {
 				$link = $link.$datalink;
 				$html .= "<a href='".$link."'>".$datadisplay."</a>";
 			}
-			if ($primary_field == $key && $_SESSION['username']) {
+			if ($primary_field == $key && ($_SESSION['username'] ?? null)) {
 				$primary_id = $params[$key];
 				if ($params['hidden'] == 1) {
 					$html .= "<font color='#cc0000'>HIDDEN</font>\n";
@@ -1736,7 +1736,7 @@ class particledata {
 				} else $html .= " <input class='edit' type='submit' name='hideItem".$primary_id."' value='hide'>\n";
 			}
 			if ('description' == $key && $primary_field) {
-				$descDiv = ($_SESSION['username']) ? editButton($primary_id,$t['description']) : $t['description'];
+				$descDiv = (($_SESSION['username'] ?? null)) ? editButton($primary_id,$t['description']) : $t['description'];
 				$html .= "$descDiv\n";
 			}
 			$html .= "</td>\n";
@@ -1892,6 +1892,7 @@ class particledata {
 	}
 
 	function getStackSelector($stackIds,$stackidval,$onchange) {
+		$stackvals = null; // no stacks: return '' as before
 		/* THIS FUNCTION SHOULD BE MOVED TO summarytables.inc */
 		# $stackinfo[0] = stackid
 		# $stackinfo[1] = pixel size in angstrums / pixels
@@ -3587,7 +3588,7 @@ class particledata {
 
 
 	function displayParticleStats ($particleruns, $display_keys, $inspect=False, $selexval=False, $dispImg=True) {
-		$expId=$_GET['expId'];
+		$expId=($_GET['expId'] ?? null);
 		if (!is_array($particleruns))
 			return ;
 		$html = "\n<table class='tableborder' border='1' cellspacing='1' cellpadding='5'>\n";
@@ -4737,10 +4738,10 @@ class particledata {
 	}
 
 	function displayHidingOption($expId,$allruns,$shownruns,$show = False) {
-		if (!$_GET['showHidden'] && count($allruns) != count($shownruns)) {
+		if (!($_GET['showHidden'] ?? null) && count($allruns) != count($shownruns)) {
 			$numhidden = count($allruns) - count($shownruns);
 			$html = "<a href='".$_SERVER['PHP_SELF']."?expId=$expId&showHidden=1'>[Show ".$numhidden." hidden runs]</a><br/><br/>\n";
-		} elseif ($_GET['showHidden']) {
+		} elseif (($_GET['showHidden'] ?? null)) {
 			$html .= "<a href='".$_SERVER['PHP_SELF']."?expId=$expId&showHidden=0'>[Hide hidden runs]</a><br/><br/>\n";
 		}
 		return $html;
@@ -4780,7 +4781,7 @@ class particledata {
 		//update hidden if posted
 		if ($post['hideItem'.$updateid] == 'hide') {
 			$this->updateHide($updatetable, $updateid, '1');
-		} elseif ($_POST['unhideItem'.$updateid] == 'unhide') {
+		} elseif (($_POST['unhideItem'.$updateid] ?? null) == 'unhide') {
 			$this->updateHide($updatetable, $updateid, '0');
 		}
 	}
@@ -6532,8 +6533,8 @@ function getBaseAppionPath($sessioninfo,$new_base='appion') {
 			if (defined('APPION_PARENT_REPLACEMENT') && APPION_PARENT_REPLACEMENT < 0) {
 				# replace one part into DEFAULT_APPION_PATH
 				$replace_part = $parts[$leginon_index+APPION_PARENT_REPLACEMENT];
-				if ($_SESSION['username']){
-					$login_user = $_SESSION['username']; #for topaz and reporting http://emg.nysbc.org/redmine/issues/7962#note-5
+				if (($_SESSION['username'] ?? null)){
+					$login_user = ($_SESSION['username'] ?? null); #for topaz and reporting http://emg.nysbc.org/redmine/issues/7962#note-5
 					$replace_part = $login_user;
 				}
 				$appion_parts = explode(DS,$appion_path);
@@ -6542,8 +6543,8 @@ function getBaseAppionPath($sessioninfo,$new_base='appion') {
 			}
 			if ($parent_addition_number > 0) {
 				$addition_parts = array_splice($parts,$session_index-APPION_PARENT_ADDITION,APPION_PARENT_ADDITION);
-				if ($_SESSION['username']){
-					$addition_parts[0] = $_SESSION['username']; #for topaz and reporting http://emg.nysbc.org/redmine/issues/7962#note-5
+				if (($_SESSION['username'] ?? null)){
+					$addition_parts[0] = ($_SESSION['username'] ?? null); #for topaz and reporting http://emg.nysbc.org/redmine/issues/7962#note-5
 				}
 				$appion_path = Path::formatEndPath(Path::formatEndPath($appion_path).implode(DS,$addition_parts));
 				

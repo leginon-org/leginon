@@ -15,7 +15,7 @@ require_once "inc/viewer.inc";
 require_once "inc/processing.inc";
 
 // IF VALUES SUBMITTED, EVALUATE DATA
-if ($_POST['process']) {
+if (($_POST['process'] ?? null)) {
 	runSubStack();
 }
 
@@ -26,12 +26,12 @@ else {
 
 function createSubStackForm($extra=false, $title='subStack.py Launcher', $heading='Make a partial Stack') {
         // check if coming directly from a session
-	$expId=$_GET['expId'];
+	$expId=($_GET['expId'] ?? null);
 	$projectId=getProjectId();
 	$formAction=$_SERVER['PHP_SELF']."?expId=$expId";
 
-	$reconId = $_GET['reconId'];
-	if (!$reconId) $reconId = $_POST['reconId'];
+	$reconId = ($_GET['reconId'] ?? null);
+	if (!$reconId) $reconId = ($_POST['reconId'] ?? null);
 
 	//query the database for parameters
 	$particle = new particledata();
@@ -46,10 +46,10 @@ function createSubStackForm($extra=false, $title='subStack.py Launcher', $headin
 	}
 
 	// Set any existing parameters in form
-	$description = ($_POST['description']) ? $_POST['description'] : '';
-	$runname = ($_POST['runname']) ? $_POST['runname'] : $defrunname;
-	$commitcheck = ($_POST['commit']=='on' || !$_POST['process']) ? 'checked' : '';		
-	$maxjump = ($_POST['maxjump']) ? $_POST['maxjump'] : 20;
+	$description = (($_POST['description'] ?? null)) ? ($_POST['description'] ?? null) : '';
+	$runname = (($_POST['runname'] ?? null)) ? ($_POST['runname'] ?? null) : $defrunname;
+	$commitcheck = (($_POST['commit'] ?? null)=='on' || !($_POST['process'] ?? null)) ? 'checked' : '';		
+	$maxjump = (($_POST['maxjump'] ?? null)) ? ($_POST['maxjump'] ?? null) : 20;
 
 	// get outdir path
 	$sessiondata=getSessionList($projectId,$expId);
@@ -58,7 +58,7 @@ function createSubStackForm($extra=false, $title='subStack.py Launcher', $headin
 	// get path for submission
 	$outdir=getBaseAppionPath($sessioninfo).'/stacks';
 
-	$outdir = ($_POST['outdir']) ? $_POST['outdir'] : $outdir;
+	$outdir = (($_POST['outdir'] ?? null)) ? ($_POST['outdir'] ?? null) : $outdir;
 
 	$javafunctions .= writeJavaPopupFunctions('appion');
 	processing_header($title,$heading,$javafunctions);
@@ -157,10 +157,10 @@ function runSubStack() {
 	/* *******************
 	PART 1: Get variables
 	******************** */
-	$reconId=$_POST['reconId'];
-	$maxjump=$_POST['maxjump'];
-	$commit=$_POST['commit'];
-	$description=$_POST['description'];
+	$reconId=($_POST['reconId'] ?? null);
+	$maxjump=($_POST['maxjump'] ?? null);
+	$commit=($_POST['commit'] ?? null);
+	$description=($_POST['description'] ?? null);
 
 	/* *******************
 	PART 2: Check for conflicts, if there is an error display the form again

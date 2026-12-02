@@ -16,8 +16,8 @@ require_once "inc/processing.inc";
 require_once "inc/summarytables.inc";
   
 // get refinement parameters
-$refineId = $_GET['refineId'];
-$expId = $_GET['expId'];
+$refineId = ($_GET['refineId'] ?? null);
+$expId = ($_GET['expId'] ?? null);
 
 $formAction = $_SERVER['PHP_SELF']."?expId=$expId&refineId=$refineId";
 

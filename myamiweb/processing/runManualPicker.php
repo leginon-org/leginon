@@ -22,7 +22,7 @@ if (count($_POST) == 0) unset($_SESSION['picklabels']);
 if ($_POST['addpicklabel'] ?? null) {
 	// --- check id label exists --- //
 	$picklabel = trim($_POST['picklabel'] ?? null);
-	$picklabels = $_SESSION['picklabels'];
+	$picklabels = ($_SESSION['picklabels'] ?? null);
 	$editrunname = ($_POST['editrunname'] ?? null);
 	if (empty($_POST['editrunlabels']) && ($picklabel==$editrunname))
 		createManualPickerForm('Unlabeled Old Particle Pick is automatically labeled by its runname');
@@ -158,7 +158,7 @@ function createManualPickerForm($extra=false, $title='Manual Picker Launcher', $
 			$editrunname = $editrunparams[0]['name'];
 			if (empty($editrunlabelinfos) && in_array($editrunname,(array) $picklabels)) {
 				$picklabels = array_diff($picklabels,array($editrunname));
-				$_SESSION['picklabels'] = array_diff($_SESSION['picklabels'],array($editrunname));
+				$_SESSION['picklabels'] = array_diff(($_SESSION['picklabels'] ?? null),array($editrunname));
 				echo "<font color=red> Label identical to unlabeled editing pick runname removed </font>";
 			}
 			foreach ($editrunlabelinfos as $info)
@@ -313,7 +313,7 @@ function runManualPicker() {
   }
 
 	$oldlabels = explode('|--|', ($_POST['editrunpicklabels'] ?? ''));
-	$picklabels = array_unique(array_merge((array)$_SESSION['picklabels'],$oldlabels));
+	$picklabels = array_unique(array_merge((array)($_SESSION['picklabels'] ?? null),$oldlabels));
 	foreach ((array)$picklabels as $picklabel) {
 		if (strlen($picklabel))
 			$command .= " --label=$picklabel";

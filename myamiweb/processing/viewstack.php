@@ -16,32 +16,32 @@ require_once "inc/viewstack.inc";
 require_once "inc/imagerequest.inc";
 //require_once "inc/viewstack.inc";
 
-$filename=$_GET['file'];
-$expId =$_GET['expId'];
-$clusterId=$_GET['clusterId'];
-$templateStackId=$_GET['templateStackId'];
-$alignId=$_GET['alignId'];
-$refs=$_GET['refs'];
-$stackId=$_GET['stackId'];
-$substack=$_GET['substack'];
-$refineIter=$_GET['refineIter'];
-$refinetype=$_GET['refinetype'];
-$junksort=$_GET['junksort'];
-$aligned=$_GET['aligned'];
+$filename=($_GET['file'] ?? null);
+$expId =($_GET['expId'] ?? null);
+$clusterId=($_GET['clusterId'] ?? null);
+$templateStackId=($_GET['templateStackId'] ?? null);
+$alignId=($_GET['alignId'] ?? null);
+$refs=($_GET['refs'] ?? null);
+$stackId=($_GET['stackId'] ?? null);
+$substack=($_GET['substack'] ?? null);
+$refineIter=($_GET['refineIter'] ?? null);
+$refinetype=($_GET['refinetype'] ?? null);
+$junksort=($_GET['junksort'] ?? null);
+$aligned=($_GET['aligned'] ?? null);
 $subprtls=False;
-$substacktype = (array_key_exists('comm_param',$_POST)) ? $_POST['comm_param'] : $_GET['subtype'];
-$iter1= (array_key_exists('iter1',$_POST)) ? $_POST['iter1'] : $_GET['itr1'];
-$iter2= (array_key_exists('iter2',$_POST)) ? $_POST['iter2'] : $_GET['itr2'];
-$reconId=$_GET['recon'];
-$clusterIdForSubstack = $_GET['clusterIdForSubstack'];
-$alignIdForSubstack = $_GET['alignIdForSubstack'];
-$subStackClassesString=$_GET['include'];
+$substacktype = (array_key_exists('comm_param',$_POST)) ? ($_POST['comm_param'] ?? null) : ($_GET['subtype'] ?? null);
+$iter1= (array_key_exists('iter1',$_POST)) ? ($_POST['iter1'] ?? null) : ($_GET['itr1'] ?? null);
+$iter2= (array_key_exists('iter2',$_POST)) ? ($_POST['iter2'] ?? null) : ($_GET['itr2'] ?? null);
+$reconId=($_GET['recon'] ?? null);
+$clusterIdForSubstack = ($_GET['clusterIdForSubstack'] ?? null);
+$alignIdForSubstack = ($_GET['alignIdForSubstack'] ?? null);
+$subStackClassesString=($_GET['include'] ?? null);
 if ($subStackClassesString != "") {
 	$subStackClasses=explode(',',$subStackClassesString);
 }
 
-$updateheader=($_GET['uh']==1) ? 1 : 0;
-$pixelsize=(is_numeric($_GET['ps'])) ? trim($_GET['ps']) : 0;
+$updateheader=(($_GET['uh'] ?? null)==1) ? 1 : 0;
+$pixelsize=(is_numeric(($_GET['ps'] ?? null))) ? trim(($_GET['ps'] ?? null)) : 0;
 
 $particle = new particledata();
 
@@ -193,7 +193,7 @@ $n_images = ($substack || $substacktype || $subStackClassesString != "") ? $numb
 	$stackoptions['updateheader']=$updateheader;
 	$stackoptions['plist']=$subprtls;
 	$stackoptions['stackinfoindex']=1;
-	$stackoptions['pixelsize']=$_GET['ps'];
+	$stackoptions['pixelsize']=($_GET['ps'] ?? null);
 echo stackViewer($file_hed, $file_img, $n_images, $stackoptions);
 ?>
 
@@ -399,8 +399,8 @@ echo "stack: $printfilename";
 echo "<br \>";
 echo "#images: $n_images";
 echo "<br \>";
-$defendimg = ($_GET['endimg']) ? $_GET['endimg'] : (($n_images > 40) ? 40 : $n_images-1);
-$lastimg=($_POST['endimg']) ? $_POST['endimg'] : $defendimg;
+$defendimg = (($_GET['endimg'] ?? null)) ? ($_GET['endimg'] ?? null) : (($n_images > 40) ? 40 : $n_images-1);
+$lastimg=(($_POST['endimg'] ?? null)) ? ($_POST['endimg'] ?? null) : $defendimg;
 ?>
 
 from: <input id="startimg" type="text" alt="Start" value="0" size="10">

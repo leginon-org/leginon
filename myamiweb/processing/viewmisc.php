@@ -15,7 +15,7 @@ require_once "inc/viewer.inc";
 require_once "inc/processing.inc";
   
 // --- check if reconstruction is specified
-$reconId = $_GET['reconId'];
+$reconId = ($_GET['reconId'] ?? null);
 $projectId = getProjectId();
 processing_header("Miscellaneous","Miscellaneous Stuff");
 

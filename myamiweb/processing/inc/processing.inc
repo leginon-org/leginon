@@ -59,7 +59,7 @@ function getProjectId() {
 		$_SESSION['projectId'] = $projectid;
 
 	} elseif ($_SESSION['projectId'] ?? null) {
-		$projectid = trim($_SESSION['projectId']);
+		$projectid = trim(($_SESSION['projectId'] ?? null));
 		$_SESSION['projectId'] = $projectid;
 	}
 
@@ -319,7 +319,7 @@ function processing_header($title,$heading=false,$headerstuff=false,$pleaseWait=
 	$html.= "<div style='float: right; padding:10px'>\n"; // open
 	// login div
 	if ($_SESSION['username'] ?? null) {
-		$html.='<i>logged in as <b>'.$_SESSION['username'].'</b></i>'."\n";
+		$html.='<i>logged in as <b>'.($_SESSION['username'] ?? null).'</b></i>'."\n";
 		if (!empty($_GET['expId']))
 			$html.='<a class="header" href="endsession.php?expId='.($_GET['expId'] ?? null).'">[Log Out]</a>'."\n";
 		else
@@ -441,7 +441,7 @@ Password: <input type="password" name="password">
 
 function checkLogin() {
 	// if everything is cool, then return nothing
-	if (!$_SESSION['username']) {
+	if (!($_SESSION['username'] ?? null)) {
 		if (!($_POST['username'] ?? null) || !($_POST['password'] ?? null))	
 			return("Please enter your username and password to server ");
 		$proc_list = (array)getHosts();
@@ -702,8 +702,8 @@ function showOrSubmitCommand($command, $headinfo, $jobtype, $nproc, $testimg=Fal
 	// simple ssh in and run.
 	if (($_POST['process'] ?? null) == "Run Directly on Host" && $jobtype != 'uploadimage') {
 		// Option 1: selected the run button
-		$user = $_SESSION['username'];
-		$password = $_SESSION['password'];
+		$user = ($_SESSION['username'] ?? null);
+		$password = ($_SESSION['password'] ?? null);
 		if (!($user && $password)) {
 			return "<B>ERROR:</B> Enter a user name and password";
 		}
@@ -720,8 +720,8 @@ function showOrSubmitCommand($command, $headinfo, $jobtype, $nproc, $testimg=Fal
 	// until uploadimage works with appionJob submission, it is not allowed to do so
 	}	elseif (($_POST['process'] ?? null) != "Just Show Command" && $jobtype != 'uploadimage') {
 		// Option 1: selected the run button
-		$user = $_SESSION['username'];
-		$password = $_SESSION['password'];
+		$user = ($_SESSION['username'] ?? null);
+		$password = ($_SESSION['password'] ?? null);
 		if (!($user && $password)) {
 			return "<B>ERROR:</B> Enter a user name and password";
 		}
@@ -738,8 +738,8 @@ function showOrSubmitCommand($command, $headinfo, $jobtype, $nproc, $testimg=Fal
 
 		exit;
 	} elseif (($_POST['process'] ?? null) != "Just Show Command" && $jobtype == 'uploadimage') {
-		$user = $_SESSION['username'];
-		$pass = $_SESSION['password'];
+		$user = ($_SESSION['username'] ?? null);
+		$pass = ($_SESSION['password'] ?? null);
 
 		// Add the Appion wrapper to support muliple installations of Appion
 		$wrappedcommand =  addAppionWrapper($command, $processhost);
@@ -916,8 +916,8 @@ function addJobSubmitParams( $command, $processhost, $nproc, $ppn, $nodes, $wall
 
 /**************************************/
 function submitAppionCommand($command, $outdir, $runname, $expId, $jobtype, $processinghost, $testimg=False) {
-	$user = $_SESSION['username'];
-	$pass = $_SESSION['password'];
+	$user = ($_SESSION['username'] ?? null);
+	$pass = ($_SESSION['password'] ?? null);
 
 	# TODO create $outdir
 	$logdir = $outdir.'/'.'direct_runlog';
@@ -962,8 +962,8 @@ $xvfb=False, $xtra=False, $nproc=1, $ppn=0, $nodes=0, $walltime="96", $cputime=F
 
 	$processhost = getSelectedProcessingHost();
 	$webserver = $_SERVER['SERVER_ADDR'];
-	$user = $_SESSION['username'];
-	$pass = $_SESSION['password'];
+	$user = ($_SESSION['username'] ?? null);
+	$pass = ($_SESSION['password'] ?? null);
 	$queue = ($_POST['queue'] ?? null);
 
 	// Add parameters that are only needed if submitting the job from the web server
@@ -1121,8 +1121,8 @@ function submitJob($command, $jobtype, $testimg=False,
 	$outdir=($_POST['outdir'] ?? null);
 	$processhost = getSelectedProcessingHost();
 	$webserver = $_SERVER['SERVER_ADDR'];
-	$user = $_SESSION['username'];
-	$pass = $_SESSION['password'];
+	$user = ($_SESSION['username'] ?? null);
+	$pass = ($_SESSION['password'] ?? null);
 	$queue = ($_POST['queue'] ?? null);
 	// set rundir from runname and outdir
 	if (substr($outdir,-1,1)!='/')

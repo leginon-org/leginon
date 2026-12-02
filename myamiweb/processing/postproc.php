@@ -19,15 +19,15 @@ require_once "../inc/path.inc";
 
 // --- check if reconstruction is specified
 
-if ($_POST['process']) {
+if (($_POST['process'] ?? null)) {
 	runPostProc();
 } else {
 	createform();
 }
 
 function createform($extra=False) {
-	$expId = $_GET['expId'];
-	$refIterId = $_GET['refineIter'];
+	$expId = ($_GET['expId'] ?? null);
+	$refIterId = ($_GET['refineIter'] ?? null);
 	
 	// Get the appionlib directory to load the amplitude file from "data" directory
 	// It does not matter which processing host we use
@@ -75,23 +75,23 @@ function createform($extra=False) {
 	$runname = $timestr;
 	$runname = "refine".$refIterId."_".$runname;
 	
-	$outdir = ($_POST['outdir']) ? $_POST['outdir'] : $outdir;
-	$runname=($_POST['runname']) ? $_POST['runname'] : $runname;
-	$lpval=($_POST['lp']) ? $_POST['lp'] : round($halfres*0.5,2);
-	$maskval=($_POST['mask']) ? $_POST['mask'] : $defmask;
-	$imaskval=($_POST['imask']) ? $_POST['imask'] : $defimask;
-	$yflipcheck=($_POST['yflip']=='on') ? 'checked' : '';
-	$invertcheck=($_POST['invert']=='on') ? 'checked' : '';
-	$vipercheck=($_POST['viper']=='on') ? 'checked' : '';
-	$normcheck=($_POST['norm']=='on' || !$_POST['run']) ? 'checked' : '';
-	$bfactorcheck=($_POST['bfactor']=='on') ? 'checked' : '';
+	$outdir = (($_POST['outdir'] ?? null)) ? ($_POST['outdir'] ?? null) : $outdir;
+	$runname=(($_POST['runname'] ?? null)) ? ($_POST['runname'] ?? null) : $runname;
+	$lpval=(($_POST['lp'] ?? null)) ? ($_POST['lp'] ?? null) : round($halfres*0.5,2);
+	$maskval=(($_POST['mask'] ?? null)) ? ($_POST['mask'] ?? null) : $defmask;
+	$imaskval=(($_POST['imask'] ?? null)) ? ($_POST['imask'] ?? null) : $defimask;
+	$yflipcheck=(($_POST['yflip'] ?? null)=='on') ? 'checked' : '';
+	$invertcheck=(($_POST['invert'] ?? null)=='on') ? 'checked' : '';
+	$vipercheck=(($_POST['viper'] ?? null)=='on') ? 'checked' : '';
+	$normcheck=(($_POST['norm'] ?? null)=='on' || !($_POST['run'] ?? null)) ? 'checked' : '';
+	$bfactorcheck=(($_POST['bfactor'] ?? null)=='on') ? 'checked' : '';
 
-	$res = ($_POST['res']) ? $_POST['res'] : round($halfres,2);
-	$maxfilt = ($_POST['maxfilt']) ? $_POST['maxfilt'] : '';
-	$contour = ($_POST['contour']) ? $_POST['contour'] : '2.0';
-	$mass = ($_POST['mass']) ? $_POST['mass'] : '';
-	$zoom = ($_POST['zoom']) ? $_POST['zoom'] : '1.0';
-	$median = ($_POST['median']) ? $_POST['median'] : '2';
+	$res = (($_POST['res'] ?? null)) ? ($_POST['res'] ?? null) : round($halfres,2);
+	$maxfilt = (($_POST['maxfilt'] ?? null)) ? ($_POST['maxfilt'] ?? null) : '';
+	$contour = (($_POST['contour'] ?? null)) ? ($_POST['contour'] ?? null) : '2.0';
+	$mass = (($_POST['mass'] ?? null)) ? ($_POST['mass'] ?? null) : '';
+	$zoom = (($_POST['zoom'] ?? null)) ? ($_POST['zoom'] ?? null) : '1.0';
+	$median = (($_POST['median'] ?? null)) ? ($_POST['median'] ?? null) : '2';
 
 	// manually create list of the amplitude adjustment files
 	$amplist[0]['name']="ampcor5.spi";
@@ -256,32 +256,32 @@ function runPostProc() {
 	/* *******************
 	PART 1: Get variables
 	******************** */
-	$refIterId = $_GET['refineIter'];
-	$ampcor=$_POST['ampcor'];
-	$lp=$_POST['lp'];
-	$hp=$_POST['hp'];
-	$yflip=$_POST['yflip'];
-	$invert=$_POST['invert'];
-	$viper=$_POST['viper'];
-	$bfactor=$_POST['bfactor'];
-	$file=$_POST['file'];
-	$path=$_POST['path'];
-	$apix=$_POST['apix'];
-	$norm=$_POST['norm'];
-	$mask=$_POST['mask'];
-	$imask=$_POST['imask'];
-	$symname=$_POST['symname'];
-	$res = $_POST['res'];
-	$zoom = $_POST['zoom'];
-	$mass = $_POST['mass'];
-	$median = $_POST['median'];
-	$contour = $_POST['contour'];
+	$refIterId = ($_GET['refineIter'] ?? null);
+	$ampcor=($_POST['ampcor'] ?? null);
+	$lp=($_POST['lp'] ?? null);
+	$hp=($_POST['hp'] ?? null);
+	$yflip=($_POST['yflip'] ?? null);
+	$invert=($_POST['invert'] ?? null);
+	$viper=($_POST['viper'] ?? null);
+	$bfactor=($_POST['bfactor'] ?? null);
+	$file=($_POST['file'] ?? null);
+	$path=($_POST['path'] ?? null);
+	$apix=($_POST['apix'] ?? null);
+	$norm=($_POST['norm'] ?? null);
+	$mask=($_POST['mask'] ?? null);
+	$imask=($_POST['imask'] ?? null);
+	$symname=($_POST['symname'] ?? null);
+	$res = ($_POST['res'] ?? null);
+	$zoom = ($_POST['zoom'] ?? null);
+	$mass = ($_POST['mass'] ?? null);
+	$median = ($_POST['median'] ?? null);
+	$contour = ($_POST['contour'] ?? null);
 	$densitypath=$path."/".$file;
-	$outdir=$_POST['outdir'];
-	$densityname = $_POST['densityname'];
+	$outdir=($_POST['outdir'] ?? null);
+	$densityname = ($_POST['densityname'] ?? null);
 
 	// get session name from expId
-	$expId = $_GET['expId'];
+	$expId = ($_GET['expId'] ?? null);
 	$leginondata = new leginondata();
 	$sessioninfo = $leginondata->getSessionInfo($expId);
 	$sessname = $sessioninfo['Name'];

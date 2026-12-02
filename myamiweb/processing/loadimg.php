@@ -1,14 +1,14 @@
 <?php
 // --- Read an MRC file and display as a PNG
-$filename=$_GET['filename'];
-$scale = ($_GET['scale']);
-$rescale = ($_GET['rescale']);
-$s = $_GET['s'];
-$w = $_GET['w'];
-$h = $_GET['h'];
-$rawgif = $_GET['rawgif'];
-$cacheOff = $_GET['coff'];
-$overlay = $_GET['overlay'];
+$filename=($_GET['filename'] ?? null);
+$scale = (($_GET['scale'] ?? null));
+$rescale = (($_GET['rescale'] ?? null));
+$s = ($_GET['s'] ?? null);
+$w = ($_GET['w'] ?? null);
+$h = ($_GET['h'] ?? null);
+$rawgif = ($_GET['rawgif'] ?? null);
+$cacheOff = ($_GET['coff'] ?? null);
+$overlay = ($_GET['overlay'] ?? null);
 
 if (empty($filename)) {
 	return;

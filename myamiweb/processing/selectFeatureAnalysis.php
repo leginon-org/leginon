@@ -13,8 +13,8 @@ require_once "inc/leginon.inc";
 require_once "inc/project.inc";
 require_once "inc/processing.inc";
 
-$expId = $_GET['expId'];
-$alignId = $_GET['alignId'];
+$expId = ($_GET['expId'] ?? null);
+$alignId = ($_GET['alignId'] ?? null);
 $formAction=$_SERVER['PHP_SELF']."?expId=$expId&alignId=$alignId";
 
 processing_header("Feature Analysis Selection","Feature Analysis Selection Page", $javascript,False);

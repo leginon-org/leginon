@@ -9,7 +9,7 @@
 
 require_once "inc/basicreport.inc";
 
-$expId = $_GET['expId'];
+$expId = ($_GET['expId'] ?? null);
 $formAction=$_SERVER['PHP_SELF']."?expId=$expId";
 
 try {

@@ -56,8 +56,8 @@ class UploadExternalRefine extends BasicLayoutForm
 			}
 		}
 		
-		if ($_POST['stackval']) {
-			$stackid = $_POST['stackval'];
+		if (($_POST['stackval'] ?? null)) {
+			$stackid = ($_POST['stackval'] ?? null);
 		}
 			
 		$params = $this->getFormParams();

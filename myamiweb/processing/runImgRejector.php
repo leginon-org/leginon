@@ -15,7 +15,7 @@ require_once "inc/viewer.inc";
 require_once "inc/project.inc";
 
 // IF VALUES SUBMITTED, EVALUATE DATA
-if ($_POST['process']) {
+if (($_POST['process'] ?? null)) {
 	runImgRejector();
 }
 
@@ -26,14 +26,14 @@ else {
 
 function createImgRejectorForm($extra=false, $title='imgRejector.py Launcher', $heading='Run Image Rejector') {
 	// check if coming directly from a session
-	$expId=$_GET['expId'];
+	$expId=($_GET['expId'] ?? null);
 	if ($expId){
 		$sessionId=$expId;
 		$projectId=getProjectId();
 		$formAction=$_SERVER['PHP_SELF']."?expId=$expId";
 	}
 	else {
-		$sessionId=$_POST['sessionId'];
+		$sessionId=($_POST['sessionId'] ?? null);
 		$formAction=$_SERVER['PHP_SELF'];
 	}
 	$projectId=getProjectId();
@@ -74,17 +74,17 @@ function createImgRejectorForm($extra=false, $title='imgRejector.py Launcher', $
 	}
 
 	// Set any existing parameters in form
-	$runidval = ($_POST['runname']) ? $_POST['runname'] : 'reject1';	 
+	$runidval = (($_POST['runname'] ?? null)) ? ($_POST['runname'] ?? null) : 'reject1';	 
 	$commitcheck = 'CHECKED';
-	$noacecheck = ($_POST['noace']=='on') ? 'CHECKED' : ($ctfdata ? 'CHECKED' : '');
-	$nopickscheck = ($_POST['nopicks']=='on') ? 'CHECKED' : '';
-	$outdir = ($_POST['outdir']) ? $_POST['outdir'] : $sessionpath;
-	$presetval = ($_POST['preset']) ? $_POST['preset'] : 'en';
+	$noacecheck = (($_POST['noace'] ?? null)=='on') ? 'CHECKED' : ($ctfdata ? 'CHECKED' : '');
+	$nopickscheck = (($_POST['nopicks'] ?? null)=='on') ? 'CHECKED' : '';
+	$outdir = (($_POST['outdir'] ?? null)) ? ($_POST['outdir'] ?? null) : $sessionpath;
+	$presetval = (($_POST['preset'] ?? null)) ? ($_POST['preset'] ?? null) : 'en';
 	$presets=$sessiondata['presets'];
 	// ace check params
-	$acecheck = ($_POST['acecheck']=='on') ? 'CHECKED' : '';
-	$acedisable = ($_POST['acecheck']=='on') ? '' : 'DISABLED';
-	$ctfcutoff = ($_POST['acecheck']=='on') ? $_POST['ctfcutoff'] : '0.8';
+	$acecheck = (($_POST['acecheck'] ?? null)=='on') ? 'CHECKED' : '';
+	$acedisable = (($_POST['acecheck'] ?? null)=='on') ? '' : 'DISABLED';
+	$ctfcutoff = (($_POST['acecheck'] ?? null)=='on') ? ($_POST['ctfcutoff'] ?? null) : '0.8';
 	echo "<table border=0 class=tableborder>\n";
 	echo "<tr>\n";
 	echo "<td valign='TOP'>\n";
@@ -101,7 +101,7 @@ function createImgRejectorForm($extra=false, $title='imgRejector.py Launcher', $
 	echo "</td></tr>\n";
 
 	echo "<tr><td>\n";
-	$presetval = ($_POST['preset']) ? $_POST['preset'] : 'en';
+	$presetval = (($_POST['preset'] ?? null)) ? ($_POST['preset'] ?? null) : 'en';
 	$presets=$sessiondata['presets'];
 	if ($presets && count($presets) > 1) {
 		echo"<B>Preset</B>\n<SELECT name='preset'>\n";
@@ -172,8 +172,8 @@ function createImgRejectorForm($extra=false, $title='imgRejector.py Launcher', $
 		$min="-".$bestctf['defocus1'][0]['min'];
 		$max="-".$bestctf['defocus1'][0]['max'];
 		// check if user has changed values on submit
-		$minval = ($_POST['dfmin']!=$min && $_POST['dfmin']!='' && $_POST['dfmin']!='-') ? $_POST['dfmin'] : $min;
-		$maxval = ($_POST['dfmax']!=$max && $_POST['dfmax']!='' && $_POST['dfmax']!='-') ? $_POST['dfmax'] : $max;
+		$minval = (($_POST['dfmin'] ?? null)!=$min && ($_POST['dfmin'] ?? null)!='' && ($_POST['dfmin'] ?? null)!='-') ? ($_POST['dfmin'] ?? null) : $min;
+		$maxval = (($_POST['dfmax'] ?? null)!=$max && ($_POST['dfmax'] ?? null)!='' && ($_POST['dfmax'] ?? null)!='-') ? ($_POST['dfmax'] ?? null) : $max;
 		$sessionpath=preg_replace("%E%","e",$sessionpath);
 		$minval = preg_replace("%E%","e",round($minval,8));
 		$maxval = preg_replace("%E%","e",round($maxval,8));
@@ -214,16 +214,16 @@ function runImgRejector() {
 	/* *******************
 	PART 1: Get variables
 	******************** */
-	$expId = $_GET['expId'];
-	$runname = $_POST['runname'];
-	$outdir = $_POST['outdir'];
-	$commit = ($_POST['commit']=="on") ? 'commit' : '';
+	$expId = ($_GET['expId'] ?? null);
+	$runname = ($_POST['runname'] ?? null);
+	$outdir = ($_POST['outdir'] ?? null);
+	$commit = (($_POST['commit'] ?? null)=="on") ? 'commit' : '';
 
-	if ($_POST['preset']) $dbimages=$_POST['sessionname'].",".$_POST['preset'];
+	if (($_POST['preset'] ?? null)) $dbimages=($_POST['sessionname'] ?? null).",".($_POST['preset'] ?? null);
 	
 	// check defocus cutoffs
-	$dfmin = ($_POST['dfmin']==$_POST['dbmin'] || $_POST['dfmin']>$_POST['dbmin']) ? '' : $_POST['dfmin'];
-	$dfmax = ($_POST['dfmax']==$_POST['dbmax'] || $_POST['dfmax']<$_POST['dbmax']) ? '' : $_POST['dfmax'];
+	$dfmin = (($_POST['dfmin'] ?? null)==($_POST['dbmin'] ?? null) || ($_POST['dfmin'] ?? null)>($_POST['dbmin'] ?? null)) ? '' : ($_POST['dfmin'] ?? null);
+	$dfmax = (($_POST['dfmax'] ?? null)==($_POST['dbmax'] ?? null) || ($_POST['dfmax'] ?? null)<($_POST['dbmax'] ?? null)) ? '' : ($_POST['dfmax'] ?? null);
 	
 	/* *******************
 	PART 2: Check for conflicts, if there is an error display the form again
@@ -232,8 +232,8 @@ function runImgRejector() {
 	if (!$outdir) createImgRejectorForm("<b>ERROR:</b> Select an experiment session");
 	
 	// ctf cutoff
-	if ($_POST['acecheck']=='on') {
-		$ctfcutoff = $_POST['ctfcutoff'];
+	if (($_POST['acecheck'] ?? null)=='on') {
+		$ctfcutoff = ($_POST['ctfcutoff'] ?? null);
 		if ($ctfcutoff > 1 || $ctfcutoff < 0 || !$ctfcutoff) 
 			createImgRejectorForm("<b>ERROR:</b> CTF cutoff must be between 0 & 1");
 	}
@@ -245,12 +245,12 @@ function runImgRejector() {
 	$command.="--projectid=".getProjectId()." ";
 	$command.="--runname=$runname ";
 	$command.="--rundir=".$outdir."/".$runname." ";
-	if ($_POST['preset']) $command.="--preset=".$_POST['preset']." ";
-	$command.="--session=".$_POST['sessionname']." ";
-	if ($_POST['commit']=='on') $command.="--commit ";
-	if ($_POST['notiltpairs']=='on') $command.="--notiltpairs ";
-	if ($_POST['nopicks']=='on') $command.="--nopicks ";
-	if ($_POST['noace']=='on') $command.="--noace ";
+	if (($_POST['preset'] ?? null)) $command.="--preset=".($_POST['preset'] ?? null)." ";
+	$command.="--session=".($_POST['sessionname'] ?? null)." ";
+	if (($_POST['commit'] ?? null)=='on') $command.="--commit ";
+	if (($_POST['notiltpairs'] ?? null)=='on') $command.="--notiltpairs ";
+	if (($_POST['nopicks'] ?? null)=='on') $command.="--nopicks ";
+	if (($_POST['noace'] ?? null)=='on') $command.="--noace ";
 	if ($ctfcutoff) $command.="--ctfcutoff=$ctfcutoff ";
 	if ($dfmin) $command.="--mindefocus=$dfmin ";
 	if ($dfmax) $command.="--maxdefocus=$dfmax ";

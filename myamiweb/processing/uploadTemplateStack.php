@@ -16,7 +16,7 @@ require_once "inc/processing.inc";
 require_once "inc/summarytables.inc";
 
 // IF VALUES SUBMITTED, EVALUATE DATA
-if ($_POST['process']) {
+if (($_POST['process'] ?? null)) {
 	runUploadTemplateStack();
 }
 
@@ -29,12 +29,12 @@ function createUploadTemplateStackForm($extra=false, $title='UploadTemplate.py L
 	$javafunc .= writeJavaPopupFunctions('appion');
 
         // check if coming directly from a session
-	$expId=$_GET['expId'];
-	$clusterId = $_GET['clusterId'];
-	$alignId = $_GET['alignId'];
-	$refs = $_GET['refs'];
-	$exclude = $_GET['exclude'];
-	$include = $_GET['include'];
+	$expId=($_GET['expId'] ?? null);
+	$clusterId = ($_GET['clusterId'] ?? null);
+	$alignId = ($_GET['alignId'] ?? null);
+	$refs = ($_GET['refs'] ?? null);
+	$exclude = ($_GET['exclude'] ?? null);
+	$include = ($_GET['include'] ?? null);
 
 	$projectId=getProjectId();
 	$formAction=$_SERVER['PHP_SELF']."?expId=$expId";
@@ -53,7 +53,7 @@ function createUploadTemplateStackForm($extra=false, $title='UploadTemplate.py L
 	// get path for submission
 	$outdir=getBaseAppionPath($sessioninfo).'/templatestacks';
 
-	$outdir = ($_POST['outdir']) ? $_POST['outdir'] : $outdir;
+	$outdir = (($_POST['outdir'] ?? null)) ? ($_POST['outdir'] ?? null) : $outdir;
 
 	if (!empty($sessioninfo)) {
 		$sessionname=$sessioninfo['Name'];
@@ -71,13 +71,13 @@ function createUploadTemplateStackForm($extra=false, $title='UploadTemplate.py L
 	$templateruns = 1;
 
 	// set any default parameters
-	$template_stack = ($_POST['template_stack']) ? $_POST['template_stack'] : '';
-	$apix = ($_POST['apix']) ? $_POST['apix'] : '';
-	$description = ($_POST['description']) ? $_POST['description'] : '';
+	$template_stack = (($_POST['template_stack'] ?? null)) ? ($_POST['template_stack'] ?? null) : '';
+	$apix = (($_POST['apix'] ?? null)) ? ($_POST['apix'] ?? null) : '';
+	$description = (($_POST['description'] ?? null)) ? ($_POST['description'] ?? null) : '';
 	while (file_exists($outdir."/templatestack".($templateruns)))
 		$templateruns += 1;
-	$runname = ($_POST['runname']) ? $_POST['runname'] : 'templatestack'.$templateruns;
-	$commit = ($_POST['commit']=='on' || !$_POST['process']) ? 'checked' : '';
+	$runname = (($_POST['runname'] ?? null)) ? ($_POST['runname'] ?? null) : 'templatestack'.$templateruns;
+	$commit = (($_POST['commit'] ?? null)=='on' || !($_POST['process'] ?? null)) ? 'checked' : '';
 
 	echo"<table border='3' class='tableborder'>";
 	echo"<tr><td valign='top'>\n";
@@ -152,17 +152,17 @@ function runUploadTemplateStack() {
 	/* *******************
 	PART 1: Get variables
 	******************** */
-	$clusterId = $_POST['clusterId'];
-	$alignId = $_POST['alignId'];
-	$refs = $_POST['refs'];
-	$exclude = $_POST['exclude'];
-	$include = $_POST['include'];
-	$template_stack = $_POST['template_stack'];
-	$stacktype = $_POST['stack_type'];
-	$apix = $_POST['apix'];
-	$description = $_POST['description'];
-	$session = $_POST['sessionname'];
-	$commit = ($_POST['commit']=='on' || !$_POST['process']) ? 'checked' : '';
+	$clusterId = ($_POST['clusterId'] ?? null);
+	$alignId = ($_POST['alignId'] ?? null);
+	$refs = ($_POST['refs'] ?? null);
+	$exclude = ($_POST['exclude'] ?? null);
+	$include = ($_POST['include'] ?? null);
+	$template_stack = ($_POST['template_stack'] ?? null);
+	$stacktype = ($_POST['stack_type'] ?? null);
+	$apix = ($_POST['apix'] ?? null);
+	$description = ($_POST['description'] ?? null);
+	$session = ($_POST['sessionname'] ?? null);
+	$commit = (($_POST['commit'] ?? null)=='on' || !($_POST['process'] ?? null)) ? 'checked' : '';
 
 	/* *******************
 	PART 2: Check for conflicts, if there is an error display the form again

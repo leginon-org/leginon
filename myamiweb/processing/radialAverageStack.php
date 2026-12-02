@@ -16,7 +16,7 @@ require_once "inc/processing.inc";
 require_once "inc/summarytables.inc";
 
 // IF VALUES SUBMITTED, EVALUATE DATA
-if ($_POST['process']) {
+if (($_POST['process'] ?? null)) {
 	runRadialAverageParticles();
 }
 
@@ -27,21 +27,21 @@ else {
 
 function createRadialAverageForm($extra=false, $title='radialAverageParticleStack.py Launcher', $heading='RadialAverage Particles in a Stack') {
         // check if coming directly from a session
-	$expId=$_GET['expId'];
+	$expId=($_GET['expId'] ?? null);
 
 	$projectId=getProjectId();
 	$formAction=$_SERVER['PHP_SELF']."?expId=$expId";
 
-	$stackId=$_GET['sId'];
+	$stackId=($_GET['sId'] ?? null);
 
 	// save other params to url formaction
 	$formAction.=($stackId) ? "&sId=$stackId" : "";
 
 	// Set any existing parameters in form
-	$description = $_POST['description'];
-	$runname = ($_POST['runname']) ? $_POST['runname'] : 'r_averaged'.$stackId;
-	$commitcheck = ($_POST['commit']=='on' || !$_POST['process']) ? 'checked' : '';		
-	if (!$stackId) $stackId = $_POST['stackId'];
+	$description = ($_POST['description'] ?? null);
+	$runname = (($_POST['runname'] ?? null)) ? ($_POST['runname'] ?? null) : 'r_averaged'.$stackId;
+	$commitcheck = (($_POST['commit'] ?? null)=='on' || !($_POST['process'] ?? null)) ? 'checked' : '';		
+	if (!$stackId) $stackId = ($_POST['stackId'] ?? null);
 
 	// get outdir path
 	$sessiondata=getSessionList($projectId,$expId);
@@ -129,9 +129,9 @@ function runRadialAverageParticles() {
 	/* *******************
 	PART 1: Get variables
 	******************** */
-	$stackId=$_POST['stackId'];
-	$commit=$_POST['commit'];
-	$description=$_POST['description'];
+	$stackId=($_POST['stackId'] ?? null);
+	$commit=($_POST['commit'] ?? null);
+	$description=($_POST['description'] ?? null);
 
 	/* *******************
 	PART 2: Check for conflicts, if there is an error display the form again

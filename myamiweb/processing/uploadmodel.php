@@ -15,7 +15,7 @@ require_once "inc/viewer.inc";
 require_once "inc/processing.inc";
 
 // IF VALUES SUBMITTED, EVALUATE DATA
-if ($_POST['process']) {
+if (($_POST['process'] ?? null)) {
 	runUploadModel();
 }
 
@@ -27,10 +27,10 @@ else {
 function createUploadModelForm($extra=false, $title='UploadModel.py Launcher', $heading='Upload an Initial Model') {
 	$particle = new particledata();
 	// check if coming directly from a session
-	$expId=$_GET['expId'];
-	$rescale=$_GET['rescale'];
-	if ($_GET['densityId']) {
-		$densityid = $_GET['densityId'];
+	$expId=($_GET['expId'] ?? null);
+	$rescale=($_GET['rescale'] ?? null);
+	if (($_GET['densityId'] ?? null)) {
+		$densityid = ($_GET['densityId'] ?? null);
 		$densityinfo = $particle->get3dDensityInfo($densityid);
 		$apix = $densityinfo['pixelsize'];
 		$res = $densityinfo['resolution'];
@@ -39,16 +39,16 @@ function createUploadModelForm($extra=false, $title='UploadModel.py Launcher', $
 	} else {
 	// find out if rescaling an existing initial model
 		if ($rescale) {
-			$modelid=$_GET['modelid'];
+			$modelid=($_GET['modelid'] ?? null);
 			$modelinfo = $particle->getInitModelInfo($modelid);
 			$_POST['apix'] = $modelinfo['pixelsize'];
 			$_POST['res'] = $modelinfo['resolution'];
 			$_POST['sym'] = $modelinfo['REF|ApSymmetryData|symmetry'];
 		} else {
-			if ($_GET['apix'])
-				$_POST['apix'] = $_GET['apix'];
-			if ($_GET['sym'])
-				$_POST['sym'] = $_GET['sym'];
+			if (($_GET['apix'] ?? null))
+				$_POST['apix'] = ($_GET['apix'] ?? null);
+			if (($_GET['sym'] ?? null))
+				$_POST['sym'] = ($_GET['sym'] ?? null);
 		}
 	}
 	
@@ -76,17 +76,17 @@ function createUploadModelForm($extra=false, $title='UploadModel.py Launcher', $
 	}
   
 	// Set any existing parameters in form
-	$apix = ($_POST['apix']) ? $_POST['apix'] : $apix;
-	$res = ($_POST['res']) ? $_POST['res'] : $res;
-	$boxsize = ($_POST['boxsize']) ? $_POST['boxsize'] : $boxsize;
-	$contour = ($_POST['contour']) ? $_POST['contour'] : '1.5';
-	$mass = ($_POST['mass']) ? $_POST['mass'] : '';
-	$zoom = ($_POST['zoom']) ? $_POST['zoom'] : '1.0';
-	$model = ($_POST['model']) ? $_POST['model'] : '';
-	$modelname = ($_POST['modelname']) ? $_POST['modelname'] : '';
-	$description = ($_POST['description']) ? $_POST['description']: $description;
-	$outdir = ($_POST['outdir']) ? $_POST['outdir']: $outdir;
-	$newmodel = ($_POST['newmodel']) ? $_POST['newmodel'] : $outdir.'/rescale.mrc';
+	$apix = (($_POST['apix'] ?? null)) ? ($_POST['apix'] ?? null) : $apix;
+	$res = (($_POST['res'] ?? null)) ? ($_POST['res'] ?? null) : $res;
+	$boxsize = (($_POST['boxsize'] ?? null)) ? ($_POST['boxsize'] ?? null) : $boxsize;
+	$contour = (($_POST['contour'] ?? null)) ? ($_POST['contour'] ?? null) : '1.5';
+	$mass = (($_POST['mass'] ?? null)) ? ($_POST['mass'] ?? null) : '';
+	$zoom = (($_POST['zoom'] ?? null)) ? ($_POST['zoom'] ?? null) : '1.0';
+	$model = (($_POST['model'] ?? null)) ? ($_POST['model'] ?? null) : '';
+	$modelname = (($_POST['modelname'] ?? null)) ? ($_POST['modelname'] ?? null) : '';
+	$description = (($_POST['description'] ?? null)) ? ($_POST['description'] ?? null): $description;
+	$outdir = (($_POST['outdir'] ?? null)) ? ($_POST['outdir'] ?? null): $outdir;
+	$newmodel = (($_POST['newmodel'] ?? null)) ? ($_POST['newmodel'] ?? null) : $outdir.'/rescale.mrc';
   
 	$syms = $particle->getSymmetries();
 	echo"
@@ -124,8 +124,8 @@ function createUploadModelForm($extra=false, $title='UploadModel.py Launcher', $
 		$symid=$modelinfo['REF|ApSymmetryData|symmetry'];
 		$symmetry=$particle->getSymInfo($symid);
 		$res = $modelinfo['resolution'];
-		$apix = ($_POST['apix']) ? $_POST['apix'] : $modelinfo['pixelsize'];
-		$boxsize = ($_POST['boxsize']) ? $_POST['boxsize'] : $modelinfo['boxsize'];
+		$apix = (($_POST['apix'] ?? null)) ? ($_POST['apix'] ?? null) : $modelinfo['pixelsize'];
+		$boxsize = (($_POST['boxsize'] ?? null)) ? ($_POST['boxsize'] ?? null) : $modelinfo['boxsize'];
 		echo "$symmetry[symmetry]<br>
     <INPUT TYPE='hidden' NAME='sym' VALUE='$symid'>
     <B>Model Resolution:</B> $res<br>
@@ -139,7 +139,7 @@ function createUploadModelForm($extra=false, $title='UploadModel.py Launcher', $
 	   echo "<option value=''>select one...</option>\n";
 		foreach ($syms as $sym) {
 			echo "<option value='$sym[DEF_id]'";
-			if ($sym['DEF_id']==$_POST['sym']) echo " SELECTED";
+			if ($sym['DEF_id']==($_POST['sym'] ?? null)) echo " SELECTED";
 			echo ">$sym[symmetry]";
 			if ($sym['symmetry']=='C1') echo " (no symmetry)";
 			echo "</option>\n";
@@ -199,20 +199,20 @@ function runUploadModel() {
 	/* *******************
 	PART 1: Get variables
 	******************** */
-	$modelid = $_GET['modelid'];
-	$densityid = $_GET['densityId'];
-	$boxsize=$_POST['boxsize'];
-	$contour=$_POST['contour'];
-	$mass=$_POST['mass'];
-	$zoom=$_POST['zoom'];
-	$session=$_POST['sessionname'];
-	$apix=$_POST['apix'];
-	$model=$_POST['model'];
-	if ($_POST['modelname'])
-		$model=$_POST['modelname'];
-	$description=$_POST['description'];
-	$res=$_POST['res'];
-	$sym = $_POST['sym'];
+	$modelid = ($_GET['modelid'] ?? null);
+	$densityid = ($_GET['densityId'] ?? null);
+	$boxsize=($_POST['boxsize'] ?? null);
+	$contour=($_POST['contour'] ?? null);
+	$mass=($_POST['mass'] ?? null);
+	$zoom=($_POST['zoom'] ?? null);
+	$session=($_POST['sessionname'] ?? null);
+	$apix=($_POST['apix'] ?? null);
+	$model=($_POST['model'] ?? null);
+	if (($_POST['modelname'] ?? null))
+		$model=($_POST['modelname'] ?? null);
+	$description=($_POST['description'] ?? null);
+	$res=($_POST['res'] ?? null);
+	$sym = ($_POST['sym'] ?? null);
 	$runname = getTimestring();
 
 	/* *******************
@@ -223,9 +223,9 @@ function runUploadModel() {
 		createUploadModelForm("<B>ERROR:</B> Enter a root name of the model");
 
 	// if rescaling, make sure there is a boxsize
-	if ($_POST['newmodel']) {
-		$model=$_POST['newmodel'];
-		$origapix=$_POST['origapix'];
+	if (($_POST['newmodel'] ?? null)) {
+		$model=($_POST['newmodel'] ?? null);
+		$origapix=($_POST['origapix'] ?? null);
 		if (!$boxsize)
 			createUploadModelForm("<B>ERROR:</B> Enter the final box size of the model");
 	}
@@ -286,7 +286,7 @@ function runUploadModel() {
 	if ($zoom)
 		$command.="--zoom=$zoom ";
 	$command.="--description=\"$description\" ";
-	if ($_POST['viper2eman']=='on')
+	if (($_POST['viper2eman'] ?? null)=='on')
 		$command.="--viper2eman " ;
 
 	/* *******************

@@ -39,7 +39,7 @@ class DDStackForm extends BasicForm
 	function addDDStackSelector() 
 	{
 		$particle = new particledata();
-		$stackInfos = $particle->getDDStackRunIdsAlign($_GET['expId']);
+		$stackInfos = $particle->getDDStackRunIdsAlign(($_GET['expId'] ?? null));
 		$stackidval = $this->ddstack;
 
 		/*

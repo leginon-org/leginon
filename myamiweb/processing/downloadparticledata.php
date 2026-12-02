@@ -12,10 +12,10 @@ require_once "inc/datatocsv.inc";
 //                     -- example: > 1GB RAM needed for 524,000 particles, a 39MB file
 //                     -- NOTE: eliminated distinction between 'ef' and other presets
 
-$sessionId = $_GET['expId'];
+$sessionId = ($_GET['expId'] ?? null);
 checkExptAccessPrivilege($sessionId,'data');
-$particleSelectionId = $_GET['pSelectionId'];
-$preset = $_GET['preset'];
+$particleSelectionId = ($_GET['pSelectionId'] ?? null);
+$preset = ($_GET['preset'] ?? null);
 $appiondb = new particledata();
 
 if (!$appiondb->hasParticleData($sessionId)) {

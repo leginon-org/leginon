@@ -16,7 +16,7 @@ require_once "inc/viewer.inc";
 require_once "inc/processing.inc";
 
 // IF VALUES SUBMITTED, EVALUATE DATA
-if ($_POST['process']) {
+if (($_POST['process'] ?? null)) {
 	runEMANRefine2d();
 } else {
 	createEMANRefine2dForm();
@@ -24,7 +24,7 @@ if ($_POST['process']) {
 
 function createEMANRefine2dForm($extra=false, $title='EMAN refine2d.py Launcher', $heading='EMAN Refine 2d Alignment') {
 	// check if coming directly from a session
-	$expId=$_GET['expId'];
+	$expId=($_GET['expId'] ?? null);
 	$sessionId=$expId;
 	$projectId=getProjectId();
 	$formAction=$_SERVER['PHP_SELF']."?expId=$expId";
@@ -63,21 +63,21 @@ function createEMANRefine2dForm($extra=false, $title='EMAN refine2d.py Launcher'
 	$sessionpath=getBaseAppionPath($sessioninfo).'/align/';
 
 	// set commit on by default when first loading page, else set
-	$commitcheck = ($_POST['commit']=='on' || !$_POST['process']) ? 'checked' : '';
+	$commitcheck = (($_POST['commit'] ?? null)=='on' || !($_POST['process'] ?? null)) ? 'checked' : '';
 	// Set any existing parameters in form
-	$sessionpathval = ($_POST['outdir']) ? $_POST['outdir'] : $sessionpath;
+	$sessionpathval = (($_POST['outdir'] ?? null)) ? ($_POST['outdir'] ?? null) : $sessionpath;
 	while (file_exists($sessionpathval.'emantwod'.($alignruns+1)))
 		$alignruns += 1;
-	$runname = ($_POST['runname']) ? $_POST['runname'] : 'emantwod'.($alignruns+1);
-	$description = $_POST['description'];
-	$stackidstr = $_POST['stackval'];
+	$runname = (($_POST['runname'] ?? null)) ? ($_POST['runname'] ?? null) : 'emantwod'.($alignruns+1);
+	$description = ($_POST['description'] ?? null);
+	$stackidstr = ($_POST['stackval'] ?? null);
 	list($stackidval) = preg_split('%\|--\|%',$stackidstr);
-	$bin = ($_POST['bin']) ? $_POST['bin'] : '1';
-	$numpart = ($_POST['numpart']) ? $_POST['numpart'] : '3000';
-	$lowpass = ($_POST['lowpass']) ? $_POST['lowpass'] : '10';
-	$highpass = ($_POST['highpass']) ? $_POST['highpass'] : '2000';
-	$numclass = ($_POST['numclass']) ? $_POST['numclass'] : ceil(sqrt($numpart)/4.0);
-	$numiter = ($_POST['numiter']) ? $_POST['numiter'] : '8';
+	$bin = (($_POST['bin'] ?? null)) ? ($_POST['bin'] ?? null) : '1';
+	$numpart = (($_POST['numpart'] ?? null)) ? ($_POST['numpart'] ?? null) : '3000';
+	$lowpass = (($_POST['lowpass'] ?? null)) ? ($_POST['lowpass'] ?? null) : '10';
+	$highpass = (($_POST['highpass'] ?? null)) ? ($_POST['highpass'] ?? null) : '2000';
+	$numclass = (($_POST['numclass'] ?? null)) ? ($_POST['numclass'] ?? null) : ceil(sqrt($numpart)/4.0);
+	$numiter = (($_POST['numiter'] ?? null)) ? ($_POST['numiter'] ?? null) : '8';
 
 	echo "<table border='0' class='tableborder'>\n<tr><td valign='top'>\n";
 	echo "<table border='0' cellpadding='5'>\n";
@@ -174,7 +174,7 @@ function createEMANRefine2dForm($extra=false, $title='EMAN refine2d.py Launcher'
 	echo "</table>\n";
 	echo "</form>\n";
 	// first time loading page, set defaults:
-	if (!$_POST['process']) {
+	if (!($_POST['process'] ?? null)) {
 		echo "<script>switchDefaults(document.viewerform.stackval.options[0].value);</script>\n";
 	}
 
@@ -188,18 +188,18 @@ function runEMANRefine2d() {
 	/* *******************
 	PART 1: Get variables
 	******************** */
-	$expId=$_GET['expId'];
-	$runname=$_POST['runname'];
-	$outdir=$_POST['outdir'];
-	$stackval=$_POST['stackval'];
-	$highpass=$_POST['highpass'];
-	$lowpass=$_POST['lowpass'];
-	$numpart=$_POST['numpart'];
-	$numclass = $_POST['numclass'];
-	$numiter=$_POST['numiter'];
-	$bin=$_POST['bin'];
-	$description=$_POST['description'];
-	$commit = ($_POST['commit']=="on") ? true : false;
+	$expId=($_GET['expId'] ?? null);
+	$runname=($_POST['runname'] ?? null);
+	$outdir=($_POST['outdir'] ?? null);
+	$stackval=($_POST['stackval'] ?? null);
+	$highpass=($_POST['highpass'] ?? null);
+	$lowpass=($_POST['lowpass'] ?? null);
+	$numpart=($_POST['numpart'] ?? null);
+	$numclass = ($_POST['numclass'] ?? null);
+	$numiter=($_POST['numiter'] ?? null);
+	$bin=($_POST['bin'] ?? null);
+	$description=($_POST['description'] ?? null);
+	$commit = (($_POST['commit'] ?? null)=="on") ? true : false;
 
 	// get stack id, apix, & box size from input
 	list($stackid,$apix,$boxsz) = preg_split('%\|--\|%',$stackval);

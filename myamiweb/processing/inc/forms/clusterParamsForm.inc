@@ -21,10 +21,10 @@ class ClusterParamsForm extends BasicForm
 		
 		// create a new cluster object, use the first occurance of a processing host
 		// in the config.php file if needed.
-		if ($_POST['changehostname']) {
-			$processinghost = $_POST['changehostname'];
-		} else if ($_POST['processinghost']) {
-			$processinghost = $_POST['processinghost'];
+		if (($_POST['changehostname'] ?? null)) {
+			$processinghost = ($_POST['changehostname'] ?? null);
+		} else if (($_POST['processinghost'] ?? null)) {
+			$processinghost = ($_POST['processinghost'] ?? null);
 		} else {
 			global $PROCESSING_HOSTS;
 			$processinghost = ( $processinghost == '') ? $PROCESSING_HOSTS[0]['host'] : $processinghost;
@@ -99,7 +99,7 @@ class ClusterParamsForm extends BasicForm
 		$html = '';
 		// if the user selects a new cluster, don't bother checking the previous values
 		// or it will overwrite the new ones.
-		$clusterSelection = $_POST['changehostname'];
+		$clusterSelection = ($_POST['changehostname'] ?? null);
 		if ( !$clusterSelection ) {
 			$this->updateFormParams();
 		}
@@ -174,7 +174,7 @@ class ClusterParamsForm extends BasicForm
 		$html = '';
 		// if the user selects a new cluster, don't bother checking the previous values
 		// or it will overwrite the new ones.
-		$clusterSelection = $_POST['changehostname'];
+		$clusterSelection = ($_POST['changehostname'] ?? null);
 		if ( !$clusterSelection ) {
 			$this->updateFormParams();
 		}

@@ -14,13 +14,13 @@ require_once "inc/viewer.inc";
 require_once "inc/processing.inc";
   
 // check if coming directly from a session
-$expId = $_GET['expId'];
+$expId = ($_GET['expId'] ?? null);
 if ($expId) {
 	$sessionId=$expId;
 	$formAction=$_SERVER['PHP_SELF']."?expId=$expId";
 }
 else {
-	$sessionId=$_POST['sessionId'];
+	$sessionId=($_POST['sessionId'] ?? null);
 	$formAction=$_SERVER['PHP_SELF'];
 }
 $projectId=getProjectId();
@@ -58,14 +58,14 @@ if ($hipRuns) {
 		$hipParams = $particle->getHipParamsInfo($hipid);
 
 		// update description
-		if ($_POST['updateDesc'.$hipid]) {
-			updateDescription('ApHipRunData', $hipid, $_POST['newdescription'.$hipid]);
-			$hiprun['description']=$_POST['newdescription'.$hipid];
+		if (($_POST['updateDesc'.$hipid] ?? null)) {
+			updateDescription('ApHipRunData', $hipid, ($_POST['newdescription'.$hipid] ?? null));
+			$hiprun['description']=($_POST['newdescription'.$hipid] ?? null);
 
 		}
 
 		// hide recon
-		if ($_POST['hideItem'.$hipid]) {
+		if (($_POST['hideItem'.$hipid] ?? null)) {
 			echo "Hiding Run $hipid\n<br/>\n";
 			$particle->updateHide('ApHipRunData', $hipid, '1');
 			continue;
@@ -95,7 +95,7 @@ if ($hipRuns) {
 			$html .= "<td>'$bestimage not found'</td>\n";
 
 		# add edit button to description if logged in
-		$descDiv = ($_SESSION['username']) ? editButton($hipid,$hiprun['description']) : $hiprun['description'];
+		$descDiv = (($_SESSION['username'] ?? null)) ? editButton($hipid,$hiprun['description']) : $hiprun['description'];
 
 		// recon info		
 		$html .= "<td><font size='+1'><a href='hipreport.php?expId=$expId&hipId=$hipid'>$runname</a></font>\n"

@@ -49,7 +49,7 @@ function createAppionLoopTable ($sessiondata, $defrunname, $outdirname, $leginon
 	// Modify user profile to set to an advanced user. 
 	// NOTE: this assumes the Appion user name and the username that is used to log in to the processing page are the same.
 	// We may want to change that someday.
-	$displayAdvanced = $_SESSION['advanced_user'];
+	$displayAdvanced = ($_SESSION['advanced_user'] ?? null);
 	echo $appionLoopTable->generateForm( $displayAdvanced=$displayAdvanced );		
 	
 	return;

@@ -2,7 +2,7 @@
 require_once "inc/particledata.inc";
 require_once "inc/euler.inc";
 
-	if (!$reconId=$_REQUEST['reconId']) {
+	if (!$reconId=($_REQUEST['reconId'] ?? null)) {
 		if ($reconId || !$reconId=$argv[1])	{
 			echo "no reconId \n";
 			exit;

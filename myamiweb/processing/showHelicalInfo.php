@@ -57,13 +57,13 @@ table td.two {
 <body>
 <?php
 
-$expId=$_GET['expId'];
+$expId=($_GET['expId'] ?? null);
 if (!$expId) {
 	echo "<b>ERROR: Experiment ID (expId) number is missing</b><br/>\n";
 	exit;
 }
-$alignId = $_GET['alignId'];
-$include = $_GET['include'];
+$alignId = ($_GET['alignId'] ?? null);
+$include = ($_GET['include'] ?? null);
 $classes = explode(',',$include);
 
 $particle = new particledata();

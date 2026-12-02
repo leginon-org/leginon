@@ -261,7 +261,7 @@ abstract class BasicRefineForm extends BasicForm
 		$html .= $this->defaultOptionsForm();
 
 		// if the user selects to import parameters, get the values here
-		$defaultSetId = $_POST['import'];
+		$defaultSetId = ($_POST['import'] ?? null);
 		$this->updateFormParams( $defaultSetId );
 		$paramSet = $this->getFormParams();
 		

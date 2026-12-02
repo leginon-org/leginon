@@ -16,21 +16,21 @@ require_once "inc/processing.inc";
   
 // --- check if reconstruction is specified
 
-if ($_POST['process']) {
+if (($_POST['process'] ?? null)) {
 	/* *******************
 	PART 1: Get variables
 	******************** */
-	$reconId=$_GET['reconId'];
-	$refId=$_GET['refId'];
-	$iter=$_GET['iter'];
-	$mask=$_POST['mask'];
-	$hard=$_POST['hard'];
-	$sigma=$_POST['sigma'];
-	$avgjump=$_POST['avgjump'];
-	$stackname=$_POST['avgname'];
-	$bpname=$_POST['bpname'];
-	$zoom=$_POST['zoom'];
-	$mass=$_POST['mass'];
+	$reconId=($_GET['reconId'] ?? null);
+	$refId=($_GET['refId'] ?? null);
+	$iter=($_GET['iter'] ?? null);
+	$mask=($_POST['mask'] ?? null);
+	$hard=($_POST['hard'] ?? null);
+	$sigma=($_POST['sigma'] ?? null);
+	$avgjump=($_POST['avgjump'] ?? null);
+	$stackname=($_POST['avgname'] ?? null);
+	$bpname=($_POST['bpname'] ?? null);
+	$zoom=($_POST['zoom'] ?? null);
+	$mass=($_POST['mass'] ?? null);
 
 	/* *******************
 	PART 2: Check for conflicts, if there is an error display the form again
@@ -57,7 +57,7 @@ if ($_POST['process']) {
 	$command.= "--mass=$mass ";
 	if ($avgjump != '') $command.= "--avgjump=$avgjump ";
 	if ($sigma) $command.= "--sigma=$sigma ";
-	if ($_POST['commit']!='on') $command.= "--no-commit ";
+	if (($_POST['commit'] ?? null)!='on') $command.= "--no-commit ";
 	$command.= "--eotest ";
 
 	/* *******************
@@ -80,10 +80,10 @@ if ($_POST['process']) {
 else createform();
 
 function createform($extra=False) {
-	$expId = $_GET['expId'];
-	$reconId = $_GET['reconId'];
-	$refId = $_GET['refId'];
-	$iter = $_GET['iter'];
+	$expId = ($_GET['expId'] ?? null);
+	$reconId = ($_GET['reconId'] ?? null);
+	$refId = ($_GET['refId'] ?? null);
+	$iter = ($_GET['iter'] ?? null);
 
 	$javascript=writeJavaPopupFunctions('appion');
 
@@ -100,17 +100,17 @@ function createform($extra=False) {
 	$runname = getTimestring();
 	$runname = "refine".$refId."_".$runname;
 
-	$mask=($_POST['mask']) ? $_POST['mask'] : $paraminfo['mask'];
-	$hard=($_POST['hard']) ? $_POST['hard'] : $paraminfo['EMAN_hard'];
-	$sigma=($_POST['sigma']) ? $_POST['sigma'] : '';
-	$avgjump=($_POST['avgjump']) ? $_POST['avgjump'] : '0';
-	$avgname=($_POST['avgname']) ? $_POST['avgname'] : 'goodavgs.hed';
-	$bpname=($_POST['bpname']) ? $_POST['bpname'] : 'threed.mrc';
-	$runname=($_POST['runname']) ? $_POST['runname'] : $runname;
-	$outdir=($_POST['outdir']) ? $_POST['outdir'] : $refinfo['path'].'/eulers';
-	$zoom=($_POST['zoom']) ? $_POST['zoom'] : '';
-	$mass=($_POST['mass']) ? $_POST['mass'] : '';
-	$commitcheck = ($_POST['commit']=='on' || !$_POST['process']) ? 'checked' : '';
+	$mask=(($_POST['mask'] ?? null)) ? ($_POST['mask'] ?? null) : $paraminfo['mask'];
+	$hard=(($_POST['hard'] ?? null)) ? ($_POST['hard'] ?? null) : $paraminfo['EMAN_hard'];
+	$sigma=(($_POST['sigma'] ?? null)) ? ($_POST['sigma'] ?? null) : '';
+	$avgjump=(($_POST['avgjump'] ?? null)) ? ($_POST['avgjump'] ?? null) : '0';
+	$avgname=(($_POST['avgname'] ?? null)) ? ($_POST['avgname'] ?? null) : 'goodavgs.hed';
+	$bpname=(($_POST['bpname'] ?? null)) ? ($_POST['bpname'] ?? null) : 'threed.mrc';
+	$runname=(($_POST['runname'] ?? null)) ? ($_POST['runname'] ?? null) : $runname;
+	$outdir=(($_POST['outdir'] ?? null)) ? ($_POST['outdir'] ?? null) : $refinfo['path'].'/eulers';
+	$zoom=(($_POST['zoom'] ?? null)) ? ($_POST['zoom'] ?? null) : '';
+	$mass=(($_POST['mass'] ?? null)) ? ($_POST['mass'] ?? null) : '';
+	$commitcheck = (($_POST['commit'] ?? null)=='on' || !($_POST['process'] ?? null)) ? 'checked' : '';
 
 	echo "<FORM NAME='postproc' METHOD='POST' ACTION='$formAction'>\n";
 	echo "<TABLE cellpadding='5' BORDER=3 CLASS=tableborder>\n";

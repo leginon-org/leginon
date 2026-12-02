@@ -15,9 +15,9 @@ require_once "inc/viewer.inc";
 require_once "inc/processing.inc";
 require_once "inc/summarytables.inc";
 
-$expId = $_GET['expId'];
-$sessionId= $_GET['Id'];
-$stackId = $_GET['sId'];
+$expId = ($_GET['expId'] ?? null);
+$sessionId= ($_GET['Id'] ?? null);
+$stackId = ($_GET['sId'] ?? null);
 
 processing_header('Particle Stack Report','Particle Stack Report');
 

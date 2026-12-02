@@ -29,9 +29,9 @@ require_once "inc/forms/stackPrepForm.inc";
 require_once "inc/refineJobsSingleModel.inc";
 require_once "inc/refineJobsMultiModel.inc";
 
-if ($_POST['process'])
+if (($_POST['process'] ?? null))
 	createCommand(); // submit job
-elseif ($_POST['jobid'])
+elseif (($_POST['jobid'] ?? null))
 	jobForm(); // fill out job form
 else
 	selectRefineJob(); // select a prepared frealign job
@@ -44,11 +44,11 @@ else
 
 function selectRefineJob($extra=False) {
 	// check if session provided
-	$expId = $_GET['expId'];
+	$expId = ($_GET['expId'] ?? null);
 	$projectId = getProjectId();
 	processing_header("Refinement Job Launcher","Refinement Job Launcher", $javafunc);
 	if ($expId) {
-		$type = $_GET['type'];
+		$type = ($_GET['type'] ?? null);
 		$formAction=$_SERVER['PHP_SELF']."?expId=$expId&type=$type";
 	} else {
 		exit;
@@ -144,16 +144,16 @@ function createSelectedRefineForm( $method, $stacks='', $models='' )
 
 function jobForm($extra=false) 
 {	
-	$expId = $_GET['expId'];
+	$expId = ($_GET['expId'] ?? null);
 	if ($expId) {
 		$formAction=$_SERVER['PHP_SELF']."?expId=$expId";
 	} else {
 		exit;
 	}
 	
-	$user 	= $_SESSION['username'];
-	$pass 	= $_SESSION['password'];
-	$jobid 	= $_POST['jobid'];
+	$user 	= ($_SESSION['username'] ?? null);
+	$pass 	= ($_SESSION['password'] ?? null);
+	$jobid 	= ($_POST['jobid'] ?? null);
 
 	if (!$jobid)
 		selectRefineJob("ERROR: No prepared refine job id was selected");
@@ -341,23 +341,23 @@ function createCommand ($extra=False)
 	/* ***********************************
 	 PART 1: Get variables from POST array and validate
 	 ************************************* */		
-	$stackName		= $_POST['stackfilename'];
-	$apix 			= $_POST['apix'];	
-	$cs 			= $_POST['cs'];	
-	$kv 			= $_POST['kv'];	
-	$boxsize 		= $_POST['boxsize'];	
-	$phaseflipped 	= $_POST['phaseflipped'];	
-	$totalPart  	= $_POST['lastpart'];
+	$stackName		= ($_POST['stackfilename'] ?? null);
+	$apix 			= ($_POST['apix'] ?? null);	
+	$cs 			= ($_POST['cs'] ?? null);	
+	$kv 			= ($_POST['kv'] ?? null);	
+	$boxsize 		= ($_POST['boxsize'] ?? null);	
+	$phaseflipped 	= ($_POST['phaseflipped'] ?? null);	
+	$totalPart  	= ($_POST['lastpart'] ?? null);
 	// from the ClusterParamsForm
-	$hostname   	= $_POST['processinghost'];
-	$remoteoutdir	= $_POST['remoteoutdir'];
+	$hostname   	= ($_POST['processinghost'] ?? null);
+	$remoteoutdir	= ($_POST['remoteoutdir'] ?? null);
 	
 	// verify processing host parameters
 	$clusterParamForm = new ClusterParamsForm("recon");
 	$errorMsg .= $clusterParamForm->validate( $_POST );
 	
 	// verify the parameters for the selected method of refinement.
-	$method = $_POST['method'];
+	$method = ($_POST['method'] ?? null);
 	$selectedRefineForm = createSelectedRefineForm( $method );
 	$errorMsg .= $selectedRefineForm->validate( $_POST );
 	
@@ -382,7 +382,7 @@ function createCommand ($extra=False)
 	$command .= $selectedRefineForm->buildCommand( $_POST );
 	
 	// Add the model filenames to the command
-	$command .= "--modelnames=".$_POST['modelnames']." "; 
+	$command .= "--modelnames=".($_POST['modelnames'] ?? null)." "; 
 	
 	// add the stack parameters to the command
 	$command .= "--stackname=".$stackName." ";
@@ -433,14 +433,14 @@ function copyFilesToCluster( $host, $directory )
 	$clusterpath		= $directory;
 		
 	// if the user is not logged in, we cannot execute the copy for them
-	$user = $_SESSION['username'];
-	$pass = $_SESSION['password'];
+	$user = ($_SESSION['username'] ?? null);
+	$pass = ($_SESSION['password'] ?? null);
 	if (!($user && $pass)) {
 		$printCommandFlag = true;
 	}
 
-	$runname = $_POST['runname'];
-	$rundir = $_POST['outdir'].$runname;
+	$runname = ($_POST['runname'] ?? null);
+	$rundir = ($_POST['outdir'] ?? null).$runname;
 	$clusterpath = $clusterpath.$runname;
 	
 	// create appion directory & copy list of files to copy

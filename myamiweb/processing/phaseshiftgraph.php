@@ -13,22 +13,22 @@ require_once "inc/project.inc";
 
 require_once "inc/graph.inc";
 
-define (PARTICLE_DB, $_SESSION['processingdb']);
+define (PARTICLE_DB, ($_SESSION['processingdb'] ?? null));
 
-$sessionId = $_GET['expId'];
-$viewdata = ($_GET['vd']==1) ? true : false;
-$histogram = ($_GET['hg']==1) ? true : false;
-$cutoff = ($_GET['cutoff']) ? $_GET['cutoff'] : false;
-$bydf = ($_GET['bydf']) ? $_GET['bydf'] : 'confidence';
+$sessionId = ($_GET['expId'] ?? null);
+$viewdata = (($_GET['vd'] ?? null)==1) ? true : false;
+$histogram = (($_GET['hg'] ?? null)==1) ? true : false;
+$cutoff = (($_GET['cutoff'] ?? null)) ? ($_GET['cutoff'] ?? null) : false;
+$bydf = (($_GET['bydf'] ?? null)) ? ($_GET['bydf'] ?? null) : 'confidence';
 $f = 'extra_phase_shift';
-$preset= ($_GET['preset']) ? $_GET['preset'] : '';
-$summary = ($_GET['s']==1 ) ? true : false;
-$minimum = ($_GET['mres']) ? $_GET['mres'] : 20.0; //fit resolution minimal resolution in Angstroms
-$width=$_GET['w'];
-$height=$_GET['h'];
-$xmin = ($_GET['xmin']) ? $_GET['xmin'] : false;
-$xmax = ($_GET['xmax']) ? $_GET['xmax'] : false;
-$color = ($_GET['color']) ? $_GET['color'] : false;
+$preset= (($_GET['preset'] ?? null)) ? ($_GET['preset'] ?? null) : '';
+$summary = (($_GET['s'] ?? null)==1 ) ? true : false;
+$minimum = (($_GET['mres'] ?? null)) ? ($_GET['mres'] ?? null) : 20.0; //fit resolution minimal resolution in Angstroms
+$width=($_GET['w'] ?? null);
+$height=($_GET['h'] ?? null);
+$xmin = (($_GET['xmin'] ?? null)) ? ($_GET['xmin'] ?? null) : false;
+$xmax = (($_GET['xmax'] ?? null)) ? ($_GET['xmax'] ?? null) : false;
+$color = (($_GET['color'] ?? null)) ? ($_GET['color'] ?? null) : false;
 
 $ctf = new particledata();
 
@@ -43,7 +43,7 @@ if ($summary) {
 			$pp_ctfruns[] = $params['acerun'];
 	}
 } else {
-	$runId= ($_GET['rId']);
+	$runId= (($_GET['rId'] ?? null));
 	$ctfinfo = $ctf->getCtfInfo($runId);
 	$pp_ctfruns[] = $runId;
 }

@@ -49,7 +49,7 @@ $sessioninfo = $leginondata->getSessionInfo($expId);
 $javascript = "<script src='../js/viewer.js'></script>\n";
 $javascript.=eulerImgJava();
 
-$hasProcDB = ($_SESSION['processingdb']) ? true : false;
+$hasProcDB = (($_SESSION['processingdb'] ?? null)) ? true : false;
 $data = processing_header("Appion Data Processing","Appion Data Processing", $javascript, $pleaseWait=false,$showmenu=$hasProcDB);
 // --- main window starts here --- //
 if (!$hasProcDB) {

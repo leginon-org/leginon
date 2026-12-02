@@ -19,7 +19,7 @@ define("FORM_TITLE", SCRIPT_NAME.' Launcher');
 define("FORM_HEADING", ' Object contour analysis');
 
 // IF VALUES SUBMITTED, EVALUATE DATA
-if ($_POST['process']) {
+if (($_POST['process'] ?? null)) {
 	runAppionScript();
 }
 
@@ -30,8 +30,8 @@ else {
 function createAppionScriptForm($extra=false, $title=FORM_TITLE, $heading=FORM_HEADING) {
 	$particle = new particledata();
 	// check if coming directly from a session
-	$expId=$_GET['expId'];
-	$contourid=$_GET['selectionId'];
+	$expId=($_GET['expId'] ?? null);
+	$contourid=($_GET['selectionId'] ?? null);
 	
 
 	$projectId=getProjectId();
@@ -59,10 +59,10 @@ function createAppionScriptForm($extra=false, $title=FORM_TITLE, $heading=FORM_H
 	$canalysisruns = $particle->getJobIdsFromSession($expId,SCRIPT_NAME,false,false);
 	$canalysiscount = (is_array($canalysisruns)) ? count($canalysisruns) : 0;
 	$autorunname = ($canalysisruns) ? 'sizing'.($canalysiscount+1):'sizing1';
-	$runname = ($_POST['runname']) ? $_POST['runname']:$autorunname;
-	$outdir = ($_POST['outdir']) ? $_POST['outdir']: $outdir;
-	$description = ($_POST['description']) ? $_POST['description']: $description;
-	$partrunval = ($_POST['partrunid']) ? $_POST['partrunid'] : $contourid;
+	$runname = (($_POST['runname'] ?? null)) ? ($_POST['runname'] ?? null):$autorunname;
+	$outdir = (($_POST['outdir'] ?? null)) ? ($_POST['outdir'] ?? null): $outdir;
+	$description = (($_POST['description'] ?? null)) ? ($_POST['description'] ?? null): $description;
+	$partrunval = (($_POST['partrunid'] ?? null)) ? ($_POST['partrunid'] ?? null) : $contourid;
 
 	//Build input table
 	echo"
@@ -127,12 +127,12 @@ function runAppionScript() {
 	PART 1: Get variables
 	******************** */
 	$projectId=getProjectId();
-	$expId = $_GET['expId'];
-	$sessionname=$_POST['sessionname'];
-	$outdir = $_POST['outdir'];
-	$description=$_POST['description'];
-	$runname=$_POST['runname'];
-	$partrunid = $_POST['partrunid'];
+	$expId = ($_GET['expId'] ?? null);
+	$sessionname=($_POST['sessionname'] ?? null);
+	$outdir = ($_POST['outdir'] ?? null);
+	$description=($_POST['description'] ?? null);
+	$runname=($_POST['runname'] ?? null);
+	$partrunid = ($_POST['partrunid'] ?? null);
 
 	/* *******************
 	PART 2: Check for conflicts, if there is an error display the form again

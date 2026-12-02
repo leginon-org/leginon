@@ -10,14 +10,14 @@ require_once "inc/processing.inc";
 require_once "inc/alignJobs.inc";
 
 
-if ($_POST['checkjobs']) {
+if (($_POST['checkjobs'] ?? null)) {
 	checkJobs($showjobs=True);
 } else {
 	checkJobs();
 }
 
 function checkJobs($showjobs=False, $showall=False, $extra=False) {
-	$expId= $_GET['expId'];
+	$expId= ($_GET['expId'] ?? null);
 	$particle = new particledata();
 	$projectId=getProjectId();
 
@@ -29,7 +29,7 @@ function checkJobs($showjobs=False, $showall=False, $extra=False) {
 	$formAction=$_SERVER['PHP_SELF']."?expId=$expId";
 
 	// display button to show jobs
-	if ($_SESSION['loggedin'] == true) {
+	if (($_SESSION['loggedin'] ?? null) == true) {
 		echo "<form name='jobform' method='post' action='$formAction'>\n";
 		echo "<input type='submit' name='checkjobs' value='Check Jobs in Queue'>\n";
 		echo "</form><br/>\n";
@@ -39,7 +39,7 @@ function checkJobs($showjobs=False, $showall=False, $extra=False) {
 	$jobs = $alignJobs->getUnfinishedRefineJobs($showall);
 	
 	// if clicked button, list jobs in queue
-	if ($showjobs && $_SESSION['loggedin'] == true) {
+	if ($showjobs && ($_SESSION['loggedin'] ?? null) == true) {
 		showClusterJobTables($jobs);
 	}
 	
@@ -90,7 +90,7 @@ function checkJobs($showjobs=False, $showall=False, $extra=False) {
 		
 		echo "<a href='checkAppionJob.php?expId=$expId&jobId=$jobid'>[check logfile]</a><br />\n";
 		
-		if ($_SESSION['loggedin'] == true && $showjobs) {
+		if (($_SESSION['loggedin'] ?? null) == true && $showjobs) {
 			if ($jobinfo['status']=='R' || $jobinfo['status']=='D') {
 				print_r($jobinfo);
 			}
@@ -115,8 +115,8 @@ function divisionHeader($jobinfo) {
 function showClusterJobTables($jobs) {
 	// first find out which clusters have jobs on them
 	$clusters = array();
-	$user = $_SESSION['username'];
-	$pass = $_SESSION['password'];
+	$user = ($_SESSION['username'] ?? null);
+	$pass = ($_SESSION['password'] ?? null);
 	foreach ($jobs as $job) {
 		if (!in_array($job['cluster'], $clusters))
 			$clusters[] = $job['cluster'];
@@ -179,7 +179,7 @@ function showStatus($jobinfo) {
 	$dlbuttons = '';
 	$status='Unknown';
 	$jobid = $jobinfo['DEF_id'];
-	$expId = $_GET['expId'];
+	$expId = ($_GET['expId'] ?? null);
 
 	if ($jobinfo['status']=='Q') {
 		if ($user == $job['user'] || is_null($job['user']))

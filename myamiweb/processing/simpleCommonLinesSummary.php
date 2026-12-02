@@ -14,13 +14,13 @@ require_once "inc/viewer.inc";
 require_once "inc/processing.inc";
   
 // check if coming directly from a session
-$expId = $_GET['expId'];
+$expId = ($_GET['expId'] ?? null);
 if ($expId) {
 	$sessionId=$expId;
 	$formAction=$_SERVER['PHP_SELF']."?expId=$expId";
 }
 else {
-	$sessionId=$_POST['sessionId'];
+	$sessionId=($_POST['sessionId'] ?? null);
 	$formAction=$_SERVER['PHP_SELF'];
 }
 $projectId=getProjectId();
@@ -54,14 +54,14 @@ if ($simpleRuns) {
 		$simpleparams = $particle->getSIMPLEOrigamiParams($simplerun['REF|ApSIMPLEOrigamiParamsData|simple_params']);
 
 		// update description
-		if ($_POST['updateDesc'.$simpleid]) {
-			updateDescription('ApSIMPLEOrigamiRunData', $simpleid, $_POST['newdescription'.$simpleid]);
-			$simplerun['description']=$_POST['newdescription'.$simpleid];
+		if (($_POST['updateDesc'.$simpleid] ?? null)) {
+			updateDescription('ApSIMPLEOrigamiRunData', $simpleid, ($_POST['newdescription'.$simpleid] ?? null));
+			$simplerun['description']=($_POST['newdescription'.$simpleid] ?? null);
 
 		}
 
 		// hide simple
-		if ($_POST['hideItem'.$simpleid]) {
+		if (($_POST['hideItem'.$simpleid] ?? null)) {
 			echo "Hiding run $simpleid\n<br/>\n";
 			$particle->updateHide('ApSIMPLEOrigamiRunData', $simpleid, '1');
 			continue;
@@ -84,7 +84,7 @@ if ($simpleRuns) {
 	
 		$html .= "<tr>\n";
 		# add edit button to description if logged in
-		$descDiv = ($_SESSION['username']) ? editButton($simpleid,$simplerun['description']) : $simplerun['description'];
+		$descDiv = (($_SESSION['username'] ?? null)) ? editButton($simpleid,$simplerun['description']) : $simplerun['description'];
 
 		// display simple info		
 		$html .= "<td><font size='+1'><a href='simpleCommonLinesReport.php?expId=$expId&simpleId=$simpleid'>$simplename</a></font>\n"

@@ -4,18 +4,18 @@ require_once '../inc/scalebar.inc';
 require_once "../inc/image.inc";
 require_once "../inc/imagerequest.inc";
 
-$file_hed=$_GET['hed'];
-$file_img=$_GET['img'];
-$img_num=$_GET['n'];
-$info=$_GET['i'];
-$stackinfoindex=$_GET['k'];
-$updateheader=($_GET['uh']==1) ? true : false;
+$file_hed=($_GET['hed'] ?? null);
+$file_img=($_GET['img'] ?? null);
+$img_num=($_GET['n'] ?? null);
+$info=($_GET['i'] ?? null);
+$stackinfoindex=($_GET['k'] ?? null);
+$updateheader=(($_GET['uh'] ?? null)==1) ? true : false;
 # don't remove
 $updateheader=true;
 
-if (!$t = $_GET['t'])
+if (!$t = ($_GET['t'] ?? null))
 	$t=80;
-if (!$binning = $_GET['b'])
+if (!$binning = ($_GET['b'] ?? null))
 	$binning=1;
 if ($t=='png') {
 	$ext = "png";
@@ -68,7 +68,7 @@ if ($imgh<128) {
 }
 
 // --- display info --- //
-if (trim($_GET['di'])==1) {
+if (trim(($_GET['di'] ?? null))==1) {
 	// some PNG images can not allocate purple as background color. Using imagecolorresolve
 	// avoid this problem even though the backgroupd might not be purple if the image
 	// is greyscale only
@@ -82,8 +82,8 @@ if (trim($_GET['di'])==1) {
 	imagestring($img, $fontsize, 1, $y1, $text, $w);
 }
 
-if (is_numeric(trim($_GET['ps'])) && $_GET['sb']==1) {
-	$ps = $_GET['ps'] * $binning;
+if (is_numeric(trim(($_GET['ps'] ?? null))) && ($_GET['sb'] ?? null)==1) {
+	$ps = ($_GET['ps'] ?? null) * $binning;
 	$size = imagesx($img);
 	$scalebar = new ScaleBar($img, $size, $ps);
 	$v = imagesy($img)-12;

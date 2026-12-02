@@ -17,7 +17,7 @@ require_once "inc/processing.inc";
 require_once "inc/summarytables.inc";
 
 // IF VALUES SUBMITTED, EVALUATE DATA
-if ($_POST['process']) {
+if (($_POST['process'] ?? null)) {
 	runUploadRefine3DRefine();
 }
 
@@ -29,13 +29,13 @@ else {
 function createUploadRelion3DRefineForm($extra=false, 
 $title='uploadParticles.py Launcher', $heading='Upload particle selection') {
         // check if coming directly from a session
-	$expId=$_GET['expId'];
+	$expId=($_GET['expId'] ?? null);
 
 	$projectId=getProjectId();
 	$formAction=$_SERVER['PHP_SELF']."?expId=$expId";
 
 	// Set any existing parameters in form
-	$diam = ($_POST['diam']) ? $_POST['diam'] : '';
+	$diam = (($_POST['diam'] ?? null)) ? ($_POST['diam'] ?? null) : '';
 
 	processing_header($title,$heading,$javafunctions);
 	// write out errors, if any came up:
@@ -55,10 +55,10 @@ $title='uploadParticles.py Launcher', $heading='Upload particle selection') {
 	//query the database for parameters
 	$particle = new particledata();
 
-	$outdir = ($_POST['outdir']) ? $_POST['outdir'] : $sessionpath;
+	$outdir = (($_POST['outdir'] ?? null)) ? ($_POST['outdir'] ?? null) : $sessionpath;
 	$lastrunnumber = $particle->getLastRunNumberForType($sessionId,'ApSelectionRunData','name');
-	$defrunname = ($_POST['runname']) ? $_POST['runname'] : 'relion3Drefine'.($lastrunnumber+1);
-	$scale = ($_POST['scale']) ? $_POST['scale'] : '1';
+	$defrunname = (($_POST['runname'] ?? null)) ? ($_POST['runname'] ?? null) : 'relion3Drefine'.($lastrunnumber+1);
+	$scale = (($_POST['scale'] ?? null)) ? ($_POST['scale'] ?? null) : '1';
 
 	echo"<table border='3' class='tableborder'>";
 	echo"<tr><td valign='top'>\n";
@@ -117,9 +117,9 @@ function runUploadRefine3DRefine() {
 	/* *******************
 	PART 1: Get variables
 	******************** */
-	$starfile = $_POST['starfile'];
-	$sessionname = $_POST['sessionname'];
-	$filetype = $_POST['filetype'];
+	$starfile = ($_POST['starfile'] ?? null);
+	$sessionname = ($_POST['sessionname'] ?? null);
+	$filetype = ($_POST['filetype'] ?? null);
 
 
 	/* *******************
@@ -159,9 +159,9 @@ function runUploadRefine3DRefine() {
 	//putting together command
 	$command = "uploadRelion3DRefine.py ";
 	$command.="--starfile=\"$starfile\" ";
-	if ($_POST['recenter'] == 'recenter')
+	if (($_POST['recenter'] ?? null) == 'recenter')
 		$command.="--recenter ";
-	if ($_POST['noinsert'] == 'noinsert')
+	if (($_POST['noinsert'] ?? null) == 'noinsert')
 		$command.="--noinsert ";
 	$command.="--session=$sessionname ";
 	$command.="--commit ";
