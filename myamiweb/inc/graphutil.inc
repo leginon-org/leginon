@@ -113,8 +113,8 @@ function getsquarepoints($cx, $cy, $angle, $size) {
 function imagestringshadow($img, $size, $cx, $cy, $text, $col, $colshadow="") {
 	if (empty($colshadow)) 
 		$colshadow = imagecolorallocate($img, 0, 0, 0); 
-	imagestring($img, $size, $cx+1, $cy+1, $text, $colshadow);
-	imagestring($img, $size, $cx, $cy, $text, $col);
+	imagestring($img, $size, $cx+1, $cy+1, $text ?? '', $colshadow);
+	imagestring($img, $size, $cx, $cy, $text ?? '', $col);
 }
 
 class graphutil {

@@ -106,6 +106,10 @@ function getImage($sessionId, $imageId, $preset, $params = array()) {
 	$childimginfo = $leginondata->getImageInfo($imageId);
 
 	$shownimginfo = $leginondata->getImageInfo($parentId);
+	// unknown image id: same message image the empty-info path below ended with, without the warnings
+	if (empty($shownimginfo['dimx'])) {
+		return makeBlankImageWithErrorMessage('redux failed to return anything');
+	}
 	$img =  getImageFromRequester($pic,$shownimginfo,$p);
 	return addAppionOverlays($leginondata,$img,$childimginfo,$shownimginfo,$p);
 }

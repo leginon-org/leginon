@@ -335,7 +335,7 @@ class viewer {
 		if ($size) $htmlsize = "size=$size";
 		$selector = '#images :'.count($filenames).'<br />';
 		$selector .= '<select style="width: 250px text-align:left" name="imageId" '.$htmlsize .' >'.$this->crlf;
-		$default = ($this->imageId) ? $this->imageId : $filenames[0]['id'];
+		$default = ($this->imageId) ? $this->imageId : ($filenames[0]['id'] ?? null);
 		foreach ((array)$filenames as $filename) {
 			$filestr = preg_replace('%[[:alnum:]]+_(.*)%', '\1', $filename['name']);
 			$filestr = preg_replace('%_0*%', '_', $filestr);

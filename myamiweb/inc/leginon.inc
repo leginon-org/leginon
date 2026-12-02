@@ -286,7 +286,7 @@ class leginondata {
 		.$sqlwhere
 		."order by a.`DEF_timestamp` DESC limit 1";
 		$sessioninfo = $this->mysql->getSQLResult($q);
-		$outputinfo = $this->getInstrument($sessioninfo[0],$sqlwhere);
+		$outputinfo = $this->getInstrument($sessioninfo[0] ?? null,$sqlwhere);
 		return $outputinfo;
 	}
 

@@ -20,6 +20,8 @@ if (defined('PROCESSING')) {
 // --- Set  experimentId
 $lastId = $leginondata->getLastSessionId();
 $expId = (empty($_GET['expId'])) ? $lastId : $_GET['expId'];
+// used by the defocus section below; before, only set inside the image-stats loop
+$sessionId = $expId;
 $sessioninfo = $leginondata->getSessionInfo($expId);
 $title = $sessioninfo['Name'];
 

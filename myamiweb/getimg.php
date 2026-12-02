@@ -132,8 +132,8 @@ if (!$g) {
 	}
 	
 	$nimgId = $leginondata->findImage($id, $preset);
-	list($res) = $leginondata->getFilename($nimgId['id']);
-	$filename = $res['filename'];
+	$res = ($leginondata->getFilename($nimgId['id'] ?? null))[0] ?? null;
+	$filename = $res['filename'] ?? '';
 	$filenamelen = strlen($filename);
 	$wx = imagesx($img);
 	$ypos=10;
