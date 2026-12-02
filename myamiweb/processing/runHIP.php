@@ -17,7 +17,7 @@ require_once "inc/processing.inc";
 require_once "inc/appionloop.inc";
 
 // IF VALUES SUBMITTED, EVALUATE DATA
-if ($_POST['process']) {
+if ($_POST['process'] ?? null) {
 	runHIP();
 } else {
 	createHIPForm();
@@ -25,13 +25,13 @@ if ($_POST['process']) {
 
 function createHIPForm($extra=false, $title='HIP.py Launcher', $heading='Helical Image Processing') {
 	// Check if coming directly from a session
-	$expId=$_GET['expId'];
+	$expId=($_GET['expId'] ?? null);
 	if ($expId){
 		$sessionId=$expId;
 		$projectId=getProjectId();
 		$formAction=$_SERVER['PHP_SELF']."?expId=$expId";
 	} else {
-		$sessionId=$_POST['sessionId'];
+		$sessionId=($_POST['sessionId'] ?? null);
 		$projectId=getProjectId();
 		$formAction=$_SERVER['PHP_SELF'];
 	}
@@ -163,41 +163,41 @@ function createHIPForm($extra=false, $title='HIP.py Launcher', $heading='Helical
 	}
 
 	// Set any existing parameters in form
-	$sessionpathval = ($_POST['outdir']) ? $_POST['outdir'] : $sessionpath;
+	$sessionpathval = ($_POST['outdir'] ?? null) ?: $sessionpath;
 	while (file_exists($sessionpathval.'hip'.($alignruns+1)))
 		$alignruns += 1;
-	$runname = ($_POST['runname']) ? $_POST['runname'] : 'hip'.($alignruns+1);
-	$mandir = $_POST['mandir'] ? $_POST['mandir'] : '';
-	$description = $_POST['description'];
-	$stackidstr = $_POST['stackval'];
-	list($stackidval) = preg_split('%\|--\|%',$stackidstr);
+	$runname = ($_POST['runname'] ?? null) ?: 'hip'.($alignruns+1);
+	$mandir = ($_POST['mandir'] ?? null) ?: '';
+	$description = ($_POST['description'] ?? null);
+	$stackidstr = ($_POST['stackval'] ?? null);
+	list($stackidval) = preg_split('%\|--\|%',$stackidstr ?? '');
 	// Set commit on by default when first loading page, else set
-	$commitcheck = ($_POST['commit']=='on' || !$_POST['process']) ? 'checked' : '';
-	$nproc = ($_POST['nproc']) ? $_POST['nproc'] : '1';
-	$numpart = ($_POST['numpart']) ? $_POST['numpart'] : '3000';
-	$replen = ($_POST['replen']) ? $_POST['replen'] : '';
-	$subunits = ($_POST['subunits']) ? $_POST['subunits'] : '';
-	$diam = ($_POST['diam']) ? $_POST['diam'] : '';
-	$diaminner = ($_POST['diaminner']) ? $_POST['diaminner'] : '';
-	$xlngth = ($_POST['xlngth']) ? $_POST['xlngth'] : '';
-	$yht2 = ($_POST['yht2']) ? $_POST['yht2'] : '';
-	$padval = ($_POST['padval']) ? $_POST['padval'] : '';
-	$rescut = ($_POST['rescut']) ? $_POST['rescut'] : '25';
-	$filval = ($_POST['filval']) ? $_POST['filval'] : '200';
-	$bin = ($_POST['bin']) ? $_POST['bin'] : '1';
-	$conchg = ($_POST['conchg']=='on' || !$_POST['process']) ? 'checked' : '';
-	$prehip = ($_POST['prehip']=='off' || !$_POST['process']) ? '' : '';
-	$risecheck = ($_POST['risecheck']) ?  'checked': 'disabled';
-	$rise = ($_POST['rise']) ? $_POST['rise'] : '';
-	$twist = ($_POST['twist']) ? $_POST['twist'] : '';
-	$llbocheck = ($_POST['llbocheck']) ? 'checked' : 'disabled';
-	$ll1 = ($_POST['ll1']) ? $_POST['ll1'] : '';
-	$bo1 = ($_POST['bo1']) ? $_POST['bo1'] : '';
-	$ll2 = ($_POST['ll2']) ? $_POST['ll2'] : '';
-	$bo2 = ($_POST['bo2']) ? $_POST['bo2'] : '';
-	$nfold = ($_POST['nfold']) ? $_POST['nfold'] : '1';
-	$maxll = ($_POST['maxll']) ? $_POST['maxll'] : '100';
-	$maxbo = ($_POST['maxbo']) ? $_POST['maxbo'] : '';
+	$commitcheck = (($_POST['commit'] ?? null)=='on' || !($_POST['process'] ?? null)) ? 'checked' : '';
+	$nproc = ($_POST['nproc'] ?? null) ?: '1';
+	$numpart = ($_POST['numpart'] ?? null) ?: '3000';
+	$replen = ($_POST['replen'] ?? null) ?: '';
+	$subunits = ($_POST['subunits'] ?? null) ?: '';
+	$diam = ($_POST['diam'] ?? null) ?: '';
+	$diaminner = ($_POST['diaminner'] ?? null) ?: '';
+	$xlngth = ($_POST['xlngth'] ?? null) ?: '';
+	$yht2 = ($_POST['yht2'] ?? null) ?: '';
+	$padval = ($_POST['padval'] ?? null) ?: '';
+	$rescut = ($_POST['rescut'] ?? null) ?: '25';
+	$filval = ($_POST['filval'] ?? null) ?: '200';
+	$bin = ($_POST['bin'] ?? null) ?: '1';
+	$conchg = (($_POST['conchg'] ?? null)=='on' || !($_POST['process'] ?? null)) ? 'checked' : '';
+	$prehip = (($_POST['prehip'] ?? null)=='off' || !($_POST['process'] ?? null)) ? '' : '';
+	$risecheck = ($_POST['risecheck'] ?? null) ?  'checked': 'disabled';
+	$rise = ($_POST['rise'] ?? null) ?: '';
+	$twist = ($_POST['twist'] ?? null) ?: '';
+	$llbocheck = ($_POST['llbocheck'] ?? null) ? 'checked' : 'disabled';
+	$ll1 = ($_POST['ll1'] ?? null) ?: '';
+	$bo1 = ($_POST['bo1'] ?? null) ?: '';
+	$ll2 = ($_POST['ll2'] ?? null) ?: '';
+	$bo2 = ($_POST['bo2'] ?? null) ?: '';
+	$nfold = ($_POST['nfold'] ?? null) ?: '1';
+	$maxll = ($_POST['maxll'] ?? null) ?: '100';
+	$maxbo = ($_POST['maxbo'] ?? null) ?: '';
 
 
 	echo "<table border='0' class='tableborder'>\n<tr><td valign='top'>\n";
@@ -227,6 +227,7 @@ function createHIPForm($extra=false, $title='HIP.py Launcher', $heading='Helical
 	echo "<tr>
 			<td>\n";
 
+	$apix = null;
 	if (!$stackIds) {
 		echo "<font color='red'><B>No Stacks for this Session</B></FONT>\n";
 	} else {
@@ -334,9 +335,9 @@ function createHIPForm($extra=false, $title='HIP.py Launcher', $heading='Helical
 	echo "<br/>\n";
 
 	if($_POST){
-		$prehip = ($_POST['prehip'] == 'on') ? 'checked' : '';
-		$risecheck = ($_POST['risecheck'] == 'on') ? 'checked' : '';
-		$llbocheck = ($_POST['llbocheck'] == 'on') ? 'checked' : '';
+		$prehip = (($_POST['prehip'] ?? null) == 'on') ? 'checked' : '';
+		$risecheck = (($_POST['risecheck'] ?? null) == 'on') ? 'checked' : '';
+		$llbocheck = (($_POST['llbocheck'] ?? null) == 'on') ? 'checked' : '';
 	}
 
 	echo "<INPUT TYPE='checkbox' NAME='prehip' onClick='disablecommit(this)' $prehip>\n";
@@ -449,7 +450,7 @@ function createHIPForm($extra=false, $title='HIP.py Launcher', $heading='Helical
 	echo "</table>\n";
 	echo "</form>\n";
 	// First time loading page, set defaults:
-	if (!$_POST['process']) {
+	if (!($_POST['process'] ?? null)) {
 		echo "<script>switchDefaults(document.viewerform.stackval.options[0].value);</script>\n";
 	}
 
@@ -458,39 +459,40 @@ function createHIPForm($extra=false, $title='HIP.py Launcher', $heading='Helical
 }
 
 function runHIP() {
-	$expId=$_GET['expId'];
-	$sessionname=$_POST['sessionname'];
-	$runname=$_POST['runname'];
-	$outdir=$_POST['outdir'];
-	$mandir=$_POST['mandir'];
-	$description=$_POST['description'];
-	$stackval=$_POST['stackval'];
-	$commit = ($_POST['commit']=="on") ? true : false;
-	$nproc = ($_POST['nproc']) ? $_POST['nproc'] : 1;
-	$numpart=$_POST['numpart'];
-	$replen=$_POST['replen'];
-	$subunits=$_POST['subunits'];
-	$diam=$_POST['diam'];
-	$diaminner=$_POST['diaminner'];
-	$xlngth=$_POST['xlngth'];
-	$yht2=$_POST['yht2'];
-	$padval=$_POST['padval'];
-	$rescut=$_POST['rescut'];
-	$filval=$_POST['filval'];
-	$bin=$_POST['bin'];
-	$conchg = ($_POST['conchg']=="on") ? true : false;
-	$prehip = ($_POST['prehip']=="on") ? true : false;
-	$risecheck=$_POST['risecheck'];
-	$rise=$_POST['rise'];
-	$twist=$_POST['twist'];
-	$llbocheck=$_POST['llbocheck'];
-	$ll1=$_POST['ll1'];
-	$bo1=$_POST['bo1'];
-	$ll2=$_POST['ll2'];
-	$bo2=$_POST['bo2'];
-	$nfold=$_POST['nfold'];
-	$maxll=$_POST['maxll'];
-	$maxbo=$_POST['maxbo'];
+		$apix = '';
+	$expId=($_GET['expId'] ?? null);
+	$sessionname=($_POST['sessionname'] ?? null);
+	$runname=($_POST['runname'] ?? null);
+	$outdir=($_POST['outdir'] ?? null);
+	$mandir=($_POST['mandir'] ?? null);
+	$description=($_POST['description'] ?? null);
+	$stackval=($_POST['stackval'] ?? null);
+	$commit = (($_POST['commit'] ?? null)=="on") ? true : false;
+	$nproc = ($_POST['nproc'] ?? null) ?: 1;
+	$numpart=($_POST['numpart'] ?? null);
+	$replen=($_POST['replen'] ?? null);
+	$subunits=($_POST['subunits'] ?? null);
+	$diam=($_POST['diam'] ?? null);
+	$diaminner=($_POST['diaminner'] ?? null);
+	$xlngth=($_POST['xlngth'] ?? null);
+	$yht2=($_POST['yht2'] ?? null);
+	$padval=($_POST['padval'] ?? null);
+	$rescut=($_POST['rescut'] ?? null);
+	$filval=($_POST['filval'] ?? null);
+	$bin=($_POST['bin'] ?? null);
+	$conchg = (($_POST['conchg'] ?? null)=="on") ? true : false;
+	$prehip = (($_POST['prehip'] ?? null)=="on") ? true : false;
+	$risecheck=($_POST['risecheck'] ?? null);
+	$rise=($_POST['rise'] ?? null);
+	$twist=($_POST['twist'] ?? null);
+	$llbocheck=($_POST['llbocheck'] ?? null);
+	$ll1=($_POST['ll1'] ?? null);
+	$bo1=($_POST['bo1'] ?? null);
+	$ll2=($_POST['ll2'] ?? null);
+	$bo2=($_POST['bo2'] ?? null);
+	$nfold=($_POST['nfold'] ?? null);
+	$maxll=($_POST['maxll'] ?? null);
+	$maxbo=($_POST['maxbo'] ?? null);
 
 	// Get stack id, apix, & box size from input
 	list($stackid,$apix,$boxsz) = preg_split('%\|--\|%',$stackval);

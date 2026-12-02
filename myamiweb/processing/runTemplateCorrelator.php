@@ -17,12 +17,12 @@ require_once "inc/project.inc";
 require_once "inc/cluster.inc";
 
 // IF VALUES SUBMITTED, EVALUATE DATA
-if ($_POST['process']) {
+if ($_POST['process'] ?? null) {
 	runTemplateCorrelator();
 }
 
 // CREATE FORM PAGE
-elseif ($_POST['templates']) { 
+elseif ($_POST['templates'] ?? null) { 
 	createTCForm();
 }
 
@@ -40,8 +40,11 @@ else {
 */
 
 function createTemplateForm($extra=False) {
+	// only set when the session has templates (block below)
+	$javafunctions = '';
+	$templatetable = '';
 	// check if coming directly from a session
-	$expId = $_GET['expId'];
+	$expId = ($_GET['expId'] ?? null);
 	$projectId = getProjectId();
 	$formAction=$_SERVER['PHP_SELF'];	
 
@@ -166,18 +169,18 @@ function createTemplateForm($extra=False) {
 function createTCForm($extra=false, $title='Template Correlator Launcher', 
  $heading='Automated Particle Selection with Template Correlator', $results=false) {
 	// check if coming directly from a session
-	$expId = $_GET['expId'];
+	$expId = ($_GET['expId'] ?? null);
 	if ($expId) {
 		$sessionId=$expId;
 		$formAction=$_SERVER['PHP_SELF']."?expId=$expId";
 	}
 	else {
-		$sessionId=$_POST['sessionId'];
+		$sessionId=($_POST['sessionId'] ?? null);
 		$formAction=$_SERVER['PHP_SELF'];	
 	}
 	$projectId=getProjectId();
 
-	$numtemplates=$_POST['numtemplates'];
+	$numtemplates=($_POST['numtemplates'] ?? null);
 	$templateForm='';
 	$templateTable="<table class='tableborder'><tr><td>\n";
 	$templateCheck='';
@@ -280,16 +283,16 @@ function createTCForm($extra=false, $title='Template Correlator Launcher',
 	$sessioninfo=$sessiondata['info'];
 	$lastrunnumber = $particle->getLastRunNumberForType($sessionId,'ApSelectionRunData','name'); 
 	// Set any existing parameters in form
-	$defrunname = ($_POST['runname']) ? $_POST['runname'] : 'tmplrun'.($lastrunnumber+1);
-	$testcheck = ($_POST['testimage']=='on') ? 'CHECKED' : '';
-	$testdisabled = ($_POST['testimage']=='on') ? '' : 'DISABLED';
-	$testvalue = ($_POST['testimage']=='on') ? $_POST['testfilename'] : 'mrc file name';
-	$diam = ($_POST['diam']) ? $_POST['diam'] : $defdiam;
-	$threadcheck = ($_POST['threadfindem']=='off') ? '' : 'CHECKED';
-	$keepallcheck = ($_POST['keepall']=='on') ? 'CHECKED' : '';
-	$mirrorsv = ($_POST['mirrors']=='on') ? 'CHECKED' : '';
-	$gpudevice = ($_POST['gpudevice']) ? $_POST['gpudevice'] : '';
-	$usegpu = ($_POST['usegpu']) ? $_POST['usegpu'] : False;
+	$defrunname = ($_POST['runname'] ?? null) ?: 'tmplrun'.($lastrunnumber+1);
+	$testcheck = (($_POST['testimage'] ?? null)=='on') ? 'CHECKED' : '';
+	$testdisabled = (($_POST['testimage'] ?? null)=='on') ? '' : 'DISABLED';
+	$testvalue = (($_POST['testimage'] ?? null)=='on') ? ($_POST['testfilename'] ?? null) : 'mrc file name';
+	$diam = ($_POST['diam'] ?? null) ?: $defdiam;
+	$threadcheck = (($_POST['threadfindem'] ?? null)=='off') ? '' : 'CHECKED';
+	$keepallcheck = (($_POST['keepall'] ?? null)=='on') ? 'CHECKED' : '';
+	$mirrorsv = (($_POST['mirrors'] ?? null)=='on') ? 'CHECKED' : '';
+	$gpudevice = ($_POST['gpudevice'] ?? null) ?: '';
+	$usegpu = ($_POST['usegpu'] ?? null) ?: False;
 
 	echo"
 	<table border=0 class=tableborder cellpadding=15>
@@ -303,8 +306,8 @@ function createTCForm($extra=false, $title='Template Correlator Launcher',
 	createAppionLoopTable($sessiondata, $defrunname, "extract");
 
 	// Create an instance of the cluster class
- 	if ($_POST['processinghost']) {
-		$processinghost = $_POST['processinghost'];
+ 	if ($_POST['processinghost'] ?? null) {
+		$processinghost = ($_POST['processinghost'] ?? null);
 	} else {
 		global $PROCESSING_HOSTS;
 		$processinghost = ( $processinghost == '') ? $PROCESSING_HOSTS[0]['host'] : $processinghost;
@@ -402,26 +405,27 @@ function createTCForm($extra=false, $title='Template Correlator Launcher',
 */
 
 function runTemplateCorrelator() {
+		$headinfo = '';
 	/* *******************
 	PART 1: Get variables
 	******************** */
-	$expId   = $_GET['expId'];
-	$outdir  = $_POST['outdir'];
-	$runname = $_POST['runname'];
+	$expId   = ($_GET['expId'] ?? null);
+	$outdir  = ($_POST['outdir'] ?? null);
+	$runname = ($_POST['runname'] ?? null);
 
-	$thread = ($_POST['threadfindem']=='on') ? "<font color='green'>true</font>" : "<font color='red'>false</font>";
-	$keepall = ($_POST['keepall']=='on') ? "<font color='green'>true</font>" : "<font color='red'>false</font>";
-	$mirrors = ($_POST['mirrors']=='on') ? "<font color='green'>true</font>" : "<font color='red'>false</font>";
+	$thread = (($_POST['threadfindem'] ?? null)=='on') ? "<font color='green'>true</font>" : "<font color='red'>false</font>";
+	$keepall = (($_POST['keepall'] ?? null)=='on') ? "<font color='green'>true</font>" : "<font color='red'>false</font>";
+	$mirrors = (($_POST['mirrors'] ?? null)=='on') ? "<font color='green'>true</font>" : "<font color='red'>false</font>";
 	
 	// GPU params
-	$ccsearchmult 	= ($_POST['ccsearchmult']) ? $_POST['ccsearchmult'] : '';
-	$gpudevice		= ($_POST['gpudevice']) ? $_POST['gpudevice'] : '';
-	$usegpu			= ($_POST['usegpu']=='on') ? True : False;
+	$ccsearchmult 	= ($_POST['ccsearchmult'] ?? null) ?: '';
+	$gpudevice		= ($_POST['gpudevice'] ?? null) ?: '';
+	$usegpu			= (($_POST['usegpu'] ?? null)=='on') ? True : False;
 	
-	$numtemplatesused = $_POST['numtemplatesused'];
+	$numtemplatesused = ($_POST['numtemplatesused'] ?? null);
 	
-	if ($_POST['testimage']=="on") {
-		if ($_POST['testfilename']) $testimage=trim($_POST['testfilename']);
+	if (($_POST['testimage'] ?? null)=="on") {
+		if ($_POST['testfilename'] ?? null) $testimage=trim($_POST['testfilename'] ?? null);
 		// replace other spaces with commas
 		$testimage = preg_replace("% %",",",$testimage);
 		$testimage = preg_replace("%,,%",",",$testimage);
@@ -467,7 +471,7 @@ function runTemplateCorrelator() {
 
 	// get the list of templates
 	$i=1;
-	$templateList = $_POST['templateList'];
+	$templateList = ($_POST['templateList'] ?? null);
 	$templates=preg_split("%,%", $templateList);
 	$templateliststr = "";
 	$rangeliststr = "";
@@ -495,11 +499,11 @@ function runTemplateCorrelator() {
 	$command.="--template-list=$templateliststr ";
 	$command.="--range-list=$rangeliststr ";
 
-	if ($_POST['threadfindem']=='on')
+	if (($_POST['threadfindem'] ?? null)=='on')
 		$command.="--thread-findem ";
-	if ($_POST['keepall']=='on')
+	if (($_POST['keepall'] ?? null)=='on')
 		$command.="--keepall ";
-	if ($_POST['mirrors']=='on')
+	if (($_POST['mirrors'] ?? null)=='on')
 		$command.="--use-mirrors ";
 		
 	if ( $usegpu ) {
@@ -539,7 +543,7 @@ function runTemplateCorrelator() {
 		$jpgimg=$outdir.$runname."/jpgs/".$testjpg.".prtl.jpg";
 		$ccclist = glob($outdir.$runname."/maps/".$testjpg."*.jpg");
 
-		$results.= writeTestResults($jpgimg,$ccclist,$bin=$_POST['bin'],$_POST['process']);
+		$results.= writeTestResults($jpgimg,$ccclist,$bin=($_POST['bin'] ?? null),($_POST['process'] ?? null));
 		createTCForm($false,'Particle Selection Results','Particle Selection Results',$results);
 	}
 	

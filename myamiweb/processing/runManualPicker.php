@@ -19,11 +19,11 @@ require_once "inc/appionloop.inc";
  * Handle Particle pick Label
  **/
 if (count($_POST) == 0) unset($_SESSION['picklabels']);
-if ($_POST['addpicklabel']) {
+if ($_POST['addpicklabel'] ?? null) {
 	// --- check id label exists --- //
-	$picklabel = trim($_POST['picklabel']);
+	$picklabel = trim($_POST['picklabel'] ?? null);
 	$picklabels = $_SESSION['picklabels'];
-	$editrunname = $_POST['editrunname'];
+	$editrunname = ($_POST['editrunname'] ?? null);
 	if (empty($_POST['editrunlabels']) && ($picklabel==$editrunname))
 		createManualPickerForm('Unlabeled Old Particle Pick is automatically labeled by its runname');
 	else {
@@ -36,7 +36,7 @@ if ($_POST['addpicklabel']) {
 		}
 	}
 }
-if ($_POST['delpicklabel']) {
+if ($_POST['delpicklabel'] ?? null) {
 	foreach ((array)$_POST as $k=>$v) {
 		if (preg_match('%^[0-9]{1,}i%', $k)) {
 			$index = (int)$k;
@@ -46,7 +46,7 @@ if ($_POST['delpicklabel']) {
 }
 
 // IF VALUES SUBMITTED, EVALUATE DATA
-if ($_POST['process']) {
+if ($_POST['process'] ?? null) {
   runManualPicker();
 	// --- clear labels when data submitted --- //
 	unset($_SESSION['picklabels']);
@@ -60,13 +60,13 @@ else {
 function createManualPickerForm($extra=false, $title='Manual Picker Launcher', $heading='Manual Particle Selection and Editing', $results=false) {
 
   // check if coming directly from a session
-   $expId = $_GET['expId'];
+   $expId = ($_GET['expId'] ?? null);
   if ($expId) {
     $sessionId=$expId;
     $formAction=$_SERVER['PHP_SELF']."?expId=$expId";
   }
   else {
-    $sessionId=$_POST['sessionId'];
+    $sessionId=($_POST['sessionId'] ?? null);
     $formAction=$_SERVER['PHP_SELF'];  
   }
   $projectId=getProjectId();
@@ -119,13 +119,13 @@ function createManualPickerForm($extra=false, $title='Manual Picker Launcher', $
   $particle=new particleData;
   $prtlrunIds = $particle->getParticleRunIds($sessionId, True);
 	$lastrunnumber = $particle->getLastRunNumberForType($sessionId,'ApSelectionRunData','name'); 
-  $defrunname = ($_POST['runname']) ? $_POST['runname'] : 'manrun'.($lastrunnumber+1);
-  $presetval = ($_POST['preset']) ? $_POST['preset'] : 'en';
-  $prtlrunval = ($_POST['editrunid']) ? $_POST['editrunid'] : '';
-  $testcheck = ($_POST['testimage']=='on') ? 'CHECKED' : '';
-  $testdisabled = ($_POST['testimage']=='on') ? '' : 'DISABLED';
-  $testvalue = ($_POST['testimage']=='on') ? $_POST['testfilename'] : 'mrc file name';
-  $helicalcheck = ($_POST['helicalcheck']=='on') ? 'CHECKED' : '';
+  $defrunname = ($_POST['runname'] ?? null) ?: 'manrun'.($lastrunnumber+1);
+  $presetval = ($_POST['preset'] ?? null) ?: 'en';
+  $prtlrunval = ($_POST['editrunid'] ?? null) ?: '';
+  $testcheck = (($_POST['testimage'] ?? null)=='on') ? 'CHECKED' : '';
+  $testdisabled = (($_POST['testimage'] ?? null)=='on') ? '' : 'DISABLED';
+  $testvalue = (($_POST['testimage'] ?? null)=='on') ? ($_POST['testfilename'] ?? null) : 'mrc file name';
+  $helicalcheck = (($_POST['helicalcheck'] ?? null)=='on') ? 'CHECKED' : '';
 
   echo"
   <table BORDER=0 CLASS=tableborder CELLPADDING=15>
@@ -140,7 +140,7 @@ function createManualPickerForm($extra=false, $title='Manual Picker Launcher', $
 	<input type="submit" name="addpicklabel" value="Add">
 	</p>
 	<?php
-	$picklabels = (array)$_SESSION['picklabels'];
+	$picklabels = (array)($_SESSION['picklabels'] ?? null);
 		
 	if ($picklabels) {
 		echo '<input type="hidden" name="delpicklabel" value="1">';
@@ -213,7 +213,7 @@ function createManualPickerForm($extra=false, $title='Manual Picker Launcher', $
 	// pick and image parameters
   echo "<TD CLASS='tablebg'>\n";
   echo "<b>Particle Diameter:</b><br />\n";
-  $diam = ($_POST['diam']) ? $_POST['diam'] : "";
+  $diam = ($_POST['diam'] ?? null) ?: "";
   echo "<input type='text' NAME='diam' VALUE='$diam' SIZE='4'>\n";
   echo docpop('pdiam','Particle diameter for result images');
   echo "<font SIZE=-2><I>(in &Aring;ngstroms)</I></font>\n";
@@ -223,11 +223,11 @@ function createManualPickerForm($extra=false, $title='Manual Picker Launcher', $
   echo "<SELECT NAME='shape'>\n";
   $shapes = array('plus', 'circle', 'cross', 'point', 'square', 'diamond', );
   foreach($shapes as $shape) {
-    $s = ($_POST['shape']==$shape) ? 'SELECTED' : '';
+    $s = (($_POST['shape'] ?? null)==$shape) ? 'SELECTED' : '';
     echo "<OPTION $s>$shape</OPTION>\n";
   }
   echo "</SELECT>\n&nbsp;Picking icon shape<br />";
-  $shapesize = (int) $_POST['shapesize'];
+  $shapesize = (int) ($_POST['shapesize'] ?? null);
   echo"
     <input type='text' NAME='shapesize' VALUE='$shapesize' SIZE='3'>&nbsp;
     Picking icon diameter <font SIZE=-2><I>(in pixels; 0 = autosize)</I></font><br />
@@ -237,12 +237,12 @@ function createManualPickerForm($extra=false, $title='Manual Picker Launcher', $
 	echo "<input type='checkbox' name='helicalcheck' onclick='disableHsteps()' $helicalcheck >\n";
 	echo docpop('alonghelices','Pick along helices');
 	echo "<br>\n";
-  $helicalstep = ($_POST['helicalstep']) ? $_POST['helicalstep'] : "";
+  $helicalstep = ($_POST['helicalstep'] ?? null) ?: "";
   echo "<input type='text' NAME='helicalstep' VALUE='$helicalstep' SIZE='4'>\n";
   echo docpop('helicalstep','Stepsize for Helical Insert');
   echo "<font SIZE=-2><I>(in &Aring;ngstroms)</I></font>\n";
   echo "<br />\n";
-  $ovrlp = ($_POST['ovrlp']) ? $_POST['ovrlp'] : "0";
+  $ovrlp = ($_POST['ovrlp'] ?? null) ?: "0";
   echo "<input type='text' NAME='ovrlp' VALUE='$ovrlp' SIZE='4'>\n";
   echo docpop('ovrlp','Percent overlap');
   echo "<font SIZE=-2><I>(%)</I></font>\n";
@@ -268,9 +268,11 @@ function createManualPickerForm($extra=false, $title='Manual Picker Launcher', $
 }
 
 function runManualPicker() {
-	$expId   = $_GET['expId'];
-	$outdir  = $_POST['outdir'];
-	$runname = $_POST['runname'];
+		$headinfo = '';
+		$command = '';
+	$expId   = ($_GET['expId'] ?? null);
+	$outdir  = ($_POST['outdir'] ?? null);
+	$runname = ($_POST['runname'] ?? null);
 
   $command.="manualpicker.py ";
   $apcommand = parseAppionLoopParams($_POST);
@@ -286,31 +288,31 @@ function runManualPicker() {
     exit;
   }
   $command .= $partcommand;
-  $editrunid=$_POST['editrunid'];
+  $editrunid=($_POST['editrunid'] ?? null);
   if ($editrunid != 'None') {
     $command .= " --pickrunid=$editrunid";
   }
 
-  $shape=$_POST['shape'];
+  $shape=($_POST['shape'] ?? null);
   if($shape) {
     $command .= " --shape=$shape";
   }
 
-  $shapesize = (int) $_POST['shapesize'];
+  $shapesize = (int) ($_POST['shapesize'] ?? null);
   if($shapesize && is_int($shapesize)) {
     $command .= " --shapesize=$shapesize";
   } 
 
-  $helicalcheck=($_POST['helicalcheck']=='on') ? True: False;
-  $helicalstep=$_POST['helicalstep'];
-  $ovrlp=$_POST['ovrlp'];
+  $helicalcheck=(($_POST['helicalcheck'] ?? null)=='on') ? True: False;
+  $helicalstep=($_POST['helicalstep'] ?? null);
+  $ovrlp=($_POST['ovrlp'] ?? null);
   if ($helicalcheck) $command .= " --helix";
   elseif($helicalstep) {
     $command .= " --helicalstep=$helicalstep";
     $command .= " --ovrlp=$ovrlp";
   }
 
-	$oldlabels = explode('|--|',$_POST['editrunpicklabels']);
+	$oldlabels = explode('|--|', ($_POST['editrunpicklabels'] ?? ''));
 	$picklabels = array_unique(array_merge((array)$_SESSION['picklabels'],$oldlabels));
 	foreach ((array)$picklabels as $picklabel) {
 		if (strlen($picklabel))

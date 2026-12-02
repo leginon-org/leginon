@@ -7,7 +7,7 @@
  *	see  http://leginon.org
  */
 ini_set('display_errors', '0');     # don't show any errors...
-error_reporting(E_ALL | E_STRICT);
+error_reporting(E_ALL); // E_STRICT is part of E_ALL and deprecated since PHP 8.4
 
 require_once dirname(__FILE__).'/../config.php';
 require_once "inc/path.inc";
@@ -18,16 +18,16 @@ require_once "inc/project.inc";
 require_once "inc/appionloop.inc";
 require_once "inc/particledata.inc";
 
-ini_set('session.gc_maxlifetime', 604800);
-session_set_cookie_params(604800);
+if (session_status() !== PHP_SESSION_ACTIVE) ini_set('session.gc_maxlifetime', 604800);
+if (session_status() !== PHP_SESSION_ACTIVE) session_set_cookie_params(604800);
 
-session_start();
-$sessionname=$_SESSION['sessionname'];
-$imageinfo=$_SESSION['imageinfo'];
-$outdir=$_GET['outdir'];
-$runname=$_GET['runname'];
-$iter=$_GET['iter'];
-$tiltseries=$_GET['tiltseries'];
+if (session_status() !== PHP_SESSION_ACTIVE) session_start();
+$sessionname=($_SESSION['sessionname'] ?? null);
+$imageinfo=($_SESSION['imageinfo'] ?? null);
+$outdir=($_GET['outdir'] ?? null);
+$runname=($_GET['runname'] ?? null);
+$iter=($_GET['iter'] ?? null);
+$tiltseries=($_GET['tiltseries'] ?? null);
 
 $corrpeak_gif_files = glob("$outdir/$runname/media/correlations/s*.gif");
 $corrpeak_vid_files = glob("$outdir/$runname/media/correlations/series".sprintf('%04d',$tiltseries).sprintf('%03d',$iter-1)."_cor.{mp4,ogv,webm}",GLOB_BRACE);
@@ -37,29 +37,29 @@ $tilt_vid_files = glob("$outdir/$runname/media/tiltseries/series".sprintf('%04d'
 $rec_gif_files = glob("$outdir/$runname/media/reconstructions/s*.gif");
 $rec_vid_files = glob("$outdir/$runname/media/reconstructions/series".sprintf('%04d',$tiltseries).sprintf('%02d',$iter)."_bck.{mp4,ogv,webm}",GLOB_BRACE);
 
-$corrpeak_gif = "loadimg.php?rawgif=1&filename=".$corrpeak_gif_files[$iter-1];
-$corrpeak_mp4 = "loadvid.php?filename=".$corrpeak_vid_files[0];
-$corrpeak_ogv = "loadvid.php?filename=".$corrpeak_vid_files[1];
-$corrpeak_webm = "loadvid.php?filename=".$corrpeak_vid_files[2];
-$download_corrpeak_mp4 = "downloadvid.php?filename=".$corrpeak_vid_files[0];
-$corr_coa = "loadimg.php?rawgif=1&filename=".$corr_gif_files[0];
-$corr_cofx = "loadimg.php?rawgif=1&filename=".$corr_gif_files[1];
-$corr_cofy = "loadimg.php?rawgif=1&filename=".$corr_gif_files[2];
-$corr_rot = "loadimg.php?rawgif=1&filename=".$corr_gif_files[3];
-$corr_scl = "loadimg.php?rawgif=1&filename=".$corr_gif_files[4];
-$tilt_gif = "loadimg.php?rawgif=1&filename=".$tilt_gif_files[$iter-1];
-$tilt_mp4 = "loadvid.php?filename=".$tilt_vid_files[0];
-$tilt_ogv = "loadvid.php?filename=".$tilt_vid_files[1];
-$tilt_webm = "loadvid.php?filename=".$tilt_vid_files[2];
-$download_tilt_mp4 = "downloadvid.php?filename=".$tilt_vid_files[0];
-$rec_gif = "loadimg.php?rawgif=1&filename=".$rec_gif_files[$iter-1];
-$rec_mp4 = "loadvid.php?filename=".$rec_vid_files[0];
-$rec_ogv = "loadvid.php?filename=".$rec_vid_files[1];
-$rec_webm = "loadvid.php?filename=".$rec_vid_files[2];
-$download_rec_mp4 = "downloadvid.php?filename=".$rec_vid_files[0];
+$corrpeak_gif = "loadimg.php?rawgif=1&filename=".($corrpeak_gif_files[$iter-1] ?? '');
+$corrpeak_mp4 = "loadvid.php?filename=".($corrpeak_vid_files[0] ?? '');
+$corrpeak_ogv = "loadvid.php?filename=".($corrpeak_vid_files[1] ?? '');
+$corrpeak_webm = "loadvid.php?filename=".($corrpeak_vid_files[2] ?? '');
+$download_corrpeak_mp4 = "downloadvid.php?filename=".($corrpeak_vid_files[0] ?? '');
+$corr_coa = "loadimg.php?rawgif=1&filename=".($corr_gif_files[0] ?? '');
+$corr_cofx = "loadimg.php?rawgif=1&filename=".($corr_gif_files[1] ?? '');
+$corr_cofy = "loadimg.php?rawgif=1&filename=".($corr_gif_files[2] ?? '');
+$corr_rot = "loadimg.php?rawgif=1&filename=".($corr_gif_files[3] ?? '');
+$corr_scl = "loadimg.php?rawgif=1&filename=".($corr_gif_files[4] ?? '');
+$tilt_gif = "loadimg.php?rawgif=1&filename=".($tilt_gif_files[$iter-1] ?? '');
+$tilt_mp4 = "loadvid.php?filename=".($tilt_vid_files[0] ?? '');
+$tilt_ogv = "loadvid.php?filename=".($tilt_vid_files[1] ?? '');
+$tilt_webm = "loadvid.php?filename=".($tilt_vid_files[2] ?? '');
+$download_tilt_mp4 = "downloadvid.php?filename=".($tilt_vid_files[0] ?? '');
+$rec_gif = "loadimg.php?rawgif=1&filename=".($rec_gif_files[$iter-1] ?? '');
+$rec_mp4 = "loadvid.php?filename=".($rec_vid_files[0] ?? '');
+$rec_ogv = "loadvid.php?filename=".($rec_vid_files[1] ?? '');
+$rec_webm = "loadvid.php?filename=".($rec_vid_files[2] ?? '');
+$download_rec_mp4 = "downloadvid.php?filename=".($rec_vid_files[0] ?? '');
 
-$html .= "
-	<center><H2><b>Tilt-Series #".ltrim($tiltseries, '0')."<br><font size=3>($runname)</font><br>Refinement Iteration #$iter</b></H2></center>
+$html = "
+	<center><H2><b>Tilt-Series #".ltrim($tiltseries ?? '', '0')."<br><font size=3>($runname)</font><br>Refinement Iteration #$iter</b></H2></center>
 	<hr />";
 $html .= "
 	<H4><center><b>Correlation Peak</b></center></H4>";
@@ -134,7 +134,7 @@ if (isset($rec_gif_files[0])) {
         $html .= "<center><b>Depiction Reconstruction Video for Refinement Iteration ".$iter." either failed to generate, is still processing, or wasn't requested.</b></center>";
 }
 
-//$html .= '<a href="runAppionLoop.php?expId='.$_GET['expId'].'&form=Protomo2ReconstructionForm&rundir='.$outdir.'&runname='.$runname.'&iter='.$iter.'&tiltseries='.$tiltseries.'" target="_blank"><b><center>[Click here to <font size="4">Reconstruct</font> from this iteration] →</center></b></a><br><br>';
+//$html .= '<a href="runAppionLoop.php?expId='.($_GET['expId'] ?? null).'&form=Protomo2ReconstructionForm&rundir='.$outdir.'&runname='.$runname.'&iter='.$iter.'&tiltseries='.$tiltseries.'" target="_blank"><b><center>[Click here to <font size="4">Reconstruct</font> from this iteration] →</center></b></a><br><br>';
 $html .= "<b><center>[If you wish to manually align from the this alignment iteration, run the following command:</b><br><br>
 	protomo2manualaligner.py --rundir=$outdir/$runname/ --tiltseries=$tiltseries --iteration=$iter --sampling=4 --image_fraction=0.75<br><br>
 	<b>and then use the 'Restart Refinement from Run' option and input as iteration: MoreManual]</center></b><br>";

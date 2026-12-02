@@ -7,7 +7,7 @@
  *	see  http://leginon.org
  */
 ini_set('display_errors', '0');     # don't show any errors...
-error_reporting(E_ALL | E_STRICT);
+error_reporting(E_ALL); // E_STRICT is part of E_ALL and deprecated since PHP 8.4
 
 require_once dirname(__FILE__).'/../config.php';
 require_once "inc/path.inc";
@@ -18,15 +18,15 @@ require_once "inc/project.inc";
 require_once "inc/appionloop.inc";
 require_once "inc/particledata.inc";
 
-ini_set('session.gc_maxlifetime', 604800);
-session_set_cookie_params(604800);
+if (session_status() !== PHP_SESSION_ACTIVE) ini_set('session.gc_maxlifetime', 604800);
+if (session_status() !== PHP_SESSION_ACTIVE) session_set_cookie_params(604800);
 
 $page = $_SERVER['REQUEST_URI'];
 header("Refresh: 300; URL=$page");
 
-session_start();
-$rundir=$_GET['rundir'];
-$tiltseries=$_GET['tiltseries'];
+if (session_status() !== PHP_SESSION_ACTIVE) session_start();
+$rundir=($_GET['rundir'] ?? null);
+$tiltseries=($_GET['tiltseries'] ?? null);
 
 $defocus_gif_files = glob("$rundir/tiltseries".$tiltseries."/defocus_estimation/*/*/diagnostic.gif");
 $ctf_gif_files = glob("$rundir/tiltseries".$tiltseries."/media/ctf_correction/s*.gif");
@@ -45,59 +45,59 @@ $rec_gif_files = glob("$rundir/tiltseries".$tiltseries."/media/reconstructions/c
 $rec_vid_files = glob("$rundir/tiltseries".$tiltseries."/media/reconstructions/c*.{mp4,ogv,webm}",GLOB_BRACE);
 
 // Display Coarse Alignment Summary
-$defocus_gif = "loadimg.php?rawgif=1&filename=".$defocus_gif_files[0];
-$ctfplot_gif = "loadimg.php?rawgif=1&filename=".$ctf_gif_files[0];
-$ctfdefocus_gif = "loadimg.php?rawgif=1&filename=".$ctf_gif_files[1];
-$dose_gif = "loadimg.php?rawgif=1&filename=".$dose_gif_files[0];
-$dosecomp_gif = "loadimg.php?rawgif=1&filename=".$dose_gif_files[1];
-$corrpeak_gif = "loadimg.php?rawgif=1&filename=".$corrpeak_gif_files[0];
-$corrpeak_mp4 = "loadvid.php?filename=".$corrpeak_vid_files[0];
-$corrpeak_ogv = "loadvid.php?filename=".$corrpeak_vid_files[1];
-$corrpeak_webm = "loadvid.php?filename=".$corrpeak_vid_files[2];
-$corrpeak2_gif = "loadimg.php?rawgif=1&filename=".$corrpeak_gif_files[1];
-$corrpeak2_mp4 = "loadvid.php?filename=".$corrpeak_vid_files[3];
-$corrpeak2_ogv = "loadvid.php?filename=".$corrpeak_vid_files[4];
-$corrpeak2_webm = "loadvid.php?filename=".$corrpeak_vid_files[5];
-$download_corrpeak_mp4 = "downloadvid.php?filename=".$corrpeak_vid_files[0];
-$download_corrpeak2_mp4 = "downloadvid.php?filename=".$corrpeak_vid_files[3];
-$initial_tilt_gif = "loadimg.php?rawgif=1&filename=".$initial_tilt_gif_files[0];
-$initial_tilt_mp4 = "loadvid.php?filename=".$initial_tilt_vid_files[0];
-$initial_tilt_ogv = "loadvid.php?filename=".$initial_tilt_vid_files[1];
-$initial_tilt_webm = "loadvid.php?filename=".$initial_tilt_vid_files[2];
-$download_initial_tilt_mp4 = "downloadvid.php?filename=".$initial_tilt_vid_files[0];
-$manual_tilt_gif = "loadimg.php?rawgif=1&filename=".$manual_tilt_gif_files[0];
-$manual_tilt_mp4 = "loadvid.php?filename=".$manual_tilt_vid_files[0];
-$manual_tilt_ogv = "loadvid.php?filename=".$manual_tilt_vid_files[1];
-$manual_tilt_webm = "loadvid.php?filename=".$manual_tilt_vid_files[2];
-$download_manual_tilt_mp4 = "downloadvid.php?filename=".$manual_tilt_vid_files[0];
-$tilt_gif = "loadimg.php?rawgif=1&filename=".$tilt_gif_files[0];
-$tilt_mp4 = "loadvid.php?filename=".$tilt_vid_files[0];
-$tilt_ogv = "loadvid.php?filename=".$tilt_vid_files[1];
-$tilt_webm = "loadvid.php?filename=".$tilt_vid_files[2];
-$tilt2_gif = "loadimg.php?rawgif=1&filename=".$tilt_gif_files[1];
-$tilt2_mp4 = "loadvid.php?filename=".$tilt_vid_files[3];
-$tilt2_ogv = "loadvid.php?filename=".$tilt_vid_files[4];
-$tilt2_webm = "loadvid.php?filename=".$tilt_vid_files[5];
-$download_tilt_mp4 = "downloadvid.php?filename=".$tilt_vid_files[0];
-$download_tilt2_mp4 = "downloadvid.php?filename=".$tilt_vid_files[3];
-$rec_gif = "loadimg.php?rawgif=1&filename=".$rec_gif_files[0];
-$rec_mp4 = "loadvid.php?filename=".$rec_vid_files[0];
-$rec_ogv = "loadvid.php?filename=".$rec_vid_files[1];
-$rec_webm = "loadvid.php?filename=".$rec_vid_files[2];
-$rec2_gif = "loadimg.php?rawgif=1&filename=".$rec_gif_files[1];
-$rec2_mp4 = "loadvid.php?filename=".$rec_vid_files[3];
-$rec2_ogv = "loadvid.php?filename=".$rec_vid_files[4];
-$rec2_webm = "loadvid.php?filename=".$rec_vid_files[5];
-$download_rec_mp4 = "downloadvid.php?filename=".$rec_vid_files[0];
-$download_rec2_mp4 = "downloadvid.php?filename=".$rec_vid_files[3];
-$manual_rec_gif = "loadimg.php?rawgif=1&filename=".$manual_rec_gif_files[0];
-$manual_rec_mp4 = "loadvid.php?filename=".$manual_rec_vid_files[0];
-$manual_rec_ogv = "loadvid.php?filename=".$manual_rec_vid_files[1];
-$manual_rec_webm = "loadvid.php?filename=".$manual_rec_vid_files[2];
-$download_manual_rec_mp4 = "downloadvid.php?filename=".$manual_rec_vid_files[0];
+$defocus_gif = "loadimg.php?rawgif=1&filename=".($defocus_gif_files[0] ?? '');
+$ctfplot_gif = "loadimg.php?rawgif=1&filename=".($ctf_gif_files[0] ?? '');
+$ctfdefocus_gif = "loadimg.php?rawgif=1&filename=".($ctf_gif_files[1] ?? '');
+$dose_gif = "loadimg.php?rawgif=1&filename=".($dose_gif_files[0] ?? '');
+$dosecomp_gif = "loadimg.php?rawgif=1&filename=".($dose_gif_files[1] ?? '');
+$corrpeak_gif = "loadimg.php?rawgif=1&filename=".($corrpeak_gif_files[0] ?? '');
+$corrpeak_mp4 = "loadvid.php?filename=".($corrpeak_vid_files[0] ?? '');
+$corrpeak_ogv = "loadvid.php?filename=".($corrpeak_vid_files[1] ?? '');
+$corrpeak_webm = "loadvid.php?filename=".($corrpeak_vid_files[2] ?? '');
+$corrpeak2_gif = "loadimg.php?rawgif=1&filename=".($corrpeak_gif_files[1] ?? '');
+$corrpeak2_mp4 = "loadvid.php?filename=".($corrpeak_vid_files[3] ?? '');
+$corrpeak2_ogv = "loadvid.php?filename=".($corrpeak_vid_files[4] ?? '');
+$corrpeak2_webm = "loadvid.php?filename=".($corrpeak_vid_files[5] ?? '');
+$download_corrpeak_mp4 = "downloadvid.php?filename=".($corrpeak_vid_files[0] ?? '');
+$download_corrpeak2_mp4 = "downloadvid.php?filename=".($corrpeak_vid_files[3] ?? '');
+$initial_tilt_gif = "loadimg.php?rawgif=1&filename=".($initial_tilt_gif_files[0] ?? '');
+$initial_tilt_mp4 = "loadvid.php?filename=".($initial_tilt_vid_files[0] ?? '');
+$initial_tilt_ogv = "loadvid.php?filename=".($initial_tilt_vid_files[1] ?? '');
+$initial_tilt_webm = "loadvid.php?filename=".($initial_tilt_vid_files[2] ?? '');
+$download_initial_tilt_mp4 = "downloadvid.php?filename=".($initial_tilt_vid_files[0] ?? '');
+$manual_tilt_gif = "loadimg.php?rawgif=1&filename=".($manual_tilt_gif_files[0] ?? '');
+$manual_tilt_mp4 = "loadvid.php?filename=".($manual_tilt_vid_files[0] ?? '');
+$manual_tilt_ogv = "loadvid.php?filename=".($manual_tilt_vid_files[1] ?? '');
+$manual_tilt_webm = "loadvid.php?filename=".($manual_tilt_vid_files[2] ?? '');
+$download_manual_tilt_mp4 = "downloadvid.php?filename=".($manual_tilt_vid_files[0] ?? '');
+$tilt_gif = "loadimg.php?rawgif=1&filename=".($tilt_gif_files[0] ?? '');
+$tilt_mp4 = "loadvid.php?filename=".($tilt_vid_files[0] ?? '');
+$tilt_ogv = "loadvid.php?filename=".($tilt_vid_files[1] ?? '');
+$tilt_webm = "loadvid.php?filename=".($tilt_vid_files[2] ?? '');
+$tilt2_gif = "loadimg.php?rawgif=1&filename=".($tilt_gif_files[1] ?? '');
+$tilt2_mp4 = "loadvid.php?filename=".($tilt_vid_files[3] ?? '');
+$tilt2_ogv = "loadvid.php?filename=".($tilt_vid_files[4] ?? '');
+$tilt2_webm = "loadvid.php?filename=".($tilt_vid_files[5] ?? '');
+$download_tilt_mp4 = "downloadvid.php?filename=".($tilt_vid_files[0] ?? '');
+$download_tilt2_mp4 = "downloadvid.php?filename=".($tilt_vid_files[3] ?? '');
+$rec_gif = "loadimg.php?rawgif=1&filename=".($rec_gif_files[0] ?? '');
+$rec_mp4 = "loadvid.php?filename=".($rec_vid_files[0] ?? '');
+$rec_ogv = "loadvid.php?filename=".($rec_vid_files[1] ?? '');
+$rec_webm = "loadvid.php?filename=".($rec_vid_files[2] ?? '');
+$rec2_gif = "loadimg.php?rawgif=1&filename=".($rec_gif_files[1] ?? '');
+$rec2_mp4 = "loadvid.php?filename=".($rec_vid_files[3] ?? '');
+$rec2_ogv = "loadvid.php?filename=".($rec_vid_files[4] ?? '');
+$rec2_webm = "loadvid.php?filename=".($rec_vid_files[5] ?? '');
+$download_rec_mp4 = "downloadvid.php?filename=".($rec_vid_files[0] ?? '');
+$download_rec2_mp4 = "downloadvid.php?filename=".($rec_vid_files[3] ?? '');
+$manual_rec_gif = "loadimg.php?rawgif=1&filename=".($manual_rec_gif_files[0] ?? '');
+$manual_rec_mp4 = "loadvid.php?filename=".($manual_rec_vid_files[0] ?? '');
+$manual_rec_ogv = "loadvid.php?filename=".($manual_rec_vid_files[1] ?? '');
+$manual_rec_webm = "loadvid.php?filename=".($manual_rec_vid_files[2] ?? '');
+$download_manual_rec_mp4 = "downloadvid.php?filename=".($manual_rec_vid_files[0] ?? '');
 
-$html .= "
-	<center><H3><b>Tilt-Series #".ltrim($tiltseries, '0')."<br>Coarse Alignment</b></H3></center>
+$html = "
+	<center><H3><b>Tilt-Series #".ltrim($tiltseries ?? '', '0')."<br>Coarse Alignment</b></H3></center>
 	<hr />";
 $html .= "
 <center><H4>Tilt-Series Correlation Peaks</H4></center>
@@ -143,21 +143,21 @@ if (isset($defocus_gif_files[0])) {
 <br />";
 	$html .= '<table id="" class="display" cellspacing="0" border="1" align="center">';
 	$html .= "<tr>";
-	$html .= '<th><img src="loadimg.php?rawgif=1&filename='.$defocus_gif_files[2].'" alt="defocus_gif2" width="225" /></th>';
-	$html .= '<th><img src="loadimg.php?rawgif=1&filename='.$defocus_gif_files[6].'" alt="defocus_gif6" width="325" /></th>';
-	$html .= '<th><img src="loadimg.php?rawgif=1&filename='.$defocus_gif_files[10].'" alt="defocus_gif10" width="420" /></th>';
+	$html .= '<th><img src="loadimg.php?rawgif=1&filename='.($defocus_gif_files[2] ?? '').'" alt="defocus_gif2" width="225" /></th>';
+	$html .= '<th><img src="loadimg.php?rawgif=1&filename='.($defocus_gif_files[6] ?? '').'" alt="defocus_gif6" width="325" /></th>';
+	$html .= '<th><img src="loadimg.php?rawgif=1&filename='.($defocus_gif_files[10] ?? '').'" alt="defocus_gif10" width="420" /></th>';
 	$html .= "</tr><tr>";
-	$html .= '<th><img src="loadimg.php?rawgif=1&filename='.$defocus_gif_files[0].'" alt="defocus_gif0" width="225" /></th>';
-	$html .= '<th><img src="loadimg.php?rawgif=1&filename='.$defocus_gif_files[4].'" alt="defocus_gif4" width="325" /></th>';
-	$html .= '<th><img src="loadimg.php?rawgif=1&filename='.$defocus_gif_files[8].'" alt="defocus_gif8" width="420" /></th>';
+	$html .= '<th><img src="loadimg.php?rawgif=1&filename='.($defocus_gif_files[0] ?? '').'" alt="defocus_gif0" width="225" /></th>';
+	$html .= '<th><img src="loadimg.php?rawgif=1&filename='.($defocus_gif_files[4] ?? '').'" alt="defocus_gif4" width="325" /></th>';
+	$html .= '<th><img src="loadimg.php?rawgif=1&filename='.($defocus_gif_files[8] ?? '').'" alt="defocus_gif8" width="420" /></th>';
 	$html .= "</tr><tr>";
-	$html .= '<th><img src="loadimg.php?rawgif=1&filename='.$defocus_gif_files[1].'" alt="defocus_gif1" width="225" /></th>';
-	$html .= '<th><img src="loadimg.php?rawgif=1&filename='.$defocus_gif_files[5].'" alt="defocus_gif5" width="325" /></th>';
-	$html .= '<th><img src="loadimg.php?rawgif=1&filename='.$defocus_gif_files[9].'" alt="defocus_gif9" width="420" /></th>';
+	$html .= '<th><img src="loadimg.php?rawgif=1&filename='.($defocus_gif_files[1] ?? '').'" alt="defocus_gif1" width="225" /></th>';
+	$html .= '<th><img src="loadimg.php?rawgif=1&filename='.($defocus_gif_files[5] ?? '').'" alt="defocus_gif5" width="325" /></th>';
+	$html .= '<th><img src="loadimg.php?rawgif=1&filename='.($defocus_gif_files[9] ?? '').'" alt="defocus_gif9" width="420" /></th>';
 	$html .= "</tr><tr>";
-	$html .= '<th><img src="loadimg.php?rawgif=1&filename='.$defocus_gif_files[3].'" alt="defocus_gif3" width="225" /></th>';
-	$html .= '<th><img src="loadimg.php?rawgif=1&filename='.$defocus_gif_files[7].'" alt="defocus_gif7" width="325" /></th>';
-	$html .= '<th><img src="loadimg.php?rawgif=1&filename='.$defocus_gif_files[11].'" alt="defocus_gif11" width="420" /></th>';
+	$html .= '<th><img src="loadimg.php?rawgif=1&filename='.($defocus_gif_files[3] ?? '').'" alt="defocus_gif3" width="225" /></th>';
+	$html .= '<th><img src="loadimg.php?rawgif=1&filename='.($defocus_gif_files[7] ?? '').'" alt="defocus_gif7" width="325" /></th>';
+	$html .= '<th><img src="loadimg.php?rawgif=1&filename='.($defocus_gif_files[11] ?? '').'" alt="defocus_gif11" width="420" /></th>';
 	$html .= '</tr><tr></table><br><hr />';
 }
 

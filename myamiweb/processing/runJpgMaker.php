@@ -16,7 +16,7 @@ require_once "inc/processing.inc";
 require_once "inc/appionloop.inc";
  
 // IF VALUES SUBMITTED, EVALUATE DATA
-if ($_POST['process']) {
+if ($_POST['process'] ?? null) {
 	runjpgmaker();
 }
 
@@ -28,13 +28,13 @@ else {
 
 function createJMForm($extra=false, $title='JPEG Maker', $heading='Automated JPEG convertion with jpgmaker',$results=false) {
 	// check if coming directly from a session
-	$expId = $_GET['expId'];
+	$expId = ($_GET['expId'] ?? null);
 	if ($expId) {
 		$sessionId=$expId;
 		$formAction=$_SERVER['PHP_SELF']."?expId=$expId";
 	}
 	else {
-		$sessionId=$_POST['sessionId'];
+		$sessionId=($_POST['sessionId'] ?? null);
 		$formAction=$_SERVER['PHP_SELF'];	
 	}
 	$projectId=getProjectId();
@@ -90,22 +90,22 @@ function createJMForm($extra=false, $title='JPEG Maker', $heading='Automated JPE
 	$sessionpath=getBaseAppionPath($sessioninfo).'/jpgs/';
 
 	// Set any existing parameters in form
-	$sessionpathval = ($_POST['outdir']) ? $_POST['outdir'] : $sessionpath;
-	$fftcheck = ($_POST['fft']=='on') ? 'CHECKED' : '';
-	$testcheck = ($_POST['testimage']=='on') ? 'CHECKED' : '';
-	$testdisabled = ($_POST['testimage']=='on') ? '' : 'DISABLED';
-	$testvalue = ($_POST['testimage']=='on') ? $_POST['testfilename'] : 'mrc file name';
+	$sessionpathval = ($_POST['outdir'] ?? null) ?: $sessionpath;
+	$fftcheck = (($_POST['fft'] ?? null)=='on') ? 'CHECKED' : '';
+	$testcheck = (($_POST['testimage'] ?? null)=='on') ? 'CHECKED' : '';
+	$testdisabled = (($_POST['testimage'] ?? null)=='on') ? '' : 'DISABLED';
+	$testvalue = (($_POST['testimage'] ?? null)=='on') ? ($_POST['testfilename'] ?? null) : 'mrc file name';
 
-	$quality = ($_POST['quality']) ? $_POST['quality'] : '80';
-	$imgsize = ($_POST['imgsize']) ? $_POST['imgsize'] : '512';
-	$min = ($_POST['min']) ? $_POST['min'] : '0';
-	$max = ($_POST['max']) ? $_POST['max'] : '100000';
-	$scale = ($_POST['scale']) ? $_POST['scale'] : 'meanstdv';
+	$quality = ($_POST['quality'] ?? null) ?: '80';
+	$imgsize = ($_POST['imgsize'] ?? null) ?: '512';
+	$min = ($_POST['min'] ?? null) ?: '0';
+	$max = ($_POST['max'] ?? null) ?: '100000';
+	$scale = ($_POST['scale'] ?? null) ?: 'meanstdv';
 	if ($scale == 'meanstdv') $scalechecks = array( 'CHECKED','','');
 	else if ($scale == 'autominmax') $scalechecks = array('','CHECKED','');
 	else $scalechecks = array('','','CHECKED');
 
-	$process = ($_POST['process']) ? $_POST['process'] :'';
+	$process = ($_POST['process'] ?? null) ?:'';
 	$_POST['commit']='on';
 	echo"
 	<table border=0 class=tableborder cellpadding=15>
@@ -175,33 +175,34 @@ function createJMForm($extra=false, $title='JPEG Maker', $heading='Automated JPE
 }
 
 function runjpgmaker() {
+		$headinfo = '';
 	/* *******************
 	PART 1: Get variables
 	******************** */
-	$expId   = $_GET['expId'];
-	$outdir  = $_POST['outdir'];
+	$expId   = ($_GET['expId'] ?? null);
+	$outdir  = ($_POST['outdir'] ?? null);
 
-	$process = $_POST['process'];
+	$process = ($_POST['process'] ?? null);
 	if (substr($outdir,-1,1)!='/') $outdir.='/';
-	$alldbimages = $_POST['alldbimages'];
-	$dbimages = $_POST['sessionname'].",".$_POST['preset'];
-	$norejects = ($_POST['norejects']=="on") ? "0" : "1";
-	$nowait = ($_POST['nowait']=="on") ? "0" : "1";
+	$alldbimages = ($_POST['alldbimages'] ?? null);
+	$dbimages = ($_POST['sessionname'] ?? null).",".($_POST['preset'] ?? null);
+	$norejects = (($_POST['norejects'] ?? null)=="on") ? "0" : "1";
+	$nowait = (($_POST['nowait'] ?? null)=="on") ? "0" : "1";
 	$commit = 1;
-	$apcontinue = $_POST['apcontinue'];
-	$scale = $_POST['scale'];
+	$apcontinue = ($_POST['apcontinue'] ?? null);
+	$scale = ($_POST['scale'] ?? null);
 	if ($scale == "fixed") {
-		$max = $_POST['max'];
-		$min = $_POST['min'];
+		$max = ($_POST['max'] ?? null);
+		$min = ($_POST['min'] ?? null);
 	}
-	$quality = $_POST['quality'];
-	$imgsize = $_POST['imgsize'];
+	$quality = ($_POST['quality'] ?? null);
+	$imgsize = ($_POST['imgsize'] ?? null);
 	
-	$fft = ($_POST['fft']=="on") ? "True" : "";
+	$fft = (($_POST['fft'] ?? null)=="on") ? "True" : "";
 
-	if ($_POST['testimage']=="on") {
-		if ($_POST['testfilename']) {
-			$testimage=$_POST['testfilename'];
+	if (($_POST['testimage'] ?? null)=="on") {
+		if ($_POST['testfilename'] ?? null) {
+			$testimage=($_POST['testfilename'] ?? null);
 			$_POST['apcontinue']=0;
 			$apcontinue=0;
 		}

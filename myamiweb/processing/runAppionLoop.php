@@ -19,6 +19,7 @@ require_once "inc/publication.inc";
 // should begin with uppercase. The _GET array should have the uppercase version. 
 if ( empty($_GET['form']) ) {
 	echo "<FONT COLOR='RED'><B>Missing form type in URL. Unable to load.</B><br></FONT>";
+	exit;
 }
 $form = lcfirst($_GET['form']);
 require_once "inc/forms/$form.inc";

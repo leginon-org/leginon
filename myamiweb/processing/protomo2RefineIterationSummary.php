@@ -7,7 +7,7 @@
  *	see  http://leginon.org
  */
 ini_set('display_errors', '0');     # don't show any errors...
-error_reporting(E_ALL | E_STRICT);
+error_reporting(E_ALL); // E_STRICT is part of E_ALL and deprecated since PHP 8.4
 
 require_once dirname(__FILE__).'/../config.php';
 require_once "inc/path.inc";
@@ -19,10 +19,10 @@ require_once "inc/appionloop.inc";
 require_once "inc/particledata.inc";
 require_once "inc/html_elements.inc";
 
-$outdir=$_GET['outdir'];
-$runname=$_GET['runname'];
-$iter=$_GET['iter'];
-$tiltseries=$_GET['tiltseries'];
+$outdir=($_GET['outdir'] ?? null);
+$runname=($_GET['runname'] ?? null);
+$iter=($_GET['iter'] ?? null);
+$tiltseries=($_GET['tiltseries'] ?? null);
 
 $corrpeak_gif_files = glob("$outdir/$runname/media/correlations/s*.gif");
 $corrpeak_vid_files = glob("$outdir/$runname/media/correlations/series".sprintf('%04d',$tiltseries).sprintf('%03d',$iter-1)."_cor.{mp4,ogv,webm}",GLOB_BRACE);
@@ -32,28 +32,28 @@ $tilt_vid_files = glob("$outdir/$runname/media/tiltseries/series".sprintf('%04d'
 $rec_gif_files = glob("$outdir/$runname/media/reconstructions/s*.gif");
 $rec_vid_files = glob("$outdir/$runname/media/reconstructions/series".sprintf('%04d',$tiltseries).sprintf('%02d',$iter)."_bck.{mp4,ogv,webm}",GLOB_BRACE);
 
-$corrpeak_gif = "loadimg.php?rawgif=1&filename=".$corrpeak_gif_files[$iter-1];
-$corrpeak_mp4 = "loadvid.php?filename=".$corrpeak_vid_files[0];
-$corrpeak_ogv = "loadvid.php?filename=".$corrpeak_vid_files[1];
-$corrpeak_webm = "loadvid.php?filename=".$corrpeak_vid_files[2];
-$download_corrpeak_mp4 = "downloadvid.php?filename=".$corrpeak_vid_files[0];
-$corr_coa = "loadimg.php?rawgif=1&filename=".$corr_gif_files[0];
-$corr_cofx = "loadimg.php?rawgif=1&filename=".$corr_gif_files[1];
-$corr_cofy = "loadimg.php?rawgif=1&filename=".$corr_gif_files[2];
-$corr_rot = "loadimg.php?rawgif=1&filename=".$corr_gif_files[3];
-$corr_scl = "loadimg.php?rawgif=1&filename=".$corr_gif_files[4];
-$tilt_gif = "loadimg.php?rawgif=1&filename=".$tilt_gif_files[$iter-1];
-$tilt_mp4 = "loadvid.php?filename=".$tilt_vid_files[0];
-$tilt_ogv = "loadvid.php?filename=".$tilt_vid_files[1];
-$tilt_webm = "loadvid.php?filename=".$tilt_vid_files[2];
-$download_tilt_mp4 = "downloadvid.php?filename=".$tilt_vid_files[0];
-$rec_gif = "loadimg.php?rawgif=1&filename=".$rec_gif_files[$iter-1];
-$rec_mp4 = "loadvid.php?filename=".$rec_vid_files[0];
-$rec_ogv = "loadvid.php?filename=".$rec_vid_files[1];
-$rec_webm = "loadvid.php?filename=".$rec_vid_files[2];
-$download_rec_mp4 = "downloadvid.php?filename=".$rec_vid_files[0];
+$corrpeak_gif = "loadimg.php?rawgif=1&filename=".($corrpeak_gif_files[$iter-1] ?? '');
+$corrpeak_mp4 = "loadvid.php?filename=".($corrpeak_vid_files[0] ?? '');
+$corrpeak_ogv = "loadvid.php?filename=".($corrpeak_vid_files[1] ?? '');
+$corrpeak_webm = "loadvid.php?filename=".($corrpeak_vid_files[2] ?? '');
+$download_corrpeak_mp4 = "downloadvid.php?filename=".($corrpeak_vid_files[0] ?? '');
+$corr_coa = "loadimg.php?rawgif=1&filename=".($corr_gif_files[0] ?? '');
+$corr_cofx = "loadimg.php?rawgif=1&filename=".($corr_gif_files[1] ?? '');
+$corr_cofy = "loadimg.php?rawgif=1&filename=".($corr_gif_files[2] ?? '');
+$corr_rot = "loadimg.php?rawgif=1&filename=".($corr_gif_files[3] ?? '');
+$corr_scl = "loadimg.php?rawgif=1&filename=".($corr_gif_files[4] ?? '');
+$tilt_gif = "loadimg.php?rawgif=1&filename=".($tilt_gif_files[$iter-1] ?? '');
+$tilt_mp4 = "loadvid.php?filename=".($tilt_vid_files[0] ?? '');
+$tilt_ogv = "loadvid.php?filename=".($tilt_vid_files[1] ?? '');
+$tilt_webm = "loadvid.php?filename=".($tilt_vid_files[2] ?? '');
+$download_tilt_mp4 = "downloadvid.php?filename=".($tilt_vid_files[0] ?? '');
+$rec_gif = "loadimg.php?rawgif=1&filename=".($rec_gif_files[$iter-1] ?? '');
+$rec_mp4 = "loadvid.php?filename=".($rec_vid_files[0] ?? '');
+$rec_ogv = "loadvid.php?filename=".($rec_vid_files[1] ?? '');
+$rec_webm = "loadvid.php?filename=".($rec_vid_files[2] ?? '');
+$download_rec_mp4 = "downloadvid.php?filename=".($rec_vid_files[0] ?? '');
 
-$html .= "
+$html = "
 	<center><H3><b>Tilt-Series #$tiltseries<br><font size=3>($runname)</font><br>Refinement Iteration #$iter</b></H3></center>
 	<hr />";
 $html .= "

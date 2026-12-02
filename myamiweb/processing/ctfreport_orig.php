@@ -10,9 +10,9 @@ require_once "inc/forms/ctfTable.inc";
 
 $ctf = new particledata();
 
-$expId = $_GET['expId'];
-$runId = $_GET['runId'];
-$showmore = $_GET['showmore'] ? $_GET['showmore'] : '0';
+$expId = ($_GET['expId'] ?? null);
+$runId = ($_GET['runId'] ?? null);
+$showmore = ($_GET['showmore'] ?? null) ?: '0';
 $projectId =getProjectId();
 $formAction=$_SERVER['PHP_SELF']."?expId=$expId&showmore=$showmore";
 
@@ -32,6 +32,7 @@ foreach ($fieldarrays as $fieldarray) {
 $javafunctions="
 <script LANGUAGE='JavaScript'>
 	function infopopup(";
+$acestring = '';
 foreach ($aceparamsfields as $param) {
 	if (preg_match("%\|%", $param)) {
 		$namesplit=explode("|",$param);
@@ -93,7 +94,7 @@ $javafunctions.= editTextJava();
 
 processing_header('CTF report','CTF Report',$javafunctions);
 
-if (!$_GET['showHidden']) {
+if (!($_GET['showHidden'] ?? null)) {
 	$ctfrundatas = $ctf->getCtfRunIds($expId, False);
 	$hidectfrundatas = $ctf->getCtfRunIds($expId, True);
 } else {
@@ -106,11 +107,11 @@ if (!$ctfrundatas && $hidectfrundatas) {
 	$hidectfrundatas = $ctfrundatas;
 }
 
-if (count($ctfrundatas) != count($hidectfrundatas) && !$_GET['showHidden']) {
+if (count($ctfrundatas) != count($hidectfrundatas) && !($_GET['showHidden'] ?? null)) {
 	$numhidden = count($hidectfrundatas) - count($ctfrundatas);
 	echo "<a href='".$formAction."&showHidden=1'>[Show ".$numhidden." hidden ctf runs]</a><br/><br/>\n";
 	echo "<form name='ctfform' method='post' action='$formAction'>\n";
-} elseif($_GET['showHidden']) {
+} elseif($_GET['showHidden'] ?? null) {
 	echo "<a href='".$formAction."'>[Hide hidden ctf runs]</a><br/>\n";
 	echo "<form name='ctfform' method='post' action='$formAction&showHidden=1'>\n";
 }
@@ -141,6 +142,9 @@ if ($ctfrundatas) {
 		file_put_contents($ctff,json_encode($ctfinfo));
 
 		$numctfest = count($ctfinfo);
+		// Overall Summary below reuses $ctfrunid/$ctfdata from the per-run loop further down
+		$ctfrunid = null;
+		$ctfdata = array();
 		$preset_names = array();
 		if ($numctfest > 1) {
 
@@ -170,13 +174,13 @@ if ($ctfrundatas) {
 			}
 			//Determine the preset
 			$first_query_preset = (count($preset_names)) ? $preset_names[0]: '';
-			$preset = ($_POST['preset']) ? $_POST['preset']: $first_query_preset;
+			$preset = ($_POST['preset'] ?? null) ?: $first_query_preset;
 
 			$display_keys = array ( 'nb', 'min', 'max', 'avg', 'stddev');
 
 			$popupstr = "<a href=\"javascript:infopopup(";
 			foreach ($aceparamsfields as $param) {
-				$popupstr .= "'".$ctfdata[$param]."',";
+				$popupstr .= "'".($ctfdata[$param] ?? null)."',";
 			}
 			$popupstr = rtrim($popupstr,',');	
 			$popupstr .=  ")\">\n";
@@ -188,7 +192,7 @@ if ($ctfrundatas) {
 			echo "<tr>";
 				echo "<td colspan='10'>\n";
 				$j = "";
-				if ($ctfdata['hidden'] == 1) {
+				if (($ctfdata['hidden'] ?? null) == 1) {
 					$j.= " <font color='#cc0000'>HIDDEN</font>\n";
 					$j.= " <input class='edit' type='submit' name='unhideRun".$ctfrunid."' value='unhide'>\n";
 				} else $j.= " <input class='edit' type='submit' name='hideRun".$ctfrunid."' value='hide'>\n";
@@ -204,11 +208,11 @@ if ($ctfrundatas) {
 				echo "</td>\n";
 			echo "</tr>\n";
 
-			if ($ctfdata['resamplefr']) {
+			if ($ctfdata['resamplefr'] ?? null) {
 				echo "<tr bgcolor='#ffffff'>\n";
 					echo "<td>Resample Freq</td><td>".$ctfdata['resamplefr']."</td>\n";
 				echo "</tr>\n";
-			} elseif ($ctfdata['bin']) {
+			} elseif ($ctfdata['bin'] ?? null) {
 				echo "<tr bgcolor='#ffffff'>\n";
 					echo "<td>Binning</td><td>".$ctfdata['bin']."</td>\n";
 				echo "</tr>\n";
@@ -367,7 +371,7 @@ if ($ctfrundatas) {
 	foreach ($ctfruns as $r ) $ctfList[$r['DEF_id']] = $r['name'];
 	$runselection = new CtfRunTable($ctfList,$ctfruns[0]['DEF_id']);
 	$formhtml .= $runselection->generateForm();
-	$runId = $_POST['ctfrunID'];
+	$runId = ($_POST['ctfrunID'] ?? null);
 	$formhtml .=	"<input class='bt1' type='button' name='apply' value='Update Preset/Run Selection' onclick='javascript:document.ctfform.submit()'/>";
 	$formhtml .= '</form>'."\n";
 	echo $formhtml;
@@ -428,10 +432,10 @@ if ($ctfrundatas) {
 		$rName=$ctfrundata['name'];
 
 		$ctfdata= $ctf->getAceParams($ctfrunid);
-		if ($_POST['hideRun'.$ctfrunid] == 'hide') {
+		if (($_POST['hideRun'.$ctfrunid] ?? null) == 'hide') {
 			$ctf->updateHide('ApAceRunData', $ctfrunid, '1');
 			$ctfdata['hidden']='1';
-		} elseif ($_POST['unhideRun'.$ctfrunid] == 'unhide') {
+		} elseif (($_POST['unhideRun'.$ctfrunid] ?? null) == 'unhide') {
 			$ctf->updateHide('ApAceRunData', $ctfrunid, '0');
 			$ctfdata['hidden']='0';
 		}
@@ -461,7 +465,7 @@ if ($ctfrundatas) {
 		if ($display_ctf) {
 			$popupstr = "<a href=\"javascript:infopopup(";
 			foreach ($aceparamsfields as $param) {
-				$popupstr .= "'".$ctfdata[$param]."',";
+				$popupstr .= "'".($ctfdata[$param] ?? null)."',";
 			}
 			$popupstr = rtrim($popupstr,',');	
 			$popupstr .=  ")\">\n";
@@ -473,7 +477,7 @@ if ($ctfrundatas) {
 			echo "<tr>";
 				echo "<td colspan='10'>\n";
 				$j = "";
-				if ($ctfdata['hidden'] == 1) {
+				if (($ctfdata['hidden'] ?? null) == 1) {
 					$j.= " <font color='#cc0000'>HIDDEN</font>\n";
 					$j.= " <input class='edit' type='submit' name='unhideRun".$ctfrunid."' value='unhide'>\n";
 				} else $j.= " <input class='edit' type='submit' name='hideRun".$ctfrunid."' value='hide'>\n";
@@ -495,11 +499,11 @@ if ($ctfrundatas) {
 				echo "<td>Path:</td><td><i>".$ctfdata['path']."</i></td>\n";
 			echo "</tr>\n";
 
-			if ($ctfdata['resamplefr']) {
+			if ($ctfdata['resamplefr'] ?? null) {
 				echo "<tr bgcolor='#ffffff'>\n";
 					echo "<td>Resample Freq</td><td>".$ctfdata['resamplefr']."</td>\n";
 				echo "</tr>\n";
-			} elseif ($ctfdata['bin']) {
+			} elseif ($ctfdata['bin'] ?? null) {
 				echo "<tr bgcolor='#ffffff'>\n";
 					echo "<td>Binning</td><td>".$ctfdata['bin']."</td>\n";
 				echo "</tr>\n";
@@ -519,11 +523,11 @@ if ($ctfrundatas) {
 	echo "no CTF information available <br/>";
 }
 
-if (count($ctfrundatas) != count($hidectfrundatas) && !$_GET['showHidden']) {
+if (count($ctfrundatas) != count($hidectfrundatas) && !($_GET['showHidden'] ?? null)) {
 	$numhidden = count($hidectfrundatas) - count($ctfrundatas);
 	echo "<a href='".$formAction."&showHidden=1'>[Show ".$numhidden." hidden ctf runs]</a><br/><br/>\n";
 	echo "<form name='ctfform' method='post' action='$formAction'>\n";
-} elseif($_GET['showHidden']) {
+} elseif($_GET['showHidden'] ?? null) {
 	echo "<a href='".$formAction."'>[Hide hidden ctf runs]</a><br/>\n";
 	echo "<form name='ctfform' method='post' action='$formAction&showHidden=1'>\n";
 }

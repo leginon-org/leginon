@@ -16,12 +16,12 @@ require_once "inc/leginon.inc";
 require_once "inc/project.inc";
 
 // IF VALUES SUBMITTED, EVALUATE DATA
-if ($_POST['process']) {
+if ($_POST['process'] ?? null) {
 	runSignaturePicker();
 }
 
 // CREATE FORM PAGE
-elseif ($_POST['templates']) { 
+elseif ($_POST['templates'] ?? null) { 
 	createSigForm();
 }
 
@@ -39,8 +39,11 @@ else {
 */
 
 function createTemplateForm($extra=False) {
+	// only set when the session has templates (block below)
+	$javafunctions = '';
+	$templatetable = '';
 	// check if coming directly from a session
-	$expId = $_GET['expId'];
+	$expId = ($_GET['expId'] ?? null);
 	$formAction=$_SERVER['PHP_SELF'];	
 	$projectId=getProjectId();
 
@@ -147,18 +150,18 @@ function createTemplateForm($extra=False) {
 function createSigForm($extra=false, $title='Signature Launcher', 
  $heading='Automated Particle Selection with Signature', $results=false) {
 	// check if coming directly from a session
-	$expId = $_GET['expId'];
+	$expId = ($_GET['expId'] ?? null);
 	if ($expId) {
 		$sessionId=$expId;
 		$formAction=$_SERVER['PHP_SELF']."?expId=$expId";
 	}
 	else {
-		$sessionId=$_POST['sessionId'];
+		$sessionId=($_POST['sessionId'] ?? null);
 		$formAction=$_SERVER['PHP_SELF'];	
 	}
 	$projectId=getProjectId();
 
-	$numtemplates=$_POST['numtemplates'];
+	$numtemplates=($_POST['numtemplates'] ?? null);
 	$templateForm='';
 	$templateTable="<table class='tableborder'><tr><td>\n";
 	$templateCheck='';
@@ -241,13 +244,13 @@ function createSigForm($extra=false, $title='Signature Launcher',
 	$sessioninfo=$sessiondata['info'];
 	$lastrunnumber = $particle->getLastRunNumberForType($sessionId,'ApSelectionRunData','name'); 
 	// Set any existing parameters in form
-	$defrunname = ($_POST['runname']) ? $_POST['runname'] : 'signaturerun'.($lastrunnumber+1);
-	$testcheck = ($_POST['testimage']=='on') ? 'CHECKED' : '';
-	$testdisabled = ($_POST['testimage']=='on') ? '' : 'DISABLED';
-	$testvalue = ($_POST['testimage']=='on') ? $_POST['testfilename'] : 'mrc file name';
-	$diam = ($_POST['diam']) ? $_POST['diam'] : $defdiam;
-	$keepallcheck = ($_POST['keepall']=='on') ? 'CHECKED' : '';
-	$mirrorsv = ($_POST['mirrors']=='on') ? 'CHECKED' : '';
+	$defrunname = ($_POST['runname'] ?? null) ?: 'signaturerun'.($lastrunnumber+1);
+	$testcheck = (($_POST['testimage'] ?? null)=='on') ? 'CHECKED' : '';
+	$testdisabled = (($_POST['testimage'] ?? null)=='on') ? '' : 'DISABLED';
+	$testvalue = (($_POST['testimage'] ?? null)=='on') ? ($_POST['testfilename'] ?? null) : 'mrc file name';
+	$diam = ($_POST['diam'] ?? null) ?: $defdiam;
+	$keepallcheck = (($_POST['keepall'] ?? null)=='on') ? 'CHECKED' : '';
+	$mirrorsv = (($_POST['mirrors'] ?? null)=='on') ? 'CHECKED' : '';
 
 	echo"
 	<table border=0 class=tableborder cellpadding=15>
@@ -274,16 +277,16 @@ function createSigForm($extra=false, $title='Signature Launcher',
 	echo docpop('mirror','Use template mirrors');
 	echo "<br/><br/>\n";
 
-	$threshv = ($_POST['thresh']) ? $_POST['thresh'] : 0.5;
-	$lpv = ($_POST['lp'] || $_POST['process']) ? $_POST['lp'] : '15';
-	$hpv = ($_POST['hp'] || $_POST['process']) ? $_POST['hp'] : '0';
-	$binv = (int) ($_POST['bin']) ? $_POST['bin'] : '4';
-	$medianv = (int) ($_POST['median'] || $_POST['process']) ? $_POST['median'] : '2';
-	$pixlimitv = ($_POST['pixlimit'] || $_POST['process']) ? $_POST['pixlimit'] : '4.0';
-	$invertv = ($_POST['invert']=="on") ? "CHECKED" : "";
-	$defocpairv = ($_POST['defocpair']=="on") ? "CHECKED" : "";
-	$planeregv = ($_POST['planereg']=="off") ? "" : "CHECKED";
-	$overlapmultv = ($_POST['overlapmult']) ? $_POST['overlapmult'] : '1.5';
+	$threshv = ($_POST['thresh'] ?? null) ?: 0.5;
+	$lpv = (($_POST['lp'] ?? null) || ($_POST['process'] ?? null)) ? ($_POST['lp'] ?? null) : '15';
+	$hpv = (($_POST['hp'] ?? null) || ($_POST['process'] ?? null)) ? ($_POST['hp'] ?? null) : '0';
+	$binv = (int) ($_POST['bin'] ?? null) ?: '4';
+	$medianv = (int) (($_POST['median'] ?? null) || ($_POST['process'] ?? null)) ? ($_POST['median'] ?? null) : '2';
+	$pixlimitv = (($_POST['pixlimit'] ?? null) || ($_POST['process'] ?? null)) ? ($_POST['pixlimit'] ?? null) : '4.0';
+	$invertv = (($_POST['invert'] ?? null)=="on") ? "CHECKED" : "";
+	$defocpairv = (($_POST['defocpair'] ?? null)=="on") ? "CHECKED" : "";
+	$planeregv = (($_POST['planereg'] ?? null)=="off") ? "" : "CHECKED";
+	$overlapmultv = ($_POST['overlapmult'] ?? null) ?: '1.5';
 
 	echo "<B>Peak thresholds:</B><br/>\n";
 	echo "<input type='text' name='thresh' VALUE='$threshv' size='4'>\n";
@@ -377,20 +380,21 @@ function createSigForm($extra=false, $title='Signature Launcher',
 */
 
 function runSignaturePicker() {
+		$headinfo = '';
 	/* *******************
 	PART 1: Get variables
 	******************** */
-	$expId   = $_GET['expId'];
-	$outdir  = $_POST['outdir'];
-	$runname = $_POST['runname'];
+	$expId   = ($_GET['expId'] ?? null);
+	$outdir  = ($_POST['outdir'] ?? null);
+	$runname = ($_POST['runname'] ?? null);
 
-	$keepall = ($_POST['keepall']=='on') ? "<font color='green'>true</font>" : "<font color='red'>false</font>";
-	$mirrors = ($_POST['mirrors']=='on') ? "<font color='green'>true</font>" : "<font color='red'>false</font>";
+	$keepall = (($_POST['keepall'] ?? null)=='on') ? "<font color='green'>true</font>" : "<font color='red'>false</font>";
+	$mirrors = (($_POST['mirrors'] ?? null)=='on') ? "<font color='green'>true</font>" : "<font color='red'>false</font>";
 
-	$numtemplatesused = $_POST['numtemplatesused'];
+	$numtemplatesused = ($_POST['numtemplatesused'] ?? null);
 
-	if ($_POST['testimage']=="on") {
-		if ($_POST['testfilename']) $testimage=trim($_POST['testfilename']);
+	if (($_POST['testimage'] ?? null)=="on") {
+		if ($_POST['testfilename'] ?? null) $testimage=trim($_POST['testfilename'] ?? null);
 		// replace other spaces with commas
 		$testimage = preg_replace("% %",",",$testimage);
 		$testimage = preg_replace("%,,%",",",$testimage);
@@ -428,7 +432,7 @@ function runSignaturePicker() {
 
 	// get the list of templates
 	$templatenum=1;
-	$templateList = $_POST['templateList'];
+	$templateList = ($_POST['templateList'] ?? null);
 	$templates=preg_split("%,%", $templateList);
 	$templateliststr = "";
 	foreach ($templates as $template) {
@@ -441,9 +445,9 @@ function runSignaturePicker() {
 
 	$command.="--template-list=$templateliststr ";
 
-	if ($_POST['keepall']=='on')
+	if (($_POST['keepall'] ?? null)=='on')
 		$command.="--keepall ";
-	if ($_POST['mirrors']=='on')
+	if (($_POST['mirrors'] ?? null)=='on')
 		$command.="--use-mirrors ";
 	
 	/* *******************
@@ -475,7 +479,7 @@ function runSignaturePicker() {
 
 		$jpgimg=$outdir.$runname."/jpgs/".$testjpg.".prtl.jpg";
 		$ccclist = glob($outdir.$runname."/maps/".$testjpg."*.jpg");
-		$results.= writeTestResults($jpgimg,$ccclist,$bin=$_POST['bin'],$_POST['process']);
+		$results.= writeTestResults($jpgimg,$ccclist,$bin=($_POST['bin'] ?? null),($_POST['process'] ?? null));
 		createSigForm($false,'Particle Selection Results','Particle Selection Results',$results);
 	} 
 	

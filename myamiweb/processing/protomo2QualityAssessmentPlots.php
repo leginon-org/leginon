@@ -7,7 +7,7 @@
  *	see  http://leginon.org
  */
 ini_set('display_errors', '0');     # don't show any errors...
-error_reporting(E_ALL | E_STRICT);
+error_reporting(E_ALL); // E_STRICT is part of E_ALL and deprecated since PHP 8.4
 
 require_once dirname(__FILE__).'/../config.php';
 require_once "inc/path.inc";
@@ -21,9 +21,9 @@ require_once "inc/particledata.inc";
 $page = $_SERVER['REQUEST_URI'];
 header("Refresh: 300; URL=$page");
 
-$outdir=$_GET['outdir'];
-$runname=$_GET['runname'];
-$tiltseries=$_GET['tiltseries'];
+$outdir=($_GET['outdir'] ?? null);
+$runname=($_GET['runname'] ?? null);
+$tiltseries=($_GET['tiltseries'] ?? null);
 
 $ctf_gif_files = glob("$outdir/$runname/media/ctf_correction/s*.gif");
 $dose_gif_files = glob("$outdir/$runname/media/dose_compensation/s*.gif");
@@ -32,16 +32,16 @@ $azimuth_gif_files = "$outdir/$runname/media/angle_refinement/series".sprintf('%
 $orientation_gif_file = "$outdir/$runname/media/angle_refinement/series".sprintf('%04d',$tiltseries)."_orientation.gif";
 $elevation_gif_files = "$outdir/$runname/media/angle_refinement/series".sprintf('%04d',$tiltseries)."_elevation.gif";
 
-$ctfplot_gif = "loadimg.php?rawgif=1&filename=".$ctf_gif_files[0];
-$ctfdefocus_gif = "loadimg.php?rawgif=1&filename=".$ctf_gif_files[1];
-$dose_gif = "loadimg.php?rawgif=1&filename=".$dose_gif_files[0];
-$dosecomp_gif = "loadimg.php?rawgif=1&filename=".$dose_gif_files[1];
+$ctfplot_gif = "loadimg.php?rawgif=1&filename=".($ctf_gif_files[0] ?? '');
+$ctfdefocus_gif = "loadimg.php?rawgif=1&filename=".($ctf_gif_files[1] ?? '');
+$dose_gif = "loadimg.php?rawgif=1&filename=".($dose_gif_files[0] ?? '');
+$dosecomp_gif = "loadimg.php?rawgif=1&filename=".($dose_gif_files[1] ?? '');
 $qa_gif = "loadimg.php?rawgif=1&filename=".$qa_gif_file;
 $azimuth_gif = "loadimg.php?rawgif=1&filename=".$azimuth_gif_files;
 $orientation_gif = "loadimg.php?rawgif=1&filename=".$orientation_gif_file;
 $elevation_gif = "loadimg.php?rawgif=1&filename=".$elevation_gif_files;
 
-$html .= "
+$html = "
 	<center><H3><b>Tilt-Series #$tiltseries Quality Assessment Plots</b></H3></center>
 	<hr />";
 

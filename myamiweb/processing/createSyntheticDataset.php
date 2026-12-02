@@ -16,11 +16,11 @@ require_once "inc/processing.inc";
 require_once "inc/appionloop.inc";
   
 // IF VALUES SUBMITTED, EVALUATE DATA
-if ($_POST['process']) {
+if ($_POST['process'] ?? null) {
 	createSyntheticDataset();
 }
 // CREATE FORM PAGE
-elseif ($_POST['submitModel']) {
+elseif ($_POST['submitModel'] ?? null) {
 	syntheticDatasetForm();
 }
 else chooseModel();
@@ -29,13 +29,13 @@ else chooseModel();
 
 function chooseModel($extra=False) {
 	// check if session provided
-	$expId = $_GET['expId'];
+	$expId = ($_GET['expId'] ?? null);
 	if ($expId) {
 		$sessionId=$expId;
 		$formAction=$_SERVER['PHP_SELF']."?expId=$expId";
 	}
 	else {
-		$sessionId=$_POST['sessionId'];
+		$sessionId=($_POST['sessionId'] ?? null);
 		$formAction=$_SERVER['PHP_SELF'];
 	}
 	
@@ -59,7 +59,7 @@ function chooseModel($extra=False) {
 	echo "<P><B>Model:</B><br><A HREF='uploadmodel.php?expId=$expId'>[Upload a new initial model]</A><br>\n";
 	echo"<P><input type='SUBMIT' NAME='submitModel' VALUE='Project this Model'><br>\n";
 	echo "<P>\n";
-	$minf = explode('|--|',$_POST['model']);
+	$minf = explode('|--|', ($_POST['model'] ?? ''));
 	if (is_array($models) && count($models)>0) {
 		foreach ($models as $model) {
 			echo "<table class='tableborder' border='1' cellspacing='1' cellpadding='2'>\n";
@@ -112,14 +112,14 @@ function chooseModel($extra=False) {
 
 function syntheticDatasetForm($extra=false, $title='Synthetic Dataset Creation', $heading='Synthetic Dataset Creation From 3d Model', $modelId=False) {
 	// check if coming directly from a session
-   	$expId = $_GET['expId'];
+   	$expId = ($_GET['expId'] ?? null);
 
 	if ($expId) {
 		$sessionId=$expId;
 		$formAction=$_SERVER['PHP_SELF']."?expId=$expId";
 	}
 	else {
-		$sessionId=$_POST['sessionId'];
+		$sessionId=($_POST['sessionId'] ?? null);
 		$formAction=$_SERVER['PHP_SELF'];	
 	}
 	$projectId=getProjectId();
@@ -212,50 +212,50 @@ function syntheticDatasetForm($extra=false, $title='Synthetic Dataset Creation',
 	$particle=new particleData;	
 	if ($modelId) $modeldata = $particle->getInitModelInfo($modelId);
 	else {
-		$model = $_POST['model'];
+		$model = ($_POST['model'] ?? null);
 		$modellist = explode('|--|', $model);
 		$modeldata = $particle->getInitModelInfo($modellist['0']);
 	}
 
 	// Set any existing parameters in form
 	$datasetruns = 0;
-	$sessionpathval = ($_POST['outdir']) ? $_POST['outdir'] : $sessionpath;
+	$sessionpathval = ($_POST['outdir'] ?? null) ?: $sessionpath;
 	while (file_exists($sessionpathval.'dataset'.($datasetruns+1))) {
 		$datasetruns += 1;
 	}
-	$runname = ($_POST['runname']) ? $_POST['runname'] : 'dataset'.($datasetruns+1);
-	$description = $_POST['description'];
+	$runname = ($_POST['runname'] ?? null) ?: 'dataset'.($datasetruns+1);
+	$description = ($_POST['description'] ?? null);
 	// set commit on by default when first loading page, else set
-	$commitcheck = ($_POST['commit']=='on' || !$_POST['process']) ? 'checked' : '';
+	$commitcheck = (($_POST['commit'] ?? null)=='on' || !($_POST['process'] ?? null)) ? 'checked' : '';
 	
 	// set other default params
-	$projcount = ($_POST['projcount']) ? $_POST['projcount'] : 4096;
-	$projinc = ($_POST['projinc']) ? $_POST['projinc'] : 5;
-	$projstdev = ($_POST['projstdev']) ? $_POST['projstdev'] : 7;
-	$shiftrad = ($_POST['shiftrad']) ? $_POST['shiftrad'] : 5;
-	$rotang = ($_POST['rotang']) ? $_POST['rotang'] : 0;
-	$flip = ($_POST['flip']=='on' || !$_POST['process']) ? 'checked' : '';
-	$pad = ($_POST['pad']=='on' || !$_POST['process']) ? 'checked' : '';
-	$padval = ($_POST['padval']) ? $_POST['padval'] : 2;
-	$snr1 = ($_POST['snr1']) ? $_POST['snr1'] : 1.4;
-	$snrtot = ($_POST['snrtot']) ? $_POST['snrtot'] : 0.05;
-	$radius = ($_POST['radius']) ? $_POST['radius'] : $modeldata['boxsize']/2;
-	$df1 = ($_POST['df1']) ? $_POST['df1'] : 1.5;
-	$df2 = ($_POST['df2']) ? $_POST['df2'] : 1.5;
-	$astigmatism = ($_POST['astigmatism']) ? $_POST['astigmatism'] : 0;
-	$lpfilt = ($_POST['lpfilt']) ? $_POST['lpfilt'] : '';
-	$hpfilt = ($_POST['hpfilt']) ? $_POST['hpfilt'] : '';
+	$projcount = ($_POST['projcount'] ?? null) ?: 4096;
+	$projinc = ($_POST['projinc'] ?? null) ?: 5;
+	$projstdev = ($_POST['projstdev'] ?? null) ?: 7;
+	$shiftrad = ($_POST['shiftrad'] ?? null) ?: 5;
+	$rotang = ($_POST['rotang'] ?? null) ?: 0;
+	$flip = (($_POST['flip'] ?? null)=='on' || !($_POST['process'] ?? null)) ? 'checked' : '';
+	$pad = (($_POST['pad'] ?? null)=='on' || !($_POST['process'] ?? null)) ? 'checked' : '';
+	$padval = ($_POST['padval'] ?? null) ?: 2;
+	$snr1 = ($_POST['snr1'] ?? null) ?: 1.4;
+	$snrtot = ($_POST['snrtot'] ?? null) ?: 0.05;
+	$radius = ($_POST['radius'] ?? null) ?: $modeldata['boxsize']/2;
+	$df1 = ($_POST['df1'] ?? null) ?: 1.5;
+	$df2 = ($_POST['df2'] ?? null) ?: 1.5;
+	$astigmatism = ($_POST['astigmatism'] ?? null) ?: 0;
+	$lpfilt = ($_POST['lpfilt'] ?? null) ?: '';
+	$hpfilt = ($_POST['hpfilt'] ?? null) ?: '';
 
 	// default params for javascript
-	$randomdef = ($_POST['randomdef']=='on') ? 'CHECKED' : '';
-	$defstd = ($_POST['randomdef']=='on') ? $_POST['defstd'] : '';
-	$ace2correct = ($_POST['ace2correct']=='on') ? 'CHECKED' : '';
-	$randcor_std = ($_POST['randomdef']=='on') ? $_POST['randcor_std'] : '';
-	$paddisable = ($_POST['pad']=='on') ? '' : 'DISABLED';
-	$randomdefdisable = ($_POST['randomdef']=='on') ? '' : 'DISABLED';
-	$correctiondisable = ($_POST['correction']) ? $_POST['correction'] : "DISABLED";
-	$randcordisable = ($_POST['randcor_std']) ? $_POST['randcor_std'] : "DISABLED";
-	$projstdevdisabled = ($_POST['projection']=='even' && !$extra) ? $_POST['projstdev'] : "DISABLED";
+	$randomdef = (($_POST['randomdef'] ?? null)=='on') ? 'CHECKED' : '';
+	$defstd = (($_POST['randomdef'] ?? null)=='on') ? ($_POST['defstd'] ?? null) : '';
+	$ace2correct = (($_POST['ace2correct'] ?? null)=='on') ? 'CHECKED' : '';
+	$randcor_std = (($_POST['randomdef'] ?? null)=='on') ? ($_POST['randcor_std'] ?? null) : '';
+	$paddisable = (($_POST['pad'] ?? null)=='on') ? '' : 'DISABLED';
+	$randomdefdisable = (($_POST['randomdef'] ?? null)=='on') ? '' : 'DISABLED';
+	$correctiondisable = ($_POST['correction'] ?? null) ?: "DISABLED";
+	$randcordisable = ($_POST['randcor_std'] ?? null) ?: "DISABLED";
+	$projstdevdisabled = (($_POST['projection'] ?? null)=='even' && !$extra) ? ($_POST['projstdev'] ?? null) : "DISABLED";
 
 	$pngfiles=array();
 	$modeldir= opendir($modeldata['path']);
@@ -475,38 +475,39 @@ function syntheticDatasetForm($extra=false, $title='Synthetic Dataset Creation',
 }
 
 function createSyntheticDataset() {
+		$headinfo = '';
 	/* *******************
 	PART 1: Get variables
 	******************** */
-	$commit = ($_POST['commit']=="on") ? 'commit' : '';
-	$modelId = $_POST['modelId'];
-	$pixelsize = $_POST['pixelsize'];
-	$boxsize = $_POST['boxsize'];
-	$projcount = $_POST['projcount'];
-	$projstdev = $_POST['projstdev'];
-	$projinc = $_POST['projinc'];
-	$shiftrad = $_POST['shiftrad'];
-	$rotang = $_POST['rotang'];
-	$flip = $_POST['flip'];
-	$pad = $_POST['pad'];
-	$padval = $_POST['padval'];
-	$snr1 = $_POST['snr1'];
-	$snrtot = $_POST['snrtot'];
-	$radius = $_POST['radius'];
-	$df1 = $_POST['df1'];
-	$df2 = $_POST['df2'];
-	$astigmatism = $_POST['astigmatism'];
-	$lpfilt = $_POST['lpfilt'];
-	$hpfilt = $_POST['hpfilt'];
-	$norm = $_POST['norm'];
-	$description=$_POST['description'];
+	$commit = (($_POST['commit'] ?? null)=="on") ? 'commit' : '';
+	$modelId = ($_POST['modelId'] ?? null);
+	$pixelsize = ($_POST['pixelsize'] ?? null);
+	$boxsize = ($_POST['boxsize'] ?? null);
+	$projcount = ($_POST['projcount'] ?? null);
+	$projstdev = ($_POST['projstdev'] ?? null);
+	$projinc = ($_POST['projinc'] ?? null);
+	$shiftrad = ($_POST['shiftrad'] ?? null);
+	$rotang = ($_POST['rotang'] ?? null);
+	$flip = ($_POST['flip'] ?? null);
+	$pad = ($_POST['pad'] ?? null);
+	$padval = ($_POST['padval'] ?? null);
+	$snr1 = ($_POST['snr1'] ?? null);
+	$snrtot = ($_POST['snrtot'] ?? null);
+	$radius = ($_POST['radius'] ?? null);
+	$df1 = ($_POST['df1'] ?? null);
+	$df2 = ($_POST['df2'] ?? null);
+	$astigmatism = ($_POST['astigmatism'] ?? null);
+	$lpfilt = ($_POST['lpfilt'] ?? null);
+	$hpfilt = ($_POST['hpfilt'] ?? null);
+	$norm = ($_POST['norm'] ?? null);
+	$description=($_POST['description'] ?? null);
 	// default params for javascript
-	$randomdef = ($_POST['randomdef']=='on') ? 'randomdef' : '';
-	$defstd = $_POST['defstd'];
-	$ace2correct = ($_POST['ace2correct']=='on') ? 'ace2correct' : '';
-	$randcor_std = $_POST['randcor_std'];
-	$projection = $_POST['projection'];
-	$correction = $_POST['correction'];
+	$randomdef = (($_POST['randomdef'] ?? null)=='on') ? 'randomdef' : '';
+	$defstd = ($_POST['defstd'] ?? null);
+	$ace2correct = (($_POST['ace2correct'] ?? null)=='on') ? 'ace2correct' : '';
+	$randcor_std = ($_POST['randcor_std'] ?? null);
+	$projection = ($_POST['projection'] ?? null);
+	$correction = ($_POST['correction'] ?? null);
 
 	/* *******************
 	PART 2: Check for conflicts, if there is an error display the form again

@@ -17,18 +17,18 @@ require_once "inc/project.inc";
 require_once "inc/appionloop.inc";
 require_once "inc/particledata.inc";
 
-ini_set('session.gc_maxlifetime', 604800);
-session_set_cookie_params(604800);
+if (session_status() !== PHP_SESSION_ACTIVE) ini_set('session.gc_maxlifetime', 604800);
+if (session_status() !== PHP_SESSION_ACTIVE) session_set_cookie_params(604800);
 
 $page = $_SERVER['REQUEST_URI'];
 header("Refresh: 300; URL=$page");
 
-session_start();
-$sessionname=$_SESSION['sessionname'];
-$imageinfo=$_SESSION['imageinfo'];
-$outdir=$_GET['outdir'];
-$runname=$_GET['runname'];
-$tiltseriesnumber=$_GET['tiltseries'];
+if (session_status() !== PHP_SESSION_ACTIVE) session_start();
+$sessionname=($_SESSION['sessionname'] ?? null);
+$imageinfo=($_SESSION['imageinfo'] ?? null);
+$outdir=($_GET['outdir'] ?? null);
+$runname=($_GET['runname'] ?? null);
+$tiltseriesnumber=($_GET['tiltseries'] ?? null);
 
 $defocus_gif_files = glob("$outdir/".$runname."/defocus_estimation/*/*/diagnostic.gif");
 $ctf_gif_files = glob("$outdir/".$runname."/media/ctf_correction/s*.gif");
@@ -41,20 +41,20 @@ $qa_gif_file = "$outdir/".$runname."/media/quality_assessment/series".sprintf('%
 $azimuth_gif_file = "$outdir/".$runname."/media/angle_refinement/series".sprintf('%04d',$tiltseriesnumber)."_azimuth.gif";
 $orientation_gif_file = "$outdir/".$runname."/media/angle_refinement/series".sprintf('%04d',$tiltseriesnumber)."_orientation.gif";
 $elevation_gif_file = "$outdir/".$runname."/media/angle_refinement/series".sprintf('%04d',$tiltseriesnumber)."_elevation.gif";
-$defocus_gif = "loadimg.php?rawgif=1&filename=".$defocus_gif_files[0];
-$ctfplot_gif = "loadimg.php?rawgif=1&filename=".$ctf_gif_files[0];
-$ctfdefocus_gif = "loadimg.php?rawgif=1&filename=".$ctf_gif_files[1];
-$dose_gif = "loadimg.php?rawgif=1&filename=".$dose_gif_files[0];
-$dosecomp_gif = "loadimg.php?rawgif=1&filename=".$dose_gif_files[1];
+$defocus_gif = "loadimg.php?rawgif=1&filename=".($defocus_gif_files[0] ?? '');
+$ctfplot_gif = "loadimg.php?rawgif=1&filename=".($ctf_gif_files[0] ?? '');
+$ctfdefocus_gif = "loadimg.php?rawgif=1&filename=".($ctf_gif_files[1] ?? '');
+$dose_gif = "loadimg.php?rawgif=1&filename=".($dose_gif_files[0] ?? '');
+$dosecomp_gif = "loadimg.php?rawgif=1&filename=".($dose_gif_files[1] ?? '');
 $qa_gif = "loadimg.php?rawgif=1&filename=".$qa_gif_file;
 $azimuth_gif = "loadimg.php?rawgif=1&filename=".$azimuth_gif_file;
 $orientation_gif = "loadimg.php?rawgif=1&filename=".$orientation_gif_file;
 $elevation_gif = "loadimg.php?rawgif=1&filename=".$elevation_gif_file;
 
 // Quality assessment for each iteration
-$html .= "
+$html = "
 <hr />
-<center><H2><b>Quality Assessment for Tilt-Series #".ltrim($tiltseriesnumber, '0')."</b> <font size=3>($runname)</font></H2></center>
+<center><H2><b>Quality Assessment for Tilt-Series #".ltrim($tiltseriesnumber ?? '', '0')."</b> <font size=3>($runname)</font></H2></center>
 <hr />";
 $html .= '<table id="" class="display" cellspacing="0" border="0" width="100%">';
 $html .= '<tr><td rowspan="3">';
@@ -70,21 +70,21 @@ if (isset($defocus_gif_files[0])) {
 <br />";
 	$html .= '<table id="" class="display" cellspacing="0" border="1" align="center">';
 	$html .= "<tr>";
-	$html .= '<th><img src="loadimg.php?rawgif=1&filename='.$defocus_gif_files[2].'" alt="defocus_gif2" width="225" /></th>';
-	$html .= '<th><img src="loadimg.php?rawgif=1&filename='.$defocus_gif_files[6].'" alt="defocus_gif6" width="325" /></th>';
-	$html .= '<th><img src="loadimg.php?rawgif=1&filename='.$defocus_gif_files[10].'" alt="defocus_gif10" width="420" /></th>';
+	$html .= '<th><img src="loadimg.php?rawgif=1&filename='.($defocus_gif_files[2] ?? '').'" alt="defocus_gif2" width="225" /></th>';
+	$html .= '<th><img src="loadimg.php?rawgif=1&filename='.($defocus_gif_files[6] ?? '').'" alt="defocus_gif6" width="325" /></th>';
+	$html .= '<th><img src="loadimg.php?rawgif=1&filename='.($defocus_gif_files[10] ?? '').'" alt="defocus_gif10" width="420" /></th>';
 	$html .= "</tr><tr>";
-	$html .= '<th><img src="loadimg.php?rawgif=1&filename='.$defocus_gif_files[0].'" alt="defocus_gif0" width="225" /></th>';
-	$html .= '<th><img src="loadimg.php?rawgif=1&filename='.$defocus_gif_files[4].'" alt="defocus_gif4" width="325" /></th>';
-	$html .= '<th><img src="loadimg.php?rawgif=1&filename='.$defocus_gif_files[8].'" alt="defocus_gif8" width="420" /></th>';
+	$html .= '<th><img src="loadimg.php?rawgif=1&filename='.($defocus_gif_files[0] ?? '').'" alt="defocus_gif0" width="225" /></th>';
+	$html .= '<th><img src="loadimg.php?rawgif=1&filename='.($defocus_gif_files[4] ?? '').'" alt="defocus_gif4" width="325" /></th>';
+	$html .= '<th><img src="loadimg.php?rawgif=1&filename='.($defocus_gif_files[8] ?? '').'" alt="defocus_gif8" width="420" /></th>';
 	$html .= "</tr><tr>";
-	$html .= '<th><img src="loadimg.php?rawgif=1&filename='.$defocus_gif_files[1].'" alt="defocus_gif1" width="225" /></th>';
-	$html .= '<th><img src="loadimg.php?rawgif=1&filename='.$defocus_gif_files[5].'" alt="defocus_gif5" width="325" /></th>';
-	$html .= '<th><img src="loadimg.php?rawgif=1&filename='.$defocus_gif_files[9].'" alt="defocus_gif9" width="420" /></th>';
+	$html .= '<th><img src="loadimg.php?rawgif=1&filename='.($defocus_gif_files[1] ?? '').'" alt="defocus_gif1" width="225" /></th>';
+	$html .= '<th><img src="loadimg.php?rawgif=1&filename='.($defocus_gif_files[5] ?? '').'" alt="defocus_gif5" width="325" /></th>';
+	$html .= '<th><img src="loadimg.php?rawgif=1&filename='.($defocus_gif_files[9] ?? '').'" alt="defocus_gif9" width="420" /></th>';
 	$html .= "</tr><tr>";
-	$html .= '<th><img src="loadimg.php?rawgif=1&filename='.$defocus_gif_files[3].'" alt="defocus_gif3" width="225" /></th>';
-	$html .= '<th><img src="loadimg.php?rawgif=1&filename='.$defocus_gif_files[7].'" alt="defocus_gif7" width="325" /></th>';
-	$html .= '<th><img src="loadimg.php?rawgif=1&filename='.$defocus_gif_files[11].'" alt="defocus_gif11" width="420" /></th>';
+	$html .= '<th><img src="loadimg.php?rawgif=1&filename='.($defocus_gif_files[3] ?? '').'" alt="defocus_gif3" width="225" /></th>';
+	$html .= '<th><img src="loadimg.php?rawgif=1&filename='.($defocus_gif_files[7] ?? '').'" alt="defocus_gif7" width="325" /></th>';
+	$html .= '<th><img src="loadimg.php?rawgif=1&filename='.($defocus_gif_files[11] ?? '').'" alt="defocus_gif11" width="420" /></th>';
 	$html .= '</tr><tr></table><br>';
 }
 
@@ -124,7 +124,7 @@ if (count($corrpeak_gif_files) > 0)
 		{
 			$ite=$i+1;
 			if ($ite <= count($corrpeak_gif_files) AND $ite > 0) {
-				$html .= '<th><a href="protomo2TiltIterationSummary.php?expId='.$_GET['expId'].'&iter='.$ite.'&outdir='.$outdir.'&runname='.$runname.'&tiltseries='.$tiltseriesnumber.'" target="_blank">Iteration #'.$ite.'</a></th>';
+				$html .= '<th><a href="protomo2TiltIterationSummary.php?expId='.($_GET['expId'] ?? null).'&iter='.$ite.'&outdir='.$outdir.'&runname='.$runname.'&tiltseries='.$tiltseriesnumber.'" target="_blank">Iteration #'.$ite.'</a></th>';
 			}
 			if ($ite % $numcolumns == 0 OR $ite < 1) {
 				$html .= "</tr><tr>";
@@ -139,7 +139,7 @@ if (count($corrpeak_gif_files) > 0)
 			$ite=$i+1;
 			if ($ite <= count($corrpeak_gif_files) AND $ite > 0) {
 				$corrpeak_gif = "loadimg.php?rawgif=1&filename=".$corrpeak_gif_files[$i];
-				$html .= '<td><center><a href="protomo2TiltIterationSummary.php?expId='.$_GET['expId'].'&iter='.$ite.'&outdir='.$outdir.'&runname='.$runname.'&tiltseries='.$tiltseriesnumber.'" target="_blank"><img src="'.$corrpeak_gif.'"/></a></center></td>';
+				$html .= '<td><center><a href="protomo2TiltIterationSummary.php?expId='.($_GET['expId'] ?? null).'&iter='.$ite.'&outdir='.$outdir.'&runname='.$runname.'&tiltseries='.$tiltseriesnumber.'" target="_blank"><img src="'.$corrpeak_gif.'"/></a></center></td>';
 			}
 			if ($ite % $numcolumns == 0 OR $ite < 1) {
 				$html .= "</tr><tr>";
@@ -157,7 +157,7 @@ elseif (count($corrpeak_vid_files) > 0)
 		{
 			$ite=$i+1;
 			if ($ite <= count($corrpeak_vid_files)/3 AND $ite > 0) {
-				$html .= '<th><a href="protomo2TiltIterationSummary.php?expId='.$_GET['expId'].'&iter='.$ite.'&outdir='.$outdir.'&runname='.$runname.'&tiltseries='.$tiltseriesnumber.'" target="_blank">Iteration #'.$ite.'</a></th>';
+				$html .= '<th><a href="protomo2TiltIterationSummary.php?expId='.($_GET['expId'] ?? null).'&iter='.$ite.'&outdir='.$outdir.'&runname='.$runname.'&tiltseries='.$tiltseriesnumber.'" target="_blank">Iteration #'.$ite.'</a></th>';
 			}
 			if ($ite % $numcolumns == 0 OR $ite < 1) {
 				$html .= "</tr><tr>";
@@ -172,7 +172,7 @@ elseif (count($corrpeak_vid_files) > 0)
 			$ite=$i+1;
 			if ($ite <= count($corrpeak_vid_files)/3 AND $ite > 0) {
 				$corrpeak_vid_mp4 = "loadvid.php?filename=".$corrpeak_vid_files[$i];
-				$html .= '<td><center><a href="protomo2TiltIterationSummary.php?expId='.$_GET['expId'].'&iter='.$ite.'&outdir='.$outdir.'&runname='.$runname.'&tiltseries='.$tiltseriesnumber.'" target="_blank">
+				$html .= '<td><center><a href="protomo2TiltIterationSummary.php?expId='.($_GET['expId'] ?? null).'&iter='.$ite.'&outdir='.$outdir.'&runname='.$runname.'&tiltseries='.$tiltseriesnumber.'" target="_blank">
 					 <video id="corrpeakVideos" autoplay loop>
 					 <source src="'.$corrpeak_vid_mp4.'" type="video/mp4" loop>
 					 </video></a></center></td>';

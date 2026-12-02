@@ -22,10 +22,10 @@ require_once "inc/processing.inc";
 require_once "inc/appionloop.inc";
 
 // Cs should come straight out of the DB somehow, instead it is in config
-$defaultcs=DEFAULTCS;
+$defaultcs = defined('DEFAULTCS') ? DEFAULTCS : null;
 
 // IF VALUES SUBMITTED, EVALUATE DATA
-if ($_POST['process']) {
+if ($_POST['process'] ?? null) {
 	runTestSuite();
 }
 // CREATE FORM PAGE
@@ -38,18 +38,18 @@ else {
 function createForm($extra=false) {
 	global $defaultcs;
 	// check if coming directly from a session
-	$expId = $_GET['expId'];
+	$expId = ($_GET['expId'] ?? null);
 	if ($expId) {
 		$sessionId=$expId;
 		$formAction=$_SERVER['PHP_SELF']."?expId=$expId";
 	}
 	else {
-		$sessionId=$_POST['sessionId'];
+		$sessionId=($_POST['sessionId'] ?? null);
 		$formAction=$_SERVER['PHP_SELF'];	
 	}
 	$projectId=getProjectId();
 
-	$presetval = ($_POST['preset']) ? $_POST['preset'] : 'en';
+	$presetval = ($_POST['preset'] ?? null) ?: 'en';
 	processing_header("Test Suite Launcher", "Automated Software Testing");
 
 	if ($extra) {
@@ -57,7 +57,7 @@ function createForm($extra=false) {
 	}
 
 	echo"
-	<FORM name='viewerform' method='POST' action='$phpself'>\n";
+	<FORM name='viewerform' method='POST' action=''>\n";
 	$sessiondata=getSessionList($projectId,$sessionId);
 	$sessioninfo=$sessiondata['info'];
 	$presets=$sessiondata['presets'];
@@ -75,7 +75,7 @@ function createForm($extra=false) {
 	while (file_exists($sessionpath.'testrun'.($lastrunnumber+1)))
 		$lastrunnumber += 1;
 		
-	$defrunname = ($_POST['runname']) ? $_POST['runname'] : 'testrun'.($lastrunnumber+1);
+	$defrunname = ($_POST['runname'] ?? null) ?: 'testrun'.($lastrunnumber+1);
 
 	// Create the GUI to set Appion parameters
 	echo"
@@ -109,10 +109,10 @@ function runTestSuite() {
 	/* *******************
 	PART 1: Get variables
 	******************** */
-	$expId   = $_GET['expId'];
-	$outdir  = $_POST['outdir'];
-	$runname = $_POST['runname'];
-	$binval=$_POST['binval'];
+	$expId   = ($_GET['expId'] ?? null);
+	$outdir  = ($_POST['outdir'] ?? null);
+	$runname = ($_POST['runname'] ?? null);
+	$binval=($_POST['binval'] ?? null);
 
 	/* *******************
 	PART 2: Check for conflicts, if there is an error display the form again
@@ -126,7 +126,7 @@ function runTestSuite() {
 	* 			   --expid=7622 --jobtype=testsuite --show-cmd --session=10may13l35
 	*
 	******************** */
-	$sessionname = $_POST['sessionname'];
+	$sessionname = ($_POST['sessionname'] ?? null);
 	$command = "test_$sessionname.py ";
 
 	$apcommand = parseAppionLoopParams($_POST);

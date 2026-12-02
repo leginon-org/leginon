@@ -19,11 +19,11 @@ require_once "inc/appionloop.inc";
  * Handle Particle pick Label
  **/
 if (count($_POST) == 0) unset($_SESSION['picklabels']);
-if ($_POST['addpicklabel']) {
+if ($_POST['addpicklabel'] ?? null) {
 	// --- check id label exists --- //
-	$picklabel = trim($_POST['picklabel']);
+	$picklabel = trim($_POST['picklabel'] ?? null);
 	$picklabels = ($_SESSION['picklabels']) ? $_SESSION['picklabels'] : array();
-	$editrunname = $_POST['editrunname'];
+	$editrunname = ($_POST['editrunname'] ?? null);
 	if (empty($_POST['editrunlabels']) && ($picklabel==$editrunname))
 		createContourPickerForm('Unlabeled Old Particle Pick is automatically labeled by its runname');
 	else {
@@ -36,7 +36,7 @@ if ($_POST['addpicklabel']) {
 		}
 	}
 }
-if ($_POST['delpicklabel']) {
+if ($_POST['delpicklabel'] ?? null) {
 	foreach ((array)$_POST as $k=>$v) {
 		if (preg_match('%^[0-9]{1,}i%', $k)) {
 			$index = (int)$k;
@@ -46,7 +46,7 @@ if ($_POST['delpicklabel']) {
 }
 
 // IF VALUES SUBMITTED, EVALUATE DATA
-if ($_POST['process']) {
+if ($_POST['process'] ?? null) {
 	runContourPicker();
 	// --- clear labels when data submitted --- //
 	unset($_SESSION['picklabels']);
@@ -60,13 +60,13 @@ else {
 function createContourPickerForm($extra=false, $title='Manual Object Tracer Launcher', $heading='Manual Object Tracing', $results=false) {
 
 	// check if coming directly from a session
-	 $expId = $_GET['expId'];
+	 $expId = ($_GET['expId'] ?? null);
 	if ($expId) {
 		$sessionId=$expId;
 		$formAction=$_SERVER['PHP_SELF']."?expId=$expId";
 	}
 	else {
-		$sessionId=$_POST['sessionId'];
+		$sessionId=($_POST['sessionId'] ?? null);
 		$formAction=$_SERVER['PHP_SELF'];
 	}
 	$projectId=getProjectId();
@@ -104,14 +104,14 @@ function createContourPickerForm($extra=false, $title='Manual Object Tracer Laun
 	$particle=new particleData;
 	$prtlrunIds = $particle->getParticleRunIds($sessionId, True);
 	$lastrunnumber = $particle->getLastRunNumberForType($sessionId,'ApSelectionRunData','name'); 
-	$defrunname = ($_POST['runname']) ? $_POST['runname'] : 'tracerun'.($lastrunnumber+1);
-	$presetval = ($_POST['preset']) ? $_POST['preset'] : 'en';
-	$prtlrunval = ($_POST['editrunid']) ? $_POST['editrunid'] : '';
-	$testcheck = ($_POST['testimage']=='on') ? 'CHECKED' : '';
-	$testdisabled = ($_POST['testimage']=='on') ? '' : 'DISABLED';
-	$testvalue = ($_POST['testimage']=='on') ? $_POST['testfilename'] : 'mrc file name';
+	$defrunname = ($_POST['runname'] ?? null) ?: 'tracerun'.($lastrunnumber+1);
+	$presetval = ($_POST['preset'] ?? null) ?: 'en';
+	$prtlrunval = ($_POST['editrunid'] ?? null) ?: '';
+	$testcheck = (($_POST['testimage'] ?? null)=='on') ? 'CHECKED' : '';
+	$testdisabled = (($_POST['testimage'] ?? null)=='on') ? '' : 'DISABLED';
+	$testvalue = (($_POST['testimage'] ?? null)=='on') ? ($_POST['testfilename'] ?? null) : 'mrc file name';
 	//Set contourpicker default image order
-	$_POST['imgorder'] = ($_POST['imgorder']) ? $_POST['imgorder'] : 'shuffle';
+	$_POST['imgorder'] = ($_POST['imgorder'] ?? null) ?: 'shuffle';
 	echo"<input type='HIDDEN' NAME='editrunid' VALUE='None'>\n";
 
 	echo"
@@ -127,7 +127,7 @@ function createContourPickerForm($extra=false, $title='Manual Object Tracer Laun
 	<input type="submit" name="addpicklabel" value="Add">
 	</p>
 <?php
-	$picklabels = (array)$_SESSION['picklabels'];
+	$picklabels = (array)($_SESSION['picklabels'] ?? null);
 		
 	if ($picklabels) {
 		echo '<input type="hidden" name="delpicklabel" value="1">';
@@ -202,7 +202,7 @@ function createContourPickerForm($extra=false, $title='Manual Object Tracer Laun
 	// pick and image parameters
 	echo "<TD CLASS='tablebg'>\n";
 	echo "<b>Particle Diameter:</b><br />\n";
-	$diam = ($_POST['diam']) ? $_POST['diam'] : "";
+	$diam = ($_POST['diam'] ?? null) ?: "";
 	echo "<input type='text' NAME='diam' VALUE='$diam' SIZE='4'>\n";
 	echo docpop('pdiam','Particle diameter for result images');
 	echo "<font SIZE=-2><I>(in &Aring;ngstroms)</I></font>\n";
@@ -212,11 +212,11 @@ function createContourPickerForm($extra=false, $title='Manual Object Tracer Laun
 	echo "<SELECT NAME='shape'>\n";
 	$shapes = array('plus', 'circle', 'cross', 'point', 'square', 'diamond', );
 	foreach($shapes as $shape) {
-		$s = ($_POST['shape']==$shape) ? 'SELECTED' : '';
+		$s = (($_POST['shape'] ?? null)==$shape) ? 'SELECTED' : '';
 		echo "<OPTION $s>$shape</OPTION>\n";
 	}
 	echo "</SELECT>\n&nbsp;Picking icon shape<br />";
-	$shapesize = (int) $_POST['shapesize'];
+	$shapesize = (int) ($_POST['shapesize'] ?? null);
 	echo"
 		<input type='text' NAME='shapesize' VALUE='$shapesize' SIZE='3'>&nbsp;
 		Picking icon diameter <font SIZE=-2><I>(in pixels; 0 = autosize)</I></font><br />
@@ -243,11 +243,13 @@ function createContourPickerForm($extra=false, $title='Manual Object Tracer Laun
 }
 
 function runContourPicker() {
-	$expId	 = $_GET['expId'];
-	$outdir	= $_POST['outdir'];
-	$runname = $_POST['runname'];
+		$headinfo = '';
+		$command = '';
+	$expId	 = ($_GET['expId'] ?? null);
+	$outdir	= ($_POST['outdir'] ?? null);
+	$runname = ($_POST['runname'] ?? null);
 	// If not planing to pick labeled single particle, give a fake diameter
-	if (!$_SESSION['picklabels'] && !$_POST['diam']) $_POST['diam'] = 1;
+	if (!$_SESSION['picklabels'] && !($_POST['diam'] ?? null)) $_POST['diam'] = 1;
 
 	$command.="contourpicker.py ";
 	$apcommand = parseAppionLoopParams($_POST);
@@ -263,22 +265,22 @@ function runContourPicker() {
 		exit;
 	}
 	$command .= $partcommand;
-	$editrunid=$_POST['editrunid'];
+	$editrunid=($_POST['editrunid'] ?? null);
 	if ($editrunid != 'None') {
 		$command .= " --pickrunid=$editrunid";
 	}
 
-	$shape=$_POST['shape'];
+	$shape=($_POST['shape'] ?? null);
 	if($shape) {
 		$command .= " --shape=$shape";
 	}
 
-	$shapesize = (int) $_POST['shapesize'];
+	$shapesize = (int) ($_POST['shapesize'] ?? null);
 	if($shapesize && is_int($shapesize)) {
 		$command .= " --shapesize=$shapesize";
 	} 
 
-	$oldlabels = explode('|--|',$_POST['editrunpicklabels']);
+	$oldlabels = explode('|--|', ($_POST['editrunpicklabels'] ?? ''));
 	$picklabels = array_unique(array_merge((array)$_SESSION['picklabels'],$oldlabels));
 	foreach ((array)$picklabels as $picklabel) {
 		if (strlen($picklabel))
