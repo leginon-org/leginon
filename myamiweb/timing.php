@@ -11,7 +11,7 @@ require_once "inc/leginon.inc";
 require_once "inc/project.inc";
 
 $defaultId= 1;
-$sessionId= ($_GET['Id']) ? $_GET['Id'] : $defaultId;
+$sessionId= ($_GET['Id'] ?? null) ?: $defaultId;
 $expId = $sessionId;
 
 //Block unauthorized user
@@ -25,13 +25,13 @@ $title = $sessioninfo['Name'];
 //$presets = $leginondata->getDatalabels($sessionId);
 $presets = $leginondata->getDataTypes($sessionId);
 $preset="hi3";
-$preset=$_GET['preset'];
+$preset=$_GET['preset'] ?? null;
 $timings = $leginondata->getTiming($sessionId, $preset);
 
 ?>
 <html>
 <head>
-<title>Timing Statistics for session <?php $title; ?></title>
+<title>Timing Statistics for session <?php echo $title; ?></title>
 <link rel="stylesheet" type="text/css" href="css/viewer.css"> 
 </head>
 
@@ -42,7 +42,7 @@ $timings = $leginondata->getTiming($sessionId, $preset);
   <a class="header" HREF="index.php">&lt;index&gt;</a>
  </td>
  <td>
-  <a class="header" HREF="3wviewer.php?sessionId=<?php $sessionId; ?>">&lt;view <?php $title; ?>&gt;</a>
+  <a class="header" HREF="3wviewer.php?expId=<?php echo $sessionId; ?>">&lt;view <?php echo $title; ?>&gt;</a>
  </td>
 </tr>
 </table>
@@ -76,6 +76,7 @@ if (!empty($summary)) {
 		$summary_fields[]="between<br />mean";
 		$summary_fields[]="between<br />stdev";
 	}
+	$table_head = '';
 	foreach($summary_fields as $s_f) {
 		$table_head.="<th>$s_f</th>";
 	}
@@ -83,6 +84,7 @@ if (!empty($summary)) {
 	echo divtitle("Images Acquired");
 	echo "<table class='tableborder' border='1' cellspacing='1' cellpadding='5'>\n";
 	echo "<tr >". $table_head."</tr>";
+	$tot_imgs = 0;
 	foreach($summary as $s) {
 		echo formatArrayHtmlRow(
 				$s['name'],
@@ -91,10 +93,10 @@ if (!empty($summary)) {
 				//$images_time[$s['name']],
 				//$images_min[$s['name']],
 				//$images_max[$s['name']],
-				$images_mean[$s['name']],
-				$images_stdev[$s['name']],
-				$timingstats2[$s['name']]['mean'],
-				$timingstats2[$s['name']]['stdev']
+				$images_mean[$s['name']] ?? null,
+				$images_stdev[$s['name']] ?? null,
+				$timingstats2[$s['name']]['mean'] ?? null,
+				$timingstats2[$s['name']]['stdev'] ?? null
 		);
 		$tot_imgs += $s['nb'];
 	}

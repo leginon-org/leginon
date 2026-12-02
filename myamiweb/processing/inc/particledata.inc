@@ -2205,7 +2205,8 @@ class particledata {
 			." , ".DB_LEGINON.".PresetData p"
 			." where a.`REF|PresetData|preset` = p.`DEF_id`"
 			." and a.`DEF_id` = ".$r['lastimage'];
-		list($r1) = $this->mysql->getSQLResult($q);
+		// no particles (e.g. all filtered out): skip the query, which would be invalid SQL
+		$r1 = (empty($r['lastimage'])) ? null : (($this->mysql->getSQLResult($q))[0] ?? null);
 		if ($r1) {
 			$r['preset'] = $r1['name'];
 		} else {

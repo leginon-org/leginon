@@ -3128,6 +3128,7 @@ class leginondata {
 
 	function getTimingStats($sessionId, $preset="") {
 			$sub_q=$this->getTiming($sessionId, $preset="", true);
+			if (empty($sub_q)) return array();
 			$q="select "
 				."f.name, count(f.name) as nb, "
 				."sum(f.acquisitiontime) as time_in_sec, "
@@ -3214,6 +3215,7 @@ class leginondata {
 		$target_table = ($target_data_type==='target') ? 'AcquisitionImageTargetData':'EMTargetData';
 		$target_field = ($target_data_type==='target') ? 'REF|AcquisitionImageTargetData|target':'REF|EMTargetData|emtarget';
 		$datatype=($preset) ? array($preset):$this->getDataTypes($sessionId);
+		$sqlsiblings = array();
 		foreach ($datatype as $preset) {
             if ($preset == 'manual') continue;
 			$siblings=$this->getSiblingsfrompreset($sessionId, $preset);
@@ -3227,10 +3229,12 @@ class leginondata {
 			$key -=1;
 			if ($key<0)
 				$key=0;
-			$sibling=$siblings[$key];
-			$sibling_preset = $sibling['s_preset'] ? $sibling['s_preset']: $preset;
+			$sibling=$siblings[$key] ?? null;
+			$sibling_preset = ($sibling['s_preset'] ?? null) ?: $preset;
 			$sqlsiblings[]="(`p`.`name` = '".$preset."' AND `s_p`.`name` = '".$sibling_preset."')";
 		}
+		// no presets to time (e.g. only 'manual', or unknown session)
+		if (empty($sqlsiblings)) return ($getquery) ? '' : array();
 
 			$where[] = "`a`.`REF|SessionData|session` = $sessionId";
 			$where[] = "(`sibling`.`version`=0 or `sibling`.`version` is NULL) ";

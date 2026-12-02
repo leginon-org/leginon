@@ -714,7 +714,8 @@ function array_stats($a) {
 		$sumsq += $a[$i]*$a[$i];
 	}
 
-	$median = ($len & 1) ? ($a[$len/2]+$a[$len/2+1])/2 : $a[$len/2];
+	// array keys must be int; (int) truncates exactly as the implicit float-key conversion did
+	$median = ($len & 1) ? ($a[(int)($len/2)]+$a[(int)($len/2+1)])/2 : $a[(int)($len/2)];
 	$mean = $sum/$len;
 	$var = ($len > 1) ? ($sumsq - $len*$mean*$mean) / ($len-1) : 0;
 	$stddev = sqrt($var);

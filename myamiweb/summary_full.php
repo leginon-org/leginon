@@ -178,10 +178,10 @@ if (!empty($summary)) {
 				//$images_time[$s['name']],
 				//$images_min[$s['name']],
 				//$images_max[$s['name']],
-				$images_mean[$s['name']],
-				$images_stdev[$s['name']],
-				$timingstats2[$s['name']]['mean'],
-				$timingstats2[$s['name']]['stdev']
+				$images_mean[$s['name']] ?? null,
+				$images_stdev[$s['name']] ?? null,
+				$timingstats2[$s['name']]['mean'] ?? null,
+				$timingstats2[$s['name']]['stdev'] ?? null
 		);
 		$tot_imgs += $s['nb'];
 	}
@@ -659,9 +659,9 @@ if ($particle->hasCtfData($sessionId)) {
 echo divtitle("Particles");
 $sessionId=$expId;
 if ($ptcl && $particle->hasParticleData($sessionId)) {
-	$inspectcheck=($_POST['onlyinspected']=='on') ? 'CHECKED' : '';
-	$mselexval=(is_numeric($_POST['mselex'])) ? $_POST['mselex'] 
-			: (is_numeric($_GET['mselex']) ? $_GET['mselex'] : false);
+	$inspectcheck=(($_POST['onlyinspected'] ?? null)=='on') ? 'CHECKED' : '';
+	$mselexval=(is_numeric($_POST['mselex'] ?? null)) ? $_POST['mselex'] 
+			: (is_numeric($_GET['mselex'] ?? null) ? $_GET['mselex'] : false);
 	echo"<FORM NAME='prtl' method='POST' action='".$_SERVER['REQUEST_URI']."'>
 	     <INPUT TYPE='CHECKBOX' name='onlyinspected' $inspectcheck onclick='javascript:document.prtl.submit()'>Don't use particles from discarded images<BR>
 	     <INPUT CLASS='field' NAME='mselex' TYPE='text' size='5' VALUE='$mselexval'>Minimum correlation value
