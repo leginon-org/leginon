@@ -1,8 +1,9 @@
 <?php
 checkos();
 function setsession($name="dbem") {
-	session_name($name);
+	// the name can only be set before the session starts (setsession() is often called twice)
 	if (!session_id()) {
+		session_name($name);
 		session_start();
 	}
 }

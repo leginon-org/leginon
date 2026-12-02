@@ -107,9 +107,9 @@ class project {
 			.'left join '.DB_LEGINON.'.`SessionData` s '
 			.'on (s.`DEF_id` = pe.`REF|leginondata|SessionData|session`) '
 			.'where s.name="'.$session.'"';
-		list($info) = $this->mysql->getSQLResult($q);
+		$info = ($this->mysql->getSQLResult($q))[0] ?? null;
 
-		$projectId=$info['projectId'];
+		$projectId=$info['projectId'] ?? null;
 
 		return $info;
 	}

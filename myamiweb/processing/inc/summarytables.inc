@@ -19,6 +19,8 @@ $jmol = false;
 /****************************************
 ****************************************/
 function refine3dsummarytable($selectionid, $mini=false, $showOptions=True) {
+		$dlink = '';
+		$selectiontable = '';
 	$expId = $_GET['expId'];
 	$particle = new particledata();
 	$selectiontype = $particle->getSelectionParams($selectionid, true);
@@ -29,10 +31,10 @@ function refine3dsummarytable($selectionid, $mini=false, $showOptions=True) {
 	//echo print_r($selectionstats)."<br/>\n";
 	//echo print_r($selectiondata)."<br/>\n";
 
-	if ($_POST['hideItem'.$selectionid] == 'hide') {
+	if (($_POST['hideItem'.$selectionid] ?? null) == 'hide') {
 		$particle->updateHide('ApSelectionRunData', $selectionid, '1');
 		$selectiondata['hidden'] = 1;
-	} elseif ($_POST['unhideItem'.$selectionid] == 'unhide') {
+	} elseif (($_POST['unhideItem'.$selectionid] ?? null) == 'unhide') {
 		$particle->updateHide('ApSelectionRunData', $selectionid, '0');
 		$selectiondata['hidden'] = 0;
 	}
@@ -46,7 +48,7 @@ function refine3dsummarytable($selectionid, $mini=false, $showOptions=True) {
 		$display_keys['hidden']="<font color='#cc0000'>HIDDEN</font>\n";
 	}
 	elseif ($showOptions) $j.= " <input class='edit' type='submit' name='hideItem".$selectionid."' value='hide'>\n";
-	if ($_SESSION['username'] && $showOptions) $j.="<input class='edit' type='button' onClick='parent.location=\"dropparticles.php?expId=$expId&partId=$selectionid\"' value='delete'>\n";
+	if (($_SESSION['username'] ?? null) && $showOptions) $j.="<input class='edit' type='button' onClick='parent.location=\"dropparticles.php?expId=$expId&partId=$selectionid\"' value='delete'>\n";
 
 	$selectiontable.= apdivtitle($j);
 	//echo $j."<br/>\n";
@@ -85,7 +87,7 @@ function refine3dsummarytable($selectionid, $mini=false, $showOptions=True) {
 			."<a href='multiimgassessor.php?expId=$expId&pickId=$selectionid'>"
 			."view picks in multi-assessor</a>";
 	}
-	if ($selectiondata['trace']) {
+	if ($selectiondata['trace'] ?? null) {
 		if ($selectionstats['total_object_traced'] > 0) {
 			$dlink .= "<a href='analyzeTracedObject.php?expId=$expId&selectionId=$selectionid'>\n";
 			$dlink .= "  &nbsp;Analyze traced objects\n";
@@ -124,6 +126,8 @@ function refine3dsummarytable($selectionid, $mini=false, $showOptions=True) {
 /****************************************
 ****************************************/
 function pickingsummarytable($selectionid, $mini=false, $showOptions=True) {
+		$dlink = '';
+		$selectiontable = '';
 	$expId = $_GET['expId'];
 	$particle = new particledata();
 	$selectiontype = $particle->getSelectionParams($selectionid, true);
@@ -134,10 +138,10 @@ function pickingsummarytable($selectionid, $mini=false, $showOptions=True) {
 	//echo print_r($selectionstats)."<br/>\n";
 	//echo print_r($selectiondata)."<br/>\n";
 
-	if ($_POST['hideItem'.$selectionid] == 'hide') {
+	if (($_POST['hideItem'.$selectionid] ?? null) == 'hide') {
 		$particle->updateHide('ApSelectionRunData', $selectionid, '1');
 		$selectiondata['hidden'] = 1;
-	} elseif ($_POST['unhideItem'.$selectionid] == 'unhide') {
+	} elseif (($_POST['unhideItem'.$selectionid] ?? null) == 'unhide') {
 		$particle->updateHide('ApSelectionRunData', $selectionid, '0');
 		$selectiondata['hidden'] = 0;
 	}
@@ -151,7 +155,7 @@ function pickingsummarytable($selectionid, $mini=false, $showOptions=True) {
 		$display_keys['hidden']="<font color='#cc0000'>HIDDEN</font>\n";
 	}
 	elseif ($showOptions) $j.= " <input class='edit' type='submit' name='hideItem".$selectionid."' value='hide'>\n";
-	if ($_SESSION['username'] && $showOptions) $j.="<input class='edit' type='button' onClick='parent.location=\"dropparticles.php?expId=$expId&partId=$selectionid\"' value='delete'>\n";
+	if (($_SESSION['username'] ?? null) && $showOptions) $j.="<input class='edit' type='button' onClick='parent.location=\"dropparticles.php?expId=$expId&partId=$selectionid\"' value='delete'>\n";
 
 	$selectiontable.= apdivtitle($j);
 	//echo $j."<br/>\n";
@@ -190,7 +194,7 @@ function pickingsummarytable($selectionid, $mini=false, $showOptions=True) {
 			."<a href='multiimgassessor.php?expId=$expId&pickId=$selectionid'>"
 			."view picks in multi-assessor</a>";
 	}
-	if ($selectiondata['trace']) {
+	if ($selectiondata['trace'] ?? null) {
 		if ($selectionstats['total_object_traced'] > 0) {
 			$dlink .= "<a href='analyzeTracedObject.php?expId=$expId&selectionId=$selectionid'>\n";
 			$dlink .= "  &nbsp;Analyze traced objects\n";
@@ -241,10 +245,10 @@ function stacksummarytable($stackid, $mini=false, $tiny=false, $showOptions=True
 	if ($_POST['updateDesc'.$stackid])
 		updateDescription('ApStackData', $stackid, $_POST['newdescription'.$stackid]);
 
-	if ($_POST['hideItem'.$stackid] == 'hide') {
+	if (($_POST['hideItem'.$stackid] ?? null) == 'hide') {
 		$particle->updateHide('ApStackData', $stackid, '1');
 		$stackdata['hidden']=1;
-	} elseif ($_POST['unhideItem'.$stackid] == 'unhide') {
+	} elseif (($_POST['unhideItem'.$stackid] ?? null) == 'unhide') {
 		$particle->updateHide('ApStackData', $stackid, '0');
 		$stackdata['hidden']='0';
 	}
@@ -510,10 +514,10 @@ function alignstacksummarytable($alignstackid, $mini=false, $showOptions=True) {
 	if ($_POST['updateDesc'.$alignstackid])
 		updateDescription('ApAlignStackData', $alignstackid, $_POST['newdescription'.$alignstackid]);
 
-	if ($_POST['hideItem'.$alignstackid] == 'hide') {
+	if (($_POST['hideItem'.$alignstackid] ?? null) == 'hide') {
 		$particle->updateHide('ApAlignStackData', $alignstackid, '1');
 		$stackdata['hidden']='1';
-	} elseif ($_POST['unhideItem'.$alignstackid] == 'unhide') {
+	} elseif (($_POST['unhideItem'.$alignstackid] ?? null) == 'unhide') {
 		$particle->updateHide('ApAlignStackData', $alignstackid, '0');
 		$stackdata['hidden']='0';
 	}
@@ -1083,10 +1087,10 @@ function modelsummarytable($modelid, $mini=false) {
 	$modelname = $modeldata['name'];
 	$symdata = $particle->getSymInfo($modeldata['REF|ApSymmetryData|symmetry']);
 
-	if ($_POST['hideItem'.$modelid] == 'hide') {
+	if (($_POST['hideItem'.$modelid] ?? null) == 'hide') {
 		$particle->updateHide('ApInitialModelData', $modelid, '1');
 		$modeldata['hidden']=1;
-	} elseif ($_POST['unhideItem'.$modelid] == 'unhide') {
+	} elseif (($_POST['unhideItem'.$modelid] ?? null) == 'unhide') {
 		$particle->updateHide('ApInitialModelData', $modelid, '0');
 		$modeldata['hidden']='0';
 	}
@@ -1271,11 +1275,11 @@ function frealigntable($frealignprepid) {
 	$name = $data['name'];
 	$id = $data['DEF_id'];
 
-	if ($_POST['hideItem'.$id] == 'hide') {
+	if (($_POST['hideItem'.$id] ?? null) == 'hide') {
 		$particle->updateHide('ApFrealignPrepareData', $id, '1');
 		$particle->abortClusterJob($data['jobid']);
 		$data['hidden']=1;
-	} elseif ($_POST['unhideItem'.$id] == 'unhide') {
+	} elseif (($_POST['unhideItem'.$id] ?? null) == 'unhide') {
 		$particle->updateHide('ApFrealignPrepareData', $id, '0');
 		$particle->updateClusterJobStatus($data['jobid'], "D");
 		$data['hidden']='0';
@@ -1341,11 +1345,11 @@ function prepRefineTable($jobid) {
 	$name = $data['name'];
 	$id = $data['DEF_id'];	
 
-	if ($_POST['hideItem'.$id] == 'hide') {
+	if (($_POST['hideItem'.$id] ?? null) == 'hide') {
 		$particle->updateHide('ApPrepRefineData', $id, '1');
 		$particle->abortClusterJob($data['jobid']);
 		$data['hidden']=1;
-	} elseif ($_POST['unhideItem'.$id] == 'unhide') {
+	} elseif (($_POST['unhideItem'.$id] ?? null) == 'unhide') {
 		$particle->updateHide('ApPrepRefineData', $id, '0');
 		$particle->updateClusterJobStatus($data['jobid'], "D");
 		$data['hidden']='0';

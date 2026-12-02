@@ -16,7 +16,7 @@ require_once "inc/processing.inc";
 require_once "inc/html_elements.inc";
 
 // IF VALUES SUBMITTED, EVALUATE DATA
-if ($_POST['process']) {
+if ($_POST['process'] ?? null) {
 	runUploadImage();
 }
 
@@ -28,8 +28,25 @@ else {
 
 function createUploadImageForm($extra=false, $title='UploadImage.py Launcher', $heading='Upload Images') {
 	$particle = new particledata();
+	// only set in some branches below; null is what PHP used for an undefined variable
+	$javafunctions = '';
+	$extrainput = null;
+	$projectinput = null;
+	$imagegroupinput = null;
+	$keyinput_az = null;
+	$keyinput_tilt = null;
+	$keyinput_dose = null;
+	$batch = null;
+	$from_existing_session = false;
+	$sessionname = null;
+	$description = null;
+	$outdirinput = null;
+	$optiontitle = null;
+	$paramtitle = null;
+	$open_keyinput = '';
+	$close_keyinput = null;
 	// check if coming directly from a session
-	$expId = $_GET['expId'];
+	$expId = ($_GET['expId'] ?? null);
 	$projectId = getProjectId();
 
 	$html_elements = new html_elements();
@@ -69,27 +86,27 @@ function createUploadImageForm($extra=false, $title='UploadImage.py Launcher', $
 	}
 
 	// Set any existing parameters in form
-	$utypeval = ($_POST['uploadtype']) ? $_POST['uploadtype'] : 'normal';
-	$sessionname = ($_POST['sessionname']) ? $_POST['sessionname'] : $sessionname;
-	$batch = ($_POST['batch']) ? $_POST['batch'] : $batch;
-	$batch_check = ($_POST['batchcheck']=='off') ? '' : 'checked';
-	$imagegroup = ($_POST['imagegroup']) ? $_POST['imagegroup'] : 1;
-	$description = ($_POST['description']) ? $_POST['description']: $description;
-	$imgdir = ($_POST['imgdir']);
-	$apix = ($_POST['apix']) ? $_POST['apix'] : "";
-	$kv = ($_POST['kv']) ? $_POST['kv'] : "";
-	$mag = ($_POST['mag']) ? $_POST['mag'] : "";
-	$df = ($_POST['df']) ? $_POST['df'] : "";
-	$dflist = ($_POST['dflist']) ? $_POST['dflist'] : "";
-	$az = ($_POST['az']) ? $_POST['az'] : "";
-	$tiltlist = ($_POST['tiltlist']) ? $_POST['tiltlist'] : "";
-	$doselist = ($_POST['doselist']) ? $_POST['doselist'] : "";
-	$serialem_stack = ($_POST['serialem_stack']) ? $_POST[''] : "";
-	$serialem_mdoc = ($_POST['serialem_mdoc']) ? $_POST[''] : "";
-	$voltage = ($_POST['voltage']) ? $_POST[''] : "voltage";
-	$invert_check = ($_POST['invert_check']=='on') ? 'checked' : '';
+	$utypeval = ($_POST['uploadtype'] ?? null) ?: 'normal';
+	$sessionname = ($_POST['sessionname'] ?? null) ?: $sessionname;
+	$batch = ($_POST['batch'] ?? null) ?: $batch;
+	$batch_check = (($_POST['batchcheck'] ?? null)=='off') ? '' : 'checked';
+	$imagegroup = ($_POST['imagegroup'] ?? null) ?: 1;
+	$description = ($_POST['description'] ?? null) ?: $description;
+	$imgdir = ($_POST['imgdir'] ?? null);
+	$apix = ($_POST['apix'] ?? null) ?: "";
+	$kv = ($_POST['kv'] ?? null) ?: "";
+	$mag = ($_POST['mag'] ?? null) ?: "";
+	$df = ($_POST['df'] ?? null) ?: "";
+	$dflist = ($_POST['dflist'] ?? null) ?: "";
+	$az = ($_POST['az'] ?? null) ?: "";
+	$tiltlist = ($_POST['tiltlist'] ?? null) ?: "";
+	$doselist = ($_POST['doselist'] ?? null) ?: "";
+	$serialem_stack = ($_POST['serialem_stack'] ?? null) ?: "";
+	$serialem_mdoc = ($_POST['serialem_mdoc'] ?? null) ?: "";
+	$voltage = ($_POST['voltage'] ?? null) ?: "voltage";
+	$invert_check = (($_POST['invert_check'] ?? null)=='on') ? 'checked' : '';
 	$default_cs = ($from_existing_session) ? $leginondata->getCsValueFromSession($expId):'2.0';
-	$cs = ($_POST['cs']) ? $_POST['cs'] : $default_cs;
+	$cs = ($_POST['cs'] ?? null) ?: $default_cs;
 
 
 	// Setup Project
@@ -102,7 +119,7 @@ function createUploadImageForm($extra=false, $title='UploadImage.py Launcher', $
 			$sel=($project['id']==$projectId) ? "selected" : "";
 			$projectinput .= "<option value='".$project['id']."' $sel >".$project['name']."</option>\n";
 		}
-		$pojectinput .= "</select>\n";
+		$projectinput .= "</select>\n";
 	} else {
 		$projectinfo = $projectdata->getProjectInfo($projectId);
 		$projectinput .= "<font size='+1'><b>Project:</b>\n";
@@ -214,7 +231,7 @@ function createUploadImageForm($extra=false, $title='UploadImage.py Launcher', $
 			else
 				$filetypes = array("mrc");
 			foreach ($filetypes as $ftype) {
-				$s = ($ftype==$_POST['fileformat']) ? ' selected' : '';
+				$s = ($ftype==($_POST['fileformat'] ?? null)) ? ' selected' : '';
 				$keyinput_format .= "<option".$s.">$ftype</option>";
 			}
 			$keyinput_format .= "</select>\n";
@@ -405,22 +422,22 @@ function createUploadImageForm($extra=false, $title='UploadImage.py Launcher', $
 function runUploadImage() {
 	$projectId = getProjectId();
 	// trim removes any white space from start and end of strings
-	$sessionname = trim($_POST['sessionname']);
-	$batch = trim($_POST['batch']);
-	$batch_check = trim($_POST['batchcheck']);
-	$invert_check = trim($_POST['invert_check']);
-	$cs = $_POST['cs'];
-	$imagegroup = $_POST['imagegroup']+0;
-	$uploadtype = $_POST['uploadtype'];
-	$doselist = $_POST['doselist'];
-	$tiltlist = $_POST['tiltlist'];
-	$serialem_stack = $_POST['serialem_stack'];
-	$serialem_mdoc = $_POST['serialem_mdoc'];
-	$serialem_dir = $_POST['serialem_dir'];
-	$voltage = $_POST['voltage'];
-	$outdir = $_POST['outdir'];
-	$z_slice = $_POST['z-slice'];
-	$imgdir = $_POST['imgdir'];
+	$sessionname = trim($_POST['sessionname'] ?? '');
+	$batch = trim($_POST['batch'] ?? '');
+	$batch_check = trim($_POST['batchcheck'] ?? '');
+	$invert_check = trim($_POST['invert_check'] ?? '');
+	$cs = ($_POST['cs'] ?? null);
+	$imagegroup = ($_POST['imagegroup'] ?? null)+0;
+	$uploadtype = ($_POST['uploadtype'] ?? null);
+	$doselist = ($_POST['doselist'] ?? null);
+	$tiltlist = ($_POST['tiltlist'] ?? null);
+	$serialem_stack = ($_POST['serialem_stack'] ?? null);
+	$serialem_mdoc = ($_POST['serialem_mdoc'] ?? null);
+	$serialem_dir = ($_POST['serialem_dir'] ?? null);
+	$voltage = ($_POST['voltage'] ?? null);
+	$outdir = ($_POST['outdir'] ?? null);
+	$z_slice = $_POST['z-slice'] ?? null;
+	$imgdir = ($_POST['imgdir'] ?? null);
 	if (isset($_POST['semform'])){
 		if (!$imgdir) createUploadImageForm($errormsg."Specify an image directory");
 		
@@ -428,7 +445,7 @@ function runUploadImage() {
 		if ($sessionname) $command.="--session-name=$sessionname ";
 		$command.="--image-dir=$imgdir ";
 		
-		$description=$_POST['description'];
+		$description=($_POST['description'] ?? null);
 		if ($description) $command.="--description='$description' ";
 		if ($z_slice) $command.="--z-slice=$z_slice ";
 		// command geneeration is handled at the end of the script
@@ -480,7 +497,7 @@ function runUploadImage() {
 		}
 
 		//make sure a description was provided
-		$description=$_POST['description'];
+		$description=($_POST['description'] ?? null);
 		if (!$description && !$session_in_project)
 			createUploadImageForm("<B>ERROR:</B> Enter a brief description of the session");
 		$command.="--description='$description' ";
@@ -506,25 +523,25 @@ function runUploadImage() {
 		//determine if a information batch file was provided
 		if ((!$batch) && (!$voltage)) {
 			$errormsg = "<b>ERROR:</b> ";
-			$imgdir = $_POST['imgdir'];
+			$imgdir = ($_POST['imgdir'] ?? null);
 			if (!$imgdir)
 				createUploadImageForm($errormsg."Specify an image directory");
-			$fileformat = $_POST['fileformat'];
-			$apix = $_POST['apix'];
+			$fileformat = ($_POST['fileformat'] ?? null);
+			$apix = ($_POST['apix'] ?? null);
 			if (!$apix)
 				createUploadImageForm($errormsg."Specify a pixel size");
-			$mag = $_POST['mag'];
+			$mag = ($_POST['mag'] ?? null);
 			if (!$mag)
 				createUploadImageForm($errormsg."Specify a magnification");
 
 			//defocus
 			if ($uploadtype != 'defocalseries') {
-				$df = $_POST['df'];
+				$df = ($_POST['df'] ?? null);
 				if (!$df)
 					createUploadImageForm($errormsg."Specify a defocus");
 				$dfarray = array($df);
 			} else {
-				$dflist = $_POST['dflist'];
+				$dflist = ($_POST['dflist'] ?? null);
 				if (!$dflist) 
 					createUploadImageForm($errormsg."Specify a defocii list");
 				$dfarray = explode(',',trim($dflist));
@@ -533,10 +550,10 @@ function runUploadImage() {
 			}
 			$tiltanglearray = array();
 			if ($uploadtype == 'tiltseries') {
-				$az = $_POST['az'];
+				$az = ($_POST['az'] ?? null);
 				if (strlen($az)==0)
 					createUploadImageForm($errormsg."Specify a tilt azimuth");
-				$tiltlist = $_POST['tiltlist'];
+				$tiltlist = ($_POST['tiltlist'] ?? null);
 				if (!$tiltlist) 
 					createUploadImageForm($errormsg."Specify a tilt angle list");
 				$tiltanglearray = explode(',',trim($tiltlist));
@@ -558,7 +575,7 @@ function runUploadImage() {
 				$mdfarray[] = $df * 1e-6;
 			}
 			// kv
-			$kv = $_POST['kv'];
+			$kv = ($_POST['kv'] ?? null);
 			if (!$kv)
 				createUploadImageForm($errormsg."specify the high tension");
 			if ($kv > 1000)
@@ -598,6 +615,7 @@ function runUploadImage() {
 			$command.="--kv=$kv ";
 
 		} elseif ($batch) {
+			$badbatch = false;
 			if ($batch_check && !file_exists($batch))
 				createUploadImageForm("<B>ERROR:</B> Batch file does not exist");
 			//make sure  the batch file contains 7 or 8 fields separated by tab at each line
@@ -623,14 +641,14 @@ function runUploadImage() {
 		} else {
 			$badbatch = false;
 		}
-		if ($badbatch) createUploadImageForm("<B>ERROR:</B> Invalid format in the batch file");
+		if ($badbatch ?? false) createUploadImageForm("<B>ERROR:</B> Invalid format in the batch file");
 
 	}
 	//Common for all cases
 	/* *******************
 	PART 4: Create header info, i.e., references
 	******************** */
-	$headinfo .= appionRef(); // main appion ref
+	$headinfo = appionRef(); // main appion ref
 	/* *******************
 	PART 5: Show or Run Command
 	******************** */

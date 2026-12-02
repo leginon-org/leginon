@@ -33,14 +33,14 @@ function getNumClassesFromFile ($imagicfile) {
 $leginondata = new leginondata();
 
 // check if coming directly from a session
-$expId=$_GET['expId'];
+$expId=($_GET['expId'] ?? null);
 if ($expId){
 	$sessionId=$expId;
 	$projectId=getProjectId();
 	$formAction=$_SERVER['PHP_SELF']."?expId=$expId";
 }
 else {
-	$sessionId=$_POST['sessionId'];
+	$sessionId=($_POST['sessionId'] ?? null);
 	$formAction=$_SERVER['PHP_SELF'];  
 }
 

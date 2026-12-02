@@ -4868,7 +4868,8 @@ class particledata {
 		
 		// check if the runname has a timestamp appended seperated by '-'
 		// explode returns an empty array if the delimiter is not found and the limit is negative
-		list($baseRunName, $extension) = explode( "-", $runname, -1 );
+		// no "-" in the runname gives an empty array: pad so both read as null, as before
+		list($baseRunName, $extension) = array_pad(explode( "-", $runname, -1 ), 2, null);
 		
 		// check if the jobtype and id are followed by a '.' with other stuff 
 		if ( !$baseRunName ) {
