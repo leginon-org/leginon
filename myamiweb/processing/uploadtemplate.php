@@ -16,7 +16,7 @@ require_once "inc/processing.inc";
 require_once "inc/summarytables.inc";
 
 // IF VALUES SUBMITTED, EVALUATE DATA
-if ($_POST['process']) {
+if ($_POST['process'] ?? null) {
 	runUploadTemplate();
 }
 
@@ -27,16 +27,16 @@ else {
 
 function createUploadTemplateForm($extra=false, $title='UploadTemplate.py Launcher', $heading='Upload a template') {
         // check if coming directly from a session
-	$expId=$_GET['expId'];
+	$expId=($_GET['expId'] ?? null);
 
 	$projectId=getProjectId();
 	$formAction=$_SERVER['PHP_SELF']."?expId=$expId";
 
-	$templateIds=$_GET['templateIds'];
-	$alignId=$_GET['alignId'];
-	$clusterId=$_GET['clusterId'];
-	$stackId=$_GET['stackId'];
-	$avg=$_GET['avg'];
+	$templateIds=($_GET['templateIds'] ?? null);
+	$alignId=($_GET['alignId'] ?? null);
+	$clusterId=($_GET['clusterId'] ?? null);
+	$stackId=($_GET['stackId'] ?? null);
+	$avg=($_GET['avg'] ?? null);
 
 	// save other params to url formaction
 	$formAction.=($stackId) ? "&stackId=$stackId" : "";
@@ -46,13 +46,13 @@ function createUploadTemplateForm($extra=false, $title='UploadTemplate.py Launch
 	$formAction.=($templateIds!="") ? "&templateIds=$templateIds" : "";
 
 	// Set any existing parameters in form
-	$apix = ($_POST['apix']) ? $_POST['apix'] : '';
-	$diam = ($_POST['diam']) ? $_POST['diam'] : '';
-	$template = ($_POST['template']) ? $_POST['template'] : '';
-	$description = $_POST['description'];
-	if ($templateIds=="") $templateIds = $_POST['templateIds'];
-	if (!$stackId) $stackId = $_POST['stackId'];
-	$commitcheck = ($_POST['commit']=='on' || !$_POST['process']) ? 'checked' : '';
+	$apix = ($_POST['apix'] ?? null) ?: '';
+	$diam = ($_POST['diam'] ?? null) ?: '';
+	$template = ($_POST['template'] ?? null) ?: '';
+	$description = ($_POST['description'] ?? null);
+	if ($templateIds=="") $templateIds = ($_POST['templateIds'] ?? null);
+	if (!$stackId) $stackId = ($_POST['stackId'] ?? null);
+	$commitcheck = (($_POST['commit'] ?? null)=='on' || !($_POST['process'] ?? null)) ? 'checked' : '';
 
 	$javafunctions="
 	<script src='../js/viewer.js'></script>
@@ -83,7 +83,7 @@ function createUploadTemplateForm($extra=false, $title='UploadTemplate.py Launch
 	// get path for submission
 	$outdir=getBaseAppionPath($sessioninfo).'/templates';
 
-	$outdir = ($_POST['outdir']) ? $_POST['outdir'] : $outdir;
+	$outdir = ($_POST['outdir'] ?? null) ?: $outdir;
 
 	if (!empty($sessioninfo)) {
 		$sessionname=$sessioninfo['Name'];
@@ -183,17 +183,17 @@ function runUploadTemplate() {
 	/* *******************
 	PART 1: Get variables
 	******************** */
-	$templateIds=$_POST['templateIds'];
-	$stackId=$_POST['stackId'];
-	$alignId=$_POST['alignId'];
-	$clusterId=$_POST['clusterId'];
-	$avgstack=$_POST['avgstack'];
-	$diam=$_POST['diam'];
-	$session=$_POST['sessionname'];
-	$description=$_POST['description'];
-	$apix=$_POST['apix'];
-	$template=$_POST['template'];
-	$commit=$_POST['commit'];
+	$templateIds=($_POST['templateIds'] ?? null);
+	$stackId=($_POST['stackId'] ?? null);
+	$alignId=($_POST['alignId'] ?? null);
+	$clusterId=($_POST['clusterId'] ?? null);
+	$avgstack=($_POST['avgstack'] ?? null);
+	$diam=($_POST['diam'] ?? null);
+	$session=($_POST['sessionname'] ?? null);
+	$description=($_POST['description'] ?? null);
+	$apix=($_POST['apix'] ?? null);
+	$template=($_POST['template'] ?? null);
+	$commit=($_POST['commit'] ?? null);
 	// set runname as time
 	$_POST['runname'] = "template".getTimestring();
 
@@ -251,7 +251,7 @@ function runUploadTemplate() {
 	******************** */
 
 	// Add reference to top of the page
-	$headinfo .= appionRef(); // main appion ref
+	$headinfo = appionRef(); // main appion ref
 
 	/* *******************
 	PART 5: Show or Run Command
