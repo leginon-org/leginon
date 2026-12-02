@@ -896,8 +896,8 @@ class leginondata {
 	function getImagePathFromImageId($imageId) {
 		$q = "select `REF|SessionData|session` as sessionId from AcquisitionImageData "
 			."where `DEF_id`=$imageId";
-		list($r) = $this->mysql->getSQLResult($q);
-		return $this->getImagePath($r['sessionId']);
+		$r = ($this->mysql->getSQLResult($q))[0] ?? null;
+		return $this->getImagePath($r['sessionId'] ?? null);
 	}
 
 	function getPolarTransformInfo($imageId) {
@@ -1150,9 +1150,9 @@ class leginondata {
 	}
 
 	function getFilenameFromId($id, $prepend_path=false) {
-			list($filename) = $this->getFilename($id);
-			$path = ($prepend_path) ? $this->getImagePath($filename['sessionId']) : "";
-			return $path.$filename['filename'];
+			$filename = ($this->getFilename($id))[0] ?? null;
+			$path = ($prepend_path) ? $this->getImagePath($filename['sessionId'] ?? null) : "";
+			return $path.($filename['filename'] ?? '');
 	}
 
 	function getCalibrationIds($calibration, $scopeId=false, $cameraId=false, $limit='', $type='') {
@@ -3360,7 +3360,8 @@ class leginondata {
             $field = $fieldInfo->name;
 				if (preg_match("%^REF\|%",$field)){
 					$ref = preg_replace("%^REF\|%",'',$field);
-					$ref .= '|'.preg_replace("%'%","",$row[$i]);
+					// NULL columns: preg_replace(null) gave '' (deprecated since PHP 8.1)
+					$ref .= '|'.preg_replace("%'%","",$row[$i] ?? '');
 					$refinfo = explode("|", $ref);
                     $refid = $refinfo[2];
                     if (!$refid) continue;
@@ -3383,7 +3384,7 @@ class leginondata {
 					if (strstr($f,'exposure time'))
 						$this->formatExposuretime($row[$i]);
 
-					$f .= '|'.preg_replace("%'%","",$row[$i]);
+					$f .= '|'.preg_replace("%'%","",$row[$i] ?? '');
 					if (preg_match("%\n%i", $f)) {
 						$f = preg_replace("%\n|\r%", " ", $f);
 					}
