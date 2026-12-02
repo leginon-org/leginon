@@ -18,6 +18,12 @@ require_once "inc/summarytables.inc"; // needed to show stack and model tables
 
 class TransferCtf extends BasicLayoutForm
 {
+	// declared for PHP 8.2+ (no dynamic properties)
+	public $particle;
+	public $presetList;
+	public $sortList;
+	public $ctfruns;
+
 
 	function __construct( $expId, $extraHTML='', $frompreset='en', $preset='en', $bestdb='on', $sort='res50', $ctfrunid='0')
 	{
