@@ -92,6 +92,7 @@ class GenerateMissingStackForm extends BasicLayoutForm
 	// function that is found in the BasicLayoutForm class.
 	public function generateAdditionalFormRight()
 	{
+		$html = '';
 		$this->updateFormParams();
 		$params = $this->getFormParams();
 		

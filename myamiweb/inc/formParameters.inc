@@ -9,6 +9,10 @@ class FormParameters
 {
 	private $params; //array of parameters
 	private $helpSection; // corresponds to array key in help.js associated with this form
+	public $id;
+	public $label;
+	public $formLib;
+	public $validations;
 	
 	function __construct( $id='', $label='', $helpSection='' ) 
 	{
@@ -48,7 +52,7 @@ class FormParameters
 	
 	final public function getParamValue( $name ) 
 	{
-		return $this->params[$name]["value"];
+		return $this->params[$name]["value"] ?? null;
 	}
 	
 	final public function setParamDefault( $name, $value ) 
@@ -58,7 +62,7 @@ class FormParameters
 	
 	final public function getParamDefault( $name ) 
 	{
-		return $this->params[$name]["default"];
+		return $this->params[$name]["default"] ?? null;
 	}
 	
 	final public function setParamLabel( $name, $label ) 
@@ -68,13 +72,13 @@ class FormParameters
 	
 	final public function getParamLabel( $name ) 
 	{
-		return $this->params[$name]["label"];
+		return $this->params[$name]["label"] ?? null;
 	}
 	
 	// Returns True if Hidden, otherwise False
 	final public function isHidden( $name ) 
 	{
-		return $this->params[$name]["hidden"];
+		return $this->params[$name]["hidden"] ?? null;
 	}
 	
 	// returns the parameter array
@@ -112,8 +116,10 @@ class FormParameters
 		if ( $this->params ) {
 			foreach ( $this->params as $key=>$param ) {
 				// TODO: fix this so we don't get NULL values but keep empty string and 0 and 0.0...
-				if ( !empty( $postArray[$param["name"]] ) || $postArray[$param["name"]] === '0' ) {
-					$value = $postArray[$param["name"]];
+				// fields not in the post (e.g. form not submitted, unchecked checkbox) read as null
+				$posted = $postArray[$param["name"]] ?? null;
+				if ( !empty( $posted ) || $posted === '0' ) {
+					$value = $posted;
 		
 					// if the value has spaces and has not yet ben quoted, 
 					// put quotes around it to aid parsing later
@@ -125,7 +131,7 @@ class FormParameters
 					}
 		
 					$this->params[$key]["value"] = $value;
-				} else if ( $postArray['process'] && empty( $postArray[$param["name"]] ) ) {
+				} else if ( ($postArray['process'] ?? null) && empty( $posted ) ) {
 					// TODO: Checking if the form has been submitted is very ugly here, 
 					// try passing in a value from to parent form (runAppionLoop.php) to
 					// decide if we should check for empty checkboxes...
@@ -161,6 +167,7 @@ class FormParameters
 	// override the validate function for error checking.
 	public function validate() 
 	{
+		$errorMsg = '';
 		// If no validations have been added, just return
 		if ( empty($this->validations) ) {
 			return;

@@ -70,6 +70,7 @@ class Protomo2RefineSummary extends BasicLayoutForm
 	// Display plots and videos
 	public function generateAdditionalFormLeft()
 	{
+		$html = '';
 		$this->updateFormParams();
 		$params = $this->getFormParams();
 		
@@ -302,7 +303,8 @@ class Protomo2RefineSummary extends BasicLayoutForm
 	// Use form footer to re-direct user
 	// to the next step of the Protomo workflow.
 	public function generateFormFooter( $postArray )
-	{	
+	{
+		$html = '';	
 		global $tiltseries;
 		global $sessionname;
 		global $runname;

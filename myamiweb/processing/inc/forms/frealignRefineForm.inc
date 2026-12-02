@@ -30,6 +30,7 @@ class FrealignRefineForm extends BasicRefineForm
 	// Returns html. 
 	public function advancedParamForm()
 	{
+		$html = '';
 		// classes extended from BasicRefineForm should get the selected default values
 		$paramSet = $this->getFormParams();
 		
@@ -101,7 +102,8 @@ class FrealignRefineForm extends BasicRefineForm
 	// display a selection box with any valid stacks. 
 	// compares stacks to the refine stack previously selected by the user
 	function reconStackSelector($stackIds, $stackidval) 
-	{	
+	{
+		$html = '';	
 		$refineStack = $this->getStackInfo();
 		
 		$html .=  "<SELECT NAME='reconstackid' >\n";

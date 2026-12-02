@@ -24,7 +24,7 @@ $form = lcfirst($_GET['form']);
 require_once "inc/forms/$form.inc";
 
 // IF VALUES SUBMITTED, EVALUATE DATA
-if ($_POST['process']) {
+if ($_POST['process'] ?? null) {
 	runAppionLoop();
 }
 // CREATE FORM PAGE
@@ -45,6 +45,7 @@ function createForm($extra=false) {
 }
 
 function runAppionLoop() {
+		$command = '';
 	/* ********************************
 	PART 1: Get variables and validate
 	*********************************** */
@@ -52,8 +53,9 @@ function runAppionLoop() {
 	$formClass = $_GET['form'];
 	
 	// We do need to know if the user selected to test an image
-	if ($_POST['testimage']=="on") {
-		if ($_POST['testfilename'])
+	$testimage = null;
+	if (($_POST['testimage'] ?? null)=="on") {
+		if ($_POST['testfilename'] ?? null)
 			$testimage = $_POST['testfilename'];
 	}	
 	
@@ -70,7 +72,7 @@ function runAppionLoop() {
 	/* *******************
 	 PART 2: Copy any needed files to the cluster
 	******************** */
-	$copyCommand = $form->copyFilesToCluster($_POST['processinghost'],$_POST['remoteoutdir']);
+	$copyCommand = $form->copyFilesToCluster($_POST['processinghost'] ?? null,$_POST['remoteoutdir'] ?? null);
 	
 	/* *******************************
 	PART 3: Create program command

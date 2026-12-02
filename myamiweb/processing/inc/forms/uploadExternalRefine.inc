@@ -96,6 +96,7 @@ class UploadExternalRefine extends BasicLayoutForm
 	// function that is found in the BasicLayoutForm class.
 	public function generateAdditionalFormLeft()
 	{
+		$html = '';
 		$this->updateFormParams();
 		$params = $this->getFormParams();
 		

@@ -31,6 +31,7 @@ class FormGeneratorLib
 	// Generates <input type='HIDDEN' NAME='$name' value='$value'>\n";
 	public function insertHiddenField( $name, $value='' )
 	{
+		$html = '';
 		$html.= "<input type='HIDDEN' NAME='$name' value='$value'>\n";		
 		
 		return $html;
@@ -38,6 +39,7 @@ class FormGeneratorLib
 	
 	public function insertTextArea( $name, $label='', $value='', $rows=3, $cols=65, $enable='', $note='', $helpkey='' )
 	{
+		$html = '';
 		$html.= $this->insertLabel( $name, $label, $helpkey );		
 		$html.= "<br/>\n";
 		$html.= "<TEXTAREA NAME='$name' ROWS='$rows' COLS='$cols' $enable >$value</TEXTAREA>\n";		
@@ -49,6 +51,7 @@ class FormGeneratorLib
 	
 	public function insertTextField( $name, $label='', $value='', $size=20, $enable='', $note='', $helpkey='' )
 	{
+		$html = '';
 		$html.= $this->insertTextFieldInRow( $name, $label, $value, $size, $enable, $note, $helpkey );
 		$html.= "<br/>\n";
 		
@@ -57,6 +60,7 @@ class FormGeneratorLib
 	
 	public function insertTextFieldInRow( $name, $label='', $value='', $size=20, $enable='', $note='', $helpkey='' )
 	{
+		$html = '';
 		$html.= "<INPUT TYPE='text' NAME='$name' $enable SIZE='$size' VALUE='$value'>\n";
 		$html.= $this->insertLabel( $name, $label, $helpkey );				
 		$html.= $this->insertNote( $note );
@@ -66,6 +70,7 @@ class FormGeneratorLib
 	
 	public function insertStackedTextField( $name, $label='', $value='', $size=20, $enable='', $note='', $helpkey='' )
 	{
+		$html = '';
 		$html.= $this->insertLabel( $name, $label, $helpkey );		
 		$html.= "<br/>\n";
 		$html.= "<INPUT TYPE='text' NAME='$name' $enable SIZE='$size' VALUE='$value'>\n";
@@ -77,6 +82,7 @@ class FormGeneratorLib
 	
 	public function insertSubmitField( $name, $label='', $value='', $helpkey='' )
 	{
+		$html = '';
 		$html.= $this->insertLabel( $name, $label, $helpkey );		
 		$html.= "<br/>\n";
 		$html.= "<input type='submit' name='$name' value='$value'>\n";
@@ -87,6 +93,7 @@ class FormGeneratorLib
 	
 	public function insertCheckboxField( $name, $label='', $value='', $checked='', $enable='', $note='', $helpkey='', $onchange='' )
 	{
+		$html = '';
 		$changeString = '';
 		if ( $onchange ) $changeString = " onchange='".$onchange."'";  
 		
@@ -100,6 +107,7 @@ class FormGeneratorLib
 
 	public function insertRadioField( $name, $label='', $value='', $checked='', $enable='', $note='', $helpkey='' )
 	{
+		$html = '';
 		$html.= "<INPUT TYPE='radio' NAME='$name' $enable VALUE='$value' $checked >\n";
 		$html.= $this->insertLabel( $name, $label, $helpkey );				
 		$html.= $this->insertNote( $note );
@@ -111,6 +119,7 @@ class FormGeneratorLib
 	//Options may be a dictionary, to allow a more descriptive string to be shown to the user for each option. 
 	public function insertSelectField( $name, $label='', $value='', $options='', $enable='', $note='', $helpkey='', $onchange='' )
 	{
+		$html = '';
 		$html.= $this->insertUnlabeledSelectField( $name, $value, $options, $enable, $onchange );
 
 		$html.= $this->insertLabel( $name, $label, $helpkey );				
@@ -123,6 +132,7 @@ class FormGeneratorLib
 	//Options may be a dictionary, to allow a more descriptive string to be shown to the user for each option. 
 	public function insertStackedSelectField( $name, $label='', $value='', $options='', $enable='', $note='', $helpkey='', $onchange='' )
 	{
+		$html = '';
 		$html.= $this->insertLabel( $name, $label, $helpkey );				
 		$html.= $this->insertNote( $note );
 		$html.= "<br/>\n";
@@ -138,6 +148,7 @@ class FormGeneratorLib
 	// $options = array( "first" => "first", "second" => "second description"...) The key is what gets kept in the POST array. 
 	public function insertUnlabeledSelectField( $name, $value='', $options='', $enable='', $onchange='' )
 	{
+		$html = '';
 		$changeString = '';
 		if ( $onchange ) $changeString = " onchange='".$onchange."'";  
 		

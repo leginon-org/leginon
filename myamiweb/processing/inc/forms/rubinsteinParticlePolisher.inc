@@ -122,6 +122,7 @@ class rubinsteinParticlePolisher extends BasicLayoutForm
 	// function that is found in the BasicLayoutForm class.
 	public function generateAdditionalFormRight()
 	{
+		$html = '';
 		$this->updateFormParams();
 		$params = $this->getFormParams();
 		
@@ -178,6 +179,7 @@ class rubinsteinParticlePolisher extends BasicLayoutForm
 	
 	public function generateAdditionalFormLeft()
 	{
+		$html = '';
 		$this->updateFormParams();
 		$params = $this->getFormParams();
 		

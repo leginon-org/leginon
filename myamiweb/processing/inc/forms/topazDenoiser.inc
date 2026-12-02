@@ -49,6 +49,7 @@ class topazDenoiser extends BasicLoopForm
 
 	public function generateAdditionalFormRight()
 	{
+		$html = '';
 		$this->updateFormParams();
 		$params = $this->getFormParams();
 		$fieldSize = 4;

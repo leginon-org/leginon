@@ -68,6 +68,7 @@ class BasicLayoutForm extends BasicForm
 
 
 	public function generateAdvancedFormRight() {
+		$html = '';
 		// Only hide advanced parameters if there is not an advanced user logged in.
 		// Modify user profile to set to an advanced user. 
 		// NOTE: this assumes the Appion user name and the username that is used to log in to the processing page are the same.
@@ -94,6 +95,7 @@ class BasicLayoutForm extends BasicForm
 	}
 
 	public function generateFormLogo() {
+		$html = '';
 		if (file_exists($this->logoImagePath)) {
 			$html .="<center><img src=$this->logoImagePath WIDTH='300'></center><br />\n";
 		}
@@ -113,6 +115,7 @@ class BasicLayoutForm extends BasicForm
 
 	private function generateFormHeader()
 	{
+		$html = '';
 		// create the main form and table
 		$html .= "<form name='viewerform' method='POST' ACTION='$formAction'>\n";
 		return $html;
@@ -120,6 +123,7 @@ class BasicLayoutForm extends BasicForm
 
 	public function generatePreForm()
 	{
+		$html = '';
 		//TODO: Don't like this direct echo from the function. Should make this a wrapper for a function that returns the guts.
 		processing_header($this->title, $this->heading, $this->javaFunctions, True, True, False, $this->getGuideURL());	
 
@@ -144,6 +148,7 @@ class BasicLayoutForm extends BasicForm
 	
 	public function generateForm() 
 	{
+		$html = '';
 		//TODO: Don't like this direct echo from the function. Should make this a wrapper for a function that returns the guts.
 		processing_header($this->title, $this->heading, $this->javaFunctions, True, True, False, $this->getGuideURL());	
 		
@@ -178,21 +183,21 @@ class BasicLayoutForm extends BasicForm
 		$particle 		= new particledata();
 		$lastrunnumber 	= $particle->getMaxRunNumber( $this->getJobType(), $this->expId ); 
 		// sanity check - make certain we are not going to overwrite data
-		$sessionpathval = ($_POST['outdir']) ? $_POST['outdir'] : $sessionpath;
+		$sessionpathval = ($_POST['outdir'] ?? null) ?: $sessionpath;
 		$sessionpathval = (substr($sessionpathval, -1) == '/')? $sessionpathval : $sessionpathval.'/';
 		
 		while (file_exists($sessionpathval.$this->baseRunName.($lastrunnumber+1))) {
 			$lastrunnumber += 1;
 		}		
-	    $defrunname = ($_POST['runname']) ? $_POST['runname'] : $this->baseRunName.($lastrunnumber+1);
+	    $defrunname = ($_POST['runname'] ?? null) ?: $this->baseRunName.($lastrunnumber+1);
 		$outdir 	= $sessionpathval;
 		
 	    // Check the test image params
-		$testcheck 		= ($_POST['testimage']=='on') ? 'CHECKED' : '';
-		$testdisabled 	= ($_POST['testimage']=='on') ? '' : 'DISABLED';
-		$testvalue 		= ($_POST['testimage']=='on') ? $_POST['testfilename'] : 'mrc file name';
+		$testcheck 		= (($_POST['testimage'] ?? null)=='on') ? 'CHECKED' : '';
+		$testdisabled 	= (($_POST['testimage'] ?? null)=='on') ? '' : 'DISABLED';
+		$testvalue 		= (($_POST['testimage'] ?? null)=='on') ? ($_POST['testfilename'] ?? null) : 'mrc file name';
 	
-		$process = ($_POST['process']) ? $_POST['process'] :'';
+		$process = ($_POST['process'] ?? null) ?: '';
 		
 		// create the main form and table
 		$html .= "<form name='viewerform' method='POST' ACTION='$formAction'>\n";
@@ -515,6 +520,7 @@ class BasicLayoutForm extends BasicForm
 	// above the launch form. 
 	static public function getTestResults( $outdir, $runname, $testfilename )
 	{
+		$html = '';
 		// Tell the users what to do if the test results are not found.
 		$html .=  "<FONT COLOR='RED'><B>Currently, code has not been written to display test results to the browser.</B><br></FONT>";
 		$html .=  "<FONT COLOR='RED'><B>You may try viewing results directly in the run directory.</B><br></FONT>";

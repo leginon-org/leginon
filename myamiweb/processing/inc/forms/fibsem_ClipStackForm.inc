@@ -47,6 +47,7 @@ class fibsem_ClipStackForm extends BasicLayoutForm
 
 	public function generateAdditionalFormRight()
 	{
+		$html = '';
 		$this->updateFormParams();
 		$params = $this->getFormParams();
 

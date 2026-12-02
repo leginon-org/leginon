@@ -92,6 +92,7 @@ class TransferCtf extends BasicLayoutForm
 	// function that is found in the BasicLayoutForm class.
 	public function generateAdditionalFormLeft()
 	{
+		$html = '';
 		$params = $this->getFormParams();
 		$html.= $params->insertSelectField( "frompreset", $this->presetList );
 		$html.= $params->insertSelectField( "preset", $this->presetList );

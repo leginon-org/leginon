@@ -64,6 +64,7 @@ class replaceRelion2DRefs extends BasicLayoutForm
 	// function that is found in the BasicLayoutForm class.
 	public function generateAdditionalFormLeft()
 	{
+		$html = '';
 		$this->updateFormParams();
 		$params = $this->getFormParams();
 		$fieldSize = 64;

@@ -14,6 +14,9 @@ require_once "inc/processing.inc";
 // Filter Table parameters corresponds to appionlib/filterLoop.py
 class FilterTable extends BasicForm
 {
+	// declared for PHP 8.2+ (no dynamic properties)
+	public $showfilters;
+
 
 	function __construct( $lpv=15, $hpv=0, $medianv= 2, $pixlimitv=4, $binv=4,
 	$planeregv='on' )
@@ -50,6 +53,7 @@ class FilterTable extends BasicForm
 			
 	public function generateForm()
 	{
+		$html = '';
 		$this->updateFormParams();
 		$params = $this->getFormParams();
 		
@@ -110,6 +114,7 @@ class MathParticleAdvancedTable extends BasicForm
 			
 	public function generateForm()
 	{
+		$html = '';
 		$this->updateFormParams();
 		$params = $this->getFormParams();
 		
@@ -154,6 +159,7 @@ class ParticleDiameterTable extends BasicForm
 	
 	public function generateForm()
 	{
+		$html = '';
 		$this->updateFormParams();
 		$params = $this->getFormParams();
 		
@@ -192,6 +198,7 @@ class HelicalTable extends BasicForm
 	
 	public function generateForm()
 	{
+		$html = '';
 		$params = $this->getFormParams();
 		
 		$fieldSize = 5;
@@ -229,6 +236,9 @@ class HelicalTable extends BasicForm
 
 class ManualTable extends BasicForm
 {
+	// declared for PHP 8.2+ (no dynamic properties)
+	public $shapeList;
+
 
 	function __construct( $shapev='plus', $shapesizev=0 )
 	{
@@ -249,6 +259,7 @@ class ManualTable extends BasicForm
 	
 	public function generateForm()
 	{
+		$html = '';
 		$params = $this->getFormParams();
 		$fieldSize = 3;
 		// Add the ManualPicker Form
@@ -287,6 +298,7 @@ class SimpleParticleTable extends FilterTable
 			
 	public function generateForm()
 	{
+		$html = '';
 		$this->updateFormParams();
 		$params = $this->getFormParams();
 		
@@ -337,6 +349,7 @@ class MathParticleTable extends BasicForm
 			
 	public function generateForm()
 	{
+		$html = '';
 		$this->updateFormParams();
 		$params = $this->getFormParams();
 
@@ -378,6 +391,7 @@ class ImageContrastTable extends BasicForm
 
 	public function generateForm()
 	{
+		$html = '';
 		$this->updateFormParams();
 		$params = $this->getFormParams();
 
@@ -399,6 +413,7 @@ class DogPickerImageContrastTable extends ImageContrastTable
 
 	public function generateForm()
 	{
+		$html = '';
 		$this->updateFormParams();
 		$params = $this->getFormParams();
 

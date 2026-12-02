@@ -84,6 +84,7 @@ class launchFrameTransfer extends BasicLayoutForm
 	// function that is found in the BasicLayoutForm class.
 	public function generateAdditionalFormRight($displayAdvanced=False)
 	{
+		$html = '';
 		$this->updateFormParams();
 		$params = $this->getFormParams();
 		

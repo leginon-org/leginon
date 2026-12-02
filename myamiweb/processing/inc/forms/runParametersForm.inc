@@ -37,6 +37,7 @@ class RunParametersForm extends BasicForm
 		
 	public function generateForm()
 	{
+		$html = '';
 		// if the form is being reloaded, make sure we keep anything the user already set.
 		//$this->params->getPostedValues( $postArray );
 		$this->updateFormParams();
@@ -59,6 +60,7 @@ class RunParametersForm extends BasicForm
 	// are added to the command concatenated as "rundir". 
 	public function buildCommand( $postArray )
 	{
+		$command = '';
 		$params = $this->getFormParams();
 		$params->getPostedValues( $postArray );
 		

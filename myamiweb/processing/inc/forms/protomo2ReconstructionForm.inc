@@ -447,6 +447,7 @@ class Protomo2ReconstructionForm extends BasicLayoutForm
 	// to the next step of the Protomo workflow.
 	public function generateFormFooter()
 	{
+		$html = '';
 		global $tiltseries;
 		global $sessionname;
 		global $runname;

@@ -16,6 +16,12 @@ require_once "particleTable.inc";
 
 class BasicParticleForm extends BasicLoopForm
 {
+	// declared for PHP 8.2+ (no dynamic properties)
+	public $particleTable;
+	public $pDiameterTable;
+	public $imageContrastTable;
+	public $showfilters;
+
 
 	function __construct( $expId, $errorHTML='', $infoHTML='' ) 
 	{
@@ -31,6 +37,7 @@ class BasicParticleForm extends BasicLoopForm
 	// Thie overwrite the same function in BasicLoopForm to divide the
 	// form table in three.	
 	public function generateAdditionalFormRight() {
+		$html = '';
 		$formRightHeader = $this->generateAdditionalFormRightHeader();		
 		$formRightBody = $this->generateAdditionalFormRightBody();		
 		if ( $formRightHeader ) {
@@ -49,6 +56,7 @@ class BasicParticleForm extends BasicLoopForm
 	}
 
 	public function generateParticleTable() {
+		$html = '';
 		// Add the Particle Loop Form
 		//$particleTable = SimpleParticleTable();
 
@@ -62,6 +70,7 @@ class BasicParticleForm extends BasicLoopForm
 	// This html will be displayed on the first section on right hand side of the form
 	// overwrite this to return false if don't want Diameter to show
 	public function generateAdditionalFormRightHeader() {
+		$html = '';
 		// Add the Particle Parameter Table Form
 		$html .= $this->pDiameterTable->generateForm();
 		return $html;
@@ -70,6 +79,7 @@ class BasicParticleForm extends BasicLoopForm
 	// This html will be displayed on the second section on right hand side of the form
 	// overwrite this to return false if don't want ParticleTable to show
 	public function generateAdditionalFormRightBody() {
+		$html = '';
 		// Add the Particle Parameter Table Form
 		$html .= $this->generateParticleTable();
 		return $html;

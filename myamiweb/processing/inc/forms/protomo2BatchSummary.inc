@@ -63,6 +63,7 @@ class Protomo2BatchSummary extends BasicLayoutForm
 	// Display CCMS plots
 	public function generateAdditionalFormLeft()
 	{
+		$html = '';
 		$this->updateFormParams();
 		$params = $this->getFormParams();
 		

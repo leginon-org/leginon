@@ -30,6 +30,7 @@ class CtfRunTable extends BasicForm
 
 	public function generateForm( $displayAdvanced=False )
 	{
+		$html = '';
 		$this->updateFormParams();
 		// Get the form parameters that have been created by the parent class
 		$params = $this->getFormParams();

@@ -66,6 +66,7 @@ class Protomo2CoarseAlignSummary extends BasicLayoutForm
 	// Display plots and videos
 	public function generateAdditionalFormLeft()
 	{
+		$html = '';
 		$this->updateFormParams();
 		$params = $this->getFormParams();
 		

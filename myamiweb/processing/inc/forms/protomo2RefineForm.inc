@@ -1765,6 +1765,7 @@ class Protomo2RefineForm extends BasicLayoutForm
 	// to the next step of the Protomo workflow.
 	public function generateFormFooter()
 	{
+		$html = '';
 		global $tiltseries;
 		global $sessionname;
 		global $imageinfo;

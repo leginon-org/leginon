@@ -100,6 +100,7 @@ class DogPickerForm extends MathParticleForm
 	// getTestResults() return the HTML code needed to display test results from this method
 	static public function getTestResults( $outdir, $runname, $testfilename )
 	{
+		$html = '';
 		$testjpg = preg_replace("%.mrc%","",$testfilename);
 		$testResultFile = $testjpg.".prtl.jpg";
 		$jpgimg = Path::join($outdir, $runname, "jpgs", $testResultFile);

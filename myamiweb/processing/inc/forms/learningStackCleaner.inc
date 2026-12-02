@@ -56,6 +56,7 @@ class LearningStackCleaner extends BasicLayoutForm
 	}
 
 	public function generateForm() {
+		$html = '';
 		// get parent pre-form elements
 		$html  .= parent::generateForm();
 		if ($_GET['stackId']) {

@@ -27,17 +27,17 @@ class Publication
 			$key = "appion";
 		}
 		
-		$this->setTitle( $PUBLICATIONS[$key]['title'] );
-		$this->setYear( $PUBLICATIONS[$key]['year'] );
-		$this->setAuthorList( $PUBLICATIONS[$key]['authorlist'] );
-		$this->setJournal( $PUBLICATIONS[$key]['journal'] );
-		$this->setVolume( $PUBLICATIONS[$key]['volume'] );
-		$this->setIssue( $PUBLICATIONS[$key]['issue'] );
-		$this->setPmid( $PUBLICATIONS[$key]['pmid'] );
-		$this->setPmcid( $PUBLICATIONS[$key]['pmcid'] );
-		$this->setDoi( $PUBLICATIONS[$key]['doi'] );
-		$this->setLogo( $PUBLICATIONS[$key]['logo'] );
-		$this->setPages( $PUBLICATIONS[$key]['pages'] );
+		$this->setTitle( $PUBLICATIONS[$key]['title'] ?? null );
+		$this->setYear( $PUBLICATIONS[$key]['year'] ?? null );
+		$this->setAuthorList( $PUBLICATIONS[$key]['authorlist'] ?? null );
+		$this->setJournal( $PUBLICATIONS[$key]['journal'] ?? null );
+		$this->setVolume( $PUBLICATIONS[$key]['volume'] ?? null );
+		$this->setIssue( $PUBLICATIONS[$key]['issue'] ?? null );
+		$this->setPmid( $PUBLICATIONS[$key]['pmid'] ?? null );
+		$this->setPmcid( $PUBLICATIONS[$key]['pmcid'] ?? null );
+		$this->setDoi( $PUBLICATIONS[$key]['doi'] ?? null );
+		$this->setLogo( $PUBLICATIONS[$key]['logo'] ?? null );
+		$this->setPages( $PUBLICATIONS[$key]['pages'] ?? null );
 	}
 	
 	// TODO: getters

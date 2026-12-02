@@ -66,6 +66,7 @@ class RemoteJobParamsForm extends BasicForm
 	
 	public function generateForm()
 	{
+		$html = '';
 		// if the form is being reloaded, make sure we keep anything the user already set.
 		$this->updateFormParams();
 		$params = $this->getFormParams();

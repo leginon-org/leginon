@@ -138,6 +138,7 @@ class IsacForm extends BasicLayoutForm
 	// function that is found in the BasicLayoutForm class.
 	public function generateAdditionalFormRight()
 	{
+		$html = '';
 		$this->updateFormParams();
 		$params = $this->getFormParams();
 		
@@ -210,6 +211,7 @@ class IsacForm extends BasicLayoutForm
 	
 	public function generateAdditionalFormLeft()
 	{
+		$html = '';
 		$this->updateFormParams();
 		$params = $this->getFormParams();
 		$particle 	= new particledata();

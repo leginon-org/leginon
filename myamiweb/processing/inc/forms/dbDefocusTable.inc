@@ -27,6 +27,7 @@ class dbDefocusTable extends BasicForm
 
 	public function generateForm( $displayAdvanced=False )
 	{
+		$html = '';
 		$fieldSize = 5;	
 		$this->updateFormParams();
 		// Get the form parameters that have been created by the parent class

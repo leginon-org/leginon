@@ -96,6 +96,7 @@ class ClusterParamsForm extends BasicForm
 	
 	public function generateForm()
 	{
+		$html = '';
 		// if the user selects a new cluster, don't bother checking the previous values
 		// or it will overwrite the new ones.
 		$clusterSelection = $_POST['changehostname'];
@@ -170,6 +171,7 @@ class ClusterParamsForm extends BasicForm
 	
 	public function generateFormBasic()
 	{
+		$html = '';
 		// if the user selects a new cluster, don't bother checking the previous values
 		// or it will overwrite the new ones.
 		$clusterSelection = $_POST['changehostname'];
@@ -209,6 +211,7 @@ class ClusterParamsForm extends BasicForm
 	
 	private function instertHostSelectionBox()
 	{
+		$html = '';
 		global $PROCESSING_HOSTS;
 		
 		$html.= "<select name='changehostname' onchange='this.form.submit()'>\n";

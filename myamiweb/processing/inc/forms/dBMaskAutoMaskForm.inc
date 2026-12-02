@@ -48,6 +48,7 @@ class dBMaskAutoMaskForm extends autoMaskForm
 	// Generate a form for the parameters that are specific to this program (not Appion params)
 	public function generateAdditionalFormRight()
 	{
+		$html = '';
 		$this->updateFormParams();
 		$params = $this->getFormParams();
 		
@@ -83,6 +84,7 @@ class dBMaskAutoMaskForm extends autoMaskForm
 	// above the launch form. Note that an instance of this class is not required to use this function.
 	static public function getTestResults( $outdir, $runname, $testfilename )
 	{
+		$html = '';
 		$testdir 		= $outdir.$runname."/tests/"; // Path to output mask jpgs images
 		$jpgdir 		= $outdir.$runname."/jpgs/"; // Path to original input jpg images
 		$origjpgname 	= preg_replace( "%.mrc%",".jpg", $testfilename );			

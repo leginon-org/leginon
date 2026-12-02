@@ -30,6 +30,7 @@ class RelionRefineForm extends BasicRefineForm
 	// It is called from the BasicRefineForm class which places this html in an appropriate location on the screen.
 	public function advancedParamForm()
 	{
+		$html = '';
 		// classes extended from BasicRefineForm should get the selected default values
 		$params = $this->getFormParams();
 		

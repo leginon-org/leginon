@@ -83,6 +83,7 @@ class makeDEAlignedSum extends BasicLoopForm
 	// function that is found in the BasicLayoutForm class.
 	public function generateAdditionalFormRight($displayAdvanced=False)
 	{
+		$html = '';
 		$this->updateFormParams();
 		//$params = $this->getFormParams();
 		$html .= $this->DEAlignTable->generateForm($enable=true);
@@ -100,6 +101,7 @@ class makeDEAlignedSum extends BasicLoopForm
 	}
 
 	public function buildCommand($postArray) {
+		$command = '';
 		// multi-thread findem by template
 
 		$command .= parent::buildCommand($postArray);

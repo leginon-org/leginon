@@ -44,6 +44,7 @@ class ManualPickerForm extends BasicParticleForm
 	}		
 		
 	public function generateParticleTable() {
+		$html = '';
 		//$this->updateFormParams();
 
 		//Basic manual picking parameters

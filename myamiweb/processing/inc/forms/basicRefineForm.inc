@@ -137,8 +137,10 @@ abstract class BasicRefineForm extends BasicForm
 	}
 	
 	// Add import parameters drop down selector.
-	final private function defaultOptionsForm()
+	// 'final' removed: private methods cannot be overridden anyway (PHP 8 warning)
+	private function defaultOptionsForm()
 	{
+		$html = '';
 		$this->setImportParams();
 		$defaultParamSets = $this->getDefaultParamSets();
 		
@@ -251,6 +253,7 @@ abstract class BasicRefineForm extends BasicForm
 	// outputs the html required to display the general refine parameters
 	final public function generalParamForm( ) 
 	{
+		$html = '';
 		// Add Set Defaults button
 		$html .= "<input type='BUTTON' onClick='setDefaults(this.form)' VALUE='Set Defaults'>\n";
 		
@@ -328,6 +331,7 @@ abstract class BasicRefineForm extends BasicForm
 	// TODO: this is awfully similar to the box in UploadModel.php...merge? 
 	function insertSymmetrySelectionBox( $name, $value ) 
 	{
+		$html = '';
 		// if there are quotes around $value, trim them
 		$value = str_replace('"','',$value); 
 		

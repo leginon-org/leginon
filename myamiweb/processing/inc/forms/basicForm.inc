@@ -19,6 +19,7 @@ class BasicForm
 	protected $formParams; 			// the current user selected or modified parameter set
 	protected $pubKeyList;
 	protected $filesToCopy;			// an array of filenames that should be copied to remote rundir
+	protected $logoImagePath;
 	protected $showPreForm;			// a boolean to set whether to generate preform instead normal form
 	
 	function __construct() 
@@ -53,6 +54,7 @@ class BasicForm
 	// Publications are set with setPublications().
 	public function showReference()
 	{
+		$html = '';
 		foreach ( $this->pubKeyList as $pubKey ) {
 			$pub = new Publication($pubKey);
 			$html .= $pub->getHtmlTable();
@@ -253,6 +255,7 @@ class BasicForm
 	
 	public function generateReport( $title="", $width=650 )
 	{
+		$html = '';
 		// if the form is being reloaded, make sure we keep anything the user already set.
 		$this->updateFormParams();
 		$params = $this->getFormParams();		
@@ -298,6 +301,7 @@ class BasicForm
 	// defined by the form in format --<name>=<value>
 	public function buildCommand( $postArray )
 	{
+		$command = '';
 		$this->formParams->getPostedValues( $postArray );
 		$paramArray = $this->formParams->getParamArray();
 				

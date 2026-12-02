@@ -81,6 +81,7 @@ class TemplatePickerForm extends MathParticleForm
 	}
 
 	public function generatePreForm() {
+		$html = '';
 		// get parent pre-form elements
 		$html  .= '<input type="checkbox" id="selectall" onclick="checkAll(this)"></input>';
 		$html  .= '<label id="selectallLabel" for="selectall">Select all templates</label>';
@@ -92,6 +93,7 @@ class TemplatePickerForm extends MathParticleForm
 	}
 
 	public function generateForm() {
+		$html = '';
 		// default particle mask diameter depends on the template diameter
 		$params = $this->pDiameterTable->getFormParams();
 		$template_diam = (int) $this->TemplateTable->getTemplateDiameter();
@@ -105,6 +107,7 @@ class TemplatePickerForm extends MathParticleForm
 
 
 	public function generateFormFooter() {
+		$html = '';
 		// show selected templates with the entry disabled
 		$html .= $this->TemplateTable->generateForm($enable=false);
 
@@ -132,6 +135,7 @@ class TemplatePickerForm extends MathParticleForm
 	}
 	
 	public function buildCommand($postArray) {
+		$command = '';
 		// multi-thread findem by template
 
 		$command .= parent::buildCommand($postArray);
@@ -152,6 +156,7 @@ class TemplatePickerForm extends MathParticleForm
 	// getTestResults() return the HTML code needed to display test results from this method
 	static public function getTestResults( $outdir, $runname, $testfilename )
 	{
+		$html = '';
 		$testjpg = preg_replace("%.mrc%","",$testfilename);
 		$testResultFile = $testjpg.".prtl.jpg";
 		$jpgimg = Path::join($outdir, $runname, "jpgs", $testResultFile);

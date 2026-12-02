@@ -78,6 +78,7 @@ class GautomatchForm extends basicParticleForm
 	}
 
 	public function generateForm() {
+		$html = '';
 		// default particle mask diameter depends on the template diameter
 		$params = $this->pDiameterTable->getFormParams();
 		$template_diam = (int) $this->TemplateTable->getTemplateDiameter();
@@ -91,6 +92,7 @@ class GautomatchForm extends basicParticleForm
 
 
 	public function generateFormFooter() {
+		$html = '';
 		// show selected templates with the entry disabled
 		$html .="<script type='text/javascript' src = 'https://cdnjs.cloudflare.com/ajax/libs/jquery/3.1.1/jquery.min.js'></script>";
 		$html .= $this->TemplateTable->generateForm($enable=false);
@@ -101,6 +103,7 @@ class GautomatchForm extends basicParticleForm
 
 				       
 	public function generatePreForm() {
+		$html = '';
 		// get parent pre-form elements
 		$html  .= parent::generatePreForm();
 		// Select template in the pre-form
@@ -117,6 +120,7 @@ class GautomatchForm extends basicParticleForm
 
 	public function generateAdditionalFormRight() 
 	{
+		$html = '';
 	
 	$params = $this->getFormParams();
  	$pDiamparams = $this->pDiameterTable->getFormParams();	

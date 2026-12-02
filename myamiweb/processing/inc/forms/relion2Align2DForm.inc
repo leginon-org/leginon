@@ -177,6 +177,7 @@ class Relion2Align2DForm extends BasicLayoutForm
 
 	public function generateAdditionalFormLeft()
 	{
+		$html = '';
 		$this->updateFormParams();
 		$params = $this->getFormParams();
 		$fieldSize = 5;

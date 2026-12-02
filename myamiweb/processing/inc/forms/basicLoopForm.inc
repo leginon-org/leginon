@@ -28,6 +28,7 @@ class BasicLoopForm extends BasicLayoutForm
 	// Override this to output the html required to display program specific parameters
 	// This html will be displayed directly below the appion loop params on the left hand side of the form
 	public function generateAdditionalFormLeft() {
+		$html = '';
 		
 		// check if coming directly from a session
 		if ( $this->expId ) {

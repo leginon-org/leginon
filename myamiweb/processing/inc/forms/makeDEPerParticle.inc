@@ -129,6 +129,7 @@ class makeDEPerParticle extends BasicLayoutForm
 	// function that is found in the BasicLayoutForm class.
 	public function generateAdditionalFormRight($displayAdvanced=False)
 	{
+		$html = '';
 		$this->updateFormParams();
 		$params = $this->getFormParams();
 		$html .= $this->DEAlignTable->generateForm($enable=true);
@@ -146,6 +147,7 @@ class makeDEPerParticle extends BasicLayoutForm
 
 	public function generateAdditionalFormLeft()
 	{
+		$html = '';
 		$this->updateFormParams();
 		$params = $this->getFormParams();
               $params = $this->DEAlignTable->getFormParams();
@@ -177,6 +179,7 @@ class makeDEPerParticle extends BasicLayoutForm
 	}
 
 	public function buildCommand($postArray) {
+		$command = '';
 		// multi-thread findem by template
 
 		$command .= parent::buildCommand($postArray);

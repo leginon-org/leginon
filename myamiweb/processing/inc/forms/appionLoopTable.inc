@@ -30,6 +30,7 @@ class PresetTable extends BasicForm
 
 	public function generateForm( $displayAdvanced=True )
 	{
+		$html = '';
 		$this->updateFormParams();
 		// Get the form parameters that have been created by the parent class
 		$params = $this->getFormParams();
@@ -85,6 +86,7 @@ class AppionLoopTable extends PresetTable
 			
 	public function generateForm( $displayAdvanced=True )
 	{
+		$html = '';
 		$this->updateFormParams();
 		$params = $this->getFormParams();
 		
@@ -157,7 +159,7 @@ class AppionLoopTable extends PresetTable
 		
 		if ( $params->getParamValue('testimage') == "on" &&  $params->getParamValue('testfilename') == '' ) {
 			$msg .= "<B>Error:</B> Specify an mrc file to test these parameters.";
-		} elseif ($postArray['sessionname'] && !$postArray['preset'] && !$postArray['alldbimages'] ) {
+		} elseif (($postArray['sessionname'] ?? null) && !($postArray['preset'] ?? null) && !($postArray['alldbimages'] ?? null) ) {
 			$msg .= "<B>Error:</B> Select an image preset.";
 		}
 		
