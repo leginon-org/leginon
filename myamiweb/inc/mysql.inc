@@ -389,7 +389,7 @@ class mysql {
 			}
 			$sqlformat[] = "`$k`=".$v;
 		} 
-			$sql .= join(' AND ', $sqlformat);
+			$sql = join(' AND ', $sqlformat);
 		return $sql;
 	}
 	
@@ -406,7 +406,7 @@ class mysql {
 			else
 				$sqlformat[] = $prefix."`$field`";
 		}
-		$sql .= join(', ', $sqlformat);
+		$sql = join(', ', $sqlformat);
 		return $sql;
 	}
 
@@ -627,9 +627,9 @@ class mysql {
 			if ($sql_where)
 				$sql_where = "WHERE $sql_where";
 		}
-		if (!$sql_order=$parameters['order'])
+		if (!$sql_order=($parameters['order'] ?? null))
 			$sql_order="";
-		if (!$sql_limit=$parameters['limit'])
+		if (!$sql_limit=($parameters['limit'] ?? null))
 			$sql_limit="";
 		$q = "SELECT $select from `$table` "
 			.$sql_where

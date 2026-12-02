@@ -1437,7 +1437,7 @@ class leginondata {
 			."on a.`REF|SessionData|session` = s.`DEF_id` "
 			."where "
 			."a.`DEF_id` ='".$imgId."' ";
-		list($r) = $this->mysql->getSQLResult($q);
+		$r = ($this->mysql->getSQLResult($q))[0] ?? null;
 		return $r;
 	}
 

@@ -8,12 +8,12 @@ $fft = (($_GET['fft'] ?? null)==1) ? true : false;
 $format = ($_GET['f'] ?? null) ?: false;
 $sb = (($_GET['sb'] ?? null)==1) ? true : false;
 $newimage = $leginondata->findImage($imgId, $preset);
-$imgId = $newimage['id'];
+$imgId = $newimage['id'] ?? null;
 $imageinfo = $leginondata->getImageInfo($imgId);
-$sessionId = $imageinfo['sessionId'];
+$sessionId = $imageinfo['sessionId'] ?? null;
 if (!$sessionId) {
 	$sessionInfo = $leginondata->getSessionInfoFromImage($imgId);
-	$sessionId = $sessionInfo['sessionId'];
+	$sessionId = $sessionInfo['sessionId'] ?? null;
 }
 $path = $leginondata->getImagePath($sessionId);
 
@@ -35,14 +35,19 @@ if (file_exists($pic))  {
 			$fileformat="JPEG";
 			$fileext="jpg";
 		}
+		// png had no branch, so redux was asked for format null and its error text was saved as the file
+		if ($format=="png") {
+			$fileformat="PNG";
+			$fileext="png";
+		}
 		$imagerequest = new imageRequester();
 		$imgstr = $imagerequest->requestDefaultFullImage($pic,$fileformat,$fft);
 		$filename= preg_replace("%mrc$%",$fileext,$filename);
 		$tmpfile=tempnam("/tmp", "leginon");
 		if ($sb && $format=="jpeg"){
 		    $img = imagecreatefromstring($imgstr);
-		    $display_pixelsize = getDisplayPixelSize($img,$imageinfo,$fft,'a',$imageinfo->dimx);
-		    $img = addScaleBarRingToImage($img,$display_pixelsize,$fft,'a', $imageinfo['is_diffraction']);
+		    $display_pixelsize = getDisplayPixelSize($img,$imageinfo,$fft,'a',array($imageinfo['dimx'] ?? null));
+		    $img = addScaleBarRingToImage($img,$display_pixelsize,$fft,'a', $imageinfo['is_diffraction'] ?? false);
 		    imagejpeg($img, $tmpfile);
 		    $pic=$tmpfile;
 		    $size=filesize($pic);

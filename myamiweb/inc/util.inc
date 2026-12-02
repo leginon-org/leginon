@@ -369,7 +369,7 @@ function matrix_multiply($matrix, $vector) {
 	foreach ($matrix as $i=>$row) {
 		$k=0;
 		foreach ($row as $v) {
-			$vect[$i] += $v * $vector[$k];
+			$vect[$i] = ($vect[$i] ?? 0) + $v * $vector[$k];
 			$k++;
 		}
 	}
