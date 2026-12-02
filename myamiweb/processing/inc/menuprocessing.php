@@ -965,7 +965,7 @@ if (is_numeric($expId)) {
 		$tsarun = count((array) ($subclusterjobs['tomoaligner']['running'] ?? null));
 		$tsaq = count((array) ($subclusterjobs['tomoaligner']['queued'] ?? null));
 		$tsaresults[] = ($tsadone==0) ? "" : "<a href='tomoalignrunsummary.php?expId=$sessionId'>$tsadone complete</a>";
-		$tsaresults[] = ($tsarun==0) ? "" : "<a href='listAppionJobs.php?expId=$sessionId&jobtype=tomoaligner'>$tarun running</a>";
+		$tsaresults[] = ($tsarun==0) ? "" : "<a href='listAppionJobs.php?expId=$sessionId&jobtype=tomoaligner'>$tsarun running</a>";
 		$tsaresults[] = ($tsaq==0) ? "" : "<a href='listAppionJobs.php?expId=$sessionId&jobtype=tomoaligner'>$tsaq queued</a>";
 
 		// get full tomogram making stats:

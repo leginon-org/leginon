@@ -10,6 +10,11 @@ abstract class RefineJobs
 	private $prepJobs;
 	protected $runJobs; // make this visible to child classes
 	private $uploadJobs;
+	// set by setDBValues() in the child classes (declared for PHP 8.2+)
+	public $methods;
+	public $prepTypes;
+	public $refineTypes;
+	public $uploadTypes;
 	
 	function __construct($expId) 
 	{

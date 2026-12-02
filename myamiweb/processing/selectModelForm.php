@@ -1,6 +1,6 @@
 <?php
 // compress this file if the browser accepts it.
-if (substr_count($_SERVER['HTTP_ACCEPT_ENCODING'], 'gzip')) ob_start("ob_gzhandler"); else ob_start();
+if (substr_count($_SERVER['HTTP_ACCEPT_ENCODING'] ?? '', 'gzip')) ob_start("ob_gzhandler"); else ob_start();
 /**
  *      The Leginon software is Copyright 2007
  *      Apache License, Version 2.0
@@ -18,11 +18,11 @@ require_once "inc/project.inc";
 require_once "inc/summarytables.inc";
 
 // check if session provided
-$expId 		= $_GET['expId'];
-$method 	= $_POST['method'];
-$type 		= $_POST['type'];
+$expId 		= $_GET['expId'] ?? null;
+$method 	= $_POST['method'] ?? null;
+$type 		= $_POST['type'] ?? null;
 $projectId 	= getProjectId();
-$stackval 	= $_POST['stackval'];
+$stackval 	= $_POST['stackval'] ?? null;
 
 if (!$expId) {
 	exit;
@@ -32,6 +32,7 @@ $particle = new particledata();
 
 // get initial models associated with project
 $models = $particle->getModelsFromProject($projectId);
+$modelTable = ''; // the no-models branch below appends to it
 
 if (is_array($models) && count($models)>0) {
 	$modelTable = "<table class='tableborder' border='1'>\n";
