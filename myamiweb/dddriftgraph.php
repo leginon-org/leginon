@@ -25,7 +25,7 @@ $height=$size;
 $imageinfo = $leginondata->getImageInfo($aligned_imgid);
 $presets = $leginondata->getPresets($aligned_imgid, array('pixelsize'));
 // pixelsize from getPresets is camera pixel ?
-$pixelsize = $presets['pixelsize']*$imageinfo['binning'];
+$pixelsize = ($presets['pixelsize'] ?? null)*($imageinfo['binning'] ?? null);
 
 $particle=new particledata;
 // returned data has n, positions, last as keys

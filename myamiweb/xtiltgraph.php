@@ -12,14 +12,14 @@ require_once "inc/graph.inc";
 
 $defaultId=3956;
 $defaultpreset='en';
-$histogram=($_GET['hg']==1) ? true : false;
-$histaxis=($_GET['haxis']) ? $_GET['haxis'] : 'y';
-$sessionId=($_GET['Id']) ? $_GET['Id'] : $defaultId;
-$preset=($_GET['preset']) ? $_GET['preset'] : $defaultpreset;
-$viewdata=($_GET['vdata']==1) ? true : false;
-$viewsql=$_GET['vs'];
-$width=$_GET['w'];
-$height=$_GET['h'];
+$histogram=(($_GET['hg'] ?? null)==1) ? true : false;
+$histaxis=($_GET['haxis'] ?? null) ?: 'y';
+$sessionId=($_GET['Id'] ?? null) ?: $defaultId;
+$preset=($_GET['preset'] ?? null) ?: $defaultpreset;
+$viewdata=(($_GET['vdata'] ?? null)==1) ? true : false;
+$viewsql=($_GET['vs'] ?? null);
+$width=($_GET['w'] ?? null);
+$height=($_GET['h'] ?? null);
 
 $fieldname = 'phase plate plane shift';
 $displayname = str_replace(' ','_',$fieldname);

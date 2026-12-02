@@ -12,6 +12,7 @@ require_once "inc/graph.inc";
 
 // Function to calculate  mean
 function mean($array) {
+	if (empty($array)) return 0;
 	return array_sum($array)/count($array);
 }
 // Function to calculate square of value - mean
@@ -24,19 +25,23 @@ function sd($array) {
 
 $defaultId= 4828;
 //$defaultpreset='en';
-$sessionId= ($_GET['Id']) ? $_GET['Id'] : $defaultId;
+$sessionId= ($_GET['Id'] ?? null) ?: $defaultId;
 //$preset = ($_GET[preset]) ? $_GET[preset] : $defaultpreset;
-$viewdata = ($_GET['vdata']==1) ? true : false;
-$viewsql = $_GET['vs'];
+$viewdata = (($_GET['vdata'] ?? null)==1) ? true : false;
+$viewsql = ($_GET['vs'] ?? null);
 
 $histogram= true;
-$truncated= ($_GET['truncate']) ? $_GET['truncate'] : false;
-$histaxis=($_GET['haxis']) ? $_GET['haxis'] : 'y';
-$width=$_GET['w'];
-$height=$_GET['h'];
+$truncated= ($_GET['truncate'] ?? null) ?: false;
+$histaxis=($_GET['haxis'] ?? null) ?: 'y';
+$width=($_GET['w'] ?? null);
+$height=($_GET['h'] ?? null);
 $thicknessdata = $leginondata->getZeroLossIceThickness($sessionId);
+$data = array();
+$filtered_thicknessdata = array();
+$truncateddata = array();
+$limit = null;
 
-foreach($thicknessdata as $t) {
+foreach(($thicknessdata ?: array()) as $t) {
 	if ( !preg_match('/-[a-z](\.mrc)?$/',$t['filename'] ) and ( !preg_match('/-(DW|td)(\.mrc)?$/',$t['filename']))) {
 		$data[] = $t['thickness'];
 		$filtered_thicknessdata[] = $t;

@@ -12,13 +12,13 @@ require_once "inc/graph.inc";
 
 $defaultId=4963;
 $defaultpreset='en';
-$histogram=($_GET['hg']==1) ? true : false;
-$sessionId=($_GET['Id']) ? $_GET['Id'] : $defaultId;
-$preset=($_GET['preset']) ? $_GET['preset'] : $defaultpreset;
-$viewdata=($_GET['vdata']==1) ? true : false;
-$viewsql=$_GET['vs'];
-$width=$_GET['w'];
-$height=$_GET['h'];
+$histogram=(($_GET['hg'] ?? null)==1) ? true : false;
+$sessionId=($_GET['Id'] ?? null) ?: $defaultId;
+$preset=($_GET['preset'] ?? null) ?: $defaultpreset;
+$viewdata=(($_GET['vdata'] ?? null)==1) ? true : false;
+$viewsql=($_GET['vs'] ?? null);
+$width=($_GET['w'] ?? null);
+$height=($_GET['h'] ?? null);
 
 $stats=false;
 $defocusdata=$leginondata->getDefocus($sessionId, $preset, $stats);

@@ -25,16 +25,16 @@ function sd($array) {
 
 $defaultId= 4828;
 //$defaultpreset='en';
-$sessionId= ($_GET['Id']) ? $_GET['Id'] : $defaultId;
+$sessionId= ($_GET['Id'] ?? null) ?: $defaultId;
 //$preset = ($_GET[preset]) ? $_GET[preset] : $defaultpreset;
-$viewdata = ($_GET['vdata']==1) ? true : false;
-$viewsql = $_GET['vs'];
+$viewdata = (($_GET['vdata'] ?? null)==1) ? true : false;
+$viewsql = ($_GET['vs'] ?? null);
 
-$histogram= ($_GET['Histo']) ? $_GET['Histo'] : true;
-$truncated= ($_GET['truncate']) ? $_GET['truncate'] : false;
-$histaxis=($_GET['haxis']) ? $_GET['haxis'] : 'y';
-$width=$_GET['w'];
-$height=$_GET['h'];
+$histogram= ($_GET['Histo'] ?? null) ?: true;
+$truncated= ($_GET['truncate'] ?? null) ?: false;
+$histaxis=($_GET['haxis'] ?? null) ?: 'y';
+$width=($_GET['w'] ?? null);
+$height=($_GET['h'] ?? null);
 $thicknessdata = $leginondata->getObjIceThickness($sessionId);
 
 # filter out the duplicates here

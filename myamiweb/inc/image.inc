@@ -630,13 +630,11 @@ function resample($source, $new_width="", $new_height="") {
 		$new_width = ($new_width) ? $new_width : $width / $height * $new_height;
 
 	if ($new_width && $new_height) {
-		$dest = imagecreatetruecolor($new_width,$new_height);
-		imagecopyresampled($dest,$source,0,0,0,0,$new_width,$new_height,$width,$height);
+		// GD takes int sizes; (int) truncates exactly as the implicit conversion did
+		$dest = imagecreatetruecolor((int)$new_width,(int)$new_height);
+		imagecopyresampled($dest,$source,0,0,0,0,(int)$new_width,(int)$new_height,$width,$height);
 		imagepng($dest);
-		imagedestroy($dest);
 	} else imagepng($source);
-
-	imagedestroy($source);
 }
 
 class Mosaic {

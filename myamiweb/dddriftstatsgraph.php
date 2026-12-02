@@ -14,17 +14,17 @@ require_once ("processing/inc/particledata.inc");
 
 $defaultId=1445;
 $defaultpreset='hl';
-$histogram=($_GET['hg']==1) ? true : false;
+$histogram=(($_GET['hg'] ?? null)==1) ? true : false;
 // named as expId ensures processing database is set.
-$sessionId=($_GET['expId']) ? $_GET['expId'] : $defaultId;
-$preset=($_GET['preset']) ? $_GET['preset'] : $defaultpreset;
-$viewdata=($_GET['vdata']==1) ? true : false;
-$viewsql=$_GET['vs'];
-$width=$_GET['w'];
-$height=$_GET['h'];
-#$topn=($_GET['top'] > 1 ) ? (int) $_GET['top'] : 1;
-$topn=($_GET['top']) ? (int) $_GET['top'] : 5;
-$offsetn=($_GET['offset']) ? (int) $_GET['offset'] : 0;
+$sessionId=($_GET['expId'] ?? null) ?: $defaultId;
+$preset=($_GET['preset'] ?? null) ?: $defaultpreset;
+$viewdata=(($_GET['vdata'] ?? null)==1) ? true : false;
+$viewsql=($_GET['vs'] ?? null);
+$width=($_GET['w'] ?? null);
+$height=($_GET['h'] ?? null);
+#$topn=(($_GET['top'] ?? null) > 1 ) ? (int) ($_GET['top'] ?? null) : 1;
+$topn=($_GET['top'] ?? null) ? (int) ($_GET['top'] ?? null) : 5;
+$offsetn=($_GET['offset'] ?? null) ? (int) ($_GET['offset'] ?? null) : 0;
 
 $data_name= ( $topn == 1 ) ? 'maximal movement':'first '.$topn.' movement average';
 
@@ -45,7 +45,7 @@ foreach ($imagestatsdata as $imagestats ) {
 		$imageinfo = $leginondata->getImageInfo($aligned_imgId);
 		$presets = $leginondata->getPresets($aligned_imgId, array('pixelsize'));
 		// pixelsize from getPresets is camera pixel ?
-		$pixelsize = $presets['pixelsize']*$imageinfo['binning'];
+		$pixelsize = ($presets['pixelsize'] ?? null)*($imageinfo['binning'] ?? null);
 	}
 	$shift_data = $particle->getAlignLogShiftFromDDAlignedImageId($aligned_imgId,$pixelsize*1e10);
 	if (is_array($shift_data) && count($shift_data['positions']) > 1 ) {

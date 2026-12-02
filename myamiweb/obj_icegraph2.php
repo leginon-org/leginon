@@ -23,17 +23,17 @@ function sd($array) {
 }
 $defaultId= 4828;
 //$defaultpreset='en';
-$sessionId= ($_GET['Id']) ? $_GET['Id'] : $defaultId;
+$sessionId= ($_GET['Id'] ?? null) ?: $defaultId;
 //$preset = ($_GET[preset]) ? $_GET[preset] : $defaultpreset;
-$viewdata = ($_GET['vdata']==1) ? true : false;
-$viewsql = $_GET['vs'];
+$viewdata = (($_GET['vdata'] ?? null)==1) ? true : false;
+$viewsql = ($_GET['vs'] ?? null);
 
-$histogram= ($_GET['Histo']) ? $_GET['Histo'] : false;
-$histogram= ($_GET['Histo']) ? $_GET['Histo'] : false;
-$histaxis=($_GET['haxis']) ? $_GET['haxis'] : 'y';
-$width=$_GET['w'];
-$height=$_GET['h'];
-$truncated= ($_GET['truncate']) ? $_GET['truncate'] : false;
+$histogram= ($_GET['Histo'] ?? null) ?: false;
+$histogram= ($_GET['Histo'] ?? null) ?: false;
+$histaxis=($_GET['haxis'] ?? null) ?: 'y';
+$width=($_GET['w'] ?? null);
+$height=($_GET['h'] ?? null);
+$truncated= ($_GET['truncate'] ?? null) ?: false;
 $thicknessdata = $leginondata->getObjIceThickness($sessionId);
 
 foreach($thicknessdata as $t) {
