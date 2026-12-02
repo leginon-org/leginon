@@ -696,7 +696,7 @@ echo opendivbubble();
 
 echo "<p style='font-size: 125%'>";
 
-echo "$microscope operated at $kv kV with a $camera imaging system collected at ${mag}X nominal magnification.
+echo "$microscope operated at $kv kV with a $camera imaging system collected at {$mag}X nominal magnification.
 The calibrated pixel size of $pixelsize &Aring; was used for processing.";
 
 echo "</p><br/><p style='font-size: 125%'>";
