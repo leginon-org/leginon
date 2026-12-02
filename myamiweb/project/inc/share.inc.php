@@ -3,6 +3,7 @@
 
 
 class share {
+	var $mysql;
 
 	function __construct($mysql=""){
 		$this->mysql = ($mysql) ? $mysql : new mysql(DB_HOST, DB_USER, DB_PASS, DB_PROJECT);
@@ -40,7 +41,7 @@ class share {
 		}
 	}
 
-	function share_session_del($users=array(), $sessionId) {
+	function share_session_del($users, $sessionId) {
 		foreach ($users as $userId_to_del) {
 			$sql_del_users[] = "`REF|leginondata|UserData|user`='".$userId_to_del."'";
 		}

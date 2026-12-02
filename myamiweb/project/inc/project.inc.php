@@ -469,8 +469,8 @@ class project {
 		$this->mysql->setSQLHost( array('db'=>$processingdb) );
 		// Count all apAppionJobData Entries for this session
 		$q = "select count(DEF_id) from ApAppionJobData where `REF|leginondata|SessionData|session` = $sessionId";
-		list($r) = $this->mysql->getSQLResult($q);
-		$runCount = $r['count(DEF_id)'];
+		$r = ($this->mysql->getSQLResult($q))[0] ?? null;
+		$runCount = $r['count(DEF_id)'] ?? null;
 		
 		// Switch the processing database back to the original
 		$this->mysql->setSQLHost( array('db'=>$originalDB) );
@@ -486,8 +486,8 @@ class project {
 		
 		// Count all apAppionJobData Entries for this session
 		$q = "select max(DEF_timestamp) from ApAppionJobData where `REF|leginondata|SessionData|session` = $sessionId";
-		list($r) = $this->mysql->getSQLResult($q);
-		$lastRunDate = $r['max(DEF_timestamp)'];
+		$r = ($this->mysql->getSQLResult($q))[0] ?? null;
+		$lastRunDate = $r['max(DEF_timestamp)'] ?? null;
 		
 		// Switch the processing database back to the original
 		$this->mysql->setSQLHost( array('db'=>$originalDB) );
@@ -511,8 +511,8 @@ class project {
 			." ON runs.`REF|ApStackRunData|stackRun` = stackrun.`DEF_id` "
 			."WHERE stackrun.`REF|leginondata|SessionData|session` = '$sessionId' ";
 		if (!$showHidden) $q.= " AND (refrun.`hidden` IS NULL OR refrun.`hidden` = 0) ";
-		list($r) = $this->mysql->getSQLResult($q);
-		$reconCount = $r['refcount'];
+		$r = ($this->mysql->getSQLResult($q))[0] ?? null;
+		$reconCount = $r['refcount'] ?? null;
 
 		// Switch the processing database back to the original
 		$this->mysql->setSQLHost( array('db'=>$originalDB) );

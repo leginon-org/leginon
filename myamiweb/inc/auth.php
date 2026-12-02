@@ -477,7 +477,8 @@ class authlib{
 		//$cookie = $this->CookieDecrypt($_COOKIE[PROJECT_NAME]);
 		$cookie = array_key_exists(PROJECT_NAME, $_COOKIE) ? $this->CookieDecrypt($_COOKIE[PROJECT_NAME]):null;
                 if($cookie === null){
-                        setcookie(PROJECT_NAME, "", time()-3600);
+                        // only expire a cookie that exists (and before output, which setcookie needs)
+                        if (array_key_exists(PROJECT_NAME, $_COOKIE) && !headers_sent()) setcookie(PROJECT_NAME, "", time()-3600);
                         return false;
                 }
 		$session_vars = explode("~", $cookie);
