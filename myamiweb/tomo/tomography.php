@@ -5,6 +5,9 @@ require_once dirname(__FILE__).'/../config.php';
 require_once "inc/leginon.inc";
 
 class Tomography {
+	var $mysql;
+	var $leginon;
+
 	function __construct($mysql) {
 		$this->mysql = $mysql;
 		$this->leginon = new leginondata;
@@ -102,6 +105,7 @@ class Tomography {
 				.'size=32 '
 				.'onchange=submit()>';
 		$length = strlen(count($tiltSeries));
+		$selected_number = null;
 		for ($i = 0; $i < count($tiltSeries); $i++) {
 			$series = $tiltSeries[$i];
 			# use real series number if exist
@@ -413,7 +417,6 @@ class Tomography {
 		imagefilledrectangle($blkimg,0,0,300,20, $bgc);
 		imagestring($blkimg, 2, 2, 5, $message, imagecolorallocate($blkimg,0,0,0));
 		imagepng($blkimg);
-		imagedestroy($blkimg);
 	}
 }
 

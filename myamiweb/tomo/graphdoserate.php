@@ -5,11 +5,11 @@ require_once "tomography.php";
 require_once "../inc/jpgraph.php";
 require_once "../inc/jpgraph_line.php";
 
-$session_id = $_GET['sessionId'];
+$session_id = ($_GET['sessionId'] ?? null);
 if(!$session_id)
    exit('no session specified');
-$width = $_GET['width'];
-$height = $_GET['height'];
+$width = ($_GET['width'] ?? null);
+$height = ($_GET['height'] ?? null);
 
 $results = $tomography->getDose($session_id, "Tomography");
 
