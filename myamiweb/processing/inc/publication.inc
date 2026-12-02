@@ -23,7 +23,7 @@ class Publication
 		// if we got a key that we don't know, fail gracefully and 
 		// display the appion reference. We can throw an exception here
 		// instead, but that will require more testing, too close to release.
-		if ( empty($PUBLICATIONS[$key])) {
+		if ( $key === null || empty($PUBLICATIONS[$key])) {
 			$key = "appion";
 		}
 		
