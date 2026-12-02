@@ -37,7 +37,7 @@ class CtfRunTable extends BasicForm
 		
 		// Presets
 		$html.= "<!-- Start Preset Selector -->\n";
-		$html.= "<B>Select Run:</B>&nbsp;&nbsp;".$id."\n\n";
+		$html.= "<B>Select Run:</B>&nbsp;&nbsp;"."\n\n"; // $id was never set here (printed nothing)
 		if ($this->runList && count($this->runList) > 1) {
 			$html.= $params->insertSelectField( "ctfrunID", $this->runList );
 		} elseif ( !empty($this->runList) ) {			
