@@ -14,13 +14,13 @@ require_once "inc/viewer.inc";
 require_once "inc/processing.inc";
   
 // check if coming directly from a session
-$expId = $_GET['expId'];
+$expId = ($_GET['expId'] ?? null);
 if ($expId) {
 	$sessionId=$expId;
 	$formAction=$_SERVER['PHP_SELF']."?expId=$expId";
 }
 else {
-	$sessionId=$_POST['sessionId'];
+	$sessionId=($_POST['sessionId'] ?? null);
 	$formAction=$_SERVER['PHP_SELF'];
 }
 $projectId=getProjectId();
@@ -58,14 +58,14 @@ if ($aclRuns) {
 //		print_r($aclRun);
 
 		// update description
-		if ($_POST['updateDesc'.$aclid]) {
-			updateDescription('ApAutomatedCommonLinesRunData', $aclid, $_POST['newdescription'.$aclid]);
-			$aclrun['description']=$_POST['newdescription'.$aclid];
+		if (($_POST['updateDesc'.$aclid] ?? null)) {
+			updateDescription('ApAutomatedCommonLinesRunData', $aclid, ($_POST['newdescription'.$aclid] ?? null));
+			$aclrun['description']=($_POST['newdescription'.$aclid] ?? null);
 
 		}
 
 		// hide acl
-		if ($_POST['hideItem'.$aclid]) {
+		if (($_POST['hideItem'.$aclid] ?? null)) {
 			echo "Hiding Recon $aclid\n<br/>\n";
 			$particle->updateHide('ApRefineRunData', $aclid, '1');
 			continue;
@@ -126,7 +126,7 @@ if ($aclRuns) {
 			$html .= "<td>no snapshot available</td>\n";
 
 		# add edit button to description if logged in
-		$descDiv = ($_SESSION['username']) ? editButton($aclid,$aclrun['description']) : $aclrun['description'];
+		$descDiv = (($_SESSION['username'] ?? null)) ? editButton($aclid,$aclrun['description']) : $aclrun['description'];
 
 		// best volumes & combined scores
 		$html .= "<td>";

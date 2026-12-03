@@ -24,16 +24,16 @@ if (True /*$_POST*/) {
 
 function createMaskitonForm($extra=false, $title='Maskiton Launcher', $heading='Masks with Maskiton') {
 	// check if coming directly from a session
-	$expId = $_GET['expId'];
+	$expId = ($_GET['expId'] ?? null);
 	if ( $expId ) {
 		$sessionId	= $expId;
 		$formAction	= $_SERVER['PHP_SELF']."?expId=$expId";
 	} else {
-		$sessionId 	= $_POST['sessionId'];
+		$sessionId 	= ($_POST['sessionId'] ?? null);
 		$formAction = $_SERVER['PHP_SELF'];	
 	}
 	$projectId = getProjectId();
-	$stackval 	= $_POST['stackval'];
+	$stackval 	= ($_POST['stackval'] ?? null);
 
 	processing_header($title,$heading,$javascript, $pleaseWait=false, $showmenu=true, $printDiv=false, 
 						$guideURL="http://emg.nysbc.org/redmine/projects/appion/wiki/Maskiton");
@@ -53,13 +53,13 @@ function createMaskitonForm($extra=false, $title='Maskiton Launcher', $heading='
 function createSelectStackForm($extra=false, $title='Appion: Select Maskiton Stack', $heading='Select Maskiton Stack') 
 {
 	// check if coming directly from a session
-   $expId = $_GET['expId'];
+   $expId = ($_GET['expId'] ?? null);
 	if ($expId) {
 		$sessionId=$expId;
 		$formAction=$_SERVER['PHP_SELF']."?expId=$expId";
 	}
 	else {
-		$sessionId=$_POST['sessionId'];
+		$sessionId=($_POST['sessionId'] ?? null);
 		$formAction=$_SERVER['PHP_SELF'];	
 	}
 		

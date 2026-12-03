@@ -14,10 +14,10 @@ include ("inc/jpgraph_line.php");
 include ("inc/jpgraph_scatter.php");
 require_once ("inc/leginon.inc");
 
-$file=$_GET['file'];
-$width=$_GET['width'];
-$height=$_GET['height'];
-$nomargin=$_GET['nomargin'];
+$file=($_GET['file'] ?? null);
+$width=($_GET['width'] ?? null);
+$height=($_GET['height'] ?? null);
+$nomargin=($_GET['nomargin'] ?? null);
 
 if (!$width || !$height){
 	$width=800;

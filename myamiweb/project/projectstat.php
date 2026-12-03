@@ -11,10 +11,10 @@ if (privilege('projects')) {
 
 $selectedprojectId = null;
 if (array_key_exists('cp',$_GET) && $_GET['cp']) {
-	$selectedprojectId=$_GET[cp];
+	$selectedprojectId=$_GET['cp'];
 }
 if (array_key_exists('currentproject',$_POST) && $_POST['currentproject']) {
-	$selectedprojectId=$_POST[currentproject];
+	$selectedprojectId=$_POST['currentproject'];
 }
 $project = new project();
 $projects = $project->getProjects("order",privilege('projects'));

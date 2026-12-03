@@ -15,12 +15,12 @@ require_once "inc/viewer.inc";
 require_once "inc/processing.inc";
 
 // IF VALUES SUBMITTED, EVALUATE DATA
-if ($_POST['process']) {
+if (($_POST['process'] ?? null)) {
   runMaxLikeAlign();
 }
 
  // Create the form page
-elseif ($_POST['templates']) {
+elseif (($_POST['templates'] ?? null)) {
   createMaxLikeAlignForm();
 }
 
@@ -36,7 +36,7 @@ else {
 //***************************************
 function createTemplateForm() {
 	// check if coming directly from a session
-	$expId = $_GET[expId];
+	$expId = ($_GET['expId'] ?? null);
 	$formAction=$_SERVER['PHP_SELF'];	
 	$projectId=getProjectId();
 
@@ -61,7 +61,7 @@ function createTemplateForm() {
 			else
 				$templatetable.="<td>\n";
 			if (is_array($templateinfo)) {
-				$filename = $templateinfo[path] ."/".$templateinfo[templatename];
+				$filename = $templateinfo['path'] ."/".$templateinfo['templatename'];
 				$checkboxname='template'.$i;
 				// create the image template table
 				$templatetable.="<img src='loadimg.php?filename=$filename&s=90' WIDTH='90'>\n";
@@ -73,9 +73,9 @@ function createTemplateForm() {
 				$templatetable.="Diameter:  $templateinfo[diam]<br>\n";
 				$templatetable.="Pixel Size: $templateinfo[apix]<br>\n";
 				$templatetable.="File:&nbsp;<I>\n";
-				$templatetable.=$templateinfo[templatename]."</I><br/>\n";
+				$templatetable.=$templateinfo['templatename']."</I><br/>\n";
 				$templatetable.="Description:&nbsp;<I>\n";
-				$templatetable.=$templateinfo[description]."</I>\n";
+				$templatetable.=$templateinfo['description']."</I>\n";
 				$i++;
 			}
 			if ($i%2 == 1)
@@ -110,7 +110,7 @@ function createTemplateForm() {
 //***************************************
 function createMaxLikeAlignForm($extra=false, $title='maxlikeAlignment.py Launcher', $heading='Maximum Likelihood Alignment') {
 	// check if coming directly from a session
-	$expId=$_GET['expId'];
+	$expId=($_GET['expId'] ?? null);
 	$projectId=getProjectId();
 
 	if ($expId){
@@ -191,42 +191,42 @@ function createMaxLikeAlignForm($extra=false, $title='maxlikeAlignment.py Launch
 	$sessionpath=getBaseAppionPath($sessioninfo).'/align/';
 
 	// set commit on by default when first loading page, else set
-	$commitcheck = ($_POST['commit']=='on' || !$_POST['process']) ? 'checked' : '';
+	$commitcheck = (($_POST['commit'] ?? null)=='on' || !($_POST['process'] ?? null)) ? 'checked' : '';
 	// Set any existing parameters in form
-	$sessionpathval = ($_POST['outdir']) ? $_POST['outdir'] : $sessionpath;
+	$sessionpathval = (($_POST['outdir'] ?? null)) ? ($_POST['outdir'] ?? null) : $sessionpath;
 	while (file_exists($sessionpathval.'maxlike'.($alignruns+1)))
 		$alignruns += 1;
-	$runname = ($_POST['runname']) ? $_POST['runname'] : 'maxlike'.($alignruns+1);
-	$description = $_POST['description'];
-	$stackidstr = $_POST['stackval'];
+	$runname = (($_POST['runname'] ?? null)) ? ($_POST['runname'] ?? null) : 'maxlike'.($alignruns+1);
+	$description = ($_POST['description'] ?? null);
+	$stackidstr = ($_POST['stackval'] ?? null);
 	list($stackidval) = preg_split('%\|--\|%',$stackidstr);
-	$bin = ($_POST['bin']) ? $_POST['bin'] : '1';
-	$numpart = ($_POST['numpart']) ? $_POST['numpart'] : '3000';
-	$lowpass = ($_POST['lowpass']) ? $_POST['lowpass'] : '10';
-	$highpass = ($_POST['highpass']) ? $_POST['highpass'] : '2000';
-	$nproc = ($_POST['nproc']) ? $_POST['nproc'] : '4';
-	$angle = ($_POST['angle']) ? $_POST['angle'] : '5';
-	$maxiter = ($_POST['maxiter']) ? $_POST['maxiter'] : '30';
-	$mirror = ($_POST['mirror']=='on' || !$_POST['mirror']) ? 'checked' : '';
-	$fast = ($_POST['fast']=='on' || !$_POST['fast']) ? 'checked' : '';
+	$bin = (($_POST['bin'] ?? null)) ? ($_POST['bin'] ?? null) : '1';
+	$numpart = (($_POST['numpart'] ?? null)) ? ($_POST['numpart'] ?? null) : '3000';
+	$lowpass = (($_POST['lowpass'] ?? null)) ? ($_POST['lowpass'] ?? null) : '10';
+	$highpass = (($_POST['highpass'] ?? null)) ? ($_POST['highpass'] ?? null) : '2000';
+	$nproc = (($_POST['nproc'] ?? null)) ? ($_POST['nproc'] ?? null) : '4';
+	$angle = (($_POST['angle'] ?? null)) ? ($_POST['angle'] ?? null) : '5';
+	$maxiter = (($_POST['maxiter'] ?? null)) ? ($_POST['maxiter'] ?? null) : '30';
+	$mirror = (($_POST['mirror'] ?? null)=='on' || !($_POST['mirror'] ?? null)) ? 'checked' : '';
+	$fast = (($_POST['fast'] ?? null)=='on' || !($_POST['fast'] ?? null)) ? 'checked' : '';
 
 	// deal with templates
-	$templateid = $_POST['templateid'];
+	$templateid = ($_POST['templateid'] ?? null);
 	$templateform .= "<input type='hidden' name='templateid' value='$templateid'>\n";
 	$templateinfo = $particle->getTemplatesFromId($templateid);
-	$templatelist= ($_POST['templatelist']) ? $_POST['templatelist']: '';
-	$numtemplates = ($_POST['numtemplates']) ? $_POST['numtemplates']: 0;
+	$templatelist= (($_POST['templatelist'] ?? null)) ? ($_POST['templatelist'] ?? null): '';
+	$numtemplates = (($_POST['numtemplates'] ?? null)) ? ($_POST['numtemplates'] ?? null): 0;
 	if (!$templatelist) {
 		$templatetable.="<table><TR>\n";
 		for ($i=1; $i<=$numtemplates; $i++) {
 			$templateimg = "template".$i;
-			if ($_POST[$templateimg]){
+			if (($_POST[$templateimg] ?? null)){
 				$templatetable.="<td valign='top'><table class='tableborder'>\n";
 				$templateIdName="templateId".$i;
-				$templateId=$_POST[$templateIdName];
+				$templateId=($_POST[$templateIdName] ?? null);
 				$templatelist.=$i.":".$templateId.",";
 				$templateinfo=$particle->getTemplatesFromId($templateId);
-				$filename=$templateinfo[path]."/".$templateinfo['templatename'];
+				$filename=$templateinfo['path']."/".$templateinfo['templatename'];
 				$templatetable.="<TR><TD VALIGN='TOP'><img src='loadimg.php?w=125&filename=$filename' WIDTH='125'></TD></tr>\n";
 				$templatetable.="<TR><TD VALIGN='TOP'>".$templateinfo['templatename']."</TD></tr>\n";
 				$templateform.="<INPUT TYPE='hidden' NAME='$templateIdName' VALUE='$templateId'>\n";
@@ -248,7 +248,7 @@ function createMaxLikeAlignForm($extra=false, $title='maxlikeAlignment.py Launch
 		foreach ($templatearray as $templateId) {
 			$templatetable.="<TD VALIGN='TOP'><TABLE CLASS='tableborder'>\n";
 			$templateinfo=$particle->getTemplatesFromId($templateId);
-			$filename=$templateinfo[path]."/".$templateinfo['templatename'];
+			$filename=$templateinfo['path']."/".$templateinfo['templatename'];
 			$templatetable.="<TR><TD VALIGN='TOP'><img src='loadimg.php?w=125&filename=$filename' WIDTH='125'></TD></tr>\n";
 			$templatetable.="<TR><TD VALIGN='TOP'>".$templateinfo['templatename']."</TD></tr>\n";
 			$templatetable.="</table></TD>\n";
@@ -396,7 +396,7 @@ function createMaxLikeAlignForm($extra=false, $title='maxlikeAlignment.py Launch
 	echo "</table>\n";
 	echo "</form>\n";
 	// first time loading page, set defaults:
-	if (!$_POST['process']) {
+	if (!($_POST['process'] ?? null)) {
 		echo "<script>switchDefaults(document.viewerform.stackval.options[0].value);</script>\n";
 	}
 
@@ -415,25 +415,25 @@ function runMaxLikeAlign() {
 	/* *******************
 	PART 1: Get variables
 	******************** */
-	$expId=$_GET['expId'];
-	$runname=$_POST['runname'];
-	$outdir=$_POST['outdir'];
-	$stackval=$_POST['stackval'];
-	$highpass=$_POST['highpass'];
-	$lowpass=$_POST['lowpass'];
-	$numpart=$_POST['numpart'];
-	$angle=$_POST['angle'];
-	$maxiter=$_POST['maxiter'];
-	$numtemplates=$_POST['numtemplates'];
-	$bin=$_POST['bin'];
-	$description=$_POST['description'];
+	$expId=($_GET['expId'] ?? null);
+	$runname=($_POST['runname'] ?? null);
+	$outdir=($_POST['outdir'] ?? null);
+	$stackval=($_POST['stackval'] ?? null);
+	$highpass=($_POST['highpass'] ?? null);
+	$lowpass=($_POST['lowpass'] ?? null);
+	$numpart=($_POST['numpart'] ?? null);
+	$angle=($_POST['angle'] ?? null);
+	$maxiter=($_POST['maxiter'] ?? null);
+	$numtemplates=($_POST['numtemplates'] ?? null);
+	$bin=($_POST['bin'] ?? null);
+	$description=($_POST['description'] ?? null);
 	//$fast = ($_POST['fast']=="on") ? true : false;
 	$fast = true;
-	$fastmode = $_POST['fastmode'];
-	$converge = $_POST['converge'];
-	$mirror = ($_POST['mirror']=="on") ? true : false;
-	$commit = ($_POST['commit']=="on") ? true : false;
-	$nproc = ($_POST['nproc']) ? $_POST['nproc'] : 1;
+	$fastmode = ($_POST['fastmode'] ?? null);
+	$converge = ($_POST['converge'] ?? null);
+	$mirror = (($_POST['mirror'] ?? null)=="on") ? true : false;
+	$commit = (($_POST['commit'] ?? null)=="on") ? true : false;
+	$nproc = (($_POST['nproc'] ?? null)) ? ($_POST['nproc'] ?? null) : 1;
 
 	// get stack id, apix, & box size from input
 	list($stackid,$apix,$boxsz) = preg_split('%\|--\|%',$stackval);
@@ -560,7 +560,7 @@ function runMaxLikeAlign() {
 function templateIds () {
 	$command = "";
 	// get the list of templates
-	$templatelist=$_POST['templatelist'];
+	$templatelist=($_POST['templatelist'] ?? null);
 	$templates=preg_split("%,%", $templatelist);
 	foreach ($templates as $tmplt) {
 		list($tmpltNum,$tmpltId)=preg_split("%:%",$tmplt);

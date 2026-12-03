@@ -17,21 +17,21 @@ require_once "inc/viewer.inc";
 require_once "inc/project.inc";
 
 // if you don't have stuff in the posts, go to generate3d0(); else jobform();
-if ($_POST['process'])  {
-	if (!$_POST['output_directory']) jobform("error: no output directory specified");
+if (($_POST['process'] ?? null))  {
+	if (!($_POST['output_directory'] ?? null)) jobform("error: no output directory specified");
 	// runid??
-	if (!$_POST['symmetryn']) jobform("error: no symmetry specified");
-	if (!$_POST['choose_projections']) jobform("error: 3 initial projections not specified for angular reconstitution");
-	if (!$_POST['num_classumsn']) jobform("error: you did not specify which classums to use for the reconstruction");
-	if (!$_POST['hamming_windown']) jobform("error: you did not specify a hamming window value");
-	if (!$_POST['obj_sizen']) jobform("error: you did not specify the object size ");
-	if (!$_POST['repalignmentsn']) jobform("error: you did not specify the number of reprojection alignments");
-	if (!$_POST['amask_dimn']) jobform("error: you did not specify the automask dimension parameter");
-	if (!$_POST['amask_lpn']) jobform("error: you did not specify the automask lp-filter parameter");
-	if (!$_POST['amask_sharpn']) jobform("error: you did not specify the automask sharpness parameter");
-	if (!$_POST['amask_threshn']) jobform("error: you did not specify the automask thresholding parameter");
-	if (!$_POST['mrarefs_ang_incn']) jobform("error: you did not specify the angular increment of forward projections for MRA");
-	if (!$_POST['forw_ang_incn']) jobform("error: you did not specify the angular increment of forward projections for euler angle refinement");
+	if (!($_POST['symmetryn'] ?? null)) jobform("error: no symmetry specified");
+	if (!($_POST['choose_projections'] ?? null)) jobform("error: 3 initial projections not specified for angular reconstitution");
+	if (!($_POST['num_classumsn'] ?? null)) jobform("error: you did not specify which classums to use for the reconstruction");
+	if (!($_POST['hamming_windown'] ?? null)) jobform("error: you did not specify a hamming window value");
+	if (!($_POST['obj_sizen'] ?? null)) jobform("error: you did not specify the object size ");
+	if (!($_POST['repalignmentsn'] ?? null)) jobform("error: you did not specify the number of reprojection alignments");
+	if (!($_POST['amask_dimn'] ?? null)) jobform("error: you did not specify the automask dimension parameter");
+	if (!($_POST['amask_lpn'] ?? null)) jobform("error: you did not specify the automask lp-filter parameter");
+	if (!($_POST['amask_sharpn'] ?? null)) jobform("error: you did not specify the automask sharpness parameter");
+	if (!($_POST['amask_threshn'] ?? null)) jobform("error: you did not specify the automask thresholding parameter");
+	if (!($_POST['mrarefs_ang_incn'] ?? null)) jobform("error: you did not specify the angular increment of forward projections for MRA");
+	if (!($_POST['forw_ang_incn'] ?? null)) jobform("error: you did not specify the angular increment of forward projections for euler angle refinement");
 	create3d0();
 }
 else jobform();
@@ -39,12 +39,12 @@ else jobform();
 
 function jobform($extra=false) {
 	// get session info and experiment info
-	$expId=$_GET['expId'];
-	$reclassId=$_GET['reclassId'];
-	$norefId=$_GET['norefId'];
-	$norefClassId=$_GET['norefClassId'];
-	$clusterId=$_GET['clusterId'];
-	$tsId=$_GET['templateStackId'];
+	$expId=($_GET['expId'] ?? null);
+	$reclassId=($_GET['reclassId'] ?? null);
+	$norefId=($_GET['norefId'] ?? null);
+	$norefClassId=($_GET['norefClassId'] ?? null);
+	$clusterId=($_GET['clusterId'] ?? null);
+	$tsId=($_GET['templateStackId'] ?? null);
 //	$imagicClusterId=$_GET['imagicClusterId'];
 	$projectId=getProjectId();
 	$sessiondata=getSessionList($projectId,$expId);
@@ -67,10 +67,10 @@ function jobform($extra=false) {
 	echo "<form name='imagic3d0' method='post' action='$formaction'><br />\n";
 
 	// get session info and experiment info
-	$expId=$_GET['expId'];
-	$reclassId=$_GET['reclassId'];
-	$norefId=$_GET['norefId'];
-	$norefClassId=$_GET['norefClassId'];
+	$expId=($_GET['expId'] ?? null);
+	$reclassId=($_GET['reclassId'] ?? null);
+	$norefId=($_GET['norefId'] ?? null);
+	$norefClassId=($_GET['norefClassId'] ?? null);
 	$projectId=getProjectId();
 	$sessiondata=getSessionList($projectId,$expId);
 	$sessioninfo=$sessiondata['info'];
@@ -84,7 +84,7 @@ function jobform($extra=false) {
 	$particle = new particledata();
 	$reclassData = $particle->getImagicReclassFromSessionId($expId);
 	foreach ($reclassData as $key => $reclassinfo) {
-		if ($reclassinfo[DEF_id] == $reclassId)	{
+		if ($reclassinfo['DEF_id'] == $reclassId)	{
 			$position = $key;
 			$reclassparams = array();
 			foreach ($reclassData[$position] as $key => $param) {
@@ -95,7 +95,7 @@ function jobform($extra=false) {
 	// get reference-free classification parameters from the norefId
 	$norefclassdata = $particle->getNoRefClassRuns($norefId);
 	foreach ($norefclassdata as $key => $classinfo) {
-		if ($classinfo[DEF_id] == $norefClassId) {
+		if ($classinfo['DEF_id'] == $norefClassId) {
 			$position = $key;
 			$norefclassparams = array();
 			foreach ($norefclassdata[$position] as $key => $param) {
@@ -107,7 +107,7 @@ function jobform($extra=false) {
 	$clusterdata = $particle->getClusteringStacks($expId,"$projectId","False");
 	//print_r($clusterdata);
 	foreach ($clusterdata as $key => $clusterinfo) {
-		if ($clusterinfo[DEF_id] == $clusterId) {
+		if ($clusterinfo['DEF_id'] == $clusterId) {
 			$position = $key;
 			$clusterparams = array();
 			foreach ($clusterdata[$position] as $key => $param) {
@@ -119,7 +119,7 @@ function jobform($extra=false) {
 	$tsdata = $particle->getTemplateStacksFromSession($expId);
 	if ($tsdata && count($tsdata)) {
 		foreach ($tsdata as $key => $tsinfo) {
-			if ($tsinfo[DEF_id] == $tsId) {
+			if ($tsinfo['DEF_id'] == $tsId) {
 				$position = $key;
 				$tsparams = array();
 				foreach ($tsdata[$position] as $key => $param) {
@@ -129,7 +129,7 @@ function jobform($extra=false) {
 		}	
 	}
 	// IMAGIC begins projections with [1] instead of [0]
-	$projections=$_GET['projections'];
+	$projections=($_GET['projections'] ?? null);
 	$projections=explode(',', $projections);
 	$projectionarray = array();
 	foreach ($projections as $projection) {
@@ -253,11 +253,11 @@ function jobform($extra=false) {
 	$newrun = $numrun;
 
 	// set commit on by default when first loading page, else set
-	$commitcheck = ($_POST['commit']=='on' || !$_POST['process']) ? 'checked' : '';
+	$commitcheck = (($_POST['commit'] ?? null)=='on' || !($_POST['process'] ?? null)) ? 'checked' : '';
 	// define default variables
-	$outdir = ($_POST[output_directory]) ? $_POST[output_directory] : $outdir;
-	$runid = ($_POST[runid]) ? $_POST[runid] : "model".$newrun;
-	$symmetry = ($_POST[symmetry]) ? $_POST[symmetry] : "c1";
+	$outdir = (($_POST['output_directory'] ?? null)) ? ($_POST['output_directory'] ?? null) : $outdir;
+	$runid = (($_POST['runid'] ?? null)) ? ($_POST['runid'] ?? null) : "model".$newrun;
+	$symmetry = (($_POST['symmetry'] ?? null)) ? ($_POST['symmetry'] ?? null) : "c1";
 
 	// define documentation
 	$doc_runname = docpop('runid', '<t><b>Run Name:</b>');
@@ -314,21 +314,21 @@ function jobform($extra=false) {
 	echo"  </tr><br>\n";
 
 	// define default parameters for 0 iteration
-	$symmetry = ($_POST['symmetryn']) ? $_POST['symmetryn'] : "";
+	$symmetry = (($_POST['symmetryn'] ?? null)) ? ($_POST['symmetryn'] ?? null) : "";
 
 	$syms = $particle->getSymmetries();
 
-	$euler_ang_inc = ($_POST['euler_ang_incn']) ? $_POST['euler_ang_incn'] : "5";
-	$num_classums = ($_POST['num_classumsn']) ?  $_POST['num_classumsn'] : $default_num_classes;
-	$hamming_window = ($_POST['hamming_windown']) ?$_POST['hamming_windown'] : "0.8";
-	$obj_size = ($_POST['obj_sizen']) ? $_POST['obj_sizen'] : "0.8";
-	$repalignments = ($_POST['repalignmentsn']) ? $_POST['repalignmentsn'] : "1";
-	$amask_dim = ($_POST['amask_dimn']) ? $_POST['amask_dimn'] : "0.04";
-	$amask_lp = ($_POST['amask_lpn']) ? $_POST['amask_lpn'] : "0.5";
-	$amask_sharp = ($_POST['amask_sharpn']) ? $_POST['amask_sharpn'] : "0.5";
-	$amask_thresh = ($_POST['amask_threshn']) ? $_POST['amask_threshn'] : "15";
-	$mrarefs_ang_inc = ($_POST['mrarefs_ang_incn']) ? $_POST['mrarefs_ang_incn'] : "25";
-	$forw_ang_inc = ($_POST['forw_ang_incn']) ? $_POST['forw_ang_incn'] : "25";
+	$euler_ang_inc = (($_POST['euler_ang_incn'] ?? null)) ? ($_POST['euler_ang_incn'] ?? null) : "5";
+	$num_classums = (($_POST['num_classumsn'] ?? null)) ?  ($_POST['num_classumsn'] ?? null) : $default_num_classes;
+	$hamming_window = (($_POST['hamming_windown'] ?? null)) ?($_POST['hamming_windown'] ?? null) : "0.8";
+	$obj_size = (($_POST['obj_sizen'] ?? null)) ? ($_POST['obj_sizen'] ?? null) : "0.8";
+	$repalignments = (($_POST['repalignmentsn'] ?? null)) ? ($_POST['repalignmentsn'] ?? null) : "1";
+	$amask_dim = (($_POST['amask_dimn'] ?? null)) ? ($_POST['amask_dimn'] ?? null) : "0.04";
+	$amask_lp = (($_POST['amask_lpn'] ?? null)) ? ($_POST['amask_lpn'] ?? null) : "0.5";
+	$amask_sharp = (($_POST['amask_sharpn'] ?? null)) ? ($_POST['amask_sharpn'] ?? null) : "0.5";
+	$amask_thresh = (($_POST['amask_threshn'] ?? null)) ? ($_POST['amask_threshn'] ?? null) : "15";
+	$mrarefs_ang_inc = (($_POST['mrarefs_ang_incn'] ?? null)) ? ($_POST['mrarefs_ang_incn'] ?? null) : "25";
+	$forw_ang_inc = (($_POST['forw_ang_incn'] ?? null)) ? ($_POST['forw_ang_incn'] ?? null) : "25";
 
 	// print form with user input for all values
 	echo "<tr>
@@ -336,7 +336,7 @@ function jobform($extra=false) {
 		<td bgcolor='$rcol'><SELECT NAME='symmetryn'><OPTION VALUE=''>Select One</OPTION>\n";
 		foreach ($syms as $sym) {
 			echo "<OPTION VALUE='$sym[DEF_id]'";
-			if ($sym['DEF_id']==$_POST['symmetry']) echo " SELECTED";
+			if ($sym['DEF_id']==($_POST['symmetry'] ?? null)) echo " SELECTED";
 			echo ">$sym[symmetry]";
 			if ($sym['symmetry']=='C1') echo " (no symmetry)";
 			echo "</OPTION>\n";
@@ -369,35 +369,35 @@ function jobform($extra=false) {
 }
 
 function create3d0() {
-	$expId = $_GET['expId'];
-	$projectId = $_GET['projectId'];
-	$fileorig = $_POST['fileorig'];
-	$norefId = $_POST['norefid'];
-	$norefClassId = $_POST['norefClassId'];
-	$clusterId = $_POST['clusterId'];
-	$tsId = $_POST['tsId'];
+	$expId = ($_GET['expId'] ?? null);
+	$projectId = ($_GET['projectId'] ?? null);
+	$fileorig = ($_POST['fileorig'] ?? null);
+	$norefId = ($_POST['norefid'] ?? null);
+	$norefClassId = ($_POST['norefClassId'] ?? null);
+	$clusterId = ($_POST['clusterId'] ?? null);
+	$tsId = ($_POST['tsId'] ?? null);
 //	$imagicClusterId = $_POST['imagicClusterId'];
-	$reclassId = $_POST['reclassid'];
-	$outdir = $_POST['output_directory'];
-	$runid = $_POST['runid'];
-	$projections = $_POST['choose_projections'];
-	$symmetry = $_POST['symmetryn'];
-	$euler_ang_inc = $_POST['euler_ang_incn'];
-	$num_classums = $_POST['num_classumsn'];
-	$hamming_window = $_POST['hamming_windown'];
-	$obj_size = $_POST['obj_sizen'];
-	$repalignments = $_POST['repalignmentsn'];
-	$amask_dim = $_POST['amask_dimn'];
-	$amask_lp = $_POST['amask_lpn'];
-	$amask_sharp = $_POST['amask_sharpn'];
-	$amask_thresh = $_POST['amask_threshn'];
-	$mrarefs_ang_inc = $_POST['mrarefs_ang_incn'];
-	$forw_ang_inc = $_POST['forw_ang_incn'];
-	$description = $_POST['description'];
-	$mass = $_POST['mass'];
-	$commit = ($_POST['commit']=="on") ? '--commit' : '';
-	$user = $_SESSION['username'];
-	$pass = $_SESSION['password'];
+	$reclassId = ($_POST['reclassid'] ?? null);
+	$outdir = ($_POST['output_directory'] ?? null);
+	$runid = ($_POST['runid'] ?? null);
+	$projections = ($_POST['choose_projections'] ?? null);
+	$symmetry = ($_POST['symmetryn'] ?? null);
+	$euler_ang_inc = ($_POST['euler_ang_incn'] ?? null);
+	$num_classums = ($_POST['num_classumsn'] ?? null);
+	$hamming_window = ($_POST['hamming_windown'] ?? null);
+	$obj_size = ($_POST['obj_sizen'] ?? null);
+	$repalignments = ($_POST['repalignmentsn'] ?? null);
+	$amask_dim = ($_POST['amask_dimn'] ?? null);
+	$amask_lp = ($_POST['amask_lpn'] ?? null);
+	$amask_sharp = ($_POST['amask_sharpn'] ?? null);
+	$amask_thresh = ($_POST['amask_threshn'] ?? null);
+	$mrarefs_ang_inc = ($_POST['mrarefs_ang_incn'] ?? null);
+	$forw_ang_inc = ($_POST['forw_ang_incn'] ?? null);
+	$description = ($_POST['description'] ?? null);
+	$mass = ($_POST['mass'] ?? null);
+	$commit = (($_POST['commit'] ?? null)=="on") ? '--commit' : '';
+	$user = ($_SESSION['username'] ?? null);
+	$pass = ($_SESSION['password'] ?? null);
 
 	// create python command that will launch job
 	$command = "imagic3d0.py ";
@@ -438,7 +438,7 @@ function create3d0() {
 	if ($commit) $command.= " --commit";
 	else $command.=" --no-commit";
 
-	if ($_POST['process']=="run imagic") {
+	if (($_POST['process'] ?? null)=="run imagic") {
 		if (!($user && $pass)) jobform("<B>ERROR:</B> Enter a user name and password");
 
 		$sub = submitAppionJob($command,$outdir,$runid,$expId,'create3d0');

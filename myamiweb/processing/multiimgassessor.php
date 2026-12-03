@@ -17,9 +17,9 @@ require_once "inc/project.inc";
 $particle=new particledata();
 
 // check if coming directly from a session
-$expId=$_GET['expId'];
-$pickId=$_GET['pickId'];
-$maskRunId=$_GET['maskId']; // The DEF_id for the mask maker run in ApMaskMakerRunData
+$expId=($_GET['expId'] ?? null);
+$pickId=($_GET['pickId'] ?? null);
+$maskRunId=($_GET['maskId'] ?? null); // The DEF_id for the mask maker run in ApMaskMakerRunData
 
 $imgtypes = array('jpg','png','mrc','dwn.mrc');
 
@@ -27,7 +27,7 @@ if ($expId) {
 	$sessionId=$expId;
 	$formAction=$_SERVER['PHP_SELF']."?expId=$expId";
 } else {
-	$sessionId=$_POST['sessionId'];
+	$sessionId=($_POST['sessionId'] ?? null);
 	$formAction=$_SERVER['PHP_SELF'];	
 }
 if ($pickId) {
@@ -37,7 +37,7 @@ if ($pickId) {
 	$_POST['imgrun'] = 0;
 }
 $displayMasks = False;
-if ($maskRunId && !$_POST['imgrun']) {
+if ($maskRunId && !($_POST['imgrun'] ?? null)) {
 	$displayMasks = True;
 	$formAction = $formAction."&maskId=$maskRunId";
 	$maskdata = $particle->getMaskMakerParams($maskRunId);
@@ -45,7 +45,7 @@ if ($maskRunId && !$_POST['imgrun']) {
 	$_POST['imgrun'] = 0;
 	// Try to find the type of images in the imgdir. 
 	try {
-		$type = findImageTypeInDir($_POST['imgdir'], $imgtypes );
+		$type = findImageTypeInDir(($_POST['imgdir'] ?? null), $imgtypes );
 		$_POST['imgtype'] = $type;
 	} catch (Exception $e) {
     	$_POST['imgtype'] = "jpg";
@@ -94,7 +94,7 @@ if (!empty($sessioninfo)) {
 }
 
 // Collect all Possible in an array
-$run = array("label"=>"not selected","name"=>"as_input","imgtype"=>$_POST['imgtype'],"path"=>$_POST['imgdir']);
+$run = array("label"=>"not selected","name"=>"as_input","imgtype"=>($_POST['imgtype'] ?? null),"path"=>($_POST['imgdir'] ?? null));
 $allruns = array($run);
 
 $run = array("label"=>"original mrcs","name"=>"rawdata","imgtype"=>"mrc","path"=>$sessionpath."/");
@@ -169,23 +169,23 @@ foreach ( $maskRunInfos as $maskRun ) {
 	
 // Choose best combination of settings
 $lastimgrun = count($allruns)-1;
-if ($_POST['oldimgtype'] != $_POST['imgtype']) {
+if (($_POST['oldimgtype'] ?? null) != ($_POST['imgtype'] ?? null)) {
 	// Do not change $imgrun nor $imgdir if the change is $imgtype
-	$imgrun = $_POST['imgrun'];
-	$imgdir = $_POST['imgdir'];
-	$imgtype = $_POST['imgtype'];
+	$imgrun = ($_POST['imgrun'] ?? null);
+	$imgdir = ($_POST['imgdir'] ?? null);
+	$imgtype = ($_POST['imgtype'] ?? null);
 } else {
-	if ($_POST['imgrun'] or count($_POST)) {
+	if (($_POST['imgrun'] ?? null) or count($_POST)) {
 		// if selected run is changed, change the output directory etc.
-		$imgrun = $_POST['imgrun'];
-		if ($_POST['oldimgrun'] != $_POST['imgrun']) {
+		$imgrun = ($_POST['imgrun'] ?? null);
+		if (($_POST['oldimgrun'] ?? null) != ($_POST['imgrun'] ?? null)) {
 			$imgdir = $allruns[$imgrun]['path'];
 			$imgtype = $allruns[$imgrun]['imgtype'];
 		
 		} else {
 
-			$imgdir = $_POST['imgdir'];
-			$imgtype = $_POST['imgtype'];
+			$imgdir = ($_POST['imgdir'] ?? null);
+			$imgtype = ($_POST['imgtype'] ?? null);
 		}
 	} else {
 		// default at first loading.
@@ -229,7 +229,7 @@ if ( $maskRunId ) {
 
 
 $files = array();
-$presettype = $_POST['presettype'];
+$presettype = ($_POST['presettype'] ?? null);
 if ($presettype=='all') {
 	$typematch ='';
 } else {
@@ -329,7 +329,7 @@ echo"<TD VALIGN='TOP'>\n";
 echo"<B>Preset:</B><br>\n";
 echo"<SELECT NAME='presettype' onchange='this.form.submit()'>\n";
 foreach ($presets as $type) {
-	$s = ($_POST['presettype']==$type) ? 'SELECTED' : '';
+	$s = (($_POST['presettype'] ?? null)==$type) ? 'SELECTED' : '';
 	echo "<OPTION $s>$type</OPTION>\n";
 }
 echo"</SELECT>\n";
@@ -345,8 +345,8 @@ processing_footer();
 //****************************************
 function displayImagePanel($files,$imgdir,$leginondata,$particle,$assessmentrid, $maskAssessRunId, $maskRunId ) {
 	$numfiles = count($files);
-	$imgindex = ($_POST['imgindex']) ? $_POST['imgindex'] : '0';
-	$imgperpage = ($_POST['imgperpage']) ? $_POST['imgperpage'] : 15;
+	$imgindex = (($_POST['imgindex'] ?? null)) ? ($_POST['imgindex'] ?? null) : '0';
+	$imgperpage = (($_POST['imgperpage'] ?? null)) ? ($_POST['imgperpage'] ?? null) : 15;
 
 	//find first and last good images
 	//if (!$_POST['firstindex'] || !$_POST['lastindex'] || $_POST['skipimages'] != $_POST['oldskipimages']) {
@@ -355,35 +355,35 @@ function displayImagePanel($files,$imgdir,$leginondata,$particle,$assessmentrid,
 	//echo "i$imgindex f$firstindex l$lastindex";
 
 	# make sure status does not get updated when switching runs
-	$same_run = ($_POST['imgrun'] && $_POST['imgrun']==$_POST['oldimgrun'] );
+	$same_run = (($_POST['imgrun'] ?? null) && ($_POST['imgrun'] ?? null)==($_POST['oldimgrun'] ?? null) );
 	if ($same_run && $maskAssessRunId) {
 		updateMaskStatuses($files, $imgindex, $lastindex, $leginondata, $particle, $maskAssessRunId, $assessmentrid, $maskRunId );
 	}
 	
-	if ($_POST['imgjump']) {
+	if (($_POST['imgjump'] ?? null)) {
 	// go directly to a particular image by number or filename
-		$imgindex = $_POST['imgjump']-1;
+		$imgindex = ($_POST['imgjump'] ?? null)-1;
 		// make sure it's within range
 		if ($imgindex < $firstindex)
 			$imgindex = $firstindex;
 		elseif ($imgindex > $lastindex)
 			$imgindex = $lastindex;
-	} elseif ($_POST['imagelist_back_x']) {
+	} elseif (($_POST['imagelist_back_x'] ?? null)) {
 	// go to previous image
 		updateImageStatuses($files, $imgindex, $lastindex, $leginondata, $particle, $assessmentrid);
-		if ($_POST['previndex'])
-			$imgindex = $_POST['previndex'];
+		if (($_POST['previndex'] ?? null))
+			$imgindex = ($_POST['previndex'] ?? null);
 		else
 			$imgindex = getPrevImage($files, $imgindex-$imgperpage, $firstindex, $leginondata, $particle, $assessmentrid);
-	} elseif ($_POST['imagelist_next_x']) {
+	} elseif (($_POST['imagelist_next_x'] ?? null)) {
 	// go to next image
 		echo "<INPUT TYPE='HIDDEN' NAME='previndex' VALUE='$imgindex'>\n";
 		updateImageStatuses($files, $imgindex, $lastindex, $leginondata, $particle, $assessmentrid);
-		$imgindex = $_POST['nextindex'];
-	} elseif ($_POST['imagelist_first_x']) {
+		$imgindex = ($_POST['nextindex'] ?? null);
+	} elseif (($_POST['imagelist_first_x'] ?? null)) {
 	// go to first image
 		$imgindex = $firstindex;
-	} elseif ($_POST['imagelist_last_x']) {
+	} elseif (($_POST['imagelist_last_x'] ?? null)) {
 	// go to last image
 		$imgindex = $lastindex;
 	}
@@ -391,7 +391,7 @@ function displayImagePanel($files,$imgdir,$leginondata,$particle,$assessmentrid,
 	//echo "i$imgindex f$firstindex l$lastindex";
 	echo "<INPUT TYPE='HIDDEN' NAME='firstindex' VALUE='$firstindex'>\n";
 	echo "<INPUT TYPE='HIDDEN' NAME='lastindex' VALUE='$lastindex'>\n";
-	echo "<INPUT TYPE='HIDDEN' NAME='oldskipimages' VALUE='".$_POST['skipimages']."'>\n";
+	echo "<INPUT TYPE='HIDDEN' NAME='oldskipimages' VALUE='".($_POST['skipimages'] ?? null)."'>\n";
 	echo "<INPUT TYPE='HIDDEN' NAME='imgindex' VALUE='$imgindex'>\n";
 	echo "<INPUT TYPE='HIDDEN' NAME='imgperpage' VALUE='$imgperpage'>\n";
 
@@ -441,12 +441,12 @@ function displayImagePanel($files,$imgdir,$leginondata,$particle,$assessmentrid,
 	echo"<INPUT TYPE='text' NAME='imgjump' SIZE='5'>";
 	echo"</TD></tr></table>";
 	echo"</TD><TD ALIGN='RIGHT'>\n";
-	$imgrescl= ($_POST['imgrescale']) ? $_POST['imgrescale'] : 0.075; 
+	$imgrescl= (($_POST['imgrescale'] ?? null)) ? ($_POST['imgrescale'] ?? null) : 0.075; 
 	echo"Scale Factor: <INPUT TYPE='text' NAME='imgrescale' VALUE='$imgrescl' SIZE='4'>\n";
 	echo"</TD></tr><TR><TD ALIGN='CENTER' COLSPAN='3'>\n";
-	$skipallcheck=($_POST['skipimages']=='all') ? 'CHECKED' : '';
-	$skiprejcheck=($_POST['skipimages']=='rejectonly') ? 'CHECKED' : '';
-	$skipcheck=($_POST['skipimages']!='all' && $_POST['skipimages']!='rejectonly') ? 'CHECKED' : '';
+	$skipallcheck=(($_POST['skipimages'] ?? null)=='all') ? 'CHECKED' : '';
+	$skiprejcheck=(($_POST['skipimages'] ?? null)=='rejectonly') ? 'CHECKED' : '';
+	$skipcheck=(($_POST['skipimages'] ?? null)!='all' && ($_POST['skipimages'] ?? null)!='rejectonly') ? 'CHECKED' : '';
 
 	echo"<input type='radio' name='skipimages' value='all' $skipallcheck>Skip all assessed images&nbsp;\n";
 	echo"<input type='radio' name='skipimages' value='rejectonly' $skiprejcheck>Skip only rejected images\n";
@@ -459,12 +459,12 @@ function displayImagePanel($files,$imgdir,$leginondata,$particle,$assessmentrid,
 function updateImageStatuses ($files, $imgindex, $lastindex, $leginondata, $particle, $assessmentrid) {
 	//echo "updateImageStatuses<br/>\n";
 	$curindex = $imgindex;
-	for ($i = 0; $i < $_POST['imgperpage']; $i += 1) {
-		$filename  = $_POST['filename'.$curindex];
+	for ($i = 0; $i < ($_POST['imgperpage'] ?? null); $i += 1) {
+		$filename  = ($_POST['filename'.$curindex] ?? null);
 		$statdata  = getImageStatus($filename, $leginondata, $particle, $assessmentrid);
 		$oldstatus = $statdata['status'];
-		$newstatus = $_POST['imgstatus'.$curindex];
-		$imageid   = $_POST['imageid'.$curindex];
+		$newstatus = ($_POST['imgstatus'.$curindex] ?? null);
+		$imageid   = ($_POST['imageid'.$curindex] ?? null);
 		//echo "</br>STATUS index $curindex imgid $imageid old $oldstatus new $newstatus</br></br>\n";
 		if ($newstatus != $oldstatus) {
 			if($newstatus == 'yes') {
@@ -488,12 +488,12 @@ function updateMaskStatuses( $files, $imgindex, $lastindex, $leginondata, $parti
 {
 	//echo "updateMaskStatuses<br/>\n";
 	$curindex = $imgindex;
-	for ($i = 0; $i < $_POST['imgperpage']; $i += 1) {
-		$filename  = $_POST['filename'.$curindex];
+	for ($i = 0; $i < ($_POST['imgperpage'] ?? null); $i += 1) {
+		$filename  = ($_POST['filename'.$curindex] ?? null);
 		$statdata  = getMaskStatus($filename, $leginondata, $particle, $maskRunId);
 		$oldstatus = $statdata;
-		$newstatus = $_POST['maskstatus'.$curindex];
-		$imageid   = $_POST['imageid'.$curindex];
+		$newstatus = ($_POST['maskstatus'.$curindex] ?? null);
+		$imageid   = ($_POST['imageid'.$curindex] ?? null);
 		if ($newstatus != $oldstatus) {
 			//echo "</br>STATUS index: $curindex imgid: $imageid old: $oldstatus new: $newstatus</br></br>\n";
 			if($newstatus == 'yes') {
@@ -523,9 +523,9 @@ function getNextImage ($files, $imgindex, $lastindex, $leginondata, $particle, $
 			return $imgindex;
 		}
 		$statdata=getImageStatus($files[$imgindex][0],$leginondata,$particle,$assessmentrid);
-		if ($_POST['skipimages']!='none' && $statdata['status']=='no')
+		if (($_POST['skipimages'] ?? null)!='none' && $statdata['status']=='no')
 			$found=false;
-		elseif ($_POST['skipimages']=='all' && $statdata['status']=='yes')
+		elseif (($_POST['skipimages'] ?? null)=='all' && $statdata['status']=='yes')
 			$found=false;
 		else
 			$found=true;
@@ -546,9 +546,9 @@ function getPrevImage ($files, $imgindex, $firstindex, $leginondata, $particle, 
 			return $imgindex;
 		}
 		$statdata=getImageStatus($files[$imgindex][0], $leginondata, $particle, $assessmentrid);
-		if ($_POST['skipimages']!='none' && $statdata['status']=='no')
+		if (($_POST['skipimages'] ?? null)!='none' && $statdata['status']=='no')
 			$found=false;
-		elseif ($_POST['skipimages']=='all' && $statdata['status']=='yes')
+		elseif (($_POST['skipimages'] ?? null)=='all' && $statdata['status']=='yes')
 			$found=false;
 		else
 			$found=true;
@@ -582,7 +582,7 @@ function displayImage ($file, $imgdir, $filenum, $leginondata, $particle, $asses
 		$filename = $imgfull;
 	}
 	
-	$imgrescl = ($_POST['imgrescale']) ? $_POST['imgrescale'] : 0.075;
+	$imgrescl = (($_POST['imgrescale'] ?? null)) ? ($_POST['imgrescale'] ?? null) : 0.075;
 	$imgurl = "<img src='loadimg.php?filename=".$filename."&scale=".$imgrescl."&overlay=".$overlay."'>\n";
 	echo $imgurl;
 	//echo"</TD><td>\n";

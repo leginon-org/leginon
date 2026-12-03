@@ -15,12 +15,12 @@ require_once "inc/jpgraph_bar.php";
 require_once "inc/histogram.inc";
 require_once "inc/image.inc";
 
-define ('PARTICLE_DB', $_SESSION['processingdb']);
+define ('PARTICLE_DB', ($_SESSION['processingdb'] ?? null));
 
-$alignid= $_GET['alignid'];
-$type= $_GET['type'] ? $_GET['type'] : 'score';
-$width= $_GET['w'] ? $_GET['w'] : 640;
-$height= $_GET['h'] ? $_GET['h'] : (int) $width*3/4.0;
+$alignid= ($_GET['alignid'] ?? null);
+$type= ($_GET['type'] ?? null) ? ($_GET['type'] ?? null) : 'score';
+$width= ($_GET['w'] ?? null) ? ($_GET['w'] ?? null) : 640;
+$height= ($_GET['h'] ?? null) ? ($_GET['h'] ?? null) : (int) $width*3/4.0;
 $histogram = true;
 $viewdata = false;
 
@@ -41,8 +41,8 @@ foreach($aligninfo as $a) {
 	$data[] = $a[$type];
 }
 
-$width = $_GET['w'];
-$height = $_GET['h'];
+$width = ($_GET['w'] ?? null);
+$height = ($_GET['h'] ?? null);
 if (!$data) {
 	$width = 12;
 	$height = 12;

@@ -14,16 +14,16 @@ require_once "inc/project.inc";
 require_once "inc/graph.inc";
 
 $defaultId= 1766;
-$sessionId= ($_GET['expId']) ? $_GET['expId'] : $defaultId;
-$viewdata = ($_GET['vd']==1) ? true : false;
-$histogram = ($_GET['hg']==1) ? true : false;
-$f = $_GET['f'];
-$preset=$_GET['preset'];
-$summary = ($_GET['s']==1 ) ? true : false;
-$minimum = ($_GET['mres']) ? $_GET['mres']: false;
-$width=$_GET['w'];
-$height=$_GET['h'];
-$storedCTFinfo = $_GET['ctff'];
+$sessionId= (($_GET['expId'] ?? null)) ? ($_GET['expId'] ?? null) : $defaultId;
+$viewdata = (($_GET['vd'] ?? null)==1) ? true : false;
+$histogram = (($_GET['hg'] ?? null)==1) ? true : false;
+$f = ($_GET['f'] ?? null);
+$preset=($_GET['preset'] ?? null);
+$summary = (($_GET['s'] ?? null)==1 ) ? true : false;
+$minimum = (($_GET['mres'] ?? null)) ? ($_GET['mres'] ?? null): false;
+$width=($_GET['w'] ?? null);
+$height=($_GET['h'] ?? null);
+$storedCTFinfo = ($_GET['ctff'] ?? null);
 
 $ctf = new particledata();
 

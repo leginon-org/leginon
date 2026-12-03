@@ -16,7 +16,7 @@ require_once "inc/processing.inc";
 require_once "inc/appionloop.inc";
  
 // IF VALUES SUBMITTED, EVALUATE DATA
-if ($_POST['process']) {
+if ($_POST['process'] ?? null) {
 	runMaskMaker();
 }
 
@@ -26,12 +26,12 @@ else {
 }
 
 function maskMakerJavaCommands () {
-	$minthresh = $_POST['minthresh'];
-	$maxthresh = $_POST['maxthresh'];
-	$blur = $_POST['blur'];
-	$bin = $_POST['bin'];
-	$masktype = ($_POST['masktype']);
-	$crudstd = $_POST['crudstd'];
+	$minthresh = ($_POST['minthresh'] ?? null);
+	$maxthresh = ($_POST['maxthresh'] ?? null);
+	$blur = ($_POST['blur'] ?? null);
+	$bin = ($_POST['bin'] ?? null);
+	$masktype = ($_POST['masktype'] ?? null);
+	$crudstd = ($_POST['crudstd'] ?? null);
 
 	$java ="
       <SCRIPT LANGUAGE='JavaScript'>
@@ -66,18 +66,18 @@ function maskMakerJavaCommands () {
 function createManualMaskMakerTable ($sessionId) {
 	echo "<!-- BEGIN Mask Maker Param -->";
 	
-	$bin = ($_POST['bin']) ? $_POST['bin'] : '4';
-	$assess = ($_POST['assess']) ? $_POST['assess']:0;
-	$assess_same  = ($assess==0 || !$_POST['process']) ? "CHECKED" : "";
-	$assess_old  = ($assess==1 && $_POST['process']) ? "CHECKED" : "";
-	$assess_new  = ($assess==2 && $_POST['process']) ? "CHECKED" : "";
-	$newassess = $_POST['newassessname'];
+	$bin = ($_POST['bin'] ?? null) ?: '4';
+	$assess = ($_POST['assess'] ?? null) ?:0;
+	$assess_same  = ($assess==0 || !($_POST['process'] ?? null)) ? "CHECKED" : "";
+	$assess_old  = ($assess==1 && ($_POST['process'] ?? null)) ? "CHECKED" : "";
+	$assess_new  = ($assess==2 && ($_POST['process'] ?? null)) ? "CHECKED" : "";
+	$newassess = ($_POST['newassessname'] ?? null);
 	$particle=new particleData;
 	$assessnames=$particle->getMaskAssessNames($sessionId);
 	if ($assessnames) {
-		$oldassessval = ($_POST['oldassess']) ? $_POST['oldassess'] : $assessnames[0];
+		$oldassessval = ($_POST['oldassess'] ?? null) ?: $assessnames[0];
 	} else {
-		$oldassessval = $_POST['oldassess'];
+		$oldassessval = ($_POST['oldassess'] ?? null);
 	}
 	echo "	
 		<B>Image Option:</B><br>
@@ -128,8 +128,9 @@ function createManualMaskMakerTable ($sessionId) {
 };
 
 function parseManualMaskMakerParams () {
+		$command = '';
 	$assessname = getAssessname();
-	$bin = $_POST['bin'];
+	$bin = ($_POST['bin'] ?? null);
 
 	$command.=" --assess=$assessname";
 	if ($bin && $bin > 0) $command.=" --bin=$bin";
@@ -138,17 +139,17 @@ function parseManualMaskMakerParams () {
 }
 
 function getAssessname () {
-	$runname = $_POST['runname'];
-	$assess = $_POST['assess'];
+	$runname = ($_POST['runname'] ?? null);
+	$assess = ($_POST['assess'] ?? null);
 	switch ($assess) {
 	case 0:
 		$assessname = $runname;
 		break;
 	case 1:
-		$assessname = $_POST['oldassess'];
+		$assessname = ($_POST['oldassess'] ?? null);
 		break;
 	case 2:
-		$assessname = $_POST['newassessname'];
+		$assessname = ($_POST['newassessname'] ?? null);
 		break;
 	}
 	return $assessname;
@@ -156,7 +157,7 @@ function getAssessname () {
 
 function maskMakerSummaryTable () {
 	$assessname = getAssessname();
-	$bin = $_POST['bin'];
+	$bin = ($_POST['bin'] ?? null);
 	$masktype = 'manaul';
 
 	echo "<TR><td>mask type</TD><td>$masktype</TD></tr>\n";
@@ -167,13 +168,13 @@ function maskMakerSummaryTable () {
 
 function createMMMForm($extra=false, $title='MaskMaker Launcher', $heading='Manual Mask Region Creation with ManualMaskmaker') {
 	// check if coming directly from a session
-	$expId = $_GET['expId'];
+	$expId = ($_GET['expId'] ?? null);
 	if ($expId) {
 		$sessionId=$expId;
 		$formAction=$_SERVER['PHP_SELF']."?expId=$expId";
 	}
 	else {
-		$sessionId=$_POST['sessionId'];
+		$sessionId=($_POST['sessionId'] ?? null);
 		$formAction=$_SERVER['PHP_SELF'];	
 	}
 	$projectId=getProjectId();
@@ -229,13 +230,13 @@ function createMMMForm($extra=false, $title='MaskMaker Launcher', $heading='Manu
 	$sessioninfo=$sessiondata['info'];
 
 
-	$process = ($_POST['process']) ? $_POST['process'] :'';
+	$process = ($_POST['process'] ?? null) ?:'';
 	echo"
 	<TABLE BORDER=0 CLASS=tableborder CELLPADDING=15>
 	<TR>
 		<TD VALIGN='TOP'>";
 	$lastrunnumber = $particle->getLastRunNumberForType($sessionId,'ApMaskMakerRunData','name'); 
-	$defrunname = ($_POST['runname']) ? $_POST['runname'] : 'manualrun'.($lastrunnumber+1);
+	$defrunname = ($_POST['runname'] ?? null) ?: 'manualrun'.($lastrunnumber+1);
 	createAppionLoopTable($sessiondata, $defrunname, "mask");
 	echo"
 		</TD>
@@ -264,16 +265,18 @@ function createMMMForm($extra=false, $title='MaskMaker Launcher', $heading='Manu
 }
 
 function runMaskMaker() {
+	$nproc = null; // never set in this script (was passed undefined)
+		$headinfo = '';
 	/* *******************
 	PART 1: Get variables
 	******************** */
-	$process = $_POST['process'];
-	$expId   = $_GET['expId'];
-	$outdir  = $_POST['outdir'];
-	$runname = $_POST['runname'];
-	$assess = $_POST['assess'];
-	$newassess= $_POST['newassessname'];
-	$oldassess= $_POST['oldassess'];
+	$process = ($_POST['process'] ?? null);
+	$expId   = ($_GET['expId'] ?? null);
+	$outdir  = ($_POST['outdir'] ?? null);
+	$runname = ($_POST['runname'] ?? null);
+	$assess = ($_POST['assess'] ?? null);
+	$newassess= ($_POST['newassessname'] ?? null);
+	$oldassess= ($_POST['oldassess'] ?? null);
 	
 	/* *******************
 	PART 2: Check for conflicts, if there is an error display the form again

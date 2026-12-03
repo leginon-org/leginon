@@ -13,15 +13,15 @@ require_once "inc/stats.inc";
 
 $defaultId= 1445;
 $defaultpreset='enn';
-$sessionId= ($_GET['Id']) ? $_GET[Id] : $defaultId;
-$preset = ($_GET['preset']) ? $_GET[preset] : $defaultpreset;
-$viewdata = ($_GET['vdata']==1) ? true : false;
-$viewsql = $_GET[vs];
+$sessionId= ($_GET['Id'] ?? null) ?: $defaultId;
+$preset = ($_GET['preset'] ?? null) ?: $defaultpreset;
+$viewdata = (($_GET['vdata'] ?? null)==1) ? true : false;
+$viewsql = ($_GET['vs'] ?? null);
 
 #$histogram= true;
-$histaxis=($_GET['haxis']) ? $_GET['haxis'] : 'y';
-$width=$_GET['w'];
-$height=$_GET['h'];
+$histaxis=($_GET['haxis'] ?? null) ?: 'y';
+$width=($_GET['w'] ?? null);
+$height=($_GET['h'] ?? null);
 
 $thicknessdata = $leginondata->getIceThickness($sessionId, $preset);
 $alsthicknessdata = $leginondata->getObjIceThickness($sessionId);
@@ -67,19 +67,22 @@ foreach($alsthicknessdata as $t) {
 	foreach($filtered_thicknessdata as $t) {
 		$thick['als'] = $t['thickness'];
 		$p = $leginondata->getParent($t['DEF_id']) ;
-		$thick['hl'] = $thdata[$p['parentId']];
-		$tmp = $p['parentId'] ;
+		// no parent: null key, which PHP used as '' implicitly
+		$pid = $p['parentId'] ?? '';
+		$thick['hl'] = $thdata[$pid] ?? null;
+		$tmp = $pid ;
 #		echo $thick['als'] . " " .     $p['parentId'] . "<br>";
-		if (array_key_exists($p['parentId'], $alsthick)) {
-			$alsthick[$p['parentId']] += $t['thickness'];
-			$alscount[$p['parentId']] += 1;
+		if (array_key_exists($pid, $alsthick)) {
+			$alsthick[$pid] += $t['thickness'];
+			$alscount[$pid] += 1;
 		}
 		else {
-			$alsthick[$p['parentId']] = $t['thickness'];
-			$alscount[$p['parentId']] = 1;
+			$alsthick[$pid] = $t['thickness'];
+			$alscount[$pid] = 1;
 		}
 	}
 	$keys = array_keys($alscount);
+	$plt_thicknessdata = array();
 	#echo "key     alsthickness hl thickness <br>";
 	foreach ($keys as $key) {
 		$alsthick[$key] /= $alscount[$key];
@@ -154,9 +157,9 @@ if ($viewsql) {
 $display_x = 'hl_thickness';
 $display_y = 'als_thickness';
 $axes = array($display_x,$display_y);
-if ($histogram == true && $histaxis == 'x') 
+if (($histogram ?? false) == true && $histaxis == 'x') 
 	$axes = array($display_y,$display_x);
-$dbemgraph= new dbemgraph($plt_thicknessdata, $axes[0], $axes[1]);
+$dbemgraph= new dbemgraph($plt_thicknessdata ?? array(), $axes[0], $axes[1]);
 $dbemgraph->lineplot=False;
 $dbemgraph->title="Predicted vs Measured Ice Thickness";
 $dbemgraph->yaxistitle=$axes[1];

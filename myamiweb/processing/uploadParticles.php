@@ -16,7 +16,7 @@ require_once "inc/processing.inc";
 require_once "inc/summarytables.inc";
 
 // IF VALUES SUBMITTED, EVALUATE DATA
-if ($_POST['process']) {
+if ($_POST['process'] ?? null) {
 	runUploadParticles();
 }
 
@@ -28,13 +28,13 @@ else {
 function createUploadParticlesForm($extra=false, 
 $title='uploadParticles.py Launcher', $heading='Upload particle selection') {
         // check if coming directly from a session
-	$expId=$_GET['expId'];
+	$expId=($_GET['expId'] ?? null);
 
 	$projectId=getProjectId();
 	$formAction=$_SERVER['PHP_SELF']."?expId=$expId";
 
 	// Set any existing parameters in form
-	$diam = ($_POST['diam']) ? $_POST['diam'] : '';
+	$diam = ($_POST['diam'] ?? null) ?: '';
 
 
 	$javafunctions="<script src='../js/viewer.js'></script>\n";
@@ -78,10 +78,11 @@ $title='uploadParticles.py Launcher', $heading='Upload particle selection') {
 	//query the database for parameters
 	$particle = new particledata();
 
-	$outdir = ($_POST['outdir']) ? $_POST['outdir'] : $sessionpath;
-	$lastrunnumber = $particle->getLastRunNumberForType($sessionId,'ApSelectionRunData','name');
-	$defrunname = ($_POST['runname']) ? $_POST['runname'] : 'manual'.($lastrunnumber+1);
-	$scale = ($_POST['scale']) ? $_POST['scale'] : '1';
+	$outdir = ($_POST['outdir'] ?? null) ?: $sessionpath;
+	// was the undefined $sessionId, so the next run number was always looked up for no session
+	$lastrunnumber = $particle->getLastRunNumberForType($expId,'ApSelectionRunData','name');
+	$defrunname = ($_POST['runname'] ?? null) ?: 'manual'.($lastrunnumber+1);
+	$scale = ($_POST['scale'] ?? null) ?: '1';
 
 	echo"<table border='3' class='tableborder'>";
 	echo"<tr><td valign='top'>\n";
@@ -106,9 +107,9 @@ $title='uploadParticles.py Launcher', $heading='Upload particle selection') {
 	**
 	*/
 
-	$emanfilecheck = (!$_POST['filetype'] || $_POST['filetype'] == 'eman') ? 'CHECKED' : '';
-	$emanfiledisable = (!$_POST['filetype'] || $_POST['filetype'] == 'eman') ? '' : 'DISABLED';
-	$emanboxfiles = ($_POST['emanboxfiles']) ? $_POST['emanboxfiles'] : '';
+	$emanfilecheck = (!($_POST['filetype'] ?? null) || ($_POST['filetype'] ?? null) == 'eman') ? 'CHECKED' : '';
+	$emanfiledisable = (!($_POST['filetype'] ?? null) || ($_POST['filetype'] ?? null) == 'eman') ? '' : 'DISABLED';
+	$emanboxfiles = ($_POST['emanboxfiles'] ?? null) ?: '';
 	echo "<INPUT TYPE='radio' NAME='filetype' onclick='emanappion(\"eman\")' $emanfilecheck value='eman'>\n";
 	echo docpop('emanboxfiles', "Relion star or EMAN box or Xmipp picking file(s) with path");
 	echo " <i>(wild cards are acceptable)</i>:";
@@ -116,18 +117,18 @@ $title='uploadParticles.py Launcher', $heading='Upload particle selection') {
 	echo "<INPUT TYPE='text' NAME='emanboxfiles' VALUE='$emanboxfiles' SIZE='55' $emanfiledisable/>\n";
 	echo "<br>\n";
 
-	$appionfilecheck = ($_POST['filetype'] != 'appion') ? '' : 'CHECKED';
-	$appionfiledisable = ($_POST['filetype'] != 'appion') ? 'DISABLED' : '';
-	$appionpartfile = ($_POST['appionpartfile']) ? $_POST['appionpartfile'] : '';
+	$appionfilecheck = (($_POST['filetype'] ?? null) != 'appion') ? '' : 'CHECKED';
+	$appionfiledisable = (($_POST['filetype'] ?? null) != 'appion') ? 'DISABLED' : '';
+	$appionpartfile = ($_POST['appionpartfile'] ?? null) ?: '';
 	echo "<INPUT TYPE='radio' NAME='filetype' onclick='emanappion(\"appion\")' $appionfilecheck value='appion'>\n";
 	echo docpop('appionpartfile', "Appion particle list file:");
 	echo " <br> \n";
 	echo "<INPUT TYPE='text' NAME='appionpartfile' VALUE='$appionpartfile' SIZE='55' $appionfiledisable/>\n";
 	echo "<br>\n";
 
-	$uploadfilecheck = ($_POST['filetype'] != 'upload') ? '' : 'CHECKED';
-	$uploadfiledisable = ($_POST['filetype'] != 'upload') ? 'DISABLED' : '';
-	$uploadfile = ($_FILES['uploadfile']['name']) ? $_FILES['uploadfile']['name'] : '';
+	$uploadfilecheck = (($_POST['filetype'] ?? null) != 'upload') ? '' : 'CHECKED';
+	$uploadfiledisable = (($_POST['filetype'] ?? null) != 'upload') ? 'DISABLED' : '';
+	$uploadfile = ($_FILES['uploadfile']['name'] ?? null) ? $_FILES['uploadfile']['name'] : '';
 		echo "<input type='hidden' name='MAX_FILE_SIZE' value='300000' />\n";
 	echo "<INPUT TYPE='radio' NAME='filetype' onclick='emanappion(\"upload\")' $uploadfilecheck value='upload'>\n";
 	echo docpop('appionpartfile', "Upload Appion particle list file:");
@@ -165,16 +166,18 @@ $title='uploadParticles.py Launcher', $heading='Upload particle selection') {
 }
 
 function runUploadParticles() {
+	$headinfo = '';
+	$nproc = null; // never set in this script (was passed undefined)
 	/* *******************
 	PART 1: Get variables
 	******************** */
-	$emanboxfiles = $_POST['emanboxfiles'];
-	$appionpartfile = $_POST['appionpartfile'];
-	$uploadfile = $_POST['uploadfile'];
-	$diam=$_POST['diam'];
-	$scale=$_POST['scale'];
-	$sessionname = $_POST['sessionname'];
-	$filetype = $_POST['filetype'];
+	$emanboxfiles = ($_POST['emanboxfiles'] ?? null);
+	$appionpartfile = ($_POST['appionpartfile'] ?? null);
+	$uploadfile = ($_POST['uploadfile'] ?? null);
+	$diam=($_POST['diam'] ?? null);
+	$scale=($_POST['scale'] ?? null);
+	$sessionname = ($_POST['sessionname'] ?? null);
+	$filetype = ($_POST['filetype'] ?? null);
 
 
 	/* *******************
@@ -193,7 +196,7 @@ function runUploadParticles() {
 	******************** */
 
 	// get uploaded files
-	if ($_FILES['uploadfile']['tmp_name']) {
+	if ($_FILES['uploadfile']['tmp_name'] ?? null) {
 		echo "UPLOAD NAME: '".$_FILES['uploadfile']['name']."'<br/>";
 		echo "UPLOAD TEMP NAME: '".$_FILES['uploadfile']['tmp_name']."'<br/>";
 		echo "UPLOAD SIZE: '".$_FILES['uploadfile']['size']."'<br/>";
@@ -202,7 +205,7 @@ function runUploadParticles() {
 		$uploaddir = TEMP_IMAGES_DIR;
 		if (substr($uploaddir,-1,1)!='/')
 			$uploaddir.='/';
-		$uploadfile = $uploaddir.basename($_FILES['uploadfile']['name']);
+		$uploadfile = $uploaddir.basename($_FILES['uploadfile']['name'] ?? null);
 		echo "UPLOAD FILE: '".$uploadfile."'<br/>";
 		if (!move_uploaded_file($_FILES['uploadfile']['tmp_name'], $uploadfile)) {
 			print_r($_FILES['uploadfile']);
@@ -244,7 +247,7 @@ function runUploadParticles() {
 
 	// if error display them
 	if ($errors)
-		createAppionForm($errors);
+		createUploadParticlesForm($errors);
 	exit;
 }
 

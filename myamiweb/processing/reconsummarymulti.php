@@ -14,13 +14,13 @@ require_once "inc/viewer.inc";
 require_once "inc/processing.inc";
   
 // check if coming directly from a session
-$expId = $_GET['expId'];
+$expId = ($_GET['expId'] ?? null);
 if ($expId) {
 	$sessionId=$expId;
 	$formAction=$_SERVER['PHP_SELF']."?expId=$expId";
 }
 else {
-	$sessionId=$_POST['sessionId'];
+	$sessionId=($_POST['sessionId'] ?? null);
 	$formAction=$_SERVER['PHP_SELF'];
 }
 $projectId=getProjectId();
@@ -56,14 +56,14 @@ if ($reconRuns) {
 		$reconid = $reconrun['DEF_id'];
 
 		// update description
-		if ($_POST['updateDesc'.$reconid]) {
-			updateDescription('ApRefineRunData', $reconid, $_POST['newdescription'.$reconid]);
-			$reconrun['description']=$_POST['newdescription'.$reconid];
+		if (($_POST['updateDesc'.$reconid] ?? null)) {
+			updateDescription('ApRefineRunData', $reconid, ($_POST['newdescription'.$reconid] ?? null));
+			$reconrun['description']=($_POST['newdescription'.$reconid] ?? null);
 
 		}
 
 		// hide recon
-		if ($_POST['hideItem'.$reconid]) {
+		if (($_POST['hideItem'.$reconid] ?? null)) {
 			echo "Hiding Recon $reconid\n<br/>\n";
 			$particle->updateHide('ApRefineRunData', $reconid, '1');
 			continue;
@@ -123,7 +123,7 @@ if ($reconRuns) {
 			$html .= "<td></td>\n";
 
 		# add edit button to description if logged in
-		$descDiv = ($_SESSION['username']) ? editButton($reconid,$reconrun['description']) : $reconrun['description'];
+		$descDiv = (($_SESSION['username'] ?? null)) ? editButton($reconid,$reconrun['description']) : $reconrun['description'];
 
 		// recon info		
 		$html .= "<td><font size='+1'><a href='reconreport.php?expId=$expId&reconId=$reconid'>$reconname</a></font>\n"

@@ -58,6 +58,7 @@ class MotionCorrPurdueForm extends BasicLoopForm
 		
 	public function generateAdditionalFormRight()
 	{
+		$html = '';
 		$this->updateFormParams();
 		$params = $this->getFormParams();
 		

@@ -15,7 +15,7 @@ require_once "inc/viewer.inc";
 require_once "inc/processing.inc";
 
 // IF VALUES SUBMITTED, EVALUATE DATA
-if ($_POST['process']) {
+if (($_POST['process'] ?? null)) {
 	runMaxLikeAlign();
 } else {
 	createMaxLikeAlignForm();
@@ -23,13 +23,13 @@ if ($_POST['process']) {
 
 function createMaxLikeAlignForm($extra=false, $title='uploadMaxlikeAlignment.py Launcher', $heading='Upload Maximum Likelihood Alignment') {
 	// check if coming directly from a session
-	$expId=$_GET['expId'];
+	$expId=($_GET['expId'] ?? null);
 	if ($expId){
 		$sessionId=$expId;
 		$projectId=getProjectId();
 		$formAction=$_SERVER['PHP_SELF']."?expId=$expId";
 	} else {
-		$sessionId=$_POST['sessionId'];
+		$sessionId=($_POST['sessionId'] ?? null);
 		$projectId=getProjectId();
 		$formAction=$_SERVER['PHP_SELF'];
 	}
@@ -47,7 +47,7 @@ function createMaxLikeAlignForm($extra=false, $title='uploadMaxlikeAlignment.py 
 	$maxlikejobs = $particle->getFinishedMaxLikeJobs($projectId);
 
 	// set commit on by default when first loading page, else set
-	$commitcheck = ($_POST['commit']=='on' || !$_POST['process']) ? 'checked' : '';
+	$commitcheck = (($_POST['commit'] ?? null)=='on' || !($_POST['process'] ?? null)) ? 'checked' : '';
 
 	if (!$maxlikejobs) {
 		echo "<font color='red'><B>No Maximum Likelihood Jobs for this Project</B></FONT>\n";
@@ -61,10 +61,10 @@ function createMaxLikeAlignForm($extra=false, $title='uploadMaxlikeAlignment.py 
 			$outdir = $maxlikejob['path'].$maxlikeid;
 			echo "<input type='hidden' name='outdir' value='$outdir'>\n";
 			
-			if ($_POST['hideJob'.$maxlikeid] == 'hide') {
+			if (($_POST['hideJob'.$maxlikeid] ?? null) == 'hide') {
 				$particle->updateHide('ApMaxLikeJobData', $maxlikeid, '1');
 				$maxlikejob['hidden']='1';
-			} elseif ($_POST['hideUndoJob'.$maxlikeid] == 'unhide') {
+			} elseif (($_POST['hideUndoJob'.$maxlikeid] ?? null) == 'unhide') {
 				$particle->updateHide('ApMaxLikeJobData', $maxlikeid, '0');
 				$maxlikejob['hidden']='0';
 			}
@@ -131,7 +131,7 @@ function createMaxLikeAlignForm($extra=false, $title='uploadMaxlikeAlignment.py 
 
 
 	// first time loading page, set defaults:
-	if (!$_POST['process']) {
+	if (!($_POST['process'] ?? null)) {
 		echo "<script>switchDefaults(document.viewerform.stackid.options[0].value);</script>\n";
 	}
 
@@ -147,11 +147,11 @@ function runMaxLikeAlign() {
 	/* *******************
 	PART 1: Get variables
 	******************** */
-	$expId=$_GET['expId'];
-	$maxlikeid = $_GET['maxlikeid'];
-	$timestamp=$_POST['timestamp'.$maxlikeid];
-	$rundir=$_POST['path'.$maxlikeid];
-	$commit = ($_POST['commit']=="on") ? true : false;
+	$expId=($_GET['expId'] ?? null);
+	$maxlikeid = ($_GET['maxlikeid'] ?? null);
+	$timestamp=($_POST['timestamp'.$maxlikeid] ?? null);
+	$rundir=($_POST['path'.$maxlikeid] ?? null);
+	$commit = (($_POST['commit'] ?? null)=="on") ? true : false;
 
 	//make sure a stack was selected
 	//if (!$rundir)

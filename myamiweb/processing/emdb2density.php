@@ -15,7 +15,7 @@ require_once "inc/viewer.inc";
 require_once "inc/processing.inc";
 
 // IF VALUES SUBMITTED, EVALUATE DATA
-if ($_POST['process']) {
+if (($_POST['process'] ?? null)) {
 	runUploadModel();
 }
 
@@ -26,7 +26,7 @@ else {
 
 function createForm($extra=false, $title='EMDB to EM', $heading='EMDB to EM Density') {
 	// check if coming directly from a session
-	$expId=$_GET['expId'];
+	$expId=($_GET['expId'] ?? null);
 
 	$particle = new particledata();
 
@@ -54,10 +54,10 @@ function createForm($extra=false, $title='EMDB to EM', $heading='EMDB to EM Dens
 	}
   
 	// Set any existing parameters in form
-	$lowpass = ($_POST['lowpass']) ? $_POST['lowpass'] : '';
-	$emdbid = ($_POST['emdbid']) ? $_POST['emdbid'] : '';
-	$symm = ($_POST['symm']) ? $_POST['symm'] : '';
-	$runtime = ($_POST['runtime']) ? $_POST['runtime'] : getTimestring();
+	$lowpass = (($_POST['lowpass'] ?? null)) ? ($_POST['lowpass'] ?? null) : '';
+	$emdbid = (($_POST['emdbid'] ?? null)) ? ($_POST['emdbid'] ?? null) : '';
+	$symm = (($_POST['symm'] ?? null)) ? ($_POST['symm'] ?? null) : '';
+	$runtime = (($_POST['runtime'] ?? null)) ? ($_POST['runtime'] ?? null) : getTimestring();
 
 	echo "<table class=tablebubble cellspacing='8'>";
 
@@ -121,12 +121,12 @@ function runUploadModel() {
 	/* *******************
 	PART 1: Get variables
 	******************** */
-	$session=$_POST['sessionname'];
-	$lowpass=$_POST['lowpass'];
-	$emdbid=$_POST['emdbid'];
-	$symm=$_POST['symm'];
+	$session=($_POST['sessionname'] ?? null);
+	$lowpass=($_POST['lowpass'] ?? null);
+	$emdbid=($_POST['emdbid'] ?? null);
+	$symm=($_POST['symm'] ?? null);
 	// emdb id will be the runname
-	$runtime = $_POST['runtime'];
+	$runtime = ($_POST['runtime'] ?? null);
 	$filename = "emdb".$emdbid."-".$runtime;
 	$_POST['runname'] = $filename;
 
@@ -156,7 +156,7 @@ function runUploadModel() {
 	if ($lowpass)
 		$command.="--lowpass=$lowpass ";
 	$command.="--symm=$symm ";
-	if ($_POST['viper2eman']=='on')
+	if (($_POST['viper2eman'] ?? null)=='on')
 		$command.="--viper2eman " ;
 
 	/* *******************

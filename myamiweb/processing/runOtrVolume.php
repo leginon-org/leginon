@@ -15,7 +15,7 @@ require_once "inc/viewer.inc";
 require_once "inc/processing.inc";
 require_once "inc/summarytables.inc";
 
-if ($_POST['process']) {
+if (($_POST['process'] ?? null)) {
 	// If values submitted, evaluate data
 	runOtrVolume();
 } else {
@@ -29,12 +29,12 @@ if ($_POST['process']) {
 **
 */
 function createOtrVolumeForm($extra=false, $title='OtrVolume.py Launcher', $heading='Run Otr Volume') {
-	$expId=$_GET['expId'];
+	$expId=($_GET['expId'] ?? null);
 	$projectId=getProjectId();
 
-	$alignid = $_GET['alignid'];
-	$clusterid = $_GET['clusterid'];
-	$classnum = $_GET['classnum'];
+	$alignid = ($_GET['alignid'] ?? null);
+	$clusterid = ($_GET['clusterid'] ?? null);
+	$classnum = ($_GET['classnum'] ?? null);
 
 	// save other params to url formaction
 	$formAction=$_SERVER['PHP_SELF']."?expId=$expId";
@@ -43,22 +43,22 @@ function createOtrVolumeForm($extra=false, $title='OtrVolume.py Launcher', $head
 	$formAction.=($clusterid) ? "&clusterid=$clusterid" : "";
 
 	// Set any existing parameters in form
-	$description = $_POST['description'];
-	$tiltstack = ($_POST['tiltstack']) ? $_POST['tiltstack'] : '';
-	$maskrad = ($_POST['maskrad']) ? $_POST['maskrad'] : '';
-	$lowpassvol = ($_POST['lowpassvol']) ? $_POST['lowpassvol'] : '10';
-	$highpasspart = ($_POST['highpasspart']) ? $_POST['highpasspart'] : '800';
-	$median = ($_POST['median']) ? $_POST['median'] : '3';
-	$numiter = ($_POST['numiter']) ? $_POST['numiter'] : '3';
-	$euleriter = ($_POST['euleriter']) ? $_POST['euleriter'] : '4';
-	$minscore = ($_POST['minscore']) ? $_POST['minscore'] : '';
-	$zoom = ($_POST['zoom']) ? $_POST['zoom'] : '1.1';
-	$contour = ($_POST['contour']) ? $_POST['contour'] : '3.0';
+	$description = ($_POST['description'] ?? null);
+	$tiltstack = (($_POST['tiltstack'] ?? null)) ? ($_POST['tiltstack'] ?? null) : '';
+	$maskrad = (($_POST['maskrad'] ?? null)) ? ($_POST['maskrad'] ?? null) : '';
+	$lowpassvol = (($_POST['lowpassvol'] ?? null)) ? ($_POST['lowpassvol'] ?? null) : '10';
+	$highpasspart = (($_POST['highpasspart'] ?? null)) ? ($_POST['highpasspart'] ?? null) : '800';
+	$median = (($_POST['median'] ?? null)) ? ($_POST['median'] ?? null) : '3';
+	$numiter = (($_POST['numiter'] ?? null)) ? ($_POST['numiter'] ?? null) : '3';
+	$euleriter = (($_POST['euleriter'] ?? null)) ? ($_POST['euleriter'] ?? null) : '4';
+	$minscore = (($_POST['minscore'] ?? null)) ? ($_POST['minscore'] ?? null) : '';
+	$zoom = (($_POST['zoom'] ?? null)) ? ($_POST['zoom'] ?? null) : '1.1';
+	$contour = (($_POST['contour'] ?? null)) ? ($_POST['contour'] ?? null) : '3.0';
 
 	$sessiondata=getSessionList($projectId,$expId);
 	$sessioninfo=$sessiondata['info'];
 	$sessionpath=getBaseAppionPath($sessioninfo).'/otrvolume/';
-	$sessionpathval = ($_POST['outdir']) ? $_POST['outdir'] : $sessionpath;
+	$sessionpathval = (($_POST['outdir'] ?? null)) ? ($_POST['outdir'] ?? null) : $sessionpath;
 
 	$javascript  = "";
 	$javascript .= writeJavaPopupFunctions('appion');
@@ -95,7 +95,7 @@ function createOtrVolumeForm($extra=false, $title='OtrVolume.py Launcher', $head
 	}	else {
 		$defotrname .= "run";
 	}
-	$runname = ($_POST['runname']) ? $_POST['runname'] : $defotrname;
+	$runname = (($_POST['runname'] ?? null)) ? ($_POST['runname'] ?? null) : $defotrname;
 
 	echo"<TABLE BORDER=3 CLASS=tableborder>";
 	echo"<TR><TD VALIGN='TOP'>\n";
@@ -122,18 +122,18 @@ function createOtrVolumeForm($extra=false, $title='OtrVolume.py Launcher', $head
 
 	echo "<table border='0' cellspacing='8' cellpading='8'><tr><td>\n";
 
-	if ($_GET['alignid']) {
+	if (($_GET['alignid'] ?? null)) {
 		//Case 1: Align Id Selected
 		echo "<table border='0' cellspacing='8' cellpading='8'><tr><td>\n";
 		echo openRoundBorder();
-		echo alignstacksummarytable($_GET['alignid'], $mini=true);
+		echo alignstacksummarytable(($_GET['alignid'] ?? null), $mini=true);
 		echo closeRoundBorder();
-		echo "<INPUT type='hidden' name='stack' value='align".$_GET['alignid']."'>\n";
+		echo "<INPUT type='hidden' name='stack' value='align".($_GET['alignid'] ?? null)."'>\n";
 		echo "</td></tr></table>\n";
-	} elseif ($_GET['clusterid']) {
+	} elseif (($_GET['clusterid'] ?? null)) {
 		//Case 2: Cluster Id Selected
 		//echo clusterstacksummarytable($_GET['clusterid']);
-		echo "<INPUT type='hidden' name='stack' value='clust".$_GET['clusterid']."'>\n";
+		echo "<INPUT type='hidden' name='stack' value='clust".($_GET['clusterid'] ?? null)."'>\n";
 	} else {
 		//Case 3: Drop Down Menus
 		$alignids = $particle->getAlignStackIds($expId);
@@ -146,7 +146,7 @@ function createOtrVolumeForm($extra=false, $title='OtrVolume.py Launcher', $head
 				$numclass = $particle->getNumAlignStackReferences($alignid);
 				$descript = substr($aligndata['description'],0,40);
 				echo "<OPTION value='align$alignid'";
-				if ($alignid == $_POST['alignid']) echo " SELECTED";
+				if ($alignid == ($_POST['alignid'] ?? null)) echo " SELECTED";
 				echo">Align $alignid: $runname ";
 				if ($numclass > 0)
 					echo "($numclass refs) ";
@@ -160,7 +160,7 @@ function createOtrVolumeForm($extra=false, $title='OtrVolume.py Launcher', $head
 						$numclass = $clusterdata['num_classes'];
 						$descript = substr($clusterdata['description'],0,40);
 						echo "<OPTION value='clust$clusterid'";
-						if ($clusterid == $_POST['clusterid']) echo " SELECTED";
+						if ($clusterid == ($_POST['clusterid'] ?? null)) echo " SELECTED";
 						echo"> -&gt; Cluster $clusterid: $runname ($numclass classes) $descript...</OPTION>\n";
 					}
 				}
@@ -238,7 +238,7 @@ function createOtrVolumeForm($extra=false, $title='OtrVolume.py Launcher', $head
 	echo "<FONT SIZE='-2'>(in &Aring;ngstroms)</FONT>\n";
 	echo "\n<br/>\n<br/>\n";
 
-	if ($_GET['alignid'] || $_GET['clusterid']) {
+	if (($_GET['alignid'] ?? null) || ($_GET['clusterid'] ?? null)) {
 		//Minimum score cutoff
 		echo docpop('minscore','Min Score cutoff:<br/>');
 		echo "<INPUT TYPE='text' NAME='minscore' SIZE='5' VALUE='$minscore'>\n";
@@ -286,23 +286,23 @@ function runOtrVolume() {
 	/* *******************
 	PART 1: Get variables
 	******************** */
-	$expId=$_GET['expId'];
-	$runname=$_POST['runname'];
-	$outdir=$_POST['outdir'];
+	$expId=($_GET['expId'] ?? null);
+	$runname=($_POST['runname'] ?? null);
+	$outdir=($_POST['outdir'] ?? null);
 
-	$tiltstack = $_POST['tiltstack'];
-	$maskrad = $_POST['maskrad'];
-	$lowpassvol = $_POST['lowpassvol'];
-	$highpasspart = $_POST['highpasspart'];
-	$median = $_POST['median'];
-	$numiter = $_POST['numiter'];
-	$euleriter = $_POST['euleriter'];
-	$classnum = $_POST['classnum'];
-	$description=$_POST['description'];
-	$stack=$_POST['stack'];
-	$minscore=$_POST['minscore'];
-	$contour=$_POST['contour'];
-	$zoom=$_POST['zoom'];
+	$tiltstack = ($_POST['tiltstack'] ?? null);
+	$maskrad = ($_POST['maskrad'] ?? null);
+	$lowpassvol = ($_POST['lowpassvol'] ?? null);
+	$highpasspart = ($_POST['highpasspart'] ?? null);
+	$median = ($_POST['median'] ?? null);
+	$numiter = ($_POST['numiter'] ?? null);
+	$euleriter = ($_POST['euleriter'] ?? null);
+	$classnum = ($_POST['classnum'] ?? null);
+	$description=($_POST['description'] ?? null);
+	$stack=($_POST['stack'] ?? null);
+	$minscore=($_POST['minscore'] ?? null);
+	$contour=($_POST['contour'] ?? null);
+	$zoom=($_POST['zoom'] ?? null);
 
 	/* *******************
 	PART 2: Check for conflicts, if there is an error display the form again

@@ -7,10 +7,10 @@ require_once "inc/viewer.inc";
 require_once "inc/processing.inc";
 require_once "inc/summarytables.inc";
 
-define (PARTICLE_DB, $_SESSION['processingdb']);
+define (PARTICLE_DB, ($_SESSION['processingdb'] ?? null));
 
 // IF VALUES SUBMITTED, EVALUATE DATA
-if ($_POST['process']) {
+if (($_POST['process'] ?? null)) {
 	runBoxMask();
 }
 
@@ -20,14 +20,14 @@ else {
 }
 
 function createBoxMask($extra=false, $title='BoxMask Launcher', $heading='Mask particles with a box') {
-	$expId=$_GET['expId'];
+	$expId=($_GET['expId'] ?? null);
 
 	$projectId=getProjectId();
 	$formAction=$_SERVER['PHP_SELF']."?expId=$expId";
 
-	$stackid = ($_GET['sId']);
-	$alignid = ($_GET['aId']);
-	$vert = ($_GET['vert']);
+	$stackid = (($_GET['sId'] ?? null));
+	$alignid = (($_GET['aId'] ?? null));
+	$vert = (($_GET['vert'] ?? null));
 
 	// save other params to url formaction
 	$formAction.=($stackid) ? "&sId=$stackid" : "";
@@ -45,13 +45,13 @@ function createBoxMask($extra=false, $title='BoxMask Launcher', $heading='Mask p
 	$boxang = intval($boxsize*$apix);
 
 	// Set any existing parameters in form
-	$description = ($_POST['description']) ? $_POST['description'] : 'boxmasked stack';
-	$runname = ($_POST['runname']) ? $_POST['runname'] : 'boxmask'.$stackid;
-	$mask = ($_POST['mask']) ? $_POST['mask'] : intval($boxang/2)-ceil(2*$apix);
-	$imask = ($_POST['imask']) ? $_POST['imask'] : '0';
-	$len = ($_POST['len']) ? $_POST['len'] : '300';
-	$falloff = ($_POST['falloff']) ? $_POST['falloff'] : '90';
-	$commitcheck = ($_POST['commit']=='on' || !$_POST['process']) ? 'checked' : '';		
+	$description = (($_POST['description'] ?? null)) ? ($_POST['description'] ?? null) : 'boxmasked stack';
+	$runname = (($_POST['runname'] ?? null)) ? ($_POST['runname'] ?? null) : 'boxmask'.$stackid;
+	$mask = (($_POST['mask'] ?? null)) ? ($_POST['mask'] ?? null) : intval($boxang/2)-ceil(2*$apix);
+	$imask = (($_POST['imask'] ?? null)) ? ($_POST['imask'] ?? null) : '0';
+	$len = (($_POST['len'] ?? null)) ? ($_POST['len'] ?? null) : '300';
+	$falloff = (($_POST['falloff'] ?? null)) ? ($_POST['falloff'] ?? null) : '90';
+	$commitcheck = (($_POST['commit'] ?? null)=='on' || !($_POST['process'] ?? null)) ? 'checked' : '';		
 
 	// get outdir path
 	$sessiondata=getSessionList($projectId,$expId);
@@ -154,15 +154,15 @@ function runBoxMask() {
 	/* *******************
 	PART 1: Get variables
 	******************** */
-	$stackid=$_POST['stackid'];
-	$alignid=$_POST['alignid'];
-	$vert=$_POST['vert'];
-	$mask = $_POST['mask'];
-	$imask = $_POST['imask'];
-	$len = $_POST['len'];
-	$falloff = $_POST['falloff'];
-	$commit=$_POST['commit'];
-	$description=$_POST['description'];
+	$stackid=($_POST['stackid'] ?? null);
+	$alignid=($_POST['alignid'] ?? null);
+	$vert=($_POST['vert'] ?? null);
+	$mask = ($_POST['mask'] ?? null);
+	$imask = ($_POST['imask'] ?? null);
+	$len = ($_POST['len'] ?? null);
+	$falloff = ($_POST['falloff'] ?? null);
+	$commit=($_POST['commit'] ?? null);
+	$description=($_POST['description'] ?? null);
 
 	/* *******************
 	PART 2: Check for conflicts, if there is an error display the form again

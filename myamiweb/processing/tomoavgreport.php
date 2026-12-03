@@ -17,9 +17,9 @@ require_once "inc/summarytables.inc";
 require_once "inc/movie.inc";
 
 // check if reconstruction is specified
-if (!$avgid = $_GET['avgId'])
+if (!$avgid = ($_GET['avgId'] ?? null))
 	$avgid=false;
-$expId = $_GET['expId'];
+$expId = ($_GET['expId'] ?? null);
 
 $javascript = addFlashPlayerJS();
 

@@ -16,7 +16,7 @@ require_once "inc/processing.inc";
 require_once "inc/appionloop.inc";
 
 // IF VALUES SUBMITTED, EVALUATE DATA
-if ($_POST['process']) {
+if ($_POST['process'] ?? null) {
 	runProgram();
 }
 // CREATE FORM PAGE
@@ -35,18 +35,18 @@ else {
 // CREATE FORM PAGE
 function createForm($extra=false) {
 	// check if coming directly from a session
-	$expId = $_GET['expId'];
+	$expId = ($_GET['expId'] ?? null);
 	if ($expId) {
 		$sessionId=$expId;
 		$formAction=$_SERVER['PHP_SELF']."?expId=$expId";
 	}
 	else {
-		$sessionId=$_POST['sessionId'];
+		$sessionId=($_POST['sessionId'] ?? null);
 		$formAction=$_SERVER['PHP_SELF'];	
 	}
 	$projectId=getProjectId();
 
-	$presetval = ($_POST['preset']) ? $_POST['preset'] : 'en';
+	$presetval = ($_POST['preset'] ?? null) ?: 'en';
 	$javafunctions = "
 	<script type='text/javascript'>
 		function enableconf(){
@@ -65,7 +65,7 @@ function createForm($extra=false) {
 	}
 
 	echo"
-	<FORM name='viewerform' method='POST' action='$phpself'>\n";
+	<FORM name='viewerform' method='POST' action=''>\n";
 	$sessiondata=getSessionList($projectId,$sessionId);
 	$sessioninfo=$sessiondata['info'];
 	$presets=$sessiondata['presets'];
@@ -76,26 +76,26 @@ function createForm($extra=false) {
 	$lastrunnumber = $ctf->getLastRunNumberForType($sessionId,'ApAceRunData','name'); 
 	while (file_exists($sessionpath.'ctfRefine'.($lastrunnumber+1)))
 		$lastrunnumber += 1;
-	$defrunname = ($_POST['runname']) ? $_POST['runname'] : 'ctfRefine'.($lastrunnumber+1);
-	$binval = ($_POST['binval']) ? $_POST['binval'] : 2;
-	$confcheck = ($_POST['confcheck']== 'on') ? 'CHECKED' : '';
-	$confcheck = ($_POST['confcheck']== 'on') ? 'CHECKED' : '';
+	$defrunname = ($_POST['runname'] ?? null) ?: 'ctfRefine'.($lastrunnumber+1);
+	$binval = ($_POST['binval'] ?? null) ?: 2;
+	$confcheck = (($_POST['confcheck'] ?? null)== 'on') ? 'CHECKED' : '';
+	$confcheck = (($_POST['confcheck'] ?? null)== 'on') ? 'CHECKED' : '';
 
 	// this query goes too slow for AMI database
 	$pixelsize = 1.0; //$ctf->getMinimumPixelSizeForSession($expId)*1e10;
 	$nyquistlimit = 2*$pixelsize;
 
-	$reprocess = ($_POST['reprocess']) ? $_POST['reprocess'] : 10;
-	$numRefineIter = ($_POST['numRefineIter']) ? $_POST['numRefineIter'] : 100;
-	$maxAmpCon = ($_POST['maxAmpCon']) ? $_POST['maxAmpCon'] : 0.25;
-	$minAmpCon = ($_POST['minAmpCon']) ? $_POST['minAmpCon'] : 0.01;
+	$reprocess = ($_POST['reprocess'] ?? null) ?: 10;
+	$numRefineIter = ($_POST['numRefineIter'] ?? null) ?: 100;
+	$maxAmpCon = ($_POST['maxAmpCon'] ?? null) ?: 0.25;
+	$minAmpCon = ($_POST['minAmpCon'] ?? null) ?: 0.01;
 
-	$reslimit = ($_POST['reslimit']) ? $_POST['reslimit'] : ceil($nyquistlimit*1.5);
+	$reslimit = ($_POST['reslimit'] ?? null) ?: ceil($nyquistlimit*1.5);
 	if ($reslimit < $nyquistlimit) {
 		$reslimit = ceil($nyquistlimit*1.5);
 	}
 
-	//$refine2d = ($_POST['refine2d']== 'on') ? 'CHECKED' : '';
+	//$refine2d = (($_POST['refine2d'] ?? null)== 'on') ? 'CHECKED' : '';
 	echo"
 	<TABLE BORDER=0 CLASS=tableborder CELLPADDING=15>
 	<TR>
@@ -157,20 +157,21 @@ function createForm($extra=false) {
 
 // --- parse data and process on submit
 function runProgram() {
+		$command = '';
 	
 	/* *******************
 	PART 1: Get variables
 	******************** */
-	$expId   = $_GET['expId'];
-	$outdir  = $_POST['outdir'];
-	$runname = $_POST['runname'];
+	$expId   = ($_GET['expId'] ?? null);
+	$outdir  = ($_POST['outdir'] ?? null);
+	$runname = ($_POST['runname'] ?? null);
 
-	$reslimit=trim($_POST['reslimit']);
-	$numRefineIter=trim($_POST['numRefineIter']);
-	$maxAmpCon=trim($_POST['maxAmpCon']);
-	$minAmpCon=trim($_POST['minAmpCon']);
+	$reslimit=trim($_POST['reslimit'] ?? null);
+	$numRefineIter=trim($_POST['numRefineIter'] ?? null);
+	$maxAmpCon=trim($_POST['maxAmpCon'] ?? null);
+	$minAmpCon=trim($_POST['minAmpCon'] ?? null);
 	
-	$reprocess=trim($_POST['reprocess']);
+	$reprocess=trim($_POST['reprocess'] ?? null);
 	
 	/* *******************
 	PART 2: Check for conflicts, if there is an error display the form again
@@ -183,9 +184,9 @@ function runProgram() {
 
 	// check the tilt situation
 	$particle = new particledata();
-	$maxang = $particle->getMaxTiltAngle($_GET['expId']);
+	$maxang = $particle->getMaxTiltAngle($_GET['expId'] ?? null);
 	if ($maxang > 5) {
-		$tiltangle = $_POST['tiltangle'];
+		$tiltangle = ($_POST['tiltangle'] ?? null);
 		if ($tiltangle!='notilt' && $tiltangle!='lowtilt') {
 			createForm("simpleCtfRefine CTF does not work on tilted images");
 			exit;

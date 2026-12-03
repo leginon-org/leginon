@@ -7,35 +7,35 @@ require_once "inc/jpgraph.php";
 require_once "inc/jpgraph_line.php";
 require_once "inc/jpgraph_scatter.php";
 
-define (PARTICLE_DB, $_SESSION['processingdb']);
+define (PARTICLE_DB, ($_SESSION['processingdb'] ?? null));
 
-$alignerid = ($_GET['aId']);
+$alignerid = (($_GET['aId'] ?? null));
 
 $particle = new particledata();
 $refinedata = $particle->getProtomoAlignmentInfo($alignerid);
-if ($_GET['ref']) {
-	$refnum = $_GET['ref'];
+if (($_GET['ref'] ?? null)) {
+	$refnum = ($_GET['ref'] ?? null);
 } else {
 	$refnum = NULL;
 }
-$plotbox = $_GET['box'];
-if ($_GET['type']) {
-	$type = $_GET['type'];
+$plotbox = ($_GET['box'] ?? null);
+if (($_GET['type'] ?? null)) {
+	$type = ($_GET['type'] ?? null);
 } else {
 	$type = 'rot';
 }
-if ($_GET['minx']) {
-	$minx = $_GET['minx'];
+if (($_GET['minx'] ?? null)) {
+	$minx = ($_GET['minx'] ?? null);
 } else {
 	$minx = 0;
 }
-if ($_GET['maxx']) {
-	$maxx = $_GET['maxx'];
+if (($_GET['maxx'] ?? null)) {
+	$maxx = ($_GET['maxx'] ?? null);
 } else {
 	$maxx = count($refinedata) - 1;
 }
-$width = $_GET['w'] ? (int) $_GET['w'] : 512 ;
-$height = $_GET['h'] ? (int) $_GET['h'] : (int) $width*0.75 ;
+$width = ($_GET['w'] ?? null) ? (int) ($_GET['w'] ?? null) : 512 ;
+$height = ($_GET['h'] ?? null) ? (int) ($_GET['h'] ?? null) : (int) $width*0.75 ;
 //echo "$width,$height<br/>\n";
 
 $keys = array('rot'=>'rotation','shiftx'=>'shift x','shifty'=>'shift y');

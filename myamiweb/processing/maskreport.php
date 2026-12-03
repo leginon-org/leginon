@@ -14,7 +14,7 @@ require_once "inc/leginon.inc";
 require_once "inc/project.inc";
 
 // --- Set  experimentId
-$expId = $_GET['expId'];
+$expId = ($_GET['expId'] ?? null);
 
 processing_header('Mask Creation Results','Mask Creation Results');
 

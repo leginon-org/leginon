@@ -14,9 +14,9 @@ require_once "inc/project.inc";
 require_once "inc/viewer.inc";
 require_once "inc/processing.inc";
 
-$expId= $_GET['expId'];
-$runId= $_GET['rId'];
-$itr = $_GET['itr'];
+$expId= ($_GET['expId'] ?? null);
+$runId= ($_GET['rId'] ?? null);
+$itr = ($_GET['itr'] ?? null);
 
 $particle = new particledata();
 

@@ -16,10 +16,10 @@ require_once "inc/processing.inc";
 require_once "inc/summarytables.inc";
 require_once "inc/movie.inc";
 
-define (PARTICLE_DB, $_SESSION['processingdb']);
+define (PARTICLE_DB, ($_SESSION['processingdb'] ?? null));
 
-$imageid = ($_GET['imgId']);
-$movierunid = ($_GET['mId']);
+$imageid = (($_GET['imgId'] ?? null));
+$movierunid = (($_GET['mId'] ?? null));
 
 $particle = new particledata();
 

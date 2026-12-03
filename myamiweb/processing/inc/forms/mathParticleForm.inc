@@ -16,6 +16,10 @@ require_once "particleTable.inc";
 
 class MathParticleForm extends BasicParticleForm
 {
+	// declared for PHP 8.2+ (no dynamic properties)
+	public $mathTable;
+	public $mathAdvancedTable;
+
 
 	function __construct( $expId, $errorHTML='', $infoHTML='' ) 
 	{
@@ -26,6 +30,7 @@ class MathParticleForm extends BasicParticleForm
 	}
 
 	public function generateParticleTable() {
+		$html = '';
 		// put Math ParticleTable at front
 		$html .= $this->mathTable->generateForm();
 	
@@ -35,6 +40,7 @@ class MathParticleForm extends BasicParticleForm
 	}
 
 	public function generateAdvancedTableRight() {
+		$html = '';
 		// Add the Advanced Particle Loop Form
 		$html .= $this->mathAdvancedTable->generateForm();
 		return $html;

@@ -15,7 +15,7 @@ require_once "inc/viewer.inc";
 require_once "inc/processing.inc";
 require_once "inc/summarytables.inc";
 
-if ($_POST['process']) {
+if (($_POST['process'] ?? null)) {
 	// If values submitted, evaluate data
 	runRctVolume();
 } else {
@@ -29,12 +29,12 @@ if ($_POST['process']) {
 **
 */
 function createRctVolumeForm($extra=false, $title='rctVolume.py Launcher', $heading='Run RCT Volume') {
-	$expId=$_GET['expId'];
+	$expId=($_GET['expId'] ?? null);
 	$projectId=getProjectId();
 
-	$alignid = $_GET['alignid'];
-	$clusterid = $_GET['clusterid'];
-	$classnum = $_GET['classnum'];
+	$alignid = ($_GET['alignid'] ?? null);
+	$clusterid = ($_GET['clusterid'] ?? null);
+	$classnum = ($_GET['classnum'] ?? null);
 
 	// save other params to url formaction
 	$formAction=$_SERVER['PHP_SELF']."?expId=$expId";
@@ -43,24 +43,24 @@ function createRctVolumeForm($extra=false, $title='rctVolume.py Launcher', $head
 	$formAction.=($clusterid) ? "&clusterid=$clusterid" : "";
 
 	// Set any existing parameters in form
-	$description = $_POST['description'];
-	$tiltstack = ($_POST['tiltstack']) ? $_POST['tiltstack'] : '';
-	$maskrad = ($_POST['maskrad']) ? $_POST['maskrad'] : '';
-	$lowpassvol = ($_POST['lowpassvol']) ? $_POST['lowpassvol'] : '10';
-	$highpasspart = ($_POST['highpasspart']) ? $_POST['highpasspart'] : '800';
-	$lowpasspart = ($_POST['lowpasspart']) ? $_POST['lowpasspart'] : '0';
-	$median = ($_POST['median']) ? $_POST['median'] : '3';
-	$numiter = ($_POST['numiter']) ? $_POST['numiter'] : '3';
-	$numpart = ($_POST['numpart']) ? $_POST['numpart'] : '';
-	$minscore = ($_POST['minscore']) ? $_POST['minscore'] : '';
-	$zoom = ($_POST['zoom']) ? $_POST['zoom'] : '0.9';
-	$contour = ($_POST['contour']) ? $_POST['contour'] : '3.0';
-	$mass = ($_POST['mass']) ? $_POST['mass'] : '';
+	$description = ($_POST['description'] ?? null);
+	$tiltstack = (($_POST['tiltstack'] ?? null)) ? ($_POST['tiltstack'] ?? null) : '';
+	$maskrad = (($_POST['maskrad'] ?? null)) ? ($_POST['maskrad'] ?? null) : '';
+	$lowpassvol = (($_POST['lowpassvol'] ?? null)) ? ($_POST['lowpassvol'] ?? null) : '10';
+	$highpasspart = (($_POST['highpasspart'] ?? null)) ? ($_POST['highpasspart'] ?? null) : '800';
+	$lowpasspart = (($_POST['lowpasspart'] ?? null)) ? ($_POST['lowpasspart'] ?? null) : '0';
+	$median = (($_POST['median'] ?? null)) ? ($_POST['median'] ?? null) : '3';
+	$numiter = (($_POST['numiter'] ?? null)) ? ($_POST['numiter'] ?? null) : '3';
+	$numpart = (($_POST['numpart'] ?? null)) ? ($_POST['numpart'] ?? null) : '';
+	$minscore = (($_POST['minscore'] ?? null)) ? ($_POST['minscore'] ?? null) : '';
+	$zoom = (($_POST['zoom'] ?? null)) ? ($_POST['zoom'] ?? null) : '0.9';
+	$contour = (($_POST['contour'] ?? null)) ? ($_POST['contour'] ?? null) : '3.0';
+	$mass = (($_POST['mass'] ?? null)) ? ($_POST['mass'] ?? null) : '';
 
 	$sessiondata=getSessionList($projectId,$expId);
 	$sessioninfo=$sessiondata['info'];
 	$sessionpath=getBaseAppionPath($sessioninfo).'/rctvolume/';
-	$sessionpathval = ($_POST['outdir']) ? $_POST['outdir'] : $sessionpath;
+	$sessionpathval = (($_POST['outdir'] ?? null)) ? ($_POST['outdir'] ?? null) : $sessionpath;
 
 	$javascript  = "";
 	$javascript .= writeJavaPopupFunctions('appion');
@@ -97,7 +97,7 @@ function createRctVolumeForm($extra=false, $title='rctVolume.py Launcher', $head
 	}	else {
 		$defrctname .= "run";
 	}
-	$runname = ($_POST['runname']) ? $_POST['runname'] : $defrctname;
+	$runname = (($_POST['runname'] ?? null)) ? ($_POST['runname'] ?? null) : $defrctname;
 
 	echo"<TABLE BORDER=3 CLASS=tableborder>";
 	echo"<TR><TD VALIGN='TOP'>\n";
@@ -124,20 +124,20 @@ function createRctVolumeForm($extra=false, $title='rctVolume.py Launcher', $head
 
 	echo "<table border='0' cellspacing='8' cellpading='8'><tr><td>\n";
 
-	if ($_GET['alignid']) {
+	if (($_GET['alignid'] ?? null)) {
 		//Case 1: Align Id Selected
 		echo "<table border='0' cellspacing='8' cellpading='8'><tr><td>\n";
 		echo openRoundBorder();
-		echo alignstacksummarytable($_GET['alignid'], $mini=true);
+		echo alignstacksummarytable(($_GET['alignid'] ?? null), $mini=true);
 		echo closeRoundBorder();
-		echo "<INPUT type='hidden' name='stack' value='align".$_GET['alignid']."'>\n";
+		echo "<INPUT type='hidden' name='stack' value='align".($_GET['alignid'] ?? null)."'>\n";
 		echo "</td></tr></table>\n";
-	} elseif ($_GET['clusterid']) {
+	} elseif (($_GET['clusterid'] ?? null)) {
 		//Case 2: Cluster Id Selected
 		echo openRoundBorder();
-		echo clustersummarytable($_GET['clusterid']);
+		echo clustersummarytable(($_GET['clusterid'] ?? null));
 		echo closeRoundBorder();
-		echo "<INPUT type='hidden' name='stack' value='clust".$_GET['clusterid']."'>\n";
+		echo "<INPUT type='hidden' name='stack' value='clust".($_GET['clusterid'] ?? null)."'>\n";
 	} else {
 		//Case 3: Drop Down Menus
 		$alignids = $particle->getAlignStackIds($expId);
@@ -150,7 +150,7 @@ function createRctVolumeForm($extra=false, $title='rctVolume.py Launcher', $head
 				$numclass = $particle->getNumAlignStackReferences($alignid);
 				$descript = substr($aligndata['description'],0,40);
 				echo "<OPTION value='align$alignid'";
-				if ($alignid == $_POST['alignid']) echo " SELECTED";
+				if ($alignid == ($_POST['alignid'] ?? null)) echo " SELECTED";
 				echo">Align $alignid: $runname ";
 				if ($numclass > 0)
 					echo "($numclass refs) ";
@@ -164,7 +164,7 @@ function createRctVolumeForm($extra=false, $title='rctVolume.py Launcher', $head
 						$numclass = $clusterdata['num_classes'];
 						$descript = substr($clusterdata['description'],0,40);
 						echo "<OPTION value='clust$clusterid'";
-						if ($clusterid == $_POST['clusterid']) echo " SELECTED";
+						if ($clusterid == ($_POST['clusterid'] ?? null)) echo " SELECTED";
 						echo"> -&gt; Cluster $clusterid: $runname ($numclass classes) $descript...</OPTION>\n";
 					}
 				}
@@ -248,7 +248,7 @@ function createRctVolumeForm($extra=false, $title='rctVolume.py Launcher', $head
 	echo "<FONT SIZE='-2'>(in &Aring;ngstroms)</FONT>\n";
 	echo "\n<br/>\n<br/>\n";
 
-	if ($_GET['alignid'] || $_GET['clusterid']) {
+	if (($_GET['alignid'] ?? null) || ($_GET['clusterid'] ?? null)) {
 		//Minimum score cutoff
 		echo docpop('minscore','Min Score/Spread cutoff:<br/>');
 		echo "<INPUT TYPE='text' NAME='minscore' SIZE='5' VALUE='$minscore'>\n";
@@ -298,25 +298,25 @@ function runRctVolume() {
 	/* *******************
 	PART 1: Get variables
 	******************** */
-	$expId=$_GET['expId'];
-	$runname=$_POST['runname'];
-	$outdir=$_POST['outdir'];
-	$maskrad = $_POST['maskrad'];
-	$lowpassvol = $_POST['lowpassvol'];
-	$highpasspart = $_POST['highpasspart'];
-	$lowpasspart = $_POST['lowpasspart'];
-	$median = $_POST['median'];
-	$numiter = $_POST['numiter'];
-	$numpart = $_POST['numpart'];
-	$classnum = $_POST['classnum'];
-	$description=$_POST['description'];
-	$stack=$_POST['stack'];
-	$minscore=$_POST['minscore'];
-	$contour=$_POST['contour'];
-	$mass=$_POST['mass'];
-	$zoom=$_POST['zoom'];
+	$expId=($_GET['expId'] ?? null);
+	$runname=($_POST['runname'] ?? null);
+	$outdir=($_POST['outdir'] ?? null);
+	$maskrad = ($_POST['maskrad'] ?? null);
+	$lowpassvol = ($_POST['lowpassvol'] ?? null);
+	$highpasspart = ($_POST['highpasspart'] ?? null);
+	$lowpasspart = ($_POST['lowpasspart'] ?? null);
+	$median = ($_POST['median'] ?? null);
+	$numiter = ($_POST['numiter'] ?? null);
+	$numpart = ($_POST['numpart'] ?? null);
+	$classnum = ($_POST['classnum'] ?? null);
+	$description=($_POST['description'] ?? null);
+	$stack=($_POST['stack'] ?? null);
+	$minscore=($_POST['minscore'] ?? null);
+	$contour=($_POST['contour'] ?? null);
+	$mass=($_POST['mass'] ?? null);
+	$zoom=($_POST['zoom'] ?? null);
 
-	$stackparams = explode("|",$_POST['tiltstack']);
+	$stackparams = explode("|",($_POST['tiltstack'] ?? null));
 	$tiltstack = $stackparams[0];
 	$box = $stackparams[1];
 

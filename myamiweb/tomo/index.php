@@ -15,21 +15,23 @@ login_header('Tomography');
 <form name="tomography" method="POST" action="index.php">
 
 <?php
-if ($_GET['tid']) {
-	$tiltSeriesId = $_GET['tid'];
+$sessionId = null;
+$tiltSeriesId = null;
+if ($_GET['tid'] ?? null) {
+	$tiltSeriesId = ($_GET['tid'] ?? null);
 	$sessionInfo = $tomography->getTiltSeriesSession($tiltSeriesId);
 	$sessionId = $sessionInfo['DEF_id'];
 }
 
-$sessionId = ($_POST['sessionId']) ? $_POST['sessionId'] : $sessionId;
-$tiltSeriesId = ($_POST['tiltSeriesId']) ? $_POST['tiltSeriesId'] : $tiltSeriesId;
-$alabel= ($_POST['alignlabel']) ? $_POST['alignlabel'] : '';
+$sessionId = ($_POST['sessionId'] ?? null) ?: $sessionId;
+$tiltSeriesId = ($_POST['tiltSeriesId'] ?? null) ?: $tiltSeriesId;
+$alabel= ($_POST['alignlabel'] ?? null) ?: '';
 
-$showmodel = ($_POST['showmodel']== 'on') ? 'CHECKED' : '';
-if ($_POST['action']=='Mark for Deletion') {
+$showmodel = (($_POST['showmodel'] ?? null)== 'on') ? 'CHECKED' : '';
+if (($_POST['action'] ?? null)=='Mark for Deletion') {
 	$tomography->setTiltSeriesDeletionStatus($tiltSeriesId,'marked');
 } else {
-	if ($_POST['action']=='Remove from Deletion List') {
+	if (($_POST['action'] ?? null)=='Remove from Deletion List') {
 		$tomography->setTiltSeriesDeletionStatus($tiltSeriesId,'');
 	}
 }
@@ -50,7 +52,7 @@ $tiltSeriesSelector_array = $tomography->getTiltSeriesSelector($tiltSeries, $til
 $tiltSeriesSelector = $tiltSeriesSelector_array[0];
 $tiltSeriesNumber = $tiltSeriesSelector_array[1];
 $tiltSeriesData = $tomography->getTiltSeriesData($tiltSeriesId);
-$first_filename = $tiltSeriesData[0]['filename'];
+$first_filename = $tiltSeriesData[0]['filename'] ?? '';
 $tiltSeriesName = substr($first_filename,0,strrpos($first_filename,'_'));
 
 $tiltSeriesDose = $tomography->getTiltSeriesDose($tiltSeriesData);

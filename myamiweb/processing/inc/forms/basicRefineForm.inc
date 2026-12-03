@@ -66,20 +66,20 @@ abstract class BasicRefineForm extends BasicForm
 	private function setStackInfo( $stacks ) 
 	{
 		foreach ( $stacks as $stack ) {
-			$isReconStack = $stack[recon];
+			$isReconStack = $stack['recon'];
 
 			// make sure we are getting refine stack info rather than recon info
 			if ( !$isReconStack ) {
-				$this->stackInfo['lp'] 		= $stack[lowpass];
-				$this->stackInfo['hp'] 		= $stack[highpass];
-				$this->stackInfo['bin'] 	= $stack[bin];	
-				$this->stackInfo['apix'] 	= $stack[apix];	
-				$this->stackInfo['cs'] 		= $stack[cs];	
-				$this->stackInfo['boxsize'] = $stack[boxsize];	
-				$this->stackInfo['lastPart'] = $stack[last_part];
-				$this->stackInfo['stackfilename'] = $stack[filename];
-				$this->stackInfo['parent_apix'] = $stack[parent_pixelsize] / 1e-10; // the angstroms per pixel for the original stack the refine stack was made from
-				$this->stackInfo['dstep'] = $stack[dstep];	
+				$this->stackInfo['lp'] 		= $stack['lowpass'];
+				$this->stackInfo['hp'] 		= $stack['highpass'];
+				$this->stackInfo['bin'] 	= $stack['bin'];	
+				$this->stackInfo['apix'] 	= $stack['apix'];	
+				$this->stackInfo['cs'] 		= $stack['cs'];	
+				$this->stackInfo['boxsize'] = $stack['boxsize'];	
+				$this->stackInfo['lastPart'] = $stack['last_part'];
+				$this->stackInfo['stackfilename'] = $stack['filename'];
+				$this->stackInfo['parent_apix'] = $stack['parent_pixelsize'] / 1e-10; // the angstroms per pixel for the original stack the refine stack was made from
+				$this->stackInfo['dstep'] = $stack['dstep'];	
 				
 				break;
 			}			
@@ -137,8 +137,10 @@ abstract class BasicRefineForm extends BasicForm
 	}
 	
 	// Add import parameters drop down selector.
-	final private function defaultOptionsForm()
+	// 'final' removed: private methods cannot be overridden anyway (PHP 8 warning)
+	private function defaultOptionsForm()
 	{
+		$html = '';
 		$this->setImportParams();
 		$defaultParamSets = $this->getDefaultParamSets();
 		
@@ -251,6 +253,7 @@ abstract class BasicRefineForm extends BasicForm
 	// outputs the html required to display the general refine parameters
 	final public function generalParamForm( ) 
 	{
+		$html = '';
 		// Add Set Defaults button
 		$html .= "<input type='BUTTON' onClick='setDefaults(this.form)' VALUE='Set Defaults'>\n";
 		
@@ -258,7 +261,7 @@ abstract class BasicRefineForm extends BasicForm
 		$html .= $this->defaultOptionsForm();
 
 		// if the user selects to import parameters, get the values here
-		$defaultSetId = $_POST['import'];
+		$defaultSetId = ($_POST['import'] ?? null);
 		$this->updateFormParams( $defaultSetId );
 		$paramSet = $this->getFormParams();
 		
@@ -328,6 +331,7 @@ abstract class BasicRefineForm extends BasicForm
 	// TODO: this is awfully similar to the box in UploadModel.php...merge? 
 	function insertSymmetrySelectionBox( $name, $value ) 
 	{
+		$html = '';
 		// if there are quotes around $value, trim them
 		$value = str_replace('"','',$value); 
 		

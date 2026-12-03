@@ -19,15 +19,15 @@ ini_set('session.gc_maxlifetime', 604800);
 session_set_cookie_params(604800);
 
 session_start();
-if (isset($_GET['manual'])){$_SESSION['manual'] = $_GET['manual'];}
-if ($_SESSION['manual'] == 1 AND $_POST['submit'] != "Submit Manual Parameters")
+if (isset($_GET['manual'])){$_SESSION['manual'] = ($_GET['manual'] ?? null);}
+if (($_SESSION['manual'] ?? null) == 1 AND ($_POST['submit'] ?? null) != "Submit Manual Parameters")
 {
 	global $imageinfo;
-	$imageinfo['dimx'] = $_POST['dimx'] = $_SESSION['dimx'];
-	$imageinfo['dimy'] = $_POST['dimy'] = $_SESSION['dimy'];
-	$imageinfo['pixelsize'] = $_POST['pixelsize'] = $_SESSION['pixelsize'];
-	$imageinfo['tiltseries'] = $_POST['tiltseries'] = $_SESSION['tiltseries'];
-	$imageinfo['defocus'] = floatval($_SESSION['imageinfo']['defocus']);
+	$imageinfo['dimx'] = $_POST['dimx'] = ($_SESSION['dimx'] ?? null);
+	$imageinfo['dimy'] = $_POST['dimy'] = ($_SESSION['dimy'] ?? null);
+	$imageinfo['pixelsize'] = $_POST['pixelsize'] = ($_SESSION['pixelsize'] ?? null);
+	$imageinfo['tiltseries'] = $_POST['tiltseries'] = ($_SESSION['tiltseries'] ?? null);
+	$imageinfo['defocus'] = floatval(($_SESSION['imageinfo']['defocus'] ?? null));
 }
 
 class Protomo2CoarseAlignForm extends BasicLayoutForm
@@ -39,7 +39,7 @@ class Protomo2CoarseAlignForm extends BasicLayoutForm
 	$grow='0', $window_area='0.95', $mask_apod_x='', $mask_apod_y='', $mask_width_x='', $mask_width_y='', $dimx='', $dimy='',$correlation_size_x='192',
 	$correlation_size_y='192', $peak_search_radius_x='1000', $peak_search_radius_y='1000', $logging='true', $loglevel='2', $slab='true', $map_size_x='512',
 	$map_size_y='512', $filename_prefix='', $image_file_type='', $cachedir='cache', $protomo_outdir='out', $grid_limit='2.0', $grid_step='0.1',
-	$create_reconstruction='true', $show_window_size='true', $create_tilt_video='true', $keep_recons='false', $region_x='512', $video_type='', $imod_coarse_align='True',
+	$create_reconstruction='true', $show_window_size='true', $create_tilt_video='true', $keep_recons='false', $video_type='', $imod_coarse_align='True',
 	$shift_limit='90' , $angle_limit='60', $parallel='', $ctf_correct='', $amp_contrast_ctf='0.07', $iWidth='20', $DefocusTol='200',
 	$dose_presets='', $dose_a='', $dose_b='', $dose_c='', $frame_aligned='', $negative='', $positive='', $defocus_min='', $defocus_max='',
 	$defocus_estimate='', $defocus_difference='0.2', $defocus_ang_negative='', $defocus_ang_positive='', $amp_contrast_defocus='0.07',
@@ -56,7 +56,7 @@ class Protomo2CoarseAlignForm extends BasicLayoutForm
 		global $imageinfo;
 		
 		global $html; //I can only get the selector form to pass variables properly by defining it globally in the constructor.
-		if ($_SESSION['manual'] != 1){
+		if (($_SESSION['manual'] ?? null) != 1){
 			$html.= "
 			<table border=0>
 			<tr>
@@ -64,13 +64,13 @@ class Protomo2CoarseAlignForm extends BasicLayoutForm
 			$html.= "	<table border=0>
 						<tr>
 							<td Valign='TOP'>\n";
-			$tiltseriesId = ($_POST['tiltseriesId']) ? $_POST['tiltseriesId'] : NULL;
-			$tiltseriesId2 = ($_POST['tiltseriesId2']) ? $_POST['tiltseriesId2'] : NULL;
+			$tiltseriesId = (($_POST['tiltseriesId'] ?? null)) ? ($_POST['tiltseriesId'] ?? null) : NULL;
+			$tiltseriesId2 = (($_POST['tiltseriesId2'] ?? null)) ? ($_POST['tiltseriesId2'] ?? null) : NULL;
 			$particle = new particledata();
 			$leginondata = new leginondata();
 			
 			// Select tilt-series
-			$alltiltseries = $particle->getTiltSeries($_GET['expId']);
+			$alltiltseries = $particle->getTiltSeries(($_GET['expId'] ?? null));
 			$seriesselector_array = $particle->getTiltSeriesSelector($alltiltseries,$tiltseriesId);
 			$seriesselector_array2 = $particle->getTiltSeriesSelector($alltiltseries,$tiltseriesId2,'tiltseriesId2'); 
 			$tiltSeriesSelector = $seriesselector_array[0];
@@ -119,16 +119,16 @@ class Protomo2CoarseAlignForm extends BasicLayoutForm
 					$html.=  "<br/><b>Bad Tilt-Series! Do not use.</b><br/>";
 			}
 		}
-		elseif ($_SESSION['manual'] == 1 AND $_POST['submit'] == "Submit Manual Parameters")
+		elseif (($_SESSION['manual'] ?? null) == 1 AND ($_POST['submit'] ?? null) == "Submit Manual Parameters")
 		{
 			global $imageinfo;
-			$imageinfo['dimx'] = $_SESSION['dimx'] = $_POST['dimx'];
-			$imageinfo['dimy'] = $_SESSION['dimy'] = $_POST['dimy'];
-			$imageinfo['pixelsize'] = $_SESSION['pixelsize'] = $_POST['pixelsize']*pow(10,-10);
-			$imageinfo['tiltseries'] = $_SESSION['tiltseries'] = $_POST['tiltseries'];
+			$imageinfo['dimx'] = $_SESSION['dimx'] = ($_POST['dimx'] ?? null);
+			$imageinfo['dimy'] = $_SESSION['dimy'] = ($_POST['dimy'] ?? null);
+			$imageinfo['pixelsize'] = $_SESSION['pixelsize'] = ($_POST['pixelsize'] ?? null)*pow(10,-10);
+			$imageinfo['tiltseries'] = $_SESSION['tiltseries'] = ($_POST['tiltseries'] ?? null);
 		}
 		
-		if (isset($tiltseriesinfos[0]['number']) or $_SESSION['manual'] == 1)
+		if (isset($tiltseriesinfos[0]['number']) or ($_SESSION['manual'] ?? null) == 1)
 		{
 			//Initialize Express/Basic/Advanced Settings
 			if (!isset($_POST['settings'])) {$_POST['settings']=2;}
@@ -138,7 +138,7 @@ class Protomo2CoarseAlignForm extends BasicLayoutForm
 			$html.= '<br><br><select name="settings" onchange=submit() style="width:100px">';
 			for ($i = 1; $i < count($settings)+1; $i++) {
 				$html.= '<option ';
-				if ($i == $_POST['settings']) {
+				if ($i == ($_POST['settings'] ?? null)) {
 					$html.= 'selected ';
 				}
 				$html.= 'value="'.$i.'">'.$settings[$i-1].'</option>';
@@ -162,7 +162,7 @@ class Protomo2CoarseAlignForm extends BasicLayoutForm
 			$html.= '<center><select name="preset_size" onchange=submit() style="width:150px">';
 			for ($i = 1; $i < count($size_presets)+1; $i++) {
 				$html.= '<option ';
-				if ($i == $_POST['preset_size']) {
+				if ($i == ($_POST['preset_size'] ?? null)) {
 					$html.= 'selected ';
 				}
 				$html.= 'value="'.$i.'">'.$size_presets[$i-1].'</option>';
@@ -172,7 +172,7 @@ class Protomo2CoarseAlignForm extends BasicLayoutForm
 			$html.= '<select name="preset_search" onchange=submit() style="width:150px">';
 			for ($i = 1; $i < count($search_presets)+1; $i++) {
 				$html.= '<option ';
-				if ($i == $_POST['preset_search']) {
+				if ($i == ($_POST['preset_search'] ?? null)) {
 					$html.= 'selected ';
 				}
 				$html.= 'value="'.$i.'">'.$search_presets[$i-1].'</option>';
@@ -181,7 +181,7 @@ class Protomo2CoarseAlignForm extends BasicLayoutForm
 			$html .= closeRoundBorder();
 		}
 		
-		if ($_SESSION['manual'] != 1) {
+		if (($_SESSION['manual'] ?? null) != 1) {
 				$_SESSION['tiltseries'] = $tiltseriesinfos[0]['number'];
 		}
 		//if ($imageinfo['dimx'] < 2049 or $imageinfo['dimy'] < 2049){
@@ -195,7 +195,7 @@ class Protomo2CoarseAlignForm extends BasicLayoutForm
 		$_POST['map_size_y'] = $map_size_y=intval($imageinfo['dimy']/$map_sampling);
 		$defocus_min = -round($imageinfo['defocus']*pow(10,6)*0.8,2);
 		$defocus_max = -round($imageinfo['defocus']*pow(10,6)*1.2,2);
-		if ($_POST['settings'] == 1 or $_POST['settings'] == 2)  //Express or Basic Settings
+		if (($_POST['settings'] ?? null) == 1 or ($_POST['settings'] ?? null) == 2)  //Express or Basic Settings
 		{
 			//General Parameters
 			$_POST['logging'] = $logging = 'true';
@@ -229,10 +229,10 @@ class Protomo2CoarseAlignForm extends BasicLayoutForm
 		}
 		
 		////Preset Defaults////
-		if ($_POST['process'] != "Just Show Command")
+		if (($_POST['process'] ?? null) != "Just Show Command")
 		{
 			//Search Area Presets (placed before size presets because they depend on these)
-			if ($_POST['preset_search'] == 1)  //Generic (50%)
+			if (($_POST['preset_search'] ?? null) == 1)  //Generic (50%)
 			{
 				$_POST['region_x'] = $region_x = intval($imageinfo['dimx']*0.5);
 				$_POST['region_y'] = $region_y = intval($imageinfo['dimy']*0.5);
@@ -246,7 +246,7 @@ class Protomo2CoarseAlignForm extends BasicLayoutForm
 				$_POST['highpass_apod_y'] = $hp_apod_y=round($hp_diam_y/2);
 			}
 			
-			if ($_POST['preset_search'] == 2)  //Tiny 10%
+			if (($_POST['preset_search'] ?? null) == 2)  //Tiny 10%
 			{
 				$_POST['region_x'] = $region_x = intval($imageinfo['dimx']*0.1);
 				$_POST['region_y'] = $region_y = intval($imageinfo['dimy']*0.1);
@@ -260,7 +260,7 @@ class Protomo2CoarseAlignForm extends BasicLayoutForm
 				$_POST['highpass_apod_y'] = $hp_apod_y=round($hp_diam_y/2);
 			}
 			
-			if ($_POST['preset_search'] == 3)  //Small 25%
+			if (($_POST['preset_search'] ?? null) == 3)  //Small 25%
 			{
 				$_POST['region_x'] = $region_x = intval($imageinfo['dimx']*0.25);
 				$_POST['region_y'] = $region_y = intval($imageinfo['dimy']*0.25);
@@ -274,7 +274,7 @@ class Protomo2CoarseAlignForm extends BasicLayoutForm
 				$_POST['highpass_apod_y'] = $hp_apod_y=round($hp_diam_y/2);
 			}
 			
-			if ($_POST['preset_search'] == 4)  //Medium-Small 40%
+			if (($_POST['preset_search'] ?? null) == 4)  //Medium-Small 40%
 			{
 				$_POST['region_x'] = $region_x = intval($imageinfo['dimx']*0.4);
 				$_POST['region_y'] = $region_y = intval($imageinfo['dimy']*0.4);
@@ -288,7 +288,7 @@ class Protomo2CoarseAlignForm extends BasicLayoutForm
 				$_POST['highpass_apod_y'] = $hp_apod_y=round($hp_diam_y/2);
 			}
 			
-			if ($_POST['preset_search'] == 5)  //Medium 50%
+			if (($_POST['preset_search'] ?? null) == 5)  //Medium 50%
 			{
 				$_POST['region_x'] = $region_x = intval($imageinfo['dimx']*0.5);
 				$_POST['region_y'] = $region_y = intval($imageinfo['dimy']*0.5);
@@ -302,7 +302,7 @@ class Protomo2CoarseAlignForm extends BasicLayoutForm
 				$_POST['highpass_apod_y'] = $hp_apod_y=round($hp_diam_y/2);
 			}
 			
-			if ($_POST['preset_search'] == 6)  //Medium-Large 60%
+			if (($_POST['preset_search'] ?? null) == 6)  //Medium-Large 60%
 			{
 				$_POST['region_x'] = $region_x = intval($imageinfo['dimx']*0.6);
 				$_POST['region_y'] = $region_y = intval($imageinfo['dimy']*0.6);
@@ -316,7 +316,7 @@ class Protomo2CoarseAlignForm extends BasicLayoutForm
 				$_POST['highpass_apod_y'] = $hp_apod_y=round($hp_diam_y/2);
 			}
 			
-			if ($_POST['preset_search'] == 7)  //Large 75%
+			if (($_POST['preset_search'] ?? null) == 7)  //Large 75%
 			{
 				$_POST['region_x'] = $region_x = intval($imageinfo['dimx']*0.75);
 				$_POST['region_y'] = $region_y = intval($imageinfo['dimy']*0.75);
@@ -330,7 +330,7 @@ class Protomo2CoarseAlignForm extends BasicLayoutForm
 				$_POST['highpass_apod_y'] = $hp_apod_y=round($hp_diam_y/2);
 			}
 			
-			if ($_POST['preset_search'] == 8)  //Full 90%
+			if (($_POST['preset_search'] ?? null) == 8)  //Full 90%
 			{
 				$_POST['region_x'] = $region_x = intval($imageinfo['dimx']*0.9);
 				$_POST['region_y'] = $region_y = intval($imageinfo['dimy']*0.9);
@@ -346,7 +346,7 @@ class Protomo2CoarseAlignForm extends BasicLayoutForm
 			
 			
 			//Size Presets
-			if ($_POST['preset_size'] == 1)  //Generic
+			if (($_POST['preset_size'] ?? null) == 1)  //Generic
 			{
 				$_POST['lowpass_diameter_x'] = $lp_diam_x = min(7.5*round(pow(10,10)*$imageinfo['pixelsize']*2), round(0.75*$hp_diam_x));
 				$_POST['lowpass_diameter_y'] = $lp_diam_y = min(7.5*round(pow(10,10)*$imageinfo['pixelsize']*2), round(0.75*$hp_diam_x));
@@ -355,7 +355,7 @@ class Protomo2CoarseAlignForm extends BasicLayoutForm
 				$_POST['thickness'] = $thickness = 750;
 			}
 			
-			if ($_POST['preset_size'] == 2)  //Size 10 nm
+			if (($_POST['preset_size'] ?? null) == 2)  //Size 10 nm
 			{
 				$_POST['lowpass_diameter_x'] = $lp_diam_x = min(5*round(pow(10,10)*$imageinfo['pixelsize']*2), round(0.75*$hp_diam_x));
 				$_POST['lowpass_diameter_y'] = $lp_diam_y = min(5*round(pow(10,10)*$imageinfo['pixelsize']*2), round(0.75*$hp_diam_x));
@@ -364,7 +364,7 @@ class Protomo2CoarseAlignForm extends BasicLayoutForm
 				$_POST['thickness'] = $thickness = 250;
 			}
 			
-			if ($_POST['preset_size'] == 3)  //Size 25 nm
+			if (($_POST['preset_size'] ?? null) == 3)  //Size 25 nm
 			{
 				$_POST['lowpass_diameter_x'] = $lp_diam_x = min(10*round(pow(10,10)*$imageinfo['pixelsize']*2), round(0.75*$hp_diam_x));
 				$_POST['lowpass_diameter_y'] = $lp_diam_y = min(10*round(pow(10,10)*$imageinfo['pixelsize']*2), round(0.75*$hp_diam_x));
@@ -373,7 +373,7 @@ class Protomo2CoarseAlignForm extends BasicLayoutForm
 				$_POST['thickness'] = $thickness = 1000;
 			}
 			
-			if ($_POST['preset_size'] == 4)  //Size 50 nm
+			if (($_POST['preset_size'] ?? null) == 4)  //Size 50 nm
 			{
 				$_POST['lowpass_diameter_x'] = $lp_diam_x = min(20*round(pow(10,10)*$imageinfo['pixelsize']*2), round(0.75*$hp_diam_x));
 				$_POST['lowpass_diameter_y'] = $lp_diam_y = min(20*round(pow(10,10)*$imageinfo['pixelsize']*2), round(0.75*$hp_diam_x));
@@ -382,7 +382,7 @@ class Protomo2CoarseAlignForm extends BasicLayoutForm
 				$_POST['thickness'] = $thickness = 2000;
 			}
 			
-			if ($_POST['preset_size'] == 5)  //Size 100 nm
+			if (($_POST['preset_size'] ?? null) == 5)  //Size 100 nm
 			{
 				$_POST['lowpass_diameter_x'] = $lp_diam_x = min(40*round(pow(10,10)*$imageinfo['pixelsize']*2), round(0.75*$hp_diam_x));
 				$_POST['lowpass_diameter_y'] = $lp_diam_y = min(40*round(pow(10,10)*$imageinfo['pixelsize']*2), round(0.75*$hp_diam_x));
@@ -403,7 +403,7 @@ class Protomo2CoarseAlignForm extends BasicLayoutForm
 		$defocus_max = -round($imageinfo['defocus']*pow(10,6)*1.2,2);
 		$res_max = round($imageinfo['pixelsize']*4*pow(10,10),1);
 
-		if ($_SESSION['manual'] == 1){
+		if (($_SESSION['manual'] ?? null) == 1){
 			$_POST['dimx'] = $imageinfo['dimx'];
 			$_POST['dimy'] = $imageinfo['dimy'];
 			$_POST['tiltseries'] = $imageinfo['tiltseries'];
@@ -424,12 +424,12 @@ class Protomo2CoarseAlignForm extends BasicLayoutForm
 		$this->setPublications( $pubList );
 		$this->setJobType( 'protomo' );
 		$this->setOutputDirectory( 'protomo_alignments' );
-		if ($_POST['process'] != "Just Show Command"){
-			if (isset($tiltseriesinfos[0]['number']) and (($_POST['runname'] == 'FIRST_SELECT_A_TILT-SERIES_BELOW') or ($tiltseriesinfos[0]['number'] != $_SESSION['internal_num']))){
+		if (($_POST['process'] ?? null) != "Just Show Command"){
+			if (isset($tiltseriesinfos[0]['number']) and ((($_POST['runname'] ?? null) == 'FIRST_SELECT_A_TILT-SERIES_BELOW') or ($tiltseriesinfos[0]['number'] != ($_SESSION['internal_num'] ?? null)))){
 				$num = sprintf('%04d', $tiltseriesinfos[0]['number']);
 				$_SESSION['internal_num'] = $tiltseriesinfos[0]['number'];
 				$_POST['runname'] = 'tiltseries'.$num;
-			}elseif (isset($tiltseriesinfos[0]['number']) and ($_POST['runname'] != 'FIRST_SELECT_A_TILT-SERIES_BELOW')){
+			}elseif (isset($tiltseriesinfos[0]['number']) and (($_POST['runname'] ?? null) != 'FIRST_SELECT_A_TILT-SERIES_BELOW')){
 				//nothing
 			}else{
 				$_POST['runname'] = 'FIRST_SELECT_A_TILT-SERIES_BELOW';
@@ -541,7 +541,7 @@ class Protomo2CoarseAlignForm extends BasicLayoutForm
 		$params->addParam( "further_alignment", $further_alignment, "Iterate Coarse Alignment Once" );
 		
 		// Validations
-		if ($_POST['settings'] == 2 or $_POST['settings'] == 3)  //Basic or Advanced Settings
+		if (($_POST['settings'] ?? null) == 2 or ($_POST['settings'] ?? null) == 3)  //Basic or Advanced Settings
 		{
 			$params->addValidation( "region_x", "req" );
 			$params->addValidation( "region_x", "num" );
@@ -555,17 +555,17 @@ class Protomo2CoarseAlignForm extends BasicLayoutForm
 	// Generate a form for the parameters that are specific to this program (not Appion params)
 	public function generateAdditionalFormLeft()
 	{
-		if ($_SESSION['erase_coarse'] == 1)
+		if (($_SESSION['erase_coarse'] ?? null) == 1)
 		{
 			$html .= "<br></br>
 			<b><center>Remove the previous Coarse Alignment by running this command:</center></b>";
 			$html .= "<br></br>
-			<center><code>rm -r ".$_SESSION['outdir'].'/'.$_SESSION['runname']."</code></center>";
+			<center><code>rm -r ".($_SESSION['outdir'] ?? null).'/'.($_SESSION['runname'] ?? null)."</code></center>";
 			$html .= "<br></br>
 			<a href='runAppionLoop.php?expId=".$this->expId."&form=Protomo2CoarseAlignForm'><b><center>Click here or Refresh this page to continue.</center></b></a>";	
 			$_SESSION['erase_coarse'] = 0;
 		}
-		elseif (empty($_POST['tiltseriesId']) AND $_SESSION['erase_coarse'] != 1 AND $_SESSION['manual'] != 1)
+		elseif (empty($_POST['tiltseriesId']) AND ($_SESSION['erase_coarse'] ?? null) != 1 AND ($_SESSION['manual'] ?? null) != 1)
 		{
 			global $html;
 			$html .= "<br></br>
@@ -575,7 +575,7 @@ class Protomo2CoarseAlignForm extends BasicLayoutForm
 			protomo2aligner.py --serialem_stack=[stack path] --serialem_mdoc=[mdoc path] --voltage=[in keV]<br><br>
 			<b>and then follow the insturctions after running the command.]</center></b><br>";
 		}
-		elseif ($_GET['manual'] == 1 AND $_POST['submit'] != "Submit Manual Parameters")
+		elseif (($_GET['manual'] ?? null) == 1 AND ($_POST['submit'] ?? null) != "Submit Manual Parameters")
 		{
 			$html .= "
 			<br />
@@ -596,12 +596,12 @@ class Protomo2CoarseAlignForm extends BasicLayoutForm
 			global $html;
 			
 			$fieldSize = 5;
-			if ($_POST['settings'] == 1 or $_POST['settings'] == 2)  //Express or Basic Settings
+			if (($_POST['settings'] ?? null) == 1 or ($_POST['settings'] ?? null) == 2)  //Express or Basic Settings
 			{
 				
-				if ($_POST['settings'] == 1)  //Express Settings just hide all of the Basic Settings. Basic Settings are still required to be on the webpage somewhere.
+				if (($_POST['settings'] ?? null) == 1)  //Express Settings just hide all of the Basic Settings. Basic Settings are still required to be on the webpage somewhere.
 					{$html.= '<div id="express" style="display:none">';}
-				if ($_SESSION['manual'] != 1) {
+				if (($_SESSION['manual'] ?? null) != 1) {
 					$html .= "
 					<br />
 					<H4>Defocus Estimation Parameters ".docpop('defocus_info', '(Info)')."</H4>
@@ -640,7 +640,7 @@ class Protomo2CoarseAlignForm extends BasicLayoutForm
 				<hr />";
 				
 				$html.= $params->insertTextField( "sampling", $fieldSize );
-				if ($_SESSION['manual']!=1) {
+				if (($_SESSION['manual'] ?? null)!=1) {
 						$html.= '<select name="frame_aligned" style="width:66px">';
 						$html.= '<option selected value="True">True</option>';
 						$html.= '<option value="False">False</option>';
@@ -730,13 +730,13 @@ class Protomo2CoarseAlignForm extends BasicLayoutForm
 				$html.= '</select>'; $html.= docpop('protomo_create_reconstruction', ' Create a Reconstruction Video').'<br>';
 				
 				$html .= "<hr />";
-				if ($_POST['settings'] == 1)  //Express Settings
+				if (($_POST['settings'] ?? null) == 1)  //Express Settings
 					{$html.= "</div>";}
 			}
 			
-			if ($_POST['settings'] == 3)  //Advanced Settings
+			if (($_POST['settings'] ?? null) == 3)  //Advanced Settings
 			{
-				if ($_SESSION['manual'] != 1) {
+				if (($_SESSION['manual'] ?? null) != 1) {
 					$html .= "
 					<br />
 					<H4>Defocus Estimation Parameters ".docpop('defocus_info', '(Info)')."</H4>
@@ -791,7 +791,7 @@ class Protomo2CoarseAlignForm extends BasicLayoutForm
 				<hr />";
 				
 				$html.= $params->insertTextField( "sampling", $fieldSize );
-				if ($_SESSION['manual']!=1) {
+				if (($_SESSION['manual'] ?? null)!=1) {
 						$html.= '<select name="frame_aligned" style="width:66px">';
 						$html.= '<option selected value="True">True</option>';
 						$html.= '<option value="False">False</option>';
@@ -973,19 +973,19 @@ class Protomo2CoarseAlignForm extends BasicLayoutForm
 	{
 		$command   = parent::buildCommand( $postArray );
 		
-		$sessionname=$_POST['sessionname'];
-		$tiltseries=$_SESSION['tiltseries'];
-		$pixelsize=$_SESSION['pixelsize'];
-		$defocus=-$_SESSION['imageinfo']['defocus']*pow(10,6);
-		if ($_SESSION['manual'] == 1) {$pixelsize=$pixelsize*pow(10,10);}
-		$dimx=$_SESSION['dimx'];
-		$dimy=$_SESSION['dimy'];
-		$image_file_type=$_POST['image_file_type'];
-		$ctf_correct=$_POST['ctf_correct'];
-		$defocus_estimate=$_POST['defocus_estimate'];
-		if ($_SESSION['manual']!=1){$command.="--tiltseries=$tiltseries ";}
-		if ($_SESSION['manual']==1){$command.="--my_tlt=True ";}
-		if ($_POST['settings']==1 or $_POST['settings']==2){$command.="--defocus=$defocus ";}
+		$sessionname=($_POST['sessionname'] ?? null);
+		$tiltseries=($_SESSION['tiltseries'] ?? null);
+		$pixelsize=($_SESSION['pixelsize'] ?? null);
+		$defocus=-($_SESSION['imageinfo']['defocus'] ?? null)*pow(10,6);
+		if (($_SESSION['manual'] ?? null) == 1) {$pixelsize=$pixelsize*pow(10,10);}
+		$dimx=($_SESSION['dimx'] ?? null);
+		$dimy=($_SESSION['dimy'] ?? null);
+		$image_file_type=($_POST['image_file_type'] ?? null);
+		$ctf_correct=($_POST['ctf_correct'] ?? null);
+		$defocus_estimate=($_POST['defocus_estimate'] ?? null);
+		if (($_SESSION['manual'] ?? null)!=1){$command.="--tiltseries=$tiltseries ";}
+		if (($_SESSION['manual'] ?? null)==1){$command.="--my_tlt=True ";}
+		if (($_POST['settings'] ?? null)==1 or ($_POST['settings'] ?? null)==2){$command.="--defocus=$defocus ";}
 		$command.="--sessionname=$sessionname ";
 		$command.="--pixelsize=$pixelsize ";
 		$command.="--dimx=$dimx ";
@@ -999,12 +999,13 @@ class Protomo2CoarseAlignForm extends BasicLayoutForm
 	// to the next step of the Protomo workflow.
 	public function generateFormFooter()
 	{
+		$html = '';
 		global $imageinfo;
 		
-		$tiltseries = $_SESSION['tiltseries'] = $_SESSION['tiltseries'];
-		$runname = $_SESSION['runname'] = $_POST['runname'];
-		$_SESSION['sessionname'] = $_POST['sessionname'];
-		$outdir = $_SESSION['outdir'] = $_POST['outdir'];
+		$tiltseries = $_SESSION['tiltseries'] = ($_SESSION['tiltseries'] ?? null);
+		$runname = $_SESSION['runname'] = ($_POST['runname'] ?? null);
+		$_SESSION['sessionname'] = ($_POST['sessionname'] ?? null);
+		$outdir = $_SESSION['outdir'] = ($_POST['outdir'] ?? null);
 		$_SESSION['imageinfo'] = $imageinfo;
 		$qa_gif_file = glob("$outdir/$runname/media/quality_assessment/series".sprintf('%04d',$tiltseries)."_quality_assessment.*");
 		

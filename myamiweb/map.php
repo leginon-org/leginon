@@ -2,33 +2,33 @@
 require_once 'inc/leginon.inc';
 require_once "inc/imageutil.inc";
 // --- get image parameters from URL
-$id=$_GET['id'];
-if (!$imgscript=$_GET['imgsc'])
+$id=($_GET['id'] ?? null);
+if (!$imgscript=($_GET['imgsc'] ?? null))
 	$imgscript="getimg.php";
-$preset=$_GET['preset'];
-$session=$_GET['session'];
-$tg = ($_GET['tg']) ? '&tg=1' : '';
-$sb = ($_GET['sb']) ? '&sb=1' : '';
+$preset=($_GET['preset'] ?? null);
+$session=($_GET['session'] ?? null);
+$tg = ($_GET['tg'] ?? null) ? '&tg=1' : '';
+$sb = ($_GET['sb'] ?? null) ? '&sb=1' : '';
 $sb='';
-$minpix = ($_GET['np']) ? '&np='.$_GET['np'] : '';
-$maxpix = ($_GET['xp']) ? '&xp='.$_GET['xp'] : '';
-$fft = ($_GET['fft']) ? '&fft='.$_GET['fft'] : '';
-$rid = ($_GET['r']) ? '&r='.$_GET['r'] : '';
-$methodid = ($_GET['m']) ? '&m='.$_GET['m'] : '';
-$opt = ($_GET['opt']) ? '&opt='.$_GET['opt'] : '';
-$fftflag = ($_GET['fft']) ? 1:0;
-$filter = ($_GET['flt']) ? '&flt='.$_GET['flt'] : '';
-$fftbin = ($_GET['fftbin']) ? '&fftbin='.$_GET['fftbin'] : '';
-$binorder = ($_GET['fftbin']) ? $_GET['fftbin'] : 'a';
-$binning = ($_GET['binning']) ? '&binning='.$_GET['binning'] : '';
-$lj = ($_GET['lj']) ? '&lj='.$_GET['lj'] : '';
-$autoscale = ($_GET['autoscale']) ? '&autoscale='.$_GET['autoscale'] : '';
-$quality = ($_GET['t']) ? '&t='.$_GET['t']: '';
-$psel = ($_GET['psel']) ? '&psel='.urlencode($_GET['psel']) : ''; 
-$nptcl = ($_GET['nptcl']) ? '&nptcl='.$_GET['nptcl'] : '';
-$acepar = ($_GET['g']) ? '&g='.($_GET['g']) : ''; 
-$gradient= ($_GET['gr']) ? '&gr='.$_GET['gr'] : '';
-$autoscale = ($_GET['autoscale']) ? '&autoscale='.$_GET['autoscale'] : '';
+$minpix = ($_GET['np'] ?? null) ? '&np='.($_GET['np'] ?? null) : '';
+$maxpix = ($_GET['xp'] ?? null) ? '&xp='.($_GET['xp'] ?? null) : '';
+$fft = ($_GET['fft'] ?? null) ? '&fft='.($_GET['fft'] ?? null) : '';
+$rid = ($_GET['r'] ?? null) ? '&r='.($_GET['r'] ?? null) : '';
+$methodid = ($_GET['m'] ?? null) ? '&m='.($_GET['m'] ?? null) : '';
+$opt = ($_GET['opt'] ?? null) ? '&opt='.($_GET['opt'] ?? null) : '';
+$fftflag = ($_GET['fft'] ?? null) ? 1:0;
+$filter = ($_GET['flt'] ?? null) ? '&flt='.($_GET['flt'] ?? null) : '';
+$fftbin = ($_GET['fftbin'] ?? null) ? '&fftbin='.($_GET['fftbin'] ?? null) : '';
+$binorder = ($_GET['fftbin'] ?? null) ?: 'a';
+$binning = ($_GET['binning'] ?? null) ? '&binning='.($_GET['binning'] ?? null) : '';
+$lj = ($_GET['lj'] ?? null) ? '&lj='.($_GET['lj'] ?? null) : '';
+$autoscale = ($_GET['autoscale'] ?? null) ? '&autoscale='.($_GET['autoscale'] ?? null) : '';
+$quality = ($_GET['t'] ?? null) ? '&t='.($_GET['t'] ?? null): '';
+$psel = ($_GET['psel'] ?? null) ? '&psel='.urlencode($_GET['psel'] ?? '') : ''; 
+$nptcl = ($_GET['nptcl'] ?? null) ? '&nptcl='.($_GET['nptcl'] ?? null) : '';
+$acepar = ($_GET['g'] ?? null) ? '&g='.($_GET['g'] ?? null) : ''; 
+$gradient= ($_GET['gr'] ?? null) ? '&gr='.($_GET['gr'] ?? null) : '';
+$autoscale = ($_GET['autoscale'] ?? null) ? '&autoscale='.($_GET['autoscale'] ?? null) : '';
 $options = $binning.$tg.$rid.$methodid.$opt.$sb.$minpix.$maxpix.$fft.$fftbin.$filter.$autoscale.$lj.$psel.$acepar.$gradient.$autoscale.$nptcl;
 
 $nimgId = $leginondata->findImage($id, $preset);
@@ -41,7 +41,7 @@ $dimx = ($imginfo) ? $imginfo['dimx']:$xmlimgsize;
 $dimy = ($imginfo) ? $imginfo['dimy']:$xmlimgsize;
 
 $imageUtil = new imageUtil();
-$imgbinning = $_GET['binning'];
+$imgbinning = ($_GET['binning'] ?? null);
 $prefft_default_size = $imageUtil->getDefaultImageSize($fftflag);
 $prefftxyDim = $imageUtil->imageBinning($dimx, $dimy, $imgbinning,$prefft_default_size);
 $default_size = $imageUtil->getDefaultImageSourceSize($fftflag);
@@ -65,7 +65,7 @@ if (!$fftflag) {
 $ratio = $imgwidth/$imgmapwidth;
 
 // --- for colored images display area in black
-$areacolor = ($_GET['gr']=="spectrum") ? "#000000" : "#00FF00";
+$areacolor = (($_GET['gr'] ?? null)=="spectrum") ? "#000000" : "#00FF00";
 
 // --- set scale
 $iscache = ($lj) ? true:false;

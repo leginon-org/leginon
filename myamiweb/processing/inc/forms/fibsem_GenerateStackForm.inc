@@ -60,6 +60,7 @@ class fibsem_GenerateStackForm extends BasicLayoutForm
 
 	public function generateAdditionalFormRight()
 	{
+		$html = '';
 		$this->updateFormParams();
 		$params = $this->getFormParams();
 

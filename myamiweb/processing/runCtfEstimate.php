@@ -16,7 +16,7 @@ require_once "inc/processing.inc";
 require_once "inc/appionloop.inc";
 
 // IF VALUES SUBMITTED, EVALUATE DATA
-if ($_POST['process']) {
+if ($_POST['process'] ?? null) {
 	runCtfFind();
 }
 // CREATE FORM PAGE
@@ -26,31 +26,32 @@ else {
 
 // --- parse data and process on submit
 function runCtfFind() {
+		$headinfo = '';
 
 	/* *******************
 	PART 1: Get variables
 	******************** */
-	$expId   = $_GET['expId'];
-	$outdir  = $_POST['outdir'];
-	$runname = $_POST['runname'];
+	$expId   = ($_GET['expId'] ?? null);
+	$outdir  = ($_POST['outdir'] ?? null);
+	$runname = ($_POST['runname'] ?? null);
 
 	// ctffind or ctftilt
-	$ctftilt = $_GET['ctftilt'];
-	if (!$ctftilt) $ctftilt = ($_POST['runctftilt']=='on') ? True : '';
+	$ctftilt = ($_GET['ctftilt'] ?? null);
+	if (!$ctftilt) $ctftilt = (($_POST['runctftilt'] ?? null)=='on') ? True : '';
 	
 	// parse params
-	$ampcarbon=$_POST['ampcarbon'];
-	$ampice=$_POST['ampice'];
-	$fieldsize=$_POST['fieldsize'];
-	$medium=$_POST['medium'];
-	$binval=$_POST['binval'];
-	$resmin=$_POST['resmin'];
-	$resmax=$_POST['resmax'];
-	$defstep=$_POST['defstep'];
-	$numstep=$_POST['numstep'];
-	$dast=$_POST['dast'];
-	$nominal= ( $_POST['nominal'] == 'db value') ? false: abs($_POST['nominal']);
-	//$reprocess=$_POST['reprocess'];
+	$ampcarbon=($_POST['ampcarbon'] ?? null);
+	$ampice=($_POST['ampice'] ?? null);
+	$fieldsize=($_POST['fieldsize'] ?? null);
+	$medium=($_POST['medium'] ?? null);
+	$binval=($_POST['binval'] ?? null);
+	$resmin=($_POST['resmin'] ?? null);
+	$resmax=($_POST['resmax'] ?? null);
+	$defstep=($_POST['defstep'] ?? null);
+	$numstep=($_POST['numstep'] ?? null);
+	$dast=($_POST['dast'] ?? null);
+	$nominal= ( ($_POST['nominal'] ?? null) == 'db value') ? false: abs($_POST['nominal'] ?? null);
+	//$reprocess=($_POST['reprocess'] ?? null);
 
 	/* *******************
 	PART 2: Check for conflicts, if there is an error display the form again
@@ -96,7 +97,7 @@ function runCtfFind() {
 	$command.="--defstep=$defstep ";
 	$command.="--numstep=$numstep ";
 	$command.="--dast=$dast ";
-	if ($_POST['bestdb'])
+	if ($_POST['bestdb'] ?? null)
 		$command.=" --bestdb ";		
 	
 
@@ -136,14 +137,15 @@ function runCtfFind() {
 
 // CREATE FORM PAGE
 function createCtfFindForm($extra=false) {
+		$bestdbcheck = '';
 	// check if coming directly from a session
-	$expId = $_GET['expId'];
+	$expId = ($_GET['expId'] ?? null);
 	if ($expId) {
 		$sessionId=$expId;
 		$formAction=$_SERVER['PHP_SELF']."?expId=$expId";
 	}
 	else {
-		$sessionId=$_POST['sessionId'];
+		$sessionId=($_POST['sessionId'] ?? null);
 		$formAction=$_SERVER['PHP_SELF'];	
 	}
 	$projectId=getProjectId();
@@ -151,14 +153,14 @@ function createCtfFindForm($extra=false) {
 	// check if running ctffind or ctftilt
 	$progname = "CtfFind";
 	$runbase = "ctffind";
-	$ctftilt = $_GET['ctftilt'];
+	$ctftilt = ($_GET['ctftilt'] ?? null);
 	if ($ctftilt) {
 		$progname = "CtfTilt";
 		$runbase = "ctftilt";
 		$formAction .= "&ctftilt=True";
 	}
 
-	$presetval = ($_POST['preset']) ? $_POST['preset'] : 'en';
+	$presetval = ($_POST['preset'] ?? null) ?: 'en';
 	$javafunctions = "";
 	$javafunctions .= writeJavaPopupFunctions('appion');
 	$javafunctions .= "<script>
@@ -229,23 +231,23 @@ function createCtfFindForm($extra=false) {
 	$lastrunnumber = $ctf->getLastRunNumberForType($sessionId,'ApAceRunData','name');
 	while (file_exists($sessionpath.$runbase.'run'.($lastrunnumber+1)))
 		$lastrunnumber += 1;
-	$defrunname = ($_POST['runname']) ? $_POST['runname'] : $runbase.'run'.($lastrunnumber+1);
+	$defrunname = ($_POST['runname'] ?? null) ?: $runbase.'run'.($lastrunnumber+1);
 
 	// set defaults and check posted values
-	$form_fieldsz = ($_POST['fieldsize']) ? $_POST['fieldsize'] : 512;
-	$form_bin = ($_POST['binval']) ? $_POST['binval'] : 1;
-	$form_ampc = ($_POST['ampcarbon']) ? $_POST['ampcarbon'] : '0.15';
-	$form_ampi = ($_POST['ampice']) ? $_POST['ampice'] : '0.07';
-	$form_resmin = ($_POST['resmin']) ? $_POST['resmin'] : '100';
-	$form_resmax = ($_POST['resmax']) ? $_POST['resmax'] : '10';
+	$form_fieldsz = ($_POST['fieldsize'] ?? null) ?: 512;
+	$form_bin = ($_POST['binval'] ?? null) ?: 1;
+	$form_ampc = ($_POST['ampcarbon'] ?? null) ?: '0.15';
+	$form_ampi = ($_POST['ampice'] ?? null) ?: '0.07';
+	$form_resmin = ($_POST['resmin'] ?? null) ?: '100';
+	$form_resmax = ($_POST['resmax'] ?? null) ?: '10';
 
-	$form_defstep = ($_POST['defstep']) ? $_POST['defstep'] : '1000';
-	$form_numstep = ($_POST['numstep']) ? $_POST['numstep'] : '25';
+	$form_defstep = ($_POST['defstep'] ?? null) ?: '1000';
+	$form_numstep = ($_POST['numstep'] ?? null) ?: '25';
 	// check if ctftilt is set
-	$ctftiltcheck = ($_POST['runctftilt']=='on') ? 'CHECKED' : '';
-	$form_dast = ($_POST['dast']) ? $_POST['dast'] : '500';
+	$ctftiltcheck = (($_POST['runctftilt'] ?? null)=='on') ? 'CHECKED' : '';
+	$form_dast = ($_POST['dast'] ?? null) ?: '500';
 
-	$form_nominal = ($_POST['nominal']) ? $_POST['nominal']: 'db value';
+	$form_nominal = ($_POST['nominal'] ?? null) ?: 'db value';
 	echo"
 	<TABLE BORDER=0 CLASS=tableborder CELLPADDING=15>
 	<TR>

@@ -16,9 +16,10 @@ require_once "inc/project.inc";
 require_once "inc/summarytables.inc";
 
 // check if session provided
-$expId 	= $_GET['expId'];
-$method = $_GET['method'];
-$type	= $_GET['type'];
+$expId 	= $_GET['expId'] ?? null;
+$method = $_GET['method'] ?? null;
+$type	= $_GET['type'] ?? null;
+$javafunc = null; // passed to the header below; never set
 
 if (!$expId) {
 	exit;

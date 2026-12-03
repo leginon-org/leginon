@@ -65,7 +65,7 @@ class launchFrameTransfer extends BasicLayoutForm
 		// Wrapper is currently defaulted from config.php without knowing what cluster
 		// the job is going to be submitted to.  This is not the best to do.		
 		// getAppionWrapper function comes from processing/inc/processing.inc
-		$wrapper = ($wrapper) ? $wrapper: getAppionWrapper();
+		$wrapper = getAppionWrapper(); // not a constructor parameter here (line copied from DEAlignTable)
 
 		// The help section corresponds to the array key for these parameters found in help.js for popup help.
 		$params->setHelpSection( "transferFrames" );
@@ -84,6 +84,7 @@ class launchFrameTransfer extends BasicLayoutForm
 	// function that is found in the BasicLayoutForm class.
 	public function generateAdditionalFormRight($displayAdvanced=False)
 	{
+		$html = '';
 		$this->updateFormParams();
 		$params = $this->getFormParams();
 		

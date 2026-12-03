@@ -6,6 +6,12 @@ require_once "inc/scalering.inc";
 
 class imageOverlay {
 
+	var $img;
+	var $white;
+	var $blue;
+	var $yellow;
+	var $red;
+
 	function __construct($img) {
 		$this->setImage($img);
 		$this->setColors();

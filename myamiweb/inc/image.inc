@@ -106,6 +106,10 @@ function getImage($sessionId, $imageId, $preset, $params = array()) {
 	$childimginfo = $leginondata->getImageInfo($imageId);
 
 	$shownimginfo = $leginondata->getImageInfo($parentId);
+	// unknown image id: same message image the empty-info path below ended with, without the warnings
+	if (empty($shownimginfo['dimx'])) {
+		return makeBlankImageWithErrorMessage('redux failed to return anything');
+	}
 	$img =  getImageFromRequester($pic,$shownimginfo,$p);
 	return addAppionOverlays($leginondata,$img,$childimginfo,$shownimginfo,$p);
 }
@@ -124,6 +128,9 @@ function getImageXML($xmlfile, $imageId, $preset, $params = array()) {
 		'loadtime' => false,
 		'newptlc' => false,
 		'autoscale' => false,
+		'fftbin' => 'a',
+		'loadjpg' => false,
+		'iscache' => false,
 		'mrc' => false
 	);
 
@@ -199,6 +206,7 @@ function getImageFromRequester($pic,$imginfo,$p) {
 	$arg1 = $iscalearray[1];
 	$arg2 = $iscalearray[2];
 	//filtering
+	$lpf_sigma = null;
 	if (function_exists($p['filter']))
 		$lpf_sigma = $p['filter']() * $xyDim[0] / $dimx;
 
@@ -231,13 +239,12 @@ function getImageFromRequester($pic,$imginfo,$p) {
 		$src_coords = $imageUtil->getResampleCoordinates($dimx,$dimy,$xyDim, $binning, $default_size);
 		$img = imagecreatetruecolor($xyDim[0],$xyDim[1]);
 		imagecopyresampled($img,$tmpimg,0,0,$src_coords[0],$src_coords[1],$xyDim[0],$xyDim[1],$src_coords[2],$src_coords[3]);
-		imagedestroy($tmpimg);
 	} else {
 		$img = imagecreatefromstring($imgstr);
 	}
 	$display_pixelsize = getDisplayPixelSize($img,$imginfo,$p['fft'],$p['fftbin'],$prefftDim,$p['iscache']);
 	if ($p['scalebar']) 
-		$img = addScaleBarRingToImage($img,$display_pixelsize,$p['fft'],$p['fftbin'],$imginfo['is_diffraction']);
+		$img = addScaleBarRingToImage($img,$display_pixelsize,$p['fft'],$p['fftbin'],$imginfo['is_diffraction'] ?? false);
 
 	// This is for future implementation of radialplot overlay.
 	if (false && $p['fft']) {
@@ -250,7 +257,7 @@ function getImageFromRequester($pic,$imginfo,$p) {
 	}
 
 	// This is a good place to add debug message as a string on the image
-	$debug_message .= '';
+	$debug_message = '';
 	imagestring($img, 4, 11, 21, $debug_message, imagecolorallocate($img,0,0,255));
 	imagestring($img, 4, 10, 20, $debug_message, imagecolorallocate($img,255,255,255));
 	return $img;
@@ -277,7 +284,7 @@ function getIntensityScale($p,$imgheaderinfo) {
 			$type = 'stdev';
 			$arg1 = 5;
 		} else {
-			list($type,$arg1, $arg2)=explode(";", $p['autoscale']);
+			list($type,$arg1, $arg2)=array_pad(explode(";", $p['autoscale']), 3, null);
 		}
 	else $type = '0';
 	
@@ -352,6 +359,7 @@ function getImageXYDimFromBinningParams($imginfo,$p) {
 }
 
 function addAppionOverlays($leginondata,$img,$childinfo,$imginfo,$p) {
+	$diam = null;
 	//$imginfo is the information of the image that the overlay is put on.
 	//$childinfo is the information of the original image that getimg is passed in
 	// create image overlay on image object
@@ -453,7 +461,7 @@ function addAppionOverlays($leginondata,$img,$childinfo,$imginfo,$p) {
 			drawcircle($img, $cx, $cy, $diam, $col, true);
 		}
 		//draw object trace
-		if ($selectionparams['trace']) {
+		if (!empty($selectionparams['trace'])) {
 			$traces = getTraces($particlerun, $imageId);
 			if (!empty($traces)) {
 				$col = imagecolorallocate($img, 0,255,0);
@@ -522,6 +530,7 @@ function getTraces($particlerun, $imageId) {
 	return $particledata->getTracesFromImageId($particlerun, $imageId);
 }
 function getParticles($sessionId,$ptclsel,$newptcl,$imginfo,$binning) {
+		$diam = null;
 		require_once "inc/particledata.inc";
 		require_once "inc/histogram.inc";
 		$particledata = new particledata();
@@ -625,13 +634,11 @@ function resample($source, $new_width="", $new_height="") {
 		$new_width = ($new_width) ? $new_width : $width / $height * $new_height;
 
 	if ($new_width && $new_height) {
-		$dest = imagecreatetruecolor($new_width,$new_height);
-		imagecopyresampled($dest,$source,0,0,0,0,$new_width,$new_height,$width,$height);
+		// GD takes int sizes; (int) truncates exactly as the implicit conversion did
+		$dest = imagecreatetruecolor((int)$new_width,(int)$new_height);
+		imagecopyresampled($dest,$source,0,0,0,0,(int)$new_width,(int)$new_height,$width,$height);
 		imagepng($dest);
-		imagedestroy($dest);
 	} else imagepng($source);
-
-	imagedestroy($source);
 }
 
 class Mosaic {

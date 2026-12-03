@@ -16,22 +16,22 @@ require_once "inc/processing.inc";
 require_once "inc/summarytables.inc";
 
 // IF VALUES SUBMITTED, EVALUATE DATA
-if ($_POST['process']) {
+if (($_POST['process'] ?? null)) {
 	runClusterCoran();
 } else {
 	createClusterCoranForm();
 }
 
 function createClusterCoranForm($extra=false, $title='clusterCoran.py Launcher', $heading='Cluster Particles with Coran') {
-	$alignid=$_GET['alignId'];
-	$analysisid=$_GET['analysisId'];
-	$expId=$_GET['expId'];
+	$alignid=($_GET['alignId'] ?? null);
+	$analysisid=($_GET['analysisId'] ?? null);
+	$expId=($_GET['expId'] ?? null);
 	if ($expId){
 		$sessionId=$expId;
 		$projectId=getProjectId();
 		$formAction=$_SERVER['PHP_SELF']."?expId=$expId&alignId=$alignid&analysisId=$analysisid";
 	} else {
-		$sessionId=$_POST['sessionId'];
+		$sessionId=($_POST['sessionId'] ?? null);
 		$formAction=$_SERVER['PHP_SELF']."?alignId=$alignid&analysisId=$analysisid";
 	}
 	$projectId=getProjectId();
@@ -67,16 +67,16 @@ function createClusterCoranForm($extra=false, $title='clusterCoran.py Launcher',
 	//echo print_r($analysisparams)."<br/><br/>\n";
 	
 	// Set any existing parameters in form
-	$commitcheck = ($_POST['commit']=='on' || !$_POST['process']) ? 'checked' : '';
+	$commitcheck = (($_POST['commit'] ?? null)=='on' || !($_POST['process'] ?? null)) ? 'checked' : '';
 
 	// classifier params
-	$factorlist = ($_POST['factorlist']) ? $_POST['factorlist'] : "1,2,3";
+	$factorlist = (($_POST['factorlist'] ?? null)) ? ($_POST['factorlist'] ?? null) : "1,2,3";
 	// default number of classes based on number of particles 
 	$nump=$alignparams['num_particles'];
 	$defaultNumClasses = round(sqrt($nump));
 	$defaultNumClasses.= ",".round(sqrt(4*$nump));
 	$defaultNumClasses.= ",".round(sqrt(16*$nump));
-	$numclass = ($_POST['numclass']) ? $_POST['numclass'] : $defaultNumClasses;
+	$numclass = (($_POST['numclass'] ?? null)) ? ($_POST['numclass'] ?? null) : $defaultNumClasses;
 
 	echo "<input type='hidden' name='alignid' value=$alignid>";
 	
@@ -120,10 +120,10 @@ function createClusterCoranForm($extra=false, $title='clusterCoran.py Launcher',
 	echo docpop('classmethod','<B>Particle classification method:</B>');
 	echo "<br/>";
 	echo "<INPUT TYPE='radio' NAME='classmethod' VALUE='hierarch' "
-		.((!$_POST['classmethod'] || $_POST['classmethod'] == 'hierarch') ? 'CHECKED' : '')
+		.((!($_POST['classmethod'] ?? null) || ($_POST['classmethod'] ?? null) == 'hierarch') ? 'CHECKED' : '')
 		.">\n Hierarchical clustering<br/>\n";
 	echo "<INPUT TYPE='radio' NAME='classmethod' VALUE='kmeans' "
-		.($_POST['classmethod'] == 'kmeans' ? 'CHECKED' : '')
+		.(($_POST['classmethod'] ?? null) == 'kmeans' ? 'CHECKED' : '')
 		.">\n K-means Clustering<br/>\n";
 	echo "<br/><br/>";
 
@@ -161,7 +161,7 @@ function createClusterCoranForm($extra=false, $title='clusterCoran.py Launcher',
 			echo "<center>$index <input type='checkbox' name='$imgname' ";
 			// when first loading page select first 3
 			// eigenimgs, otherwise reload selected
-			if (($index<=3 && !$_POST['process']) || $_POST[$imgname]) echo "checked";
+			if (($index<=3 && !($_POST['process'] ?? null)) || ($_POST[$imgname] ?? null)) echo "checked";
 			echo "><font color='#".$level."2222' size='-2'>($contrib %)</font></center>\n";
 			echo "</td>\n";
 			if ($index % 4 == 0) echo "</tr>\n";
@@ -198,16 +198,16 @@ function runClusterCoran() {
 	/* *******************
 	PART 1: Get variables
 	******************** */
-	$expId = $_GET['expId'];
-	$alignid = $_GET['alignId'];
-	$analysisid=$_GET['analysisId'];
+	$expId = ($_GET['expId'] ?? null);
+	$alignid = ($_GET['alignId'] ?? null);
+	$analysisid=($_GET['analysisId'] ?? null);
 
-	$numclass = $_POST['numclass'];
-	$alignid = $_POST['alignid'];
-	$numeigenimgs = $_POST['numeigenimgs'];
-	$commit = ($_POST['commit']=="on") ? 'commit' : '';
-	$classmethod=$_POST['classmethod'];
-	$outdir=$_POST['outdir'];
+	$numclass = ($_POST['numclass'] ?? null);
+	$alignid = ($_POST['alignid'] ?? null);
+	$numeigenimgs = ($_POST['numeigenimgs'] ?? null);
+	$commit = (($_POST['commit'] ?? null)=="on") ? 'commit' : '';
+	$classmethod=($_POST['classmethod'] ?? null);
+	$outdir=($_POST['outdir'] ?? null);
 
 	$particle = new particledata();
 	$analysisparams = $particle->getAnalysisParams($analysisid);
@@ -223,7 +223,7 @@ function runClusterCoran() {
 	$factorlistAR=array();
 	for ($i=1;$i<=$numeigenimgs;$i++) {
 		$imgname = 'eigenimg'.$i;
-		if ($_POST[$imgname]) $factorlistAR[]=$i;
+		if (($_POST[$imgname] ?? null)) $factorlistAR[]=$i;
 	}
 	//print_r($factorlistAR);
 	$factorlist=implode(',',$factorlistAR);

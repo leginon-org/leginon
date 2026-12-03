@@ -15,7 +15,7 @@ require_once "inc/viewer.inc";
 require_once "inc/processing.inc";
 
 // IF VALUES SUBMITTED, EVALUATE DATA
-if ($_POST['process']) {
+if (($_POST['process'] ?? null)) {
   runAlignment();
 }
 
@@ -28,19 +28,19 @@ else createAlignmentForm();
 
 function createAlignmentForm($extra=false, $title='imagicMultiReferenceAlignment.py Launcher', $heading='perform an IMAGIC reference-based Alignment') {
 
-	$expId=$_GET['expId'];
+	$expId=($_GET['expId'] ?? null);
 	if ($expId){
 		$sessionId=$expId;
 		$projectId=getProjectId();
 		$formAction=$_SERVER['PHP_SELF']."?expId=$expId";
 	} else {
-		$sessionId=$_POST['sessionId'];
+		$sessionId=($_POST['sessionId'] ?? null);
 		$formAction=$_SERVER['PHP_SELF'];
 	}
 
 	// connect to particle info
 	$particle = new particledata();
-	$templatestackid = $_POST['templatestackid'];
+	$templatestackid = ($_POST['templatestackid'] ?? null);
 	$stackIds = $particle->getStackIds($sessionId);
 	$templateIds = $particle->getTemplateStacksFromProject($projectId);
 	$alignrunsarray = $particle->getAlignStackIds($sessionId);
@@ -101,35 +101,35 @@ function createAlignmentForm($extra=false, $title='imagicMultiReferenceAlignment
 	}
   
   // Set any existing parameters in form
-	$sessionpathval = ($_POST['outdir']) ? $_POST['outdir'] : $sessionpath;
+	$sessionpathval = (($_POST['outdir'] ?? null)) ? ($_POST['outdir'] ?? null) : $sessionpath;
 	while (file_exists($sessionpathval.'multiRefAlign'.($alignruns+1)))
 		$alignruns += 1;
-	$runnameval = ($_POST['runname']) ? $_POST['runname'] : 'multiRefAlign'.($alignruns+1);
-	$rundescrval = $_POST['description'];
-	$stackinfo=explode('|--|',$_POST['stackval']);
+	$runnameval = (($_POST['runname'] ?? null)) ? ($_POST['runname'] ?? null) : 'multiRefAlign'.($alignruns+1);
+	$rundescrval = ($_POST['description'] ?? null);
+	$stackinfo=explode('|--|',($_POST['stackval'] ?? null));
 	$stackidval=$stackinfo[0];
-	$commitcheck = ($_POST['commit']=='on' || !$_POST['process']) ? 'checked' : '';
+	$commitcheck = (($_POST['commit'] ?? null)=='on' || !($_POST['process'] ?? null)) ? 'checked' : '';
 	// alignment params
-	$numpart = ($_POST['numpart']) ? $_POST['numpart'] : "";
-	$iters = ($_POST['iters']) ? $_POST['iters'] : 5;
+	$numpart = (($_POST['numpart'] ?? null)) ? ($_POST['numpart'] ?? null) : "";
+	$iters = (($_POST['iters'] ?? null)) ? ($_POST['iters'] ?? null) : 5;
 	if ($iters > 5) $iters = 5; // maximum number allowed by imagic
-	$lowpass = ($_POST['lowpass']) ? $_POST['lowpass'] : 10;
-	$highpass = ($_POST['highpass']) ? $_POST['highpass'] : 2000;
-	$lprefs = ($_POST['lowpass_refs']) ? $_POST['lowpass_refs'] : 15;
-	$threshrefs = ($_POST['threshrefs']) ? $_POST['threshrefs'] : -999;
-	$maskrad_refs = ($_POST['maskrad_refs']) ? $_POST['maskrad_refs'] : 0.9;
-	$max_shift_orig = ($_POST['max_shift_orig']) ? $_POST['max_shift_orig'] : 0.2;
-	$samp_param = ($_POST['samp_param']) ? $_POST['samp_param'] : 12;
-	$minrad = ($_POST['minrad']) ? $_POST['minrad'] : 0.0;
-	$maxrad = ($_POST['maxrad']) ? $_POST['maxrad'] : 0.9;
+	$lowpass = (($_POST['lowpass'] ?? null)) ? ($_POST['lowpass'] ?? null) : 10;
+	$highpass = (($_POST['highpass'] ?? null)) ? ($_POST['highpass'] ?? null) : 2000;
+	$lprefs = (($_POST['lowpass_refs'] ?? null)) ? ($_POST['lowpass_refs'] ?? null) : 15;
+	$threshrefs = (($_POST['threshrefs'] ?? null)) ? ($_POST['threshrefs'] ?? null) : -999;
+	$maskrad_refs = (($_POST['maskrad_refs'] ?? null)) ? ($_POST['maskrad_refs'] ?? null) : 0.9;
+	$max_shift_orig = (($_POST['max_shift_orig'] ?? null)) ? ($_POST['max_shift_orig'] ?? null) : 0.2;
+	$samp_param = (($_POST['samp_param'] ?? null)) ? ($_POST['samp_param'] ?? null) : 12;
+	$minrad = (($_POST['minrad'] ?? null)) ? ($_POST['minrad'] ?? null) : 0.0;
+	$maxrad = (($_POST['maxrad'] ?? null)) ? ($_POST['maxrad'] ?? null) : 0.9;
 	$boxsz = $firststack['boxsize'];
 	$bestbin = floor($boxsz/100);
-	$bin = ($_POST['bin']) ? $_POST['bin'] : $bestbin;
-	$mirror = ($_POST['mirror']=="on" || !$_POST['process']) ? 'checked' : '';
-	$center = ($_POST['center']=="on" || !$_POST['process']) ? 'checked' : '';
-	$alignment_type = ($_POST['alignment_type']) ? $_POST['alignment_type'] : 'all';
-	$first_alignment = ($_POST['first_alignment']) ? $_POST['first_alignment'] : 'rotation_first';
-	$num_orientations = ($_POST['num_orientations']) ? $_POST['num_orientations'] : '17';
+	$bin = (($_POST['bin'] ?? null)) ? ($_POST['bin'] ?? null) : $bestbin;
+	$mirror = (($_POST['mirror'] ?? null)=="on" || !($_POST['process'] ?? null)) ? 'checked' : '';
+	$center = (($_POST['center'] ?? null)=="on" || !($_POST['process'] ?? null)) ? 'checked' : '';
+	$alignment_type = (($_POST['alignment_type'] ?? null)) ? ($_POST['alignment_type'] ?? null) : 'all';
+	$first_alignment = (($_POST['first_alignment'] ?? null)) ? ($_POST['first_alignment'] ?? null) : 'rotation_first';
+	$num_orientations = (($_POST['num_orientations'] ?? null)) ? ($_POST['num_orientations'] ?? null) : '17';
 
   echo"
 	<TABLE BORDER=0 CLASS=tableborder>
@@ -203,7 +203,7 @@ function createAlignmentForm($extra=false, $title='imagicMultiReferenceAlignment
 		<INPUT TYPE='checkbox' NAME='commit' $commitcheck>";
 	echo 	docpop('commit', " <B>Commit to Database</B><br>");
 	// number of processors defaulted to 8
-	$nproc = ($_POST['nproc']) ? $_POST['nproc'] : 8;
+	$nproc = (($_POST['nproc'] ?? null)) ? ($_POST['nproc'] ?? null) : 8;
 	echo "<INPUT TYPE='text' SIZE='5' NAME='nproc' VALUE=$nproc> Number of Processors";
 	echo"
 		</TD>
@@ -310,7 +310,7 @@ function createAlignmentForm($extra=false, $title='imagicMultiReferenceAlignment
 	</CENTER>\n";
 
 	// first time loading page, set defaults:
-	if (!$_POST['process']) {
+	if (!($_POST['process'] ?? null)) {
 		echo "<script>switch_defaults(document.viewerform.stackval.options[0].value);</script>\n";
 	}
 
@@ -328,37 +328,37 @@ function runAlignment() {
 	/* *******************
 	PART 1: Get variables
 	******************** */
-	$nproc = $_POST['nproc'];
-	$stackval = $_POST['stackval'];
+	$nproc = ($_POST['nproc'] ?? null);
+	$stackval = ($_POST['stackval'] ?? null);
 	list($stackid,$apix_s,$boxsz_s,$totprtls_s) = preg_split('%\|--\|%', $stackval);
-	$templatestackval=$_POST['templatestackid'];
+	$templatestackval=($_POST['templatestackid'] ?? null);
 	list($templatestackid,$apix_t,$boxsz_t,$totprtls_t,$type) = preg_split('%\|--\|%',$templatestackval);
 	
 	// particle parameters
-	$bin=$_POST['bin'];
-	$lowpass=$_POST['lowpass'];
-	$highpass=$_POST['highpass'];
+	$bin=($_POST['bin'] ?? null);
+	$lowpass=($_POST['lowpass'] ?? null);
+	$highpass=($_POST['highpass'] ?? null);
 
 	// imagic reference parameters
-	$lprefs = $_POST['lowpass_refs'];
-	$thresh_refs = $_POST['thresh_refs'];
-	$maskrad_refs = $_POST['maskrad_refs'];	
+	$lprefs = ($_POST['lowpass_refs'] ?? null);
+	$thresh_refs = ($_POST['thresh_refs'] ?? null);
+	$maskrad_refs = ($_POST['maskrad_refs'] ?? null);	
 
 	// imagic alignment parameters
-	$iters=$_POST['iters'];
-	$max_shift_orig = $_POST['max_shift_orig'];
-	$samp_param = $_POST['samp_param'];
-	$minrad = $_POST['minrad'];
-	$maxrad = $_POST['maxrad'];
-	$commit = ($_POST['commit']=="on") ? 'commit' : '';
-	$inverttempl = ($_POST['inverttempl']=="on") ? 'inverttempl' : '';
-	$mirror = ($_POST['mirror']=="on" || !$_POST['process']) ? 'checked' : '';
-	$center = ($_POST['center']=="on" || !$_POST['process']) ? 'checked' : '';
-	$alignment_type = $_POST['alignment_type'];
-	$first_alignment = $_POST['first_alignment'];
-	$num_orientations = $_POST['num_orientations'];
-	$description=$_POST['description'];
-	$numpart=$_POST['numpart'];
+	$iters=($_POST['iters'] ?? null);
+	$max_shift_orig = ($_POST['max_shift_orig'] ?? null);
+	$samp_param = ($_POST['samp_param'] ?? null);
+	$minrad = ($_POST['minrad'] ?? null);
+	$maxrad = ($_POST['maxrad'] ?? null);
+	$commit = (($_POST['commit'] ?? null)=="on") ? 'commit' : '';
+	$inverttempl = (($_POST['inverttempl'] ?? null)=="on") ? 'inverttempl' : '';
+	$mirror = (($_POST['mirror'] ?? null)=="on" || !($_POST['process'] ?? null)) ? 'checked' : '';
+	$center = (($_POST['center'] ?? null)=="on" || !($_POST['process'] ?? null)) ? 'checked' : '';
+	$alignment_type = ($_POST['alignment_type'] ?? null);
+	$first_alignment = ($_POST['first_alignment'] ?? null);
+	$num_orientations = ($_POST['num_orientations'] ?? null);
+	$description=($_POST['description'] ?? null);
+	$numpart=($_POST['numpart'] ?? null);
 
 	/* *******************
 	PART 2: Check for conflicts, if there is an error display the form again

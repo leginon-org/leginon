@@ -23,19 +23,19 @@ require_once "inc/session.inc";
 require_once "inc/leginon.inc";
 
 define('DEFAULT_PROJECT', 'all'); 
-define('PROJECT_DB_HOST', $PROJECT_DB_HOST);
-define('PROJECT_DB_USER', $PROJECT_DB_USER);
-define('PROJECT_DB_PASS', $PROJECT_DB_PASS);
-define('PROJECT_DB', $PROJECT_DB);
+define('PROJECT_DB_HOST', $PROJECT_DB_HOST ?? null);
+define('PROJECT_DB_USER', $PROJECT_DB_USER ?? null);
+define('PROJECT_DB_PASS', $PROJECT_DB_PASS ?? null);
+define('PROJECT_DB', $PROJECT_DB ?? null);
 
 setsession();
 
 function setDatabase($expId="") {
 	global $leginondata;
 	if (!$expId) {
-		$expId= ($_POST['sessionId']) ? $_POST['sessionId'] : $_GET['expId'];
+		$expId= ($_POST['sessionId'] ?? null) ?: ($_GET['expId'] ?? null);
 	}
-	$projectId = ($_POST['projectId']) ? $_POST['projectId'] : $_GET['projectId'];
+	$projectId = ($_POST['projectId'] ?? null) ?: ($_GET['projectId'] ?? null);
 	if ($projectId) {
 		$sessions = $leginondata->getSessions('description', $projectId);
 		$sessionId_exists = $leginondata->sessionIdExists($sessions, $expId);
@@ -44,7 +44,7 @@ function setDatabase($expId="") {
 		}
 	}
 	if (!$expId) {
-		if ($_GET['session']) {
+		if (!empty($_GET['session'])) {
 			$expId=$_GET['session'];
 		} else {
 			$expId=$leginondata->getLastSessionId();
@@ -59,8 +59,8 @@ function setDatabase($expId="") {
 	return $db;
 }
 
-if (!$PROCESSING_DB) {
-	$PROCESSING_DB=setDatabase($newexpId);
+if (empty($PROCESSING_DB)) {
+	$PROCESSING_DB=setDatabase($newexpId ?? "");
 }
 
 define('PARTICLE_DB', $PROCESSING_DB);
@@ -107,9 +107,9 @@ class project {
 			.'left join '.DB_LEGINON.'.`SessionData` s '
 			.'on (s.`DEF_id` = pe.`REF|leginondata|SessionData|session`) '
 			.'where s.name="'.$session.'"';
-		list($info) = $this->mysql->getSQLResult($q);
+		$info = ($this->mysql->getSQLResult($q))[0] ?? null;
 
-		$projectId=$info['projectId'];
+		$projectId=$info['projectId'] ?? null;
 
 		return $info;
 	}

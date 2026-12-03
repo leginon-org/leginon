@@ -34,11 +34,11 @@ function getNumClassesFromFile ($imagicfile) {
 
 function showReport () {
 	// check if reconstruction is specified
-	if (!$reconId = $_GET['reconId'])
+	if (!$reconId = ($_GET['reconId'] ?? null))
 		$reconId=false;
-	if (!$multiModelReconRunId = $_GET['multimodelreconid'])
+	if (!$multiModelReconRunId = ($_GET['multimodelreconid'] ?? null))
 		$multiModelReconRunId=false;
-	$expId = $_GET['expId'];
+	$expId = ($_GET['expId'] ?? null);
 
 
 	$formAction = $_SERVER['PHP_SELF']."?expId=$expId&reconId=$reconId";
@@ -135,7 +135,7 @@ function showReport () {
 		'description'=>$refinerun['description'],
 		'path'=>$refinerun['path'],
 		'refine package'=>$refinerun['package'],
-		'best resolution'=>	sprintf("% 2.2f / % 2.2f &Aring; (%d)", $res[half],$res[rmeas],$res[iter]),
+		'best resolution'=>	sprintf("% 2.2f / % 2.2f &Aring; (%d)", $res['half'],$res['rmeas'],$res['iter']),
 		'median euler jump'=>$avgmedjumpstr,
 	);
 
@@ -191,11 +191,11 @@ function showReport () {
 
 		//************************
 		// Set as exemplar if submitted
-		if ($_POST['exemplar'.$refineIterId]) {
+		if (($_POST['exemplar'.$refineIterId] ?? null)) {
 			$particle->updateExemplar('ApRefineIterData',$refineIterId, 1);
 			$refineIterData['exemplar'] = true;
 		}
-		elseif ($_POST['notExemplar'.$refineIterId]) {
+		elseif (($_POST['notExemplar'.$refineIterId] ?? null)) {
 			$particle->updateExemplar('ApRefineIterData',$refineIterId, 0);
 			$refineIterData['exemplar'] = false;
 		}
@@ -444,9 +444,9 @@ function showReport () {
 	echo "<input type='submit' name='compare' value='compare'>\n";
 	echo "<input type='hidden' name='reconId' value='$reconId'>\n";
 	echo "</FORM>\n";
-	$comm_param = ($_POST[comm_param]) ? $_POST[comm_param] : 'bad';
-	$iter1 = ($_POST[iter1]) ? $_POST[iter1] : $iterations[0][iteration];
-	$iter2 = ($_POST[iter2]) ? $_POST[iter2] : $iterations[0][iteration];
+	$comm_param = (($_POST['comm_param'] ?? null)) ? ($_POST['comm_param'] ?? null) : 'bad';
+	$iter1 = (($_POST['iter1'] ?? null)) ? ($_POST['iter1'] ?? null) : $iterations[0]['iteration'];
+	$iter2 = (($_POST['iter2'] ?? null)) ? ($_POST['iter2'] ?? null) : $iterations[0]['iteration'];
 	$formaction =  'viewstack.php?expId='.$expId.'&recon='.$reconId.'&subtype='.$comm_param.'&refinetype='.$rtype;
 	echo "<P><FORM NAME='showcommon' target='stackview' METHOD='POST' ACTION=$formaction>
 		Show Common Particles Between Iterations:";
@@ -465,13 +465,13 @@ function showReport () {
 	echo "</select>\n";
 	echo "From Iteration: <select name='iter1'>\n";
 	foreach ($iterations as $iteration){
-		$s = ($iter1==$iteration[iteration]) ? 'selected' : '';
+		$s = ($iter1==$iteration['iteration']) ? 'selected' : '';
 		echo "<option $s>$iteration[iteration]</option>\n";
 	}
 	echo "</select>\n";
 	echo "To: <select name='iter2'>\n";
 	foreach ($iterations as $iteration){
-		$s = ($iter2==$iteration[iteration]) ? 'selected' : '';
+		$s = ($iter2==$iteration['iteration']) ? 'selected' : '';
 		echo "<option $s>$iteration[iteration]</option>\n";
 	}
 	echo "</select>\n";

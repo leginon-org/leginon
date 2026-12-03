@@ -13,7 +13,7 @@ require_once "inc/leginon.inc";
 require_once "inc/project.inc";
 require_once "inc/processing.inc";
 
-$expId = $_GET['expId'];
+$expId = ($_GET['expId'] ?? null);
 $formAction=$_SERVER['PHP_SELF']."?expId=$expId";
 
 processing_header("Selection of Template Stack","Selection of Template Stack Page", $javascript,False);

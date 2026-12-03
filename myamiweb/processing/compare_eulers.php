@@ -14,11 +14,11 @@ require_once "inc/leginon.inc";
 require_once "inc/viewer.inc";
 require_once "inc/project.inc";
 
-$reconId = $_REQUEST['reconId'];
-$iter1 = $_REQUEST['iter1'];
-$iter2 = $_REQUEST['iter2'];
-$comp_param = $_REQUEST['comp_param'];
-$download= $_REQUEST['dwd'];
+$reconId = ($_REQUEST['reconId'] ?? null);
+$iter1 = ($_REQUEST['iter1'] ?? null);
+$iter2 = ($_REQUEST['iter2'] ?? null);
+$comp_param = ($_REQUEST['comp_param'] ?? null);
+$download= ($_REQUEST['dwd'] ?? null);
 
 if (!$_REQUEST) {
 	// --- testing values --- //

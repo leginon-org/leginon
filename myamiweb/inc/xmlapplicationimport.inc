@@ -153,7 +153,7 @@ class XMLCalibrationImport extends XMLImport {
 					$fvalue = '$cameraId';
 				break;
 				default:
-					$fvalue = '"'.$d[value].'"';
+					$fvalue = '"'.$d['value'].'"';
 				break;
 				}
 				if ($addfield) {

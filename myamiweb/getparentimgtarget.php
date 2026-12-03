@@ -12,18 +12,18 @@ require_once "inc/leginon.inc";
 require_once "inc/image.inc";
 
 $g=true;
-if (!$sessionId=stripslashes($_GET['session'])) {
+if (!$sessionId=stripslashes($_GET['session'] ?? '')) {
 	$g=false;
 }
-if (!$table=stripslashes($_GET['table'])) {
+if (!$table=stripslashes($_GET['table'] ?? '')) {
 	$table="AcquisitionImageData";
 }
-if (!$id=stripslashes($_GET['id'])) {
+if (!$id=stripslashes($_GET['id'] ?? '')) {
 	$g=false;
 }
 
-$preset = stripslashes($_GET['preset']);
-$t = $_GET['t'];
+$preset = stripslashes($_GET['preset'] ?? '');
+$t = ($_GET['t'] ?? null);
 if ($t=='png') {
         $type = "image/png";
 	$ext = "png";
@@ -33,7 +33,7 @@ if ($t=='png') {
 	$ext = "jpg";
 }
 
-if ($cache) {
+if (!empty($cache)) {
 	$begin=getmicrotime();
 	$uri = "http://".$_SERVER['SERVER_NAME'].$REQUEST_URI;
 	$cachedb = new cachedb($cachehost, 'usr_object', '', 'cache');
@@ -47,24 +47,23 @@ if ($cache) {
 			imagepng($img);
 		else
 			imagejpeg($img,NULL,$quality);
-		imagedestroy($img);
 		exit;
 	}
 }
 
-if (!$displayparticle = $_GET['psel']) 
+if (!$displayparticle = ($_GET['psel'] ?? null)) 
 	$displayparticle = false;
 
-$autoscale = ($_GET['autoscale']==1) ? true : false;
-$minpix = ($_GET['np']) ? $_GET['np'] : 0;
-$maxpix = ($_GET['xp']) ? $_GET['xp'] : 255;
-$size = $_GET['s'];
-$displaytarget = ($_GET['tg']==1) ? true : false;
-$displayscalebar = ($_GET['sb']==1) ? true : false;
-$fft = ($_GET['fft']==1) ? true : false;
-if (!$filter=$_GET['flt']) 
+$autoscale = (($_GET['autoscale'] ?? null)==1) ? true : false;
+$minpix = ($_GET['np'] ?? null) ?: 0;
+$maxpix = ($_GET['xp'] ?? null) ?: 255;
+$size = ($_GET['s'] ?? null);
+$displaytarget = (($_GET['tg'] ?? null)==1) ? true : false;
+$displayscalebar = (($_GET['sb'] ?? null)==1) ? true : false;
+$fft = (($_GET['fft'] ?? null)==1) ? true : false;
+if (!$filter=($_GET['flt'] ?? null)) 
 	$filter = 'default';
-if (!$binning=$_GET['binning']) 
+if (!$binning=($_GET['binning'] ?? null)) 
 	$binning = 'auto';
 
 $displayloadingtime = false;
@@ -127,11 +126,9 @@ if ($g) {
                 imagepng($img);
         else
                 imagejpeg($img,NULL,$quality);
-	imagedestroy($img);
 } else {
 	Header("Content-type: image/png");
 	$blkimg = blankimage();
-	imagedestroy($blkimg);
 }
 
 ?>

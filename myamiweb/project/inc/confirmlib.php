@@ -10,7 +10,7 @@ class Confirm {
 	var $fieldc=9;
 	var $fields=array('confirmId', 'projectId', 'duedate', 'deliverables', 'confirmnum', 'note', 'samplerequest', 'experimentrequest');
 
-	function Confirm($mysql=""){
+	function __construct($mysql=""){
 		$this->mysql = ($mysql) ? $mysql : new mysql(DB_HOST, DB_USER, DB_PASS, DB_PROJECT);
 	}
 

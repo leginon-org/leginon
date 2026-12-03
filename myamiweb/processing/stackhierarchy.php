@@ -15,7 +15,7 @@ require_once "inc/processing.inc";
 require_once "inc/summarytables.inc";
 
 $particle = new particledata();
-$expId = $_GET['expId'];
+$expId = ($_GET['expId'] ?? null);
 $projectId = getProjectId();
 
 /*********************************
@@ -43,7 +43,7 @@ function showStack($stackdata) {
 	$substackdatas = $particle->getSubStackIds($expId, $stackid);
 
 	// show main stack info
-	if ($stackdata['hidden'] != 1 || $_POST['unhideItem'.$stackid] == 'unhide') {
+	if ($stackdata['hidden'] != 1 || ($_POST['unhideItem'.$stackid] ?? null) == 'unhide') {
 		// if stack is not hidden
 		if($substackdatas) {
 			//if has children, show mini version of stack info

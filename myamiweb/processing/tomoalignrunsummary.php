@@ -14,17 +14,17 @@ require_once "inc/viewer.inc";
 require_once "inc/processing.inc";
   
 // check if coming directly from a session
-$expId = $_GET['expId'];
+$expId = ($_GET['expId'] ?? null);
 if ($expId) {
         $sessionId=$expId;
         $formAction=$_SERVER['PHP_SELF']."?expId=$expId";
 }
 else {
-        $sessionId=$_POST['sessionId'];
+        $sessionId=($_POST['sessionId'] ?? null);
         $formAction=$_SERVER['PHP_SELF'];
 }
 
-if ($_GET['showHidden'])
+if (($_GET['showHidden'] ?? null))
 	$formAction.="&showHidden=1";
 $projectId = getProjectId();
 
@@ -44,14 +44,14 @@ if (hasPatternInArrayKeys($_POST,'/updateDesc/')) {
 }
 
 // --- Get Averaged tomograms
-if (!$_GET['showHidden']) {
+if (!($_GET['showHidden'] ?? null)) {
 	$showntomoaligns = $particle->getTomoAlignmentRunsFromSession($sessionId, False);
 	$alltomoaligns = $particle->getTomoAlignmentRunsFromSession($sessionId, True);
 } else {
 	$showntomoaligns = $particle->getTomoAlignmentRunsFromSession($sessionId, True);
 	$alltomoaligns = $alltomoaligns;
 }
-echo $particle->displayHidingOption($expId,$alltomoaligns,$showntomoaligns,$_GET['showHidden']);
+echo $particle->displayHidingOption($expId,$alltomoaligns,$showntomoaligns,($_GET['showHidden'] ?? null));
 if ($showntomoaligns) {
 	$html = "<h4>TiltSeries Alignment Runs</h4>";
 	$html .= "<table class='tableborder' border='1' cellspacing='1' cellpadding='5'>\n";
@@ -74,7 +74,7 @@ if ($showntomoaligns) {
 	$html = "<p>no tilt series alignment available</p>";
 	echo $html;
 }
-echo $particle->displayHidingOption($expId,$alltomoaligns,$showntomoaligns,$_GET['showHidden']);
+echo $particle->displayHidingOption($expId,$alltomoaligns,$showntomoaligns,($_GET['showHidden'] ?? null));
 // --- 
 
 processing_footer();

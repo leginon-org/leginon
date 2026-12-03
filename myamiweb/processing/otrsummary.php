@@ -14,15 +14,15 @@ require_once "inc/viewer.inc";
 require_once "inc/processing.inc";
   
 // check if coming directly from a session
-$expId = $_GET['expId'];
+$expId = ($_GET['expId'] ?? null);
 if ($expId) {
 	$sessionId=$expId;
 	$formAction=$_SERVER['PHP_SELF']."?expId=$expId";
 } else {
-	$sessionId=$_POST['sessionId'];
+	$sessionId=($_POST['sessionId'] ?? null);
 	$formAction=$_SERVER['PHP_SELF'];
 }
-if ($_GET['showHidden'])
+if (($_GET['showHidden'] ?? null))
 	$formAction.="&showHidden=1";
 $projectId = getProjectId();
 
@@ -40,7 +40,7 @@ $particle = new particledata();
 // --- Get OTR Data
 $otrRuns = $particle->getOtrRunsFromSession($sessionId, False);
 
-if (!$_GET['showHidden']) {
+if (!($_GET['showHidden'] ?? null)) {
 	$otrRuns = $particle->getOtrRunsFromSession($sessionId, False);
 	$hideotrRuns = $particle->getOtrRunsFromSession($sessionId, True);
 } else {
@@ -48,10 +48,10 @@ if (!$_GET['showHidden']) {
 	$hideotrRuns = $otrRuns;
 }
 
-if (!$_GET['showHidden'] && count($otrRuns) != count($hideotrRuns)) {
+if (!($_GET['showHidden'] ?? null) && count($otrRuns) != count($hideotrRuns)) {
 	$numhidden = count($hideotrRuns) - count($otrRuns);
 	echo "<a href='".$_SERVER['PHP_SELF']."?expId=$expId&showHidden=1'>[Show ".$numhidden." hidden otr runs]</a><br/><br/>\n";
-} elseif ($_GET['showHidden']) {
+} elseif (($_GET['showHidden'] ?? null)) {
 	echo "<a href='".$_SERVER['PHP_SELF']."?expId=$expId&showHidden=0'>[Hide hidden otr runs]</a><br/><br/>\n";
 }
 
@@ -70,15 +70,15 @@ if ($otrRuns) {
 		$numpart = commafy($otrrun['numpart']);
 
 		// update description
-		if ($_POST['updateDesc'.$otrid]) {
-			updateDescription('ApOtrRunData', $otrid, $_POST['newdescription'.$otrid]);
-			$otrrun['description']=$_POST['newdescription'.$otrrun];
+		if (($_POST['updateDesc'.$otrid] ?? null)) {
+			updateDescription('ApOtrRunData', $otrid, ($_POST['newdescription'.$otrid] ?? null));
+			$otrrun['description']=($_POST['newdescription'.$otrrun] ?? null);
 		}
 
-		if ($_POST['hideItem'.$otrid] == 'hide') {
+		if (($_POST['hideItem'.$otrid] ?? null) == 'hide') {
 			$particle->updateHide('ApOtrRunData', $otrid, '1');
 			$otrrun['hidden']=1;
-		} elseif ($_POST['unhideItem'.$otrid] == 'unhide') {
+		} elseif (($_POST['unhideItem'.$otrid] ?? null) == 'unhide') {
 			$particle->updateHide('ApOtrRunData', $otrid, '0');
 			$otrrun['hidden']=0;
 		}
@@ -145,7 +145,7 @@ if ($otrRuns) {
 		}
 
 		# add edit button to description if logged in
-		$descDiv = ($_SESSION['username']) ? editButton($otrid,$otrrun['description']) : $otrrun['description'];
+		$descDiv = (($_SESSION['username'] ?? null)) ? editButton($otrid,$otrrun['description']) : $otrrun['description'];
 
 		$html .= "<td>$descDiv</td>\n";
 		$html .= "</tr>\n";
@@ -157,10 +157,10 @@ if ($otrRuns) {
 	echo "no otr volume information available";
 }
 
-if (!$_GET['showHidden'] && count($otrRuns) != count($hideotrRuns)) {
+if (!($_GET['showHidden'] ?? null) && count($otrRuns) != count($hideotrRuns)) {
 	$numhidden = count($hideotrRuns) - count($otrRuns);
 	echo "<a href='".$formAction."&showHidden=1'>[Show ".$numhidden." hidden otr runs]</a><br/><br/>\n";
-} elseif ($_GET['showHidden']) {
+} elseif (($_GET['showHidden'] ?? null)) {
 	echo "<a href='".$formAction."&showHidden=0'>[Hide hidden otr runs]</a><br/><br/>\n";
 }
 

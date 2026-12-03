@@ -18,6 +18,12 @@ require_once "inc/summarytables.inc"; // needed to show stack and model tables
 
 class TransferCtf extends BasicLayoutForm
 {
+	// declared for PHP 8.2+ (no dynamic properties)
+	public $particle;
+	public $presetList;
+	public $sortList;
+	public $ctfruns;
+
 
 	function __construct( $expId, $extraHTML='', $frompreset='en', $preset='en', $bestdb='on', $sort='res50', $ctfrunid='0')
 	{
@@ -63,7 +69,7 @@ class TransferCtf extends BasicLayoutForm
 		if ( $this->expId ) {
 			$sessionId = $this->expId;
 		} else {
-			$sessionId = $_POST['sessionId'];
+			$sessionId = ($_POST['sessionId'] ?? null);
 		}
 		
 		// Get the session data
@@ -92,6 +98,7 @@ class TransferCtf extends BasicLayoutForm
 	// function that is found in the BasicLayoutForm class.
 	public function generateAdditionalFormLeft()
 	{
+		$html = '';
 		$params = $this->getFormParams();
 		$html.= $params->insertSelectField( "frompreset", $this->presetList );
 		$html.= $params->insertSelectField( "preset", $this->presetList );

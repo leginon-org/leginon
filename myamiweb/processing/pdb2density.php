@@ -15,7 +15,7 @@ require_once "inc/viewer.inc";
 require_once "inc/processing.inc";
 
 // IF VALUES SUBMITTED, EVALUATE DATA
-if ($_POST['process']) {
+if (($_POST['process'] ?? null)) {
 	runDownloadModel();
 }
 
@@ -26,7 +26,7 @@ else {
 
 function createForm($extra=false, $title='PDB to EM', $heading='PDB to EM Density') {
 	// check if coming directly from a session
-	$expId=$_GET['expId'];
+	$expId=($_GET['expId'] ?? null);
 
 	$projectId=getProjectId();
 	$formAction=$_SERVER['PHP_SELF']."?expId=$expId";
@@ -53,13 +53,13 @@ function createForm($extra=false, $title='PDB to EM', $heading='PDB to EM Densit
 	}
   
 	// Set any existing parameters in form
-	$lowpass = ($_POST['lowpass']) ? $_POST['lowpass'] : '';
-	$symm = ($_POST['symm']) ? $_POST['symm'] : '';
-	$runtime = ($_POST['runtime']) ? $_POST['runtime'] : getTimestring();
-	$apix = ($_POST['apix']) ? $_POST['apix'] : '';
-	$pdbid = ($_POST['pdbid']) ? $_POST['pdbid'] : '';
-	$box = ($_POST['box']) ? $_POST['box'] : '';
-	$bunitcheck = ($_POST['bunit'] == 'on') ? 'checked' : '';
+	$lowpass = (($_POST['lowpass'] ?? null)) ? ($_POST['lowpass'] ?? null) : '';
+	$symm = (($_POST['symm'] ?? null)) ? ($_POST['symm'] ?? null) : '';
+	$runtime = (($_POST['runtime'] ?? null)) ? ($_POST['runtime'] ?? null) : getTimestring();
+	$apix = (($_POST['apix'] ?? null)) ? ($_POST['apix'] ?? null) : '';
+	$pdbid = (($_POST['pdbid'] ?? null)) ? ($_POST['pdbid'] ?? null) : '';
+	$box = (($_POST['box'] ?? null)) ? ($_POST['box'] ?? null) : '';
+	$bunitcheck = (($_POST['bunit'] ?? null) == 'on') ? 'checked' : '';
 
 	echo "<table class=tablebubble cellspacing='8'>";
 
@@ -96,7 +96,7 @@ function createForm($extra=false, $title='PDB to EM', $heading='PDB to EM Densit
    echo "<option value=''>select one...</option>\n";
 	foreach ($syms as $sym) {
 		echo "<option value='$sym[DEF_id]'";
-		if ($sym['DEF_id']==$_POST['symm'])
+		if ($sym['DEF_id']==($_POST['symm'] ?? null))
 			echo " selected";
 		echo ">$sym[symmetry]";
 		if ($sym['symmetry']=='C1')
@@ -111,12 +111,12 @@ function createForm($extra=false, $title='PDB to EM', $heading='PDB to EM Densit
 
    echo "<select name='method'>\n";
 	   echo "<option value='eman'";
-		if ($_POST['method']=='eman')
+		if (($_POST['method'] ?? null)=='eman')
 			echo " selected";
 	   echo ">EMAN: pdb2mrc</option>\n";
 
 	   echo "<option value='spider'";
-		if ($_POST['method']=='spider')
+		if (($_POST['method'] ?? null)=='spider')
 			echo " selected";
 	   echo ">SPIDER: CP FROM PDB</option>\n";
 	echo "</select>\n";
@@ -162,14 +162,14 @@ function runDownloadModel() {
 	/* *******************
 	PART 1: Get variables
 	******************** */
-	$session=$_POST['sessionname'];
-	$box=$_POST['box'];
-	$method=$_POST['method'];
-	$pdbid=$_POST['pdbid'];
-	$apix=$_POST['apix'];
-	$symm=$_POST['symm'];
-	$lowpass=$_POST['lowpass'];
-	$rundir = $_POST['outdir'];
+	$session=($_POST['sessionname'] ?? null);
+	$box=($_POST['box'] ?? null);
+	$method=($_POST['method'] ?? null);
+	$pdbid=($_POST['pdbid'] ?? null);
+	$apix=($_POST['apix'] ?? null);
+	$symm=($_POST['symm'] ?? null);
+	$lowpass=($_POST['lowpass'] ?? null);
+	$rundir = ($_POST['outdir'] ?? null);
 
 	/* *******************
 	PART 2: Check for conflicts, if there is an error display the form again
@@ -191,7 +191,7 @@ function runDownloadModel() {
 		$lowpass = $lowpass.".0";
 
 	// pdb id will be the runname
-	$runtime = $_POST['runtime'];
+	$runtime = ($_POST['runtime'] ?? null);
 	$filename = "pdb".$pdbid."-".$runtime;
 	$_POST['runname'] = $filename;
 
@@ -207,9 +207,9 @@ function runDownloadModel() {
 	$command.="--rundir=$rundir ";
 	if ($box)
 		$command.="--box=$box ";
-	if ($_POST['bunit']=='on')
+	if (($_POST['bunit'] ?? null)=='on')
 		$command.="--biolunit " ;
-	if ($_POST['viper2eman']=='on')
+	if (($_POST['viper2eman'] ?? null)=='on')
 		$command.="--viper2eman " ;
 	$command.="--method=$method " ;
 

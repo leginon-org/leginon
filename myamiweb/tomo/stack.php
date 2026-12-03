@@ -187,7 +187,7 @@ function getContents($array, $format, $prefix="") {
             $key = $prefix."->".$key;
         }
         if(is_string($format_string)) {
-            $contents .= pack($format_string, $array[$key]);
+            $contents .= pack($format_string, $array[$key] ?? null);
         } else if(is_array($format_string)) {
             $contents .= getContents($array, $format_string, $key);
         } else {
@@ -253,9 +253,9 @@ function writeMRCData($handle, $size) {
 require_once('tomography.php');
 
 header("Content-Type: text/plain");
-$tiltSeriesId = $_GET['tiltSeriesId'];
-$tiltSeriesNumber = $_GET['tiltSeriesNumber'];
-$alabel = $_GET['alignlabel'];
+$tiltSeriesId = ($_GET['tiltSeriesId'] ?? null);
+$tiltSeriesNumber = ($_GET['tiltSeriesNumber'] ?? null);
+$alabel = ($_GET['alignlabel'] ?? null);
 //Use the following to combine two half tilt series separated by 5
 #$numbers = array($tiltSeriesId-5,$tiltSeriesId);
 $numbers = array($tiltSeriesId);
@@ -268,13 +268,14 @@ foreach ($numbers as $tiltSeriesId) {
 $session = $tomography->getTiltSeriesSession($tiltSeriesId);
 $results = $tomography->getTiltSeriesData($tiltSeriesId,$excludeAligned=empty($alabel), $alabel);
 $n_results = count($results);
-$first_imageid = $results[0]["imageId"];
+$first_imageid = $results[0]["imageId"] ?? null;
 $parents = $tomography->getImageParent($first_imageid);
-while ($parents[0]['parentId']) {
+$lastparents = null;
+while ($parents[0]['parentId'] ?? null) {
 	$lastparents = $parents;
 	$parents = $tomography->getImageParent($parents[0]['parentId']);
 }
-$atlas_name = $tomography->getAtlasName($lastparents[0]['parentId']);
+$atlas_name = $tomography->getAtlasName($lastparents[0]['parentId'] ?? null);
 
 # look for start of each tilt series
 $threshold = 0.05;
@@ -285,7 +286,7 @@ if($n_results > 2) {
         if($i + 1 < $n_results - 1) {
             $d_id1 = abs($results[$i]['id'] - $results[$i + 1]['id']);
             $d_id2 = abs($results[$i - 1]['id'] - $results[$i + 1]['id']);
-            if($d_id1 > $id_id2) {
+            if($d_id1 > $d_id2) {
                 $temp = $results[$i];
                 $results[$i] = $results[$i - 1];
                 $results[$i - 1] = $temp;
@@ -293,7 +294,7 @@ if($n_results > 2) {
         } else {
             $d_id1 = abs($results[$i]['id'] - $results[$i - 2]['id']);
             $d_id2 = abs($results[$i - 1]['id'] - $results[$i - 2]['id']);
-            if($d_id1 < $id_id2) {
+            if($d_id1 < $d_id2) {
                 $temp = $results[$i];
                 $results[$i] = $results[$i - 1];
                 $results[$i - 1] = $temp;
@@ -338,18 +339,18 @@ foreach($results as $result) {
     }
     
     $extended_header = array_diff($mrc_stack_extended_format, array());
-    $extended_header["stage->alpha"] = $result["alpha"];
-    $extended_header["stage->beta"] = $result["beta"];
-    $extended_header["stage->x"] = $result["stage_x"];
-    $extended_header["stage->y"] = $result["stage_y"];
-    $extended_header["stage->z"] = $result["stage_z"];
-    $extended_header["shift->x"] = $result["shift_x"];
-    $extended_header["shift->y"] = $result["shift_y"];
-    $extended_header["defocus"] = $result["defocus"];
-    $extended_header["magnification"] = $result["magnification"];
-    $extended_header["exposure time"] = $result["exposure_time"];
-    $extended_header["tilt axis"] = $result["tilt_axis"];
-    $extended_header["mean intensity"] = $result["mean"];
+    $extended_header["stage->alpha"] = $result["alpha"] ?? null;
+    $extended_header["stage->beta"] = $result["beta"] ?? null;
+    $extended_header["stage->x"] = $result["stage_x"] ?? null;
+    $extended_header["stage->y"] = $result["stage_y"] ?? null;
+    $extended_header["stage->z"] = $result["stage_z"] ?? null;
+    $extended_header["shift->x"] = $result["shift_x"] ?? null;
+    $extended_header["shift->y"] = $result["shift_y"] ?? null;
+    $extended_header["defocus"] = $result["defocus"] ?? null;
+    $extended_header["magnification"] = $result["magnification"] ?? null;
+    $extended_header["exposure time"] = $result["exposure_time"] ?? null;
+    $extended_header["tilt axis"] = $result["tilt_axis"] ?? null;
+    $extended_header["mean intensity"] = $result["mean"] ?? null;
     $extended_header["pixel size"] = $result["pixel_size"]*$result["binning_x"];
     $extended_header["reserved"] = NULL;
 

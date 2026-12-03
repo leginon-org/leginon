@@ -15,9 +15,9 @@ require_once "inc/imageutil.inc";
 
 define (PARTICLE_DB, $_SESSION['processingdb']);
 
-$aligned_imgid=$_GET['id'];
-$size = ($_GET['s']) ? $_GET['s'] : 255;
-$viewdata=($_GET['vdata']==1) ? true : false;
+$aligned_imgid=($_GET['id'] ?? null);
+$size = ($_GET['s'] ?? null) ?: 255;
+$viewdata=(($_GET['vdata'] ?? null)==1) ? true : false;
 
 $width=$size;
 $height=$size;
@@ -25,7 +25,7 @@ $height=$size;
 $imageinfo = $leginondata->getImageInfo($aligned_imgid);
 $presets = $leginondata->getPresets($aligned_imgid, array('pixelsize'));
 // pixelsize from getPresets is camera pixel ?
-$pixelsize = $presets['pixelsize']*$imageinfo['binning'];
+$pixelsize = ($presets['pixelsize'] ?? null)*($imageinfo['binning'] ?? null);
 
 $particle=new particledata;
 // returned data has n, positions, last as keys
@@ -59,6 +59,6 @@ if (is_array($data) && $data['n']> 1) {
 	$error_text = "No movie alignment log available";
 	$img = $image_util->makeBlankImageWithErrorMessage($error_text);
 	$imagerequest = new imageRequester();
-	$imagerequest->displayImageObj($img,'jpg',80,$filename);
+	$imagerequest->displayImageObj($img,'jpg',80,'');
 }
 ?>

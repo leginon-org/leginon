@@ -13,7 +13,7 @@ require_once "inc/project.inc";
 require_once "inc/viewer.inc";
 require_once "inc/processing.inc";
 
-if ($_POST['process']) {
+if (($_POST['process'] ?? null)) {
 	recalculateCriteria();
 }
 else {
@@ -28,14 +28,14 @@ function OptiModSummary($extra=False, $title='Common Lines Summary', $heading='C
 	}
   
 	// check if coming directly from a session
-	$expId = $_GET['expId'];
-	$aclId = $_GET['aclId'];
+	$expId = ($_GET['expId'] ?? null);
+	$aclId = ($_GET['aclId'] ?? null);
 	if ($expId) {
 		$sessionId=$expId;
 		$formAction=$_SERVER['PHP_SELF']."?expId=$expId&aclId=$aclId";
 	}
 	else {
-		$sessionId=$_POST['sessionId'];
+		$sessionId=($_POST['sessionId'] ?? null);
 		$formAction=$_SERVER['PHP_SELF'];
 	}
 	$projectId=getProjectId();
@@ -53,7 +53,7 @@ function OptiModSummary($extra=False, $title='Common Lines Summary', $heading='C
 	$particle = new particledata();
 	$aclrun = $particle->getAutomatedCommonLinesRunInfo($aclId);
 
-	if ($aclrun) {
+	if ($aclrun) do { // was a loop body in the summary page this was copied from; `continue` leaves the block
 	
 		// get run info
 		$aclname = $aclrun['runname'];
@@ -84,17 +84,17 @@ function OptiModSummary($extra=False, $title='Common Lines Summary', $heading='C
 				."&templateStackId=$tsid'><b>View Template Stack</b></a></td>\n";
 		} 
 		// add edit button to description if logged in
-		$descDiv = ($_SESSION['username']) ? editButton($aclid,$aclrun['description']) : $aclrun['description'];
+		$descDiv = (($_SESSION['username'] ?? null)) ? editButton($aclid,$aclrun['description']) : $aclrun['description'];
 		// hide acl
-		if ($_POST['hideItem'.$aclid]) {
+		if (($_POST['hideItem'.$aclid] ?? null)) {
 			echo "Hiding Recon $aclid\n<br/>\n";
 			$particle->updateHide('ApAutomatedCommonLinesRunData', $aclid, '1');
 			continue;
 		}
 		// update description
-		if ($_POST['updateDesc'.$aclid]) {
-			updateDescription('ApAutomatedCommonLinesRunData', $aclid, $_POST['newdescription'.$aclid]);
-			$aclrun['description']=$_POST['newdescription'.$aclid];
+		if (($_POST['updateDesc'.$aclid] ?? null)) {
+			updateDescription('ApAutomatedCommonLinesRunData', $aclid, ($_POST['newdescription'.$aclid] ?? null));
+			$aclrun['description']=($_POST['newdescription'.$aclid] ?? null);
 	
 		}
 	
@@ -118,9 +118,9 @@ function OptiModSummary($extra=False, $title='Common Lines Summary', $heading='C
 		$html .= "</table><br>\n";
 	
 		// add button to recalculate statistics
-		$ccpr_val = ($_POST['ccpr']) ? $_POST['ccpr'] : 1;
-		$ej_val = ($_POST['ej']) ? $_POST['ej'] : 0;
-		$fsc_val = ($_POST['fsc']) ? $_POST['ccpr'] : 0;
+		$ccpr_val = (($_POST['ccpr'] ?? null)) ? ($_POST['ccpr'] ?? null) : 1;
+		$ej_val = (($_POST['ej'] ?? null)) ? ($_POST['ej'] ?? null) : 0;
+		$fsc_val = (($_POST['fsc'] ?? null)) ? ($_POST['ccpr'] ?? null) : 0;
 		$html .= "<br>\n";
 		$html .= "<b><font size +1>Recalculate Combined Model Statistics</font></b><br>\n";
 		$html .= "<input type='text' name='ccpr' value='$ccpr_val' size='4'>\n";
@@ -236,7 +236,7 @@ function OptiModSummary($extra=False, $title='Common Lines Summary', $heading='C
 		$html .= "</table>\n";
 		echo $html;
 	
-	} else {
+	} while (false); else {
 		echo "no common lines reconstruction information available";
 	}
 	processing_footer();
@@ -244,11 +244,11 @@ function OptiModSummary($extra=False, $title='Common Lines Summary', $heading='C
 }
 
 function recalculateCriteria() {
-	$infile = $_POST['path']."/final_model_stats.dat";
-	$outfile = $_POST['path']."/final_model_stats_sorted_by_Rcrit.dat";
-	$ccpr = $_POST['ccpr'];
-	$ej = $_POST['ej'];
-	$fsc = $_POST['fsc'];
+	$infile = ($_POST['path'] ?? null)."/final_model_stats.dat";
+	$outfile = ($_POST['path'] ?? null)."/final_model_stats_sorted_by_Rcrit.dat";
+	$ccpr = ($_POST['ccpr'] ?? null);
+	$ej = ($_POST['ej'] ?? null);
+	$fsc = ($_POST['fsc'] ?? null);
 	
 	// error handling
 	if (!$ccpr && !$ej && !$fsc) OptiModSummary("please specify at least one criteria");
@@ -262,7 +262,7 @@ function recalculateCriteria() {
 	$command .= "'";
 
 //	$errors = showOrSubmitCommand($command, "", 'Metric Combiner', 1, false);
-	if ($_POST['process'] != "Just Show Command") {
+	if (($_POST['process'] ?? null) != "Just Show Command") {
 		$error = processBasic($command);
 		OptiModSummary($error, $title='Common Lines Summary', $heading='Common Lines Summary', false);
 	} else {
@@ -273,8 +273,8 @@ function recalculateCriteria() {
 }
 
 function processBasic($command) {
-	$user = $_SESSION['username'];
-	$pass = $_SESSION['password'];
+	$user = ($_SESSION['username'] ?? null);
+	$pass = ($_SESSION['password'] ?? null);
 	if (!($user && $pass)) {
 		return "<B>ERROR:</B> Enter a user name and password";
 	}

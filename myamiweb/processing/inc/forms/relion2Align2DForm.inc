@@ -168,7 +168,7 @@ class Relion2Align2DForm extends BasicLayoutForm
 
 		// When loading this page the first time, use the switchDefaults javascript function to set
 		// form parameters based on the currently selected stack.
-		if (!$_POST['process']) {
+		if (!($_POST['process'] ?? null)) {
 			$html .= "<script>switchDefaults(document.viewerform.stack.options[document.viewerform.stack.selectedIndex].value);</script>\n";
 		}
 
@@ -177,6 +177,7 @@ class Relion2Align2DForm extends BasicLayoutForm
 
 	public function generateAdditionalFormLeft()
 	{
+		$html = '';
 		$this->updateFormParams();
 		$params = $this->getFormParams();
 		$fieldSize = 5;

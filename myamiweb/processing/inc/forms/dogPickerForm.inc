@@ -100,6 +100,7 @@ class DogPickerForm extends MathParticleForm
 	// getTestResults() return the HTML code needed to display test results from this method
 	static public function getTestResults( $outdir, $runname, $testfilename )
 	{
+		$html = '';
 		$testjpg = preg_replace("%.mrc%","",$testfilename);
 		$testResultFile = $testjpg.".prtl.jpg";
 		$jpgimg = Path::join($outdir, $runname, "jpgs", $testResultFile);
@@ -107,11 +108,11 @@ class DogPickerForm extends MathParticleForm
 		$pathToMaps = Path::join($outdir, $runname, "maps");
 
 		// Fix me, Not the best way to get binning
-		$bin = $_POST['bin'];
+		$bin = ($_POST['bin'] ?? null);
 		$check_str = 'with Job Scheduler';
 		$check_str_len = strlen($check_str);
-		$full_len = strlen($_POST['process']);
-		if ($_POST['process'] && $full_len >= strlen($scheduler_str) && substr_compare($_POST['process'], $check_str, $full_len-$check_str_len, $check_str_len)) {
+		$full_len = strlen(($_POST['process'] ?? null));
+		if (($_POST['process'] ?? null) && $full_len >= strlen($scheduler_str) && substr_compare(($_POST['process'] ?? null), $check_str, $full_len-$check_str_len, $check_str_len)) {
 			$filePattern = $testjpg."*.jpg";
 			$pathPattern = Path::join($pathToMaps, $filePattern);
 			$dogmaplist = glob($pathPattern);

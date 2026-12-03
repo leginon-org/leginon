@@ -13,24 +13,25 @@ require_once "inc/project.inc";
 
 require_once "inc/graph.inc";
 
-define (PARTICLE_DB, $_SESSION['processingdb']);
+define (PARTICLE_DB, ($_SESSION['processingdb'] ?? null));
 
-$sessionId = $_GET['expId'];
-$viewdata = ($_GET['vd']==1) ? true : false;
-$histogram = ($_GET['hg']==1) ? true : false;
-$cutoff = ($_GET['cutoff']) ? $_GET['cutoff'] : false;
-$bydf = ($_GET['bydf']) ? $_GET['bydf'] : 'resolution_50_percent';
-$f = $_GET['f'];
-$preset= ($_GET['preset']) ? $_GET['preset'] : '';
-$summary = ($_GET['s']==1 ) ? true : false;
-$minimum = ($_GET['mres']) ? $_GET['mres'] : 20.0; //fit resolution minimal resolution in Angstroms
-$width=$_GET['w'];
-$height=$_GET['h'];
-$xmin = ($_GET['xmin']) ? $_GET['xmin'] : false;
-$xmax = ($_GET['xmax']) ? $_GET['xmax'] : false;
-$color = ($_GET['color']) ? $_GET['color'] : false;
-$pp = ($_GET['pp']) ? $_GET['pp'] : false; // phase plate test summary
-$storedCTFinfo = $_GET['ctff'];
+$sessionId = ($_GET['expId'] ?? null);
+$viewdata = (($_GET['vd'] ?? null)==1) ? true : false;
+$histogram = (($_GET['hg'] ?? null)==1) ? true : false;
+$cutoff = ($_GET['cutoff'] ?? null) ?: false;
+$bydf = ($_GET['bydf'] ?? null) ?: 'resolution_50_percent';
+$f = ($_GET['f'] ?? null);
+$preset= ($_GET['preset'] ?? null) ?: '';
+$summary = (($_GET['s'] ?? null)==1 ) ? true : false;
+$minimum = ($_GET['mres'] ?? null) ?: 20.0; //fit resolution minimal resolution in Angstroms
+$width=($_GET['w'] ?? null);
+$height=($_GET['h'] ?? null);
+$xmin = ($_GET['xmin'] ?? null) ?: false;
+$xmax = ($_GET['xmax'] ?? null) ?: false;
+$color = ($_GET['color'] ?? null) ?: false;
+$pp = ($_GET['pp'] ?? null) ?: false; // phase plate test summary
+$storedCTFinfo = ($_GET['ctff'] ?? null);
+$histaxis = ($_GET['haxis'] ?? null); // as in the other *graph.php pages; was never set
 
 $ctf = new particledata();
 
@@ -45,7 +46,7 @@ if ($summary) {
 	else $ctfinfo = $ctf->getBestCtfInfoByResolution($sessionId, $minimum);
 	
 } else {
-	$runId= ($_GET[rId]);
+	$runId= ($_GET['rId'] ?? null);
 	$ctfinfo = $ctf->getCtfInfo($runId);
 }
 
@@ -86,7 +87,6 @@ foreach($ctfinfo as $t) {
 		if ($ppinfo && $ppinfo['pp_number'] != $pp ) continue;
 	}
 	$data[$imageid] = $value;
-	$where[] = "DEF_id=".$id;
 	if ($f!='astig_distribution') {
 		$ndata[]=array('unix_timestamp' => $t['unix_timestamp'], 'image_id' => $t['imageid'],  "$f"=>$value);
 	} else {

@@ -28,7 +28,7 @@ function createAppionLoopTable ($sessiondata, $defrunname, $outdirname, $leginon
 		}
 	}
 
-	$outdir = ($_POST['outdir']) ? $_POST['outdir'] : $sessionpath;
+	$outdir = ($_POST['outdir'] ?? null) ?: $sessionpath;
 	
 	//--- Add the Run Parameters Form
 	$showDesc = $desc;
@@ -37,7 +37,7 @@ function createAppionLoopTable ($sessiondata, $defrunname, $outdirname, $leginon
 	
 	//--- Add the Appion Loop Form
 	$particle = new particledata();
-	$maxang = $particle->getMaxTiltAngle($_GET['expId']);
+	$maxang = $particle->getMaxTiltAngle($_GET['expId'] ?? null);
 	
 	// Create a dictionary of preset value=>desc. Desc appears in the gui, value is returned in the code in a selection box.
 	$presetList = array_combine( $sessiondata['presets'], $sessiondata['presets'] );
@@ -49,7 +49,7 @@ function createAppionLoopTable ($sessiondata, $defrunname, $outdirname, $leginon
 	// Modify user profile to set to an advanced user. 
 	// NOTE: this assumes the Appion user name and the username that is used to log in to the processing page are the same.
 	// We may want to change that someday.
-	$displayAdvanced = $_SESSION['advanced_user'];
+	$displayAdvanced = ($_SESSION['advanced_user'] ?? null);
 	echo $appionLoopTable->generateForm( $displayAdvanced=$displayAdvanced );		
 	
 	return;
@@ -59,6 +59,7 @@ function createAppionLoopTable ($sessiondata, $defrunname, $outdirname, $leginon
 // Returns the command flags for the Run Params and appion loop params if there is no error.
 // TODO: These should be separated. Call a validate function then the build command function. Not both in same function. 
 function parseAppionLoopParams () {
+		$command = '';
 	// CHECK FOR ERRORS
 	$error = checkAppionErrors();
 	if ($error != false) {
@@ -111,24 +112,24 @@ function prettytable2 () {
 
 function createParticleLoopTable ($defthresh, $defmaxthresh, $showCCsearchMult=False) {
 	echo "<!-- BEGIN Particle Loop Param -->\n";
-	$threshv = ($_POST['thresh']) ? $_POST['thresh'] : $defthresh;
-	$maxthreshv = ($_POST['maxthresh']) ? $_POST['maxthresh'] : $defmaxthresh;
-	$lpv = ($_POST['lp'] || $_POST['process']) ? $_POST['lp'] : '15';
-	$hpv = ($_POST['hp'] || $_POST['process']) ? $_POST['hp'] : '0';
-	$binv = (int) ($_POST['bin']) ? $_POST['bin'] : '4';
-	$medianv = (int) ($_POST['median'] || $_POST['process']) ? $_POST['median'] : '2';
-	$pixlimitv = ($_POST['pixlimit'] || $_POST['process']) ? $_POST['pixlimit'] : '4.0';
-	$maxpeaksv = (int) ($_POST['maxpeaks']) ? $_POST['maxpeaks'] : '1500';
-	$maxsizev = ($_POST['maxsize']) ? $_POST['maxsize'] : '1.0';
-	$overlapmultv = ($_POST['overlapmult']) ? $_POST['overlapmult'] : '1.5';
-	$centerofmasscheck = ($_POST['peaktype'] && $_POST['peaktype']!='centerofmass') ? '' : 'CHECKED';
-	$maximumcheck = ($_POST['peaktype']=='maximum') ? 'CHECKED' : '';
-	$invertv = ($_POST['invert']=="on") ? "CHECKED" : "";
-	$nojpegsv = ($_POST['nojpegs']=="on") ? "CHECKED" : "";
-	$defocpairv = ($_POST['defocpair']=="on") ? "CHECKED" : "";
-	$doublesv = ($_POST['doubles']=="on") ? "CHECKED" : "";
-	$planeregv = ($_POST['planereg']=="off") ? "" : "CHECKED";
-	$ccsearchmult = ($_POST['ccsearchmult']) ? $_POST['ccsearchmult'] : '1.0';
+	$threshv = ($_POST['thresh'] ?? null) ?: $defthresh;
+	$maxthreshv = ($_POST['maxthresh'] ?? null) ?: $defmaxthresh;
+	$lpv = (($_POST['lp'] ?? null) || ($_POST['process'] ?? null)) ? ($_POST['lp'] ?? null) : '15';
+	$hpv = (($_POST['hp'] ?? null) || ($_POST['process'] ?? null)) ? ($_POST['hp'] ?? null) : '0';
+	$binv = (int) ($_POST['bin'] ?? null) ?: '4';
+	$medianv = (int) (($_POST['median'] ?? null) || ($_POST['process'] ?? null)) ? ($_POST['median'] ?? null) : '2';
+	$pixlimitv = (($_POST['pixlimit'] ?? null) || ($_POST['process'] ?? null)) ? ($_POST['pixlimit'] ?? null) : '4.0';
+	$maxpeaksv = (int) ($_POST['maxpeaks'] ?? null) ?: '1500';
+	$maxsizev = ($_POST['maxsize'] ?? null) ?: '1.0';
+	$overlapmultv = ($_POST['overlapmult'] ?? null) ?: '1.5';
+	$centerofmasscheck = (($_POST['peaktype'] ?? null) && ($_POST['peaktype'] ?? null)!='centerofmass') ? '' : 'CHECKED';
+	$maximumcheck = (($_POST['peaktype'] ?? null)=='maximum') ? 'CHECKED' : '';
+	$invertv = (($_POST['invert'] ?? null)=="on") ? "CHECKED" : "";
+	$nojpegsv = (($_POST['nojpegs'] ?? null)=="on") ? "CHECKED" : "";
+	$defocpairv = (($_POST['defocpair'] ?? null)=="on") ? "CHECKED" : "";
+	$doublesv = (($_POST['doubles'] ?? null)=="on") ? "CHECKED" : "";
+	$planeregv = (($_POST['planereg'] ?? null)=="off") ? "" : "CHECKED";
+	$ccsearchmult = ($_POST['ccsearchmult'] ?? null) ?: '1.0';
 		
 	if ($defthresh != -1) {
 		echo "<B>Peak thresholds:</B><br/>\n";
@@ -225,24 +226,24 @@ function parseParticleLoopParams ($type) {
 	}
 
 	// CONVERT DATA
-	$thresh = $_POST['thresh'];
-	$maxthresh = $_POST['maxthresh'];
-	$maxpeaks = $_POST['maxpeaks'];
-	$lp = $_POST['lp'];
-	$hp = $_POST['hp'];
-	$median = $_POST['median'];
-	$pixlimit = $_POST['pixlimit'];
-	$bin = $_POST['bin'];
-	$diam = $_POST['diam'];
-	$maxsize = $_POST['maxsize'];
-	$overlapmult = $_POST['overlapmult'];
-	$peaktype = $_POST['peaktype'];
+	$thresh = ($_POST['thresh'] ?? null);
+	$maxthresh = ($_POST['maxthresh'] ?? null);
+	$maxpeaks = ($_POST['maxpeaks'] ?? null);
+	$lp = ($_POST['lp'] ?? null);
+	$hp = ($_POST['hp'] ?? null);
+	$median = ($_POST['median'] ?? null);
+	$pixlimit = ($_POST['pixlimit'] ?? null);
+	$bin = ($_POST['bin'] ?? null);
+	$diam = ($_POST['diam'] ?? null);
+	$maxsize = ($_POST['maxsize'] ?? null);
+	$overlapmult = ($_POST['overlapmult'] ?? null);
+	$peaktype = ($_POST['peaktype'] ?? null);
 	// check boxes
-	$defocpair = ($_POST['defocpair']=="on") ? true : false;
-	$nojpegs = ($_POST['nojpegs']=="on") ? true : false;
-	$invert = ($_POST['invert']=="on") ? true : false;
-	$doubles = ($_POST['doubles']=="on") ? true : false;
-	$planereg = ($_POST['planereg']=="on") ? true : false;
+	$defocpair = (($_POST['defocpair'] ?? null)=="on") ? true : false;
+	$nojpegs = (($_POST['nojpegs'] ?? null)=="on") ? true : false;
+	$invert = (($_POST['invert'] ?? null)=="on") ? true : false;
+	$doubles = (($_POST['doubles'] ?? null)=="on") ? true : false;
+	$planereg = (($_POST['planereg'] ?? null)=="on") ? true : false;
 
 	// CREATE COMMAND
 	$command = " ";
@@ -270,15 +271,15 @@ function parseParticleLoopParams ($type) {
 }
 
 function checkParticleErrors ($type) {
-	if (!$_POST['diam']) {
+	if (!($_POST['diam'] ?? null)) {
 		return "<B>ERROR:</B> Specify a particle diameter";
 		exit;
 	}
-	if ($type != "manual" and !$_POST['thresh']) {
+	if ($type != "manual" and !($_POST['thresh'] ?? null)) {
 		return "<B>ERROR:</B> No thresholding value was entered";
 		exit;
 	}
-	//$bin = $_POST['bin'];
+	//$bin = ($_POST['bin'] ?? null);
 	//$logbin = log($bin)/log(2.0);
 	//if ($bin && !is_int($bin)) {
 	//	return "<B>ERROR:</B> Bin value must be a power of 2, <I>e.g.</I> 1, 2, 4, 8, 16";
@@ -288,22 +289,22 @@ function checkParticleErrors ($type) {
 };
 
 function particleLoopSummaryTable () {
-	$thresh = $_POST['thresh'];
-	$maxthresh = $_POST['maxthresh'];
-	$maxpeaks = $_POST['maxpeaks'];
-	$lp = $_POST['lp'];
-	$hp = $_POST['hp'];
-	$median = $_POST['median'];
-	$bin = $_POST['bin'];
-	$defocpair = ($_POST['defocpair']=="on") ? "<font color='red'>false</font>" : "<font color='green'>true</font>";
-	$maxsize = $_POST['maxsize'];
-	$overlapmult = $_POST['overlapmult'];
-	$peaktype = $_POST['peaktype'];
-	$invert = ($_POST['invert']=="on") ? "<font color='green'>true</font>" : "<font color='red'>false</font>";
-	$diam = $_POST[diam];
-	$doubles = ($_POST['doubles']=="on") ? "<font color='green'>true</font>" : "<font color='red'>false</font>";
-	$planereg = ($_POST['planereg']=="on") ? "<font color='green'>true</font>" : "<font color='red'>false</font>";
-	$spectral = ($_POST['spectral']=="on") ? "<font color='green'>true</font>" : "<font color='red'>false</font>";
+	$thresh = ($_POST['thresh'] ?? null);
+	$maxthresh = ($_POST['maxthresh'] ?? null);
+	$maxpeaks = ($_POST['maxpeaks'] ?? null);
+	$lp = ($_POST['lp'] ?? null);
+	$hp = ($_POST['hp'] ?? null);
+	$median = ($_POST['median'] ?? null);
+	$bin = ($_POST['bin'] ?? null);
+	$defocpair = (($_POST['defocpair'] ?? null)=="on") ? "<font color='red'>false</font>" : "<font color='green'>true</font>";
+	$maxsize = ($_POST['maxsize'] ?? null);
+	$overlapmult = ($_POST['overlapmult'] ?? null);
+	$peaktype = ($_POST['peaktype'] ?? null);
+	$invert = (($_POST['invert'] ?? null)=="on") ? "<font color='green'>true</font>" : "<font color='red'>false</font>";
+	$diam = ($_POST['diam'] ?? null);
+	$doubles = (($_POST['doubles'] ?? null)=="on") ? "<font color='green'>true</font>" : "<font color='red'>false</font>";
+	$planereg = (($_POST['planereg'] ?? null)=="on") ? "<font color='green'>true</font>" : "<font color='red'>false</font>";
+	$spectral = (($_POST['spectral'] ?? null)=="on") ? "<font color='green'>true</font>" : "<font color='red'>false</font>";
 
 	echo "<TR><TD>thresh</TD><TD>$thresh</TD></TR>\n";
 	echo "<TR><TD>max thresh</TD><TD>$maxthresh</TD></TR>\n";

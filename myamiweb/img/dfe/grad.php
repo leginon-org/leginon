@@ -10,31 +10,32 @@
 require '../../config.php';
 require '../../inc/gradient.php';
 
-if (!$colormap=$_GET['colormap'])
+if (!$colormap=$_GET['colormap'] ?? null)
 	$colormap=false;
-if (!$imgwidth=$_GET['w'])
+if (!$imgwidth=$_GET['w'] ?? null)
 	$imgwidth=255;
-if (!$imgheight=$_GET['h'])
+if (!$imgheight=$_GET['h'] ?? null)
 	$imgheight=1;
-if (!$displaymark=$_GET['dm'])
+if (!$displaymark=$_GET['dm'] ?? null)
 	$displaymark=0;
 $gradientsize = ($colormap) ? 1275 : 256; 
 $step = $gradientsize/$imgwidth; 
 $cLeft=0;
-if (!$min=$_GET['min'])
+$cTop=0;
+if (!$min=$_GET['min'] ?? null)
 	$min = 0;
-$max = (is_numeric($_GET['max'])) ? $_GET['max'] : $gradientsize-1;
+$max = (is_numeric($_GET['max'] ?? null)) ? $_GET['max'] : $gradientsize-1;
 
-if (!$gmin=$_GET['gmin'])
+if (!$gmin=$_GET['gmin'] ?? null)
 	$gmin = 0;
-$gmax = (is_numeric($_GET['gmax'])) ? $_GET['gmax'] : $gradientsize-1;
+$gmax = (is_numeric($_GET['gmax'] ?? null)) ? $_GET['gmax'] : $gradientsize-1;
 
 
 $save=false;
  
 $pic=ImageCreateTrueColor($imgwidth,$imgheight);
 $gradfunc = ($colormap) ? 'getColorMap' : 'getGrayColor';
-if ($_GET['map']) {
+if (!empty($_GET['map'])) {
 	if ($gradients=getGradient($_GET['map'])) {
 		$gradfunc = 'getGradientColor';
 	}
@@ -50,32 +51,34 @@ for($gradientval=0;$gradientval<$gradientsize;$gradientval+=$step) {
 	$col = ($col>$gmax) ? $gmax : $col;
 	$col = ($col<$gmin) ? $gmin : $col;
 	$col = $gradfunc($col);
-	ImageFilledRectangle($pic, $cLeft, 0, $cLeft+$step, $cTop+$imgheight, $col);
+	ImageFilledRectangle($pic, (int)$cLeft, 0, (int)($cLeft+$step), (int)($cTop+$imgheight), $col);
 	$cLeft+=1;
 }
 
 if ($displaymark) {
 	$col = $imgwidth-1;
-	imageline ($pic , $col , 0, $col, $cTop+$imgheight, $black);
+	imageline ($pic , (int)$col , 0, (int)$col, (int)($cTop+$imgheight), $black);
 	$col = $max/$step;
-	imageline ($pic , $col, 0, $col, $cTop+$imgheight, $red);
+	imageline ($pic , (int)$col, 0, (int)$col, (int)($cTop+$imgheight), $red);
 	$col = $min/$step;
-	imageline ($pic , $col, 0, $col, $cTop+$imgheight, $green);
+	imageline ($pic , (int)$col, 0, (int)$col, (int)($cTop+$imgheight), $green);
 }
 
 function getGradientColor($col) {
 	global $gradients;
-	$c=$gradients[$col];
+	$c=$gradients[(int)$col] ?? null;
 	return $c;
 }
 
 function getGrayColor($v) {
+	$v = (int)$v;
 	$col = ($v << 16) + ($v << 8) + $v;
 	return $col;
 }
 
 function getColorMap($v) {
-	$c = floor($v%255);
+	$colormap = null;
+	$c = floor((int)$v%255);
 	if ($v<255) {
 		$colormap = ((255 << 16) + ($c << 8) + 0);
 	} else if ($v<255*2) {
@@ -92,5 +95,4 @@ function getColorMap($v) {
 
 header("Content-type: image/png");
 imagepng($pic);
-ImageDestroy($pic);
 ?>

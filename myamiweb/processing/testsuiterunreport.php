@@ -18,8 +18,8 @@
 require_once "inc/basicreport.inc";
 require_once "inc/particledata.inc";
 
-$expId = $_GET['expId'];
-$runId = $_GET['rId'];
+$expId = ($_GET['expId'] ?? null);
+$runId = ($_GET['rId'] ?? null);
 
 $particle = new particledata();
 

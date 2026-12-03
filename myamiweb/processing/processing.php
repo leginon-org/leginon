@@ -14,7 +14,7 @@ require_once "inc/processing.inc";
 require_once "inc/leginon.inc";
 require_once "inc/project.inc";
 
-if ($_POST['login']) {
+if (($_POST['login'] ?? null)) {
   $errors = checkLogin();
   if ($errors) processTable($extra=$errors);
 }
@@ -27,14 +27,14 @@ function processTable($extra=false) {
 $leginondata = new leginondata();
 
 // check if coming directly from a session
-$expId=$_GET['expId'];
+$expId=($_GET['expId'] ?? null);
 if ($expId){
   $sessionId=$expId;
   $projectId=getProjectId();
   $formAction=$_SERVER['PHP_SELF']."?expId=$expId";
 }
 else {
-  $sessionId=$_POST['sessionId'];
+  $sessionId=($_POST['sessionId'] ?? null);
   $formAction=$_SERVER['PHP_SELF'];  
 }
 $projectId=getProjectId();
@@ -46,7 +46,7 @@ if ($extra) {
   echo "<font color='#cc3333' size='+2'>$extra</font>\n<hr/>\n";
 }
 // create login form
-$display_login = ($_SESSION['username'] && $_SESSION['password']) ? false:true;
+$display_login = (($_SESSION['username'] ?? null) && ($_SESSION['password'] ?? null)) ? false:true;
 
 if ($display_login) {
   $formAction=$_SERVER['PHP_SELF']."?expId=$expId";
@@ -356,7 +356,7 @@ if ($sessionId) {
   // first check if there are stacks for a run, then check if logged
   // in.  Then you can submit a job
   if ($stackruns == 0) $nrun = "<font size=-1><i>Create a stack first</i></font>"; 
-  elseif (!$_SESSION['loggedin']) {$nrun = "<font size=-1><i>Log in to submit a job</i>\n";}
+  elseif (!($_SESSION['loggedin'] ?? null)) {$nrun = "<font size=-1><i>Log in to submit a job</i>\n";}
   else $nrun = "<a href='selectRefinementType.php?expId=$sessionId'>Run Reconstruction</a>";
   if ($stackruns>0) {
     $nrun .= "<br /><a href='uploadrecon.php?expId=$sessionId'>Upload Reconstruction</a>";

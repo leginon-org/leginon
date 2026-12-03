@@ -16,7 +16,7 @@ require_once "inc/processing.inc";
 require_once "inc/summarytables.inc";
 
 // IF VALUES SUBMITTED, EVALUATE DATA
-if ($_POST['process']) {
+if (($_POST['process'] ?? null)) {
 	runSubStack();
 }
 
@@ -27,14 +27,14 @@ else {
 
 function createAlignSubStackForm($extra=false, $title='subStack.py Launcher', $heading='Make a partial Stack') {
         // check if coming directly from a session
-	$expId=$_GET['expId'];
+	$expId=($_GET['expId'] ?? null);
 	$projectId=getProjectId();
 	$formAction=$_SERVER['PHP_SELF']."?expId=$expId";
 
-	$clusterId = $_GET['clusterId'];
-	$alignId   = $_GET['alignId'];
-	if (!$clusterId) $clusterId = $_POST['clusterId'];
-	if (!$alignId)   $alignId   = $_POST['alignId'];
+	$clusterId = ($_GET['clusterId'] ?? null);
+	$alignId   = ($_GET['alignId'] ?? null);
+	if (!$clusterId) $clusterId = ($_POST['clusterId'] ?? null);
+	if (!$alignId)   $alignId   = ($_POST['alignId'] ?? null);
 
 	if ($alignId) {
 		$defrunname = 'alignsub'.$alignId;
@@ -45,10 +45,10 @@ function createAlignSubStackForm($extra=false, $title='subStack.py Launcher', $h
 	} else
 		$defrunname = 'alignsubstack1';
 
-	$classfile=$_GET['file'];
+	$classfile=($_GET['file'] ?? null);
 
-	$exclude=$_GET['exclude'];
-	$include=$_GET['include'];	
+	$exclude=($_GET['exclude'] ?? null);
+	$include=($_GET['include'] ?? null);	
 
 	// save other params to url formaction
 	if ($classfile)
@@ -61,16 +61,16 @@ function createAlignSubStackForm($extra=false, $title='subStack.py Launcher', $h
 		$formAction .= "&include=$include";
 
 	// Set any existing parameters in form
-	if (!$description) $description = $_POST['description'];
-	$runname = ($_POST['runname']) ? $_POST['runname'] : $defrunname;
-	$commitcheck = ($_POST['commit']=='on' || !$_POST['process']) ? 'checked' : '';		
-	$writefilecheck = ($_POST['writefile'] =='on') ? 'checked' : '';
-	$savebadcheck = ($_POST['savebad']=='on') ? 'checked' : '';		
-	$maxshift = $_POST['maxshift'] ? $_POST['maxshift'] : '';
-	$minscore = $_POST['minscore'] ? $_POST['minscore'] : '';
+	if (!$description) $description = ($_POST['description'] ?? null);
+	$runname = (($_POST['runname'] ?? null)) ? ($_POST['runname'] ?? null) : $defrunname;
+	$commitcheck = (($_POST['commit'] ?? null)=='on' || !($_POST['process'] ?? null)) ? 'checked' : '';		
+	$writefilecheck = (($_POST['writefile'] ?? null) =='on') ? 'checked' : '';
+	$savebadcheck = (($_POST['savebad'] ?? null)=='on') ? 'checked' : '';		
+	$maxshift = ($_POST['maxshift'] ?? null) ? ($_POST['maxshift'] ?? null) : '';
+	$minscore = ($_POST['minscore'] ?? null) ? ($_POST['minscore'] ?? null) : '';
 
-	if (!strlen($exclude)) $exclude = $_POST['exclude'];
-	if (!strlen($include)) $include = $_POST['include'];
+	if (!strlen($exclude)) $exclude = ($_POST['exclude'] ?? null);
+	if (!strlen($include)) $include = ($_POST['include'] ?? null);
 
 	// get outdir path
 	$sessiondata=getSessionList($projectId,$expId);
@@ -79,7 +79,7 @@ function createAlignSubStackForm($extra=false, $title='subStack.py Launcher', $h
 	// get path for submission
 	$outdir=getBaseAppionPath($sessioninfo).'/stacks';
 
-	$outdir = ($_POST['outdir']) ? $_POST['outdir'] : $outdir;
+	$outdir = (($_POST['outdir'] ?? null)) ? ($_POST['outdir'] ?? null) : $outdir;
 
 	$javafunctions .= writeJavaPopupFunctions('appion');
 	processing_header($title,$heading,$javafunctions);
@@ -191,12 +191,12 @@ function createAlignSubStackForm($extra=false, $title='subStack.py Launcher', $h
 	echo "<br/><br/>\n";
 
 	// exclude and include
-	if (!$_GET['include']) {
+	if (!($_GET['include'] ?? null)) {
 		echo docpop('test','<b>Excluded Classes:</b> ');
 		echo "<br/>\n<input type='text' name='exclude' value='$exclude' size='38'><br />\n";
 	} else
 		echo "<input type='hidden' name='exclude' value=''>\n";
-	if (!$_GET['exclude']) {
+	if (!($_GET['exclude'] ?? null)) {
 		echo docpop('test','<b>Included Classes:</b> ');
 		echo "<br/>\n<input type='text' name='include' value='$include' size='38'><br />\n";
 	} else
@@ -239,16 +239,16 @@ function runSubStack() {
 	PART 1: Get variables
 	******************** */
 
-	$clusterId=$_POST['clusterId'];
-	$alignId=$_POST['alignId'];
-	$commit=$_POST['commit'];
-	$savebad=$_POST['savebad'];
-	$exclude=$_POST['exclude'];
-	$include=$_POST['include'];
-	$maxshift=$_POST['maxshift'];
-	$minscore=$_POST['minscore'];
-	$description=$_POST['description'];
-	$writefile = $_POST['writefile'];
+	$clusterId=($_POST['clusterId'] ?? null);
+	$alignId=($_POST['alignId'] ?? null);
+	$commit=($_POST['commit'] ?? null);
+	$savebad=($_POST['savebad'] ?? null);
+	$exclude=($_POST['exclude'] ?? null);
+	$include=($_POST['include'] ?? null);
+	$maxshift=($_POST['maxshift'] ?? null);
+	$minscore=($_POST['minscore'] ?? null);
+	$description=($_POST['description'] ?? null);
+	$writefile = ($_POST['writefile'] ?? null);
 
 	/* *******************
 	PART 2: Check for conflicts, if there is an error display the form again

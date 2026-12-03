@@ -18,6 +18,11 @@ require_once "inc/summarytables.inc"; // needed to show stack and model tables
 
 class ImgRejector2Form extends BasicLayoutForm
 {
+	// declared for PHP 8.2+ (no dynamic properties)
+	public $particle;
+	public $presetList;
+	public $ctfruns;
+
 
 	function __construct( $expId, $extraHTML='', $commit=True, $preset='en-a', $bestdb='', $checkdrift=True, $driftmax=5.0, $checkctf=True, $sort='rePkg', $ctfrunid='0', $resmin='7.0', $applyall=True, $unhide=False, $checkice=False, $icemax='6.0')
 	{
@@ -70,7 +75,7 @@ class ImgRejector2Form extends BasicLayoutForm
 		if ( $this->expId ) {
 			$sessionId = $this->expId;
 		} else {
-			$sessionId = $_POST['sessionId'];
+			$sessionId = ($_POST['sessionId'] ?? null);
 		}
 		
 		// Get the session data
@@ -97,10 +102,11 @@ class ImgRejector2Form extends BasicLayoutForm
 		$ctfruns = $this->particle->getCtfRunIds($sessionId,$showHidden=False,$ctffind=False);
 		if (is_array($ctfruns)) {
 			$this->ctfruns = array(0=>'use all runs');
+			$r = null;
 			foreach ($ctfruns as $r) {
 				$this->ctfruns[$r['DEF_id']] = $r['name'];
 			}
-			$session_ctfrunid_default = $r['DEF_id'];
+			$session_ctfrunid_default = $r['DEF_id'] ?? null;
 			$params->setParamDefault('ctfrunid',$session_ctfrunid_default);
 			if ( $params->getParamValue('bestdb')!='on' & $params->getParamValue('ctfrunid') == "0" ) {
 				$params->setParamvalue('ctfrunid',$session_ctfrunid_default);
@@ -115,6 +121,7 @@ class ImgRejector2Form extends BasicLayoutForm
 	// function that is found in the BasicLayoutForm class.
 	public function generateAdditionalFormLeft()
 	{
+		$html = '';
 		$fieldSize = 10;
 		$params = $this->getFormParams();
 		$html.= $params->insertSelectField( "preset", $this->presetList );
@@ -147,15 +154,15 @@ class ImgRejector2Form extends BasicLayoutForm
 	{
 		$this->formParams->getPostedValues( $postArray );
 		$msg = $this->formParams->validate();
-		if ($postArray['unhide']) return $msg;
+		if (($postArray['unhide'] ?? null)) return $msg;
 		// only if checking ctf
-		if ($postArray['checkctf']) {
-			if ($postArray['bestdb']!='on' & $postArray['ctfrunid']==0 )
+		if (($postArray['checkctf'] ?? null)) {
+			if (($postArray['bestdb'] ?? null)!='on' & ($postArray['ctfrunid'] ?? null)==0 )
 				$msg .= '<B>ERROR:</B>Use either best run or specify a run. You have chosen neither.<br/>';	
-			if ($postArray['bestdb']=='on' & $postArray['ctfrunid']!=0 )
+			if (($postArray['bestdb'] ?? null)=='on' & ($postArray['ctfrunid'] ?? null)!=0 )
 				$msg .= '<B>ERROR:</B>Use either best run or specify a run, not both.<br/>';	
 		} else {
-			if ($postArray['checkice'])
+			if (($postArray['checkice'] ?? null))
 				$msg .= '<B>ERROR:</B>Currently need ctf estimation to check ice crystal<br/>';	
 		}
 		return $msg;

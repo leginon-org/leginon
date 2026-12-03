@@ -19,12 +19,12 @@ ini_set('session.gc_maxlifetime', 604800);
 session_set_cookie_params(604800);
 
 session_start();
-$recon_thickness=$_SESSION['thickness'];
-$sessionname=$_SESSION['sessionname'];
-$imageinfo=$_SESSION['imageinfo'];
-$preset_size = $_SESSION['preset_size'];
-$preset_search = $_SESSION['preset_search'];
-$preset_type = $_SESSION['preset_type'];
+$recon_thickness=($_SESSION['thickness'] ?? null);
+$sessionname=($_SESSION['sessionname'] ?? null);
+$imageinfo=($_SESSION['imageinfo'] ?? null);
+$preset_size = ($_SESSION['preset_size'] ?? null);
+$preset_search = ($_SESSION['preset_search'] ?? null);
+$preset_type = ($_SESSION['preset_type'] ?? null);
 
 class Protomo2BatchForm extends BasicLayoutForm
 {
@@ -74,7 +74,7 @@ class Protomo2BatchForm extends BasicLayoutForm
 		global $html;
 		global $imageinfo;
 		$particle = new particledata();
-		$alltiltseries = $particle->getTiltSeries($_GET['expId']);
+		$alltiltseries = $particle->getTiltSeries(($_GET['expId'] ?? null));
 		$numtiltseries = count($alltiltseries);
 		$tiltseriesranges="1-$numtiltseries";
 		
@@ -83,16 +83,16 @@ class Protomo2BatchForm extends BasicLayoutForm
 			if (!isset($_POST['firststep'])) {$_POST['firststep']=1;}
 			if (!isset($_POST['laststep'])) {$_POST['laststep']=3;}
 			//Check for impossible setting
-			if ($_POST['firststep'] > $_POST['laststep']) {$_POST['laststep']=$_POST['firststep'];}
-			if ($_POST['firststep'] == 5 or $_POST['firststep'] == 11 or $_POST['laststep'] == 5 or $_POST['laststep'] == 11) {$_POST['firststep']=1; $_POST['laststep']=3;}
-			if (($_POST['firststep'] == 1 or $_POST['firststep'] == 2 or $_POST['firststep'] == 3 or $_POST['firststep'] == 4) and ($_POST['laststep'] == 6 or $_POST['laststep'] == 7 or $_POST['laststep'] == 8 or $_POST['laststep'] == 9 or $_POST['laststep'] == 10 or $_POST['laststep'] == 12)) {$_POST['laststep']=4;}
-			if ($_POST['firststep'] == 6){$_POST['laststep']=6;}
-			if ($_POST['firststep'] == 7){$_POST['laststep']=7;}
-			if ($_POST['firststep'] == 8){$_POST['laststep']=8;}
-			if ($_POST['firststep'] == 9){$_POST['laststep']=9;}
-			if ($_POST['firststep'] == 10){$_POST['laststep']=10;}
-			if ($_POST['firststep'] == 12){$_POST['laststep']=12;}
-			if ($_POST['firststep'] == 14){$_POST['laststep']=14;}
+			if (($_POST['firststep'] ?? null) > ($_POST['laststep'] ?? null)) {$_POST['laststep']=($_POST['firststep'] ?? null);}
+			if (($_POST['firststep'] ?? null) == 5 or ($_POST['firststep'] ?? null) == 11 or ($_POST['laststep'] ?? null) == 5 or ($_POST['laststep'] ?? null) == 11) {$_POST['firststep']=1; $_POST['laststep']=3;}
+			if ((($_POST['firststep'] ?? null) == 1 or ($_POST['firststep'] ?? null) == 2 or ($_POST['firststep'] ?? null) == 3 or ($_POST['firststep'] ?? null) == 4) and (($_POST['laststep'] ?? null) == 6 or ($_POST['laststep'] ?? null) == 7 or ($_POST['laststep'] ?? null) == 8 or ($_POST['laststep'] ?? null) == 9 or ($_POST['laststep'] ?? null) == 10 or ($_POST['laststep'] ?? null) == 12)) {$_POST['laststep']=4;}
+			if (($_POST['firststep'] ?? null) == 6){$_POST['laststep']=6;}
+			if (($_POST['firststep'] ?? null) == 7){$_POST['laststep']=7;}
+			if (($_POST['firststep'] ?? null) == 8){$_POST['laststep']=8;}
+			if (($_POST['firststep'] ?? null) == 9){$_POST['laststep']=9;}
+			if (($_POST['firststep'] ?? null) == 10){$_POST['laststep']=10;}
+			if (($_POST['firststep'] ?? null) == 12){$_POST['laststep']=12;}
+			if (($_POST['firststep'] ?? null) == 14){$_POST['laststep']=14;}
 			
 			$steps=array("File Preparation", "Coarse Alignment", "Refinement", "Reconstruction", "----------------", "Screening Mode", "Defocus Estimation", "CTF Correction", "Dose Compensation", "3D Picking", "----------------", "Fully Automated", "----------------", "Export Tilt-Series");
 			$html .= "<br>
@@ -103,7 +103,7 @@ class Protomo2BatchForm extends BasicLayoutForm
 			$html.= '<br><center><select name="firststep" onchange=submit() style="width:145px">';
 			for ($i = 1; $i < count($steps)+1; $i++) {
 				$html.= '<option ';
-				if ($i == $_POST['firststep']) {
+				if ($i == ($_POST['firststep'] ?? null)) {
 					$html.= 'selected ';
 				}
 				$html.= 'value="'.$i.'">'.$steps[$i-1].'</option>';
@@ -113,7 +113,7 @@ class Protomo2BatchForm extends BasicLayoutForm
 			$html.= '<select name="laststep" onchange=submit() style="width:145px">';
 			for ($i = 1; $i < count($steps)+1; $i++) {
 				$html.= '<option ';
-				if ($i == $_POST['laststep']) {
+				if ($i == ($_POST['laststep'] ?? null)) {
 					$html.= 'selected ';
 				}
 				$html.= 'value="'.$i.'">'.$steps[$i-1].'</option>';
@@ -128,8 +128,8 @@ class Protomo2BatchForm extends BasicLayoutForm
 			if (!isset($_POST['preset_size'])) {$_POST['preset_size']=1;}
 			if (!isset($_POST['preset_search'])) {$_POST['preset_search']=1;}
 			if (!isset($_POST['preset_type'])) {$_POST['preset_type']=1;}
-			if ($_POST['preset_size'] == 9) {$_POST['preset_size']=1;} //The dotted line divider
-			if ($_POST['preset_size'] == 17) {$_POST['preset_size']=1;} //The dotted line divider
+			if (($_POST['preset_size'] ?? null) == 9) {$_POST['preset_size']=1;} //The dotted line divider
+			if (($_POST['preset_size'] ?? null) == 17) {$_POST['preset_size']=1;} //The dotted line divider
 			
 			//Preset pulldown menus
 			$size_presets=array("Generic", "10 nm objects(s) - Steep lowpass", "25 nm objects(s) - Steep lowpass", "50 nm objects(s) - Steep lowpass", "100 nm objects(s) - Steep lowpass", "250 nm objects(s) - Steep lowpass", "500 nm objects(s) - Steep lowpass", "1000 nm objects(s) - Steep lowpass", "------------------", "10 nm objects(s) - Decreasing lowpass", "25 nm objects(s) - Decreasing lowpass", "50 nm objects(s) - Decreasing lowpass", "100 nm objects(s) - Decreasing lowpass", "250 nm objects(s) - Decreasing lowpass", "500 nm objects(s) - Decreasing lowpass", "1000 nm objects(s) - Decreasing lowpass", "------------------", "10 nm objects(s) - Constant lowpass", "25 nm objects(s) - Constant lowpass", "50 nm objects(s) - Constant lowpass", "100 nm objects(s) - Constant lowpass", "250 nm objects(s) - Constant lowpass", "500 nm objects(s) - Constant lowpass", "1000 nm objects(s) - Constant lowpass");
@@ -137,7 +137,7 @@ class Protomo2BatchForm extends BasicLayoutForm
 			$html2.= '<select name="preset_size" onchange=submit() style="width:150px">';
 			for ($i = 1; $i < count($size_presets)+1; $i++) {
 				$html2.= '<option ';
-				if ($i == $_POST['preset_size']) {
+				if ($i == ($_POST['preset_size'] ?? null)) {
 					$html2.= 'selected ';
 				}
 				$html2.= 'value="'.$i.'">'.$size_presets[$i-1].'</option>';
@@ -147,7 +147,7 @@ class Protomo2BatchForm extends BasicLayoutForm
 			$html2.= ' | <select name="preset_search" onchange=submit() style="width:150px">';
 			for ($i = 1; $i < count($search_presets)+1; $i++) {
 				$html2.= '<option ';
-				if ($i == $_POST['preset_search']) {
+				if ($i == ($_POST['preset_search'] ?? null)) {
 					$html2.= 'selected ';
 				}
 				$html2.= 'value="'.$i.'">'.$search_presets[$i-1].'</option>';
@@ -157,7 +157,7 @@ class Protomo2BatchForm extends BasicLayoutForm
 			$html3.= ' | <select name="preset_type" onchange=submit() style="width:150px">';
 			for ($i = 1; $i < count($type_presets)+1; $i++) {
 				$html3.= '<option ';
-				if ($i == $_POST['preset_type']) {
+				if ($i == ($_POST['preset_type'] ?? null)) {
 					$html3.= 'selected ';
 				}
 				$html3.= 'value="'.$i.'">'.$type_presets[$i-1].'</option>';
@@ -171,17 +171,17 @@ class Protomo2BatchForm extends BasicLayoutForm
 			$recon_lp_diam_x = round(pow(10,10)*$imageinfo['pixelsize']*8);
 			$recon_lp_diam_y = round(pow(10,10)*$imageinfo['pixelsize']*8);
 			$_POST['pixelsize'] = $imageinfo['pixelsize']*pow(10,10);
-			$_POST['runname']=$_SESSION['runname'];
-			$_POST['outdir']=$_SESSION['outdir'];
-			$sessionname=$_SESSION['sessionname'];
+			$_POST['runname']=($_SESSION['runname'] ?? null);
+			$_POST['outdir']=($_SESSION['outdir'] ?? null);
+			$sessionname=($_SESSION['sessionname'] ?? null);
 			$defocus_min = $imageinfo['defocus']*pow(10,6)*-0.8;
 			$defocus_max = $imageinfo['defocus']*pow(10,6)*-1.2;
 			$res_max = round($imageinfo['pixelsize']*4*pow(10,10),1);
 			
-			$coarse_param_file=$_SESSION['outdir'].'/'.$_SESSION['runname'].'/ready_for_batch/coarse_series'.sprintf('%04d',$_SESSION['tiltseries']).'.param';
-			$refine_param_file=$_SESSION['outdir'].'/'.$_SESSION['runname'].'/ready_for_batch/refine_series'.sprintf('%04d',$_SESSION['tiltseries']).'.param';
-			$recon_param_file=$_SESSION['outdir'].'/'.$_SESSION['runname'].'/ready_for_batch/recon_series'.sprintf('%04d',$_SESSION['tiltseries']).'.param';
-			$link_recons=$_SESSION['outdir'].'/'.'batch_tiltseries_out/';
+			$coarse_param_file=($_SESSION['outdir'] ?? null).'/'.($_SESSION['runname'] ?? null).'/ready_for_batch/coarse_series'.sprintf('%04d',($_SESSION['tiltseries'] ?? null)).'.param';
+			$refine_param_file=($_SESSION['outdir'] ?? null).'/'.($_SESSION['runname'] ?? null).'/ready_for_batch/refine_series'.sprintf('%04d',($_SESSION['tiltseries'] ?? null)).'.param';
+			$recon_param_file=($_SESSION['outdir'] ?? null).'/'.($_SESSION['runname'] ?? null).'/ready_for_batch/recon_series'.sprintf('%04d',($_SESSION['tiltseries'] ?? null)).'.param';
+			$link_recons=($_SESSION['outdir'] ?? null).'/'.'batch_tiltseries_out/';
 			
 			$_POST['tilt_clip'] = $tilt_clip='true';
 			$_POST['show_window_size'] = $show_window_size='true';
@@ -191,7 +191,7 @@ class Protomo2BatchForm extends BasicLayoutForm
 				$_POST['map_sampling'] = $map_sampling='8';
 			}
 			
-			if ($_POST['settings'] == 1 or $_POST['settings'] == 2)  //Express or Basic Settings
+			if (($_POST['settings'] ?? null) == 1 or ($_POST['settings'] ?? null) == 2)  //Express or Basic Settings
 			{
 				$_POST['r1_kernel_x'] = $r1_kernel_x='5';
 				$_POST['r2_kernel_x'] = $r2_kernel_x='5';
@@ -216,10 +216,10 @@ class Protomo2BatchForm extends BasicLayoutForm
 			}
 			
 			////Refinement Preset Defaults////
-			if ($_POST['process'] != "Just Show Command")
+			if (($_POST['process'] ?? null) != "Just Show Command")
 			{
 				//Search Area Presets (placed before size presets because they depend on these)
-				if ($_POST['preset_search'] == 1)  //Generic (50%)
+				if (($_POST['preset_search'] ?? null) == 1)  //Generic (50%)
 				{
 					$_POST['r1_region_x'] = $_POST['r2_region_x'] = $_POST['r3_region_x'] = $_POST['r4_region_x'] = $_POST['r5_region_x'] = $r1_region_x = $r2_region_x = $r3_region_x = $r4_region_x = $r5_region_x = intval($imageinfo['dimx']*0.5);
 					$_POST['r1_region_y'] = $_POST['r2_region_y'] = $_POST['r3_region_y'] = $_POST['r4_region_y'] = $_POST['r5_region_y'] = $r1_region_y = $r2_region_y = $r3_region_y = $r4_region_y = $r5_region_y = intval($imageinfo['dimy']*0.5);
@@ -239,7 +239,7 @@ class Protomo2BatchForm extends BasicLayoutForm
 					$_POST['r1_highpass_apod_y'] = $_POST['r2_highpass_apod_y'] = $_POST['r3_highpass_apod_y'] = $_POST['r4_highpass_apod_y'] = $_POST['r5_highpass_apod_y'] = $r1_hp_apod_y = $r2_hp_apod_y = $r3_hp_apod_y = $r4_hp_apod_y = $r5_hp_apod_y = round($r1_hp_diam_y/2);
 				}
 				
-				if ($_POST['preset_search'] == 2)  //Tiny 10%
+				if (($_POST['preset_search'] ?? null) == 2)  //Tiny 10%
 				{
 					$_POST['r1_region_x'] = $_POST['r2_region_x'] = $_POST['r3_region_x'] = $_POST['r4_region_x'] = $_POST['r5_region_x'] = $r1_region_x = $r2_region_x = $r3_region_x = $r4_region_x = $r5_region_x = intval($imageinfo['dimx']*0.1);
 					$_POST['r1_region_y'] = $_POST['r2_region_y'] = $_POST['r3_region_y'] = $_POST['r4_region_y'] = $_POST['r5_region_y'] = $r1_region_y = $r2_region_y = $r3_region_y = $r4_region_y = $r5_region_y = intval($imageinfo['dimy']*0.1);
@@ -259,7 +259,7 @@ class Protomo2BatchForm extends BasicLayoutForm
 					$_POST['r1_highpass_apod_y'] = $_POST['r2_highpass_apod_y'] = $_POST['r3_highpass_apod_y'] = $_POST['r4_highpass_apod_y'] = $_POST['r5_highpass_apod_y'] = $r1_hp_apod_y = $r2_hp_apod_y = $r3_hp_apod_y = $r4_hp_apod_y = $r5_hp_apod_y = round($r1_hp_diam_y/2);
 				}
 				
-				if ($_POST['preset_search'] == 3)  //Small 25%
+				if (($_POST['preset_search'] ?? null) == 3)  //Small 25%
 				{
 					$_POST['r1_region_x'] = $_POST['r2_region_x'] = $_POST['r3_region_x'] = $_POST['r4_region_x'] = $_POST['r5_region_x'] = $r1_region_x = $r2_region_x = $r3_region_x = $r4_region_x = $r5_region_x = intval($imageinfo['dimx']*0.25);
 					$_POST['r1_region_y'] = $_POST['r2_region_y'] = $_POST['r3_region_y'] = $_POST['r4_region_y'] = $_POST['r5_region_y'] = $r1_region_y = $r2_region_y = $r3_region_y = $r4_region_y = $r5_region_y = intval($imageinfo['dimy']*0.25);
@@ -279,7 +279,7 @@ class Protomo2BatchForm extends BasicLayoutForm
 					$_POST['r1_highpass_apod_y'] = $_POST['r2_highpass_apod_y'] = $_POST['r3_highpass_apod_y'] = $_POST['r4_highpass_apod_y'] = $_POST['r5_highpass_apod_y'] = $r1_hp_apod_y = $r2_hp_apod_y = $r3_hp_apod_y = $r4_hp_apod_y = $r5_hp_apod_y = round($r1_hp_diam_y/2);
 				}
 				
-				if ($_POST['preset_search'] == 4)  //Medium-Small 40%
+				if (($_POST['preset_search'] ?? null) == 4)  //Medium-Small 40%
 				{
 					$_POST['r1_region_x'] = $_POST['r2_region_x'] = $_POST['r3_region_x'] = $_POST['r4_region_x'] = $_POST['r5_region_x'] = $r1_region_x = $r2_region_x = $r3_region_x = $r4_region_x = $r5_region_x = intval($imageinfo['dimx']*0.4);
 					$_POST['r1_region_y'] = $_POST['r2_region_y'] = $_POST['r3_region_y'] = $_POST['r4_region_y'] = $_POST['r5_region_y'] = $r1_region_y = $r2_region_y = $r3_region_y = $r4_region_y = $r5_region_y = intval($imageinfo['dimy']*0.4);
@@ -299,7 +299,7 @@ class Protomo2BatchForm extends BasicLayoutForm
 					$_POST['r1_highpass_apod_y'] = $_POST['r2_highpass_apod_y'] = $_POST['r3_highpass_apod_y'] = $_POST['r4_highpass_apod_y'] = $_POST['r5_highpass_apod_y'] = $r1_hp_apod_y = $r2_hp_apod_y = $r3_hp_apod_y = $r4_hp_apod_y = $r5_hp_apod_y = round($r1_hp_diam_y/2);
 				}
 				
-				if ($_POST['preset_search'] == 5)  //Medium 50%
+				if (($_POST['preset_search'] ?? null) == 5)  //Medium 50%
 				{
 					$_POST['r1_region_x'] = $_POST['r2_region_x'] = $_POST['r3_region_x'] = $_POST['r4_region_x'] = $_POST['r5_region_x'] = $r1_region_x = $r2_region_x = $r3_region_x = $r4_region_x = $r5_region_x = intval($imageinfo['dimx']*0.5);
 					$_POST['r1_region_y'] = $_POST['r2_region_y'] = $_POST['r3_region_y'] = $_POST['r4_region_y'] = $_POST['r5_region_y'] = $r1_region_y = $r2_region_y = $r3_region_y = $r4_region_y = $r5_region_y = intval($imageinfo['dimy']*0.5);
@@ -319,7 +319,7 @@ class Protomo2BatchForm extends BasicLayoutForm
 					$_POST['r1_highpass_apod_y'] = $_POST['r2_highpass_apod_y'] = $_POST['r3_highpass_apod_y'] = $_POST['r4_highpass_apod_y'] = $_POST['r5_highpass_apod_y'] = $r1_hp_apod_y = $r2_hp_apod_y = $r3_hp_apod_y = $r4_hp_apod_y = $r5_hp_apod_y = round($r1_hp_diam_y/2);
 				}
 				
-				if ($_POST['preset_search'] == 6)  //Medium-Large 60%
+				if (($_POST['preset_search'] ?? null) == 6)  //Medium-Large 60%
 				{
 					$_POST['r1_region_x'] = $_POST['r2_region_x'] = $_POST['r3_region_x'] = $_POST['r4_region_x'] = $_POST['r5_region_x'] = $r1_region_x = $r2_region_x = $r3_region_x = $r4_region_x = $r5_region_x = intval($imageinfo['dimx']*0.6);
 					$_POST['r1_region_y'] = $_POST['r2_region_y'] = $_POST['r3_region_y'] = $_POST['r4_region_y'] = $_POST['r5_region_y'] = $r1_region_y = $r2_region_y = $r3_region_y = $r4_region_y = $r5_region_y = intval($imageinfo['dimy']*0.6);
@@ -339,7 +339,7 @@ class Protomo2BatchForm extends BasicLayoutForm
 					$_POST['r1_highpass_apod_y'] = $_POST['r2_highpass_apod_y'] = $_POST['r3_highpass_apod_y'] = $_POST['r4_highpass_apod_y'] = $_POST['r5_highpass_apod_y'] = $r1_hp_apod_y = $r2_hp_apod_y = $r3_hp_apod_y = $r4_hp_apod_y = $r5_hp_apod_y = round($r1_hp_diam_y/2);
 				}
 				
-				if ($_POST['preset_search'] == 7)  //Large 75%
+				if (($_POST['preset_search'] ?? null) == 7)  //Large 75%
 				{
 					$_POST['r1_region_x'] = $_POST['r2_region_x'] = $_POST['r3_region_x'] = $_POST['r4_region_x'] = $_POST['r5_region_x'] = $r1_region_x = $r2_region_x = $r3_region_x = $r4_region_x = $r5_region_x = intval($imageinfo['dimx']*0.75);
 					$_POST['r1_region_y'] = $_POST['r2_region_y'] = $_POST['r3_region_y'] = $_POST['r4_region_y'] = $_POST['r5_region_y'] = $r1_region_y = $r2_region_y = $r3_region_y = $r4_region_y = $r5_region_y = intval($imageinfo['dimy']*0.75);
@@ -359,7 +359,7 @@ class Protomo2BatchForm extends BasicLayoutForm
 					$_POST['r1_highpass_apod_y'] = $_POST['r2_highpass_apod_y'] = $_POST['r3_highpass_apod_y'] = $_POST['r4_highpass_apod_y'] = $_POST['r5_highpass_apod_y'] = $r1_hp_apod_y = $r2_hp_apod_y = $r3_hp_apod_y = $r4_hp_apod_y = $r5_hp_apod_y = round($r1_hp_diam_y/2);
 				}
 				
-				if ($_POST['preset_search'] == 8)  //Full 90%
+				if (($_POST['preset_search'] ?? null) == 8)  //Full 90%
 				{
 					$_POST['r1_region_x'] = $_POST['r2_region_x'] = $_POST['r3_region_x'] = $_POST['r4_region_x'] = $_POST['r5_region_x'] = $r1_region_x = $r2_region_x = $r3_region_x = $r4_region_x = $r5_region_x = intval($imageinfo['dimx']*0.9);
 					$_POST['r1_region_y'] = $_POST['r2_region_y'] = $_POST['r3_region_y'] = $_POST['r4_region_y'] = $_POST['r5_region_y'] = $r1_region_y = $r2_region_y = $r3_region_y = $r4_region_y = $r5_region_y = intval($imageinfo['dimy']*0.9);
@@ -381,7 +381,7 @@ class Protomo2BatchForm extends BasicLayoutForm
 				
 				
 				//Size Presets
-				if ($_POST['preset_size'] == 1)  //Generic
+				if (($_POST['preset_size'] ?? null) == 1)  //Generic
 				{
 					$_POST['r1_lowpass_diameter_x'] = $_POST['r1_lowpass_diameter_y'] = $r1_lp_diam_x = $r1_lp_diam_y = min(175, round(0.75*$r1_hp_diam_x));
 					$_POST['r2_lowpass_diameter_x'] = $_POST['r2_lowpass_diameter_y'] = $r2_lp_diam_x = $r2_lp_diam_y = min(150, round(0.75*$r1_hp_diam_x));
@@ -401,7 +401,7 @@ class Protomo2BatchForm extends BasicLayoutForm
 					$_POST['thickness'] = $thickness = 1000;
 				}
 				
-				if ($_POST['preset_size'] == 2)  //Size 10 nm - Steep lowpass
+				if (($_POST['preset_size'] ?? null) == 2)  //Size 10 nm - Steep lowpass
 				{
 					$_POST['r1_lowpass_diameter_x'] = $_POST['r1_lowpass_diameter_y'] = $r1_lp_diam_x = $r1_lp_diam_y = min(50, round(0.75*$r1_hp_diam_x));
 					$_POST['r2_lowpass_diameter_x'] = $_POST['r2_lowpass_diameter_y'] = $r2_lp_diam_x = $r2_lp_diam_y = min(25, round(0.75*$r1_hp_diam_x));
@@ -421,7 +421,7 @@ class Protomo2BatchForm extends BasicLayoutForm
 					$_POST['thickness'] = $thickness = 500;
 				}
 				
-				if ($_POST['preset_size'] == 3)  //Size 25 nm - Steep lowpass
+				if (($_POST['preset_size'] ?? null) == 3)  //Size 25 nm - Steep lowpass
 				{
 					$_POST['r1_lowpass_diameter_x'] = $_POST['r1_lowpass_diameter_y'] = $r1_lp_diam_x = $r1_lp_diam_y = min(125, round(0.75*$r1_hp_diam_x));
 					$_POST['r2_lowpass_diameter_x'] = $_POST['r2_lowpass_diameter_y'] = $r2_lp_diam_x = $r2_lp_diam_y = min(62.5, round(0.75*$r1_hp_diam_x));
@@ -441,7 +441,7 @@ class Protomo2BatchForm extends BasicLayoutForm
 					$_POST['thickness'] = $thickness = 1250;
 				}
 				
-				if ($_POST['preset_size'] == 4)  //Size 50 nm - Steep lowpass
+				if (($_POST['preset_size'] ?? null) == 4)  //Size 50 nm - Steep lowpass
 				{
 					$_POST['r1_lowpass_diameter_x'] = $_POST['r1_lowpass_diameter_y'] = $r1_lp_diam_x = $r1_lp_diam_y = min(250, round(0.75*$r1_hp_diam_x));
 					$_POST['r2_lowpass_diameter_x'] = $_POST['r2_lowpass_diameter_y'] = $r2_lp_diam_x = $r2_lp_diam_y = min(125, round(0.75*$r1_hp_diam_x));
@@ -461,7 +461,7 @@ class Protomo2BatchForm extends BasicLayoutForm
 					$_POST['thickness'] = $thickness = 2500;
 				}
 				
-				if ($_POST['preset_size'] == 5)  //Size 100 nm - Steep lowpass
+				if (($_POST['preset_size'] ?? null) == 5)  //Size 100 nm - Steep lowpass
 				{
 					$_POST['r1_lowpass_diameter_x'] = $_POST['r1_lowpass_diameter_y'] = $r1_lp_diam_x = $r1_lp_diam_y = min(500, round(0.75*$r1_hp_diam_x));
 					$_POST['r2_lowpass_diameter_x'] = $_POST['r2_lowpass_diameter_y'] = $r2_lp_diam_x = $r2_lp_diam_y = min(250, round(0.75*$r1_hp_diam_x));
@@ -481,7 +481,7 @@ class Protomo2BatchForm extends BasicLayoutForm
 					$_POST['thickness'] = $thickness = 5000;
 				}
 				
-				if ($_POST['preset_size'] == 6)  //Size 250 nm - Steep lowpass
+				if (($_POST['preset_size'] ?? null) == 6)  //Size 250 nm - Steep lowpass
 				{
 					$_POST['r1_lowpass_diameter_x'] = $_POST['r1_lowpass_diameter_y'] = $r1_lp_diam_x = $r1_lp_diam_y = min(1250, round(0.75*$r1_hp_diam_x));
 					$_POST['r2_lowpass_diameter_x'] = $_POST['r2_lowpass_diameter_y'] = $r2_lp_diam_x = $r2_lp_diam_y = min(625, round(0.75*$r1_hp_diam_x));
@@ -501,7 +501,7 @@ class Protomo2BatchForm extends BasicLayoutForm
 					$_POST['thickness'] = $thickness = 12500;
 				}
 				
-				if ($_POST['preset_size'] == 7)  //Size 500 nm - Steep lowpass
+				if (($_POST['preset_size'] ?? null) == 7)  //Size 500 nm - Steep lowpass
 				{
 					$_POST['r1_lowpass_diameter_x'] = $_POST['r1_lowpass_diameter_y'] = $r1_lp_diam_x = $r1_lp_diam_y = min(2500, round(0.75*$r1_hp_diam_x));
 					$_POST['r2_lowpass_diameter_x'] = $_POST['r2_lowpass_diameter_y'] = $r2_lp_diam_x = $r2_lp_diam_y = min(1250, round(0.75*$r1_hp_diam_x));
@@ -521,7 +521,7 @@ class Protomo2BatchForm extends BasicLayoutForm
 					$_POST['thickness'] = $thickness = 25000;
 				}
 				
-				if ($_POST['preset_size'] == 8)  //Size 1000 nm - Steep lowpass
+				if (($_POST['preset_size'] ?? null) == 8)  //Size 1000 nm - Steep lowpass
 				{
 					$_POST['r1_lowpass_diameter_x'] = $_POST['r1_lowpass_diameter_y'] = $r1_lp_diam_x = $r1_lp_diam_y = min(5000, round(0.75*$r1_hp_diam_x));
 					$_POST['r2_lowpass_diameter_x'] = $_POST['r2_lowpass_diameter_y'] = $r2_lp_diam_x = $r2_lp_diam_y = min(2500, round(0.75*$r1_hp_diam_x));
@@ -542,7 +542,7 @@ class Protomo2BatchForm extends BasicLayoutForm
 				}
 				
 				
-				if ($_POST['preset_size'] == 10)  //Size 10 nm - Decreasing lowpass
+				if (($_POST['preset_size'] ?? null) == 10)  //Size 10 nm - Decreasing lowpass
 				{
 					$_POST['r1_lowpass_diameter_x'] = $_POST['r1_lowpass_diameter_y'] = $r1_lp_diam_x = $r1_lp_diam_y = min(100, round(0.75*$r1_hp_diam_x));
 					$_POST['r2_lowpass_diameter_x'] = $_POST['r2_lowpass_diameter_y'] = $r2_lp_diam_x = $r2_lp_diam_y = min(75, round(0.75*$r1_hp_diam_x));
@@ -562,7 +562,7 @@ class Protomo2BatchForm extends BasicLayoutForm
 					$_POST['thickness'] = $thickness = 500;
 				}
 				
-				if ($_POST['preset_size'] == 11)  //Size 25 nm - Decreasing lowpass
+				if (($_POST['preset_size'] ?? null) == 11)  //Size 25 nm - Decreasing lowpass
 				{
 					$_POST['r1_lowpass_diameter_x'] = $_POST['r1_lowpass_diameter_y'] = $r1_lp_diam_x = $r1_lp_diam_y = min(150, round(0.75*$r1_hp_diam_x));
 					$_POST['r2_lowpass_diameter_x'] = $_POST['r2_lowpass_diameter_y'] = $r2_lp_diam_x = $r2_lp_diam_y = min(125, round(0.75*$r1_hp_diam_x));
@@ -582,7 +582,7 @@ class Protomo2BatchForm extends BasicLayoutForm
 					$_POST['thickness'] = $thickness = 1250;
 				}
 				
-				if ($_POST['preset_size'] == 12)  //Size 50 nm - Decreasing lowpass
+				if (($_POST['preset_size'] ?? null) == 12)  //Size 50 nm - Decreasing lowpass
 				{
 					$_POST['r1_lowpass_diameter_x'] = $_POST['r1_lowpass_diameter_y'] = $r1_lp_diam_x = $r1_lp_diam_y = min(400, round(0.75*$r1_hp_diam_x));
 					$_POST['r2_lowpass_diameter_x'] = $_POST['r2_lowpass_diameter_y'] = $r2_lp_diam_x = $r2_lp_diam_y = min(300, round(0.75*$r1_hp_diam_x));
@@ -602,7 +602,7 @@ class Protomo2BatchForm extends BasicLayoutForm
 					$_POST['thickness'] = $thickness = 2500;
 				}
 				
-				if ($_POST['preset_size'] == 13)  //Size 100 nm - Decreasing lowpass
+				if (($_POST['preset_size'] ?? null) == 13)  //Size 100 nm - Decreasing lowpass
 				{
 					$_POST['r1_lowpass_diameter_x'] = $_POST['r1_lowpass_diameter_y'] = $r1_lp_diam_x = $r1_lp_diam_y = min(800, round(0.75*$r1_hp_diam_x));
 					$_POST['r2_lowpass_diameter_x'] = $_POST['r2_lowpass_diameter_y'] = $r2_lp_diam_x = $r2_lp_diam_y = min(600, round(0.75*$r1_hp_diam_x));
@@ -622,7 +622,7 @@ class Protomo2BatchForm extends BasicLayoutForm
 					$_POST['thickness'] = $thickness = 5000;
 				}
 				
-				if ($_POST['preset_size'] == 14)  //Size 250 nm - Decreasing lowpass
+				if (($_POST['preset_size'] ?? null) == 14)  //Size 250 nm - Decreasing lowpass
 				{
 					$_POST['r1_lowpass_diameter_x'] = $_POST['r1_lowpass_diameter_y'] = $r1_lp_diam_x = $r1_lp_diam_y = min(1500, round(0.75*$r1_hp_diam_x));
 					$_POST['r2_lowpass_diameter_x'] = $_POST['r2_lowpass_diameter_y'] = $r2_lp_diam_x = $r2_lp_diam_y = min(1250, round(0.75*$r1_hp_diam_x));
@@ -642,7 +642,7 @@ class Protomo2BatchForm extends BasicLayoutForm
 					$_POST['thickness'] = $thickness = 12500;
 				}
 				
-				if ($_POST['preset_size'] == 15)  //Size 500 nm - Decreasing lowpass
+				if (($_POST['preset_size'] ?? null) == 15)  //Size 500 nm - Decreasing lowpass
 				{
 					$_POST['r1_lowpass_diameter_x'] = $_POST['r1_lowpass_diameter_y'] = $r1_lp_diam_x = $r1_lp_diam_y = min(4000, round(0.75*$r1_hp_diam_x));
 					$_POST['r2_lowpass_diameter_x'] = $_POST['r2_lowpass_diameter_y'] = $r2_lp_diam_x = $r2_lp_diam_y = min(3000, round(0.75*$r1_hp_diam_x));
@@ -662,7 +662,7 @@ class Protomo2BatchForm extends BasicLayoutForm
 					$_POST['thickness'] = $thickness = 25000;
 				}
 				
-				if ($_POST['preset_size'] == 16)  //Size 1000 nm - Decreasing lowpass
+				if (($_POST['preset_size'] ?? null) == 16)  //Size 1000 nm - Decreasing lowpass
 				{
 					$_POST['r1_lowpass_diameter_x'] = $_POST['r1_lowpass_diameter_y'] = $r1_lp_diam_x = $r1_lp_diam_y = min(8000, round(0.75*$r1_hp_diam_x));
 					$_POST['r2_lowpass_diameter_x'] = $_POST['r2_lowpass_diameter_y'] = $r2_lp_diam_x = $r2_lp_diam_y = min(6000, round(0.75*$r1_hp_diam_x));
@@ -683,7 +683,7 @@ class Protomo2BatchForm extends BasicLayoutForm
 				}
 				
 				
-				if ($_POST['preset_size'] == 18)  //Size 10 nm - Constant lowpass
+				if (($_POST['preset_size'] ?? null) == 18)  //Size 10 nm - Constant lowpass
 				{
 					$_POST['r1_lowpass_diameter_x'] = $_POST['r2_lowpass_diameter_x'] = $_POST['r3_lowpass_diameter_x'] = $_POST['r4_lowpass_diameter_x'] = $_POST['r5_lowpass_diameter_x'] = $r1_lp_diam_x=$r2_lp_diam_x=$r3_lp_diam_x=$r4_lp_diam_x=$r5_lp_diam_x=min(50, round(0.75*$r1_hp_diam_x));
 					$_POST['r1_lowpass_diameter_y'] = $_POST['r2_lowpass_diameter_y'] = $_POST['r3_lowpass_diameter_y'] = $_POST['r4_lowpass_diameter_y'] = $_POST['r5_lowpass_diameter_y'] = $r1_lp_diam_y=$r2_lp_diam_y=$r3_lp_diam_y=$r4_lp_diam_y=$r5_lp_diam_y=min(50, round(0.75*$r1_hp_diam_y));
@@ -692,7 +692,7 @@ class Protomo2BatchForm extends BasicLayoutForm
 					$_POST['thickness'] = $thickness = 500;
 				}
 				
-				if ($_POST['preset_size'] == 19)  //Size 25 nm - Constant lowpass
+				if (($_POST['preset_size'] ?? null) == 19)  //Size 25 nm - Constant lowpass
 				{
 					$_POST['r1_lowpass_diameter_x'] = $_POST['r2_lowpass_diameter_x'] = $_POST['r3_lowpass_diameter_x'] = $_POST['r4_lowpass_diameter_x'] = $_POST['r5_lowpass_diameter_x'] = $r1_lp_diam_x=$r2_lp_diam_x=$r3_lp_diam_x=$r4_lp_diam_x=$r5_lp_diam_x=min(125, round(0.75*$r1_hp_diam_x));
 					$_POST['r1_lowpass_diameter_y'] = $_POST['r2_lowpass_diameter_y'] = $_POST['r3_lowpass_diameter_y'] = $_POST['r4_lowpass_diameter_y'] = $_POST['r5_lowpass_diameter_y'] = $r1_lp_diam_y=$r2_lp_diam_y=$r3_lp_diam_y=$r4_lp_diam_y=$r5_lp_diam_y=min(125, round(0.75*$r1_hp_diam_y));
@@ -701,7 +701,7 @@ class Protomo2BatchForm extends BasicLayoutForm
 					$_POST['thickness'] = $thickness = 1250;
 				}
 				
-				if ($_POST['preset_size'] == 20)  //Size 50 nm - Constant lowpass
+				if (($_POST['preset_size'] ?? null) == 20)  //Size 50 nm - Constant lowpass
 				{
 					$_POST['r1_lowpass_diameter_x'] = $_POST['r2_lowpass_diameter_x'] = $_POST['r3_lowpass_diameter_x'] = $_POST['r4_lowpass_diameter_x'] = $_POST['r5_lowpass_diameter_x'] = $r1_lp_diam_x=$r2_lp_diam_x=$r3_lp_diam_x=$r4_lp_diam_x=$r5_lp_diam_x=min(250, round(0.75*$r1_hp_diam_x));
 					$_POST['r1_lowpass_diameter_y'] = $_POST['r2_lowpass_diameter_y'] = $_POST['r3_lowpass_diameter_y'] = $_POST['r4_lowpass_diameter_y'] = $_POST['r5_lowpass_diameter_y'] = $r1_lp_diam_y=$r2_lp_diam_y=$r3_lp_diam_y=$r4_lp_diam_y=$r5_lp_diam_y=min(250, round(0.75*$r1_hp_diam_y));
@@ -710,7 +710,7 @@ class Protomo2BatchForm extends BasicLayoutForm
 					$_POST['thickness'] = $thickness = 2500;
 				}
 				
-				if ($_POST['preset_size'] == 21)  //Size 100 nm - Constant lowpass
+				if (($_POST['preset_size'] ?? null) == 21)  //Size 100 nm - Constant lowpass
 				{
 					$_POST['r1_lowpass_diameter_x'] = $_POST['r2_lowpass_diameter_x'] = $_POST['r3_lowpass_diameter_x'] = $_POST['r4_lowpass_diameter_x'] = $_POST['r5_lowpass_diameter_x'] = $r1_lp_diam_x=$r2_lp_diam_x=$r3_lp_diam_x=$r4_lp_diam_x=$r5_lp_diam_x=min(500, round(0.75*$r1_hp_diam_x));
 					$_POST['r1_lowpass_diameter_y'] = $_POST['r2_lowpass_diameter_y'] = $_POST['r3_lowpass_diameter_y'] = $_POST['r4_lowpass_diameter_y'] = $_POST['r5_lowpass_diameter_y'] = $r1_lp_diam_y=$r2_lp_diam_y=$r3_lp_diam_y=$r4_lp_diam_y=$r5_lp_diam_y=min(500, round(0.75*$r1_hp_diam_y));
@@ -719,7 +719,7 @@ class Protomo2BatchForm extends BasicLayoutForm
 					$_POST['thickness'] = $thickness = 5000;
 				}
 				
-				if ($_POST['preset_size'] == 22)  //Size 250 nm - Constant lowpass
+				if (($_POST['preset_size'] ?? null) == 22)  //Size 250 nm - Constant lowpass
 				{
 					$_POST['r1_lowpass_diameter_x'] = $_POST['r2_lowpass_diameter_x'] = $_POST['r3_lowpass_diameter_x'] = $_POST['r4_lowpass_diameter_x'] = $_POST['r5_lowpass_diameter_x'] = $r1_lp_diam_x=$r2_lp_diam_x=$r3_lp_diam_x=$r4_lp_diam_x=$r5_lp_diam_x=min(1250, round(0.75*$r1_hp_diam_x));
 					$_POST['r1_lowpass_diameter_y'] = $_POST['r2_lowpass_diameter_y'] = $_POST['r3_lowpass_diameter_y'] = $_POST['r4_lowpass_diameter_y'] = $_POST['r5_lowpass_diameter_y'] = $r1_lp_diam_y=$r2_lp_diam_y=$r3_lp_diam_y=$r4_lp_diam_y=$r5_lp_diam_y=min(1250, round(0.75*$r1_hp_diam_y));
@@ -728,7 +728,7 @@ class Protomo2BatchForm extends BasicLayoutForm
 					$_POST['thickness'] = $thickness = 12500;
 				}
 				
-				if ($_POST['preset_size'] == 23)  //Size 500 nm - Constant lowpass
+				if (($_POST['preset_size'] ?? null) == 23)  //Size 500 nm - Constant lowpass
 				{
 					$_POST['r1_lowpass_diameter_x'] = $_POST['r2_lowpass_diameter_x'] = $_POST['r3_lowpass_diameter_x'] = $_POST['r4_lowpass_diameter_x'] = $_POST['r5_lowpass_diameter_x'] = $r1_lp_diam_x=$r2_lp_diam_x=$r3_lp_diam_x=$r4_lp_diam_x=$r5_lp_diam_x=min(2500, round(0.75*$r1_hp_diam_x));
 					$_POST['r1_lowpass_diameter_y'] = $_POST['r2_lowpass_diameter_y'] = $_POST['r3_lowpass_diameter_y'] = $_POST['r4_lowpass_diameter_y'] = $_POST['r5_lowpass_diameter_y'] = $r1_lp_diam_y=$r2_lp_diam_y=$r3_lp_diam_y=$r4_lp_diam_y=$r5_lp_diam_y=min(2500, round(0.75*$r1_hp_diam_y));
@@ -737,7 +737,7 @@ class Protomo2BatchForm extends BasicLayoutForm
 					$_POST['thickness'] = $thickness = 25000;
 				}
 				
-				if ($_POST['preset_size'] == 24)  //Size 1000 nm - Constant lowpass
+				if (($_POST['preset_size'] ?? null) == 24)  //Size 1000 nm - Constant lowpass
 				{
 					$_POST['r1_lowpass_diameter_x'] = $_POST['r2_lowpass_diameter_x'] = $_POST['r3_lowpass_diameter_x'] = $_POST['r4_lowpass_diameter_x'] = $_POST['r5_lowpass_diameter_x'] = $r1_lp_diam_x=$r2_lp_diam_x=$r3_lp_diam_x=$r4_lp_diam_x=$r5_lp_diam_x=min(5000, round(0.75*$r1_hp_diam_x));
 					$_POST['r1_lowpass_diameter_y'] = $_POST['r2_lowpass_diameter_y'] = $_POST['r3_lowpass_diameter_y'] = $_POST['r4_lowpass_diameter_y'] = $_POST['r5_lowpass_diameter_y'] = $r1_lp_diam_y=$r2_lp_diam_y=$r3_lp_diam_y=$r4_lp_diam_y=$r5_lp_diam_y=min(5000, round(0.75*$r1_hp_diam_y));
@@ -748,7 +748,7 @@ class Protomo2BatchForm extends BasicLayoutForm
 				
 				
 				//Refinement Type Presets
-				if ($_POST['preset_type'] == 1)  //Generic refinement
+				if (($_POST['preset_type'] ?? null) == 1)  //Generic refinement
 				{
 					$_POST['r1_iters'] = $r1_iters = '10';
 					$_POST['r2_iters'] = $r2_iters = '10';
@@ -762,7 +762,7 @@ class Protomo2BatchForm extends BasicLayoutForm
 					$_POST['orientation_switch'] = $orientation_switch='';
 				}
 				
-				if ($_POST['preset_type'] == 2)  //Quick refinement
+				if (($_POST['preset_type'] ?? null) == 2)  //Quick refinement
 				{
 					$_POST['r1_iters'] = $r1_iters = '10';
 					$_POST['r2_iters'] = $r2_iters = '5';
@@ -776,7 +776,7 @@ class Protomo2BatchForm extends BasicLayoutForm
 					$_POST['orientation_switch'] = $orientation_switch='';
 				}
 				
-				if ($_POST['preset_type'] == 3)  //Modest refinement
+				if (($_POST['preset_type'] ?? null) == 3)  //Modest refinement
 				{
 					$_POST['r1_iters'] = $r1_iters = '20';
 					$_POST['r2_iters'] = $r2_iters = '15';
@@ -790,7 +790,7 @@ class Protomo2BatchForm extends BasicLayoutForm
 					$_POST['orientation_switch'] = $orientation_switch='';
 				}
 				
-				if ($_POST['preset_type'] == 4)  //Full refinement
+				if (($_POST['preset_type'] ?? null) == 4)  //Full refinement
 				{
 					$_POST['r1_iters'] = $r1_iters = '20';
 					$_POST['r2_iters'] = $r2_iters = '20';
@@ -804,7 +804,7 @@ class Protomo2BatchForm extends BasicLayoutForm
 					$_POST['orientation_switch'] = $orientation_switch='';
 				}
 				
-				if ($_POST['preset_type'] == 5)  //Exhaustive refinement
+				if (($_POST['preset_type'] ?? null) == 5)  //Exhaustive refinement
 				{
 					$_POST['r1_iters'] = $r1_iters = '20';
 					$_POST['r2_iters'] = $r2_iters = '20';
@@ -822,7 +822,7 @@ class Protomo2BatchForm extends BasicLayoutForm
 			}
 			
 			#Auto Refine Presets
-			if ($_POST['firststep'] == 12 and $_POST['process'] != "Just Show Command"){
+			if (($_POST['firststep'] ?? null) == 12 and ($_POST['process'] ?? null) != "Just Show Command"){
 				$_POST['r1_iters'] = $r1_iters = '20';
 				$_POST['r2_iters'] = $r2_iters = '20';
 				$_POST['r3_iters'] = $r3_iters = '20';
@@ -861,7 +861,7 @@ class Protomo2BatchForm extends BasicLayoutForm
 				$_POST['r8_peak_search_radius_y'] = $r8_peak_search_radius_y='300';
 				
 				//Search Area Presets (placed before size presets because they depend on these)
-				if ($_POST['preset_search'] == 1)  //Generic (50%)
+				if (($_POST['preset_search'] ?? null) == 1)  //Generic (50%)
 				{
 					$_POST['r1_region_x'] = $_POST['r2_region_x'] = $_POST['r3_region_x'] = $_POST['r4_region_x'] = $_POST['r5_region_x'] = $_POST['r6_region_x'] = $_POST['r7_region_x'] = $_POST['r8_region_x'] = $r1_region_x = $r2_region_x = $r3_region_x = $r4_region_x = $r5_region_x = $r6_region_x = $r7_region_x = $r8_region_x = intval($imageinfo['dimx']*0.5);
 					$_POST['r1_region_y'] = $_POST['r2_region_y'] = $_POST['r3_region_y'] = $_POST['r4_region_y'] = $_POST['r5_region_y'] = $_POST['r6_region_y'] = $_POST['r7_region_y'] = $_POST['r8_region_y'] = $r1_region_y = $r2_region_y = $r3_region_y = $r4_region_y = $r5_region_y = $r6_region_y = $r7_region_y = $r8_region_y = intval($imageinfo['dimy']*0.5);
@@ -887,7 +887,7 @@ class Protomo2BatchForm extends BasicLayoutForm
 					$_POST['r1_highpass_apod_y'] = $_POST['r2_highpass_apod_y'] = $_POST['r3_highpass_apod_y'] = $_POST['r4_highpass_apod_y'] = $_POST['r5_highpass_apod_y'] = $_POST['r6_highpass_apod_y'] = $_POST['r7_highpass_apod_y'] = $_POST['r8_highpass_apod_y'] = $r1_hp_apod_y = $r2_hp_apod_y = $r3_hp_apod_y = $r4_hp_apod_y = $r5_hp_apod_y = $r6_hp_apod_y = $r7_hp_apod_y = $r8_hp_apod_y = round($r1_hp_diam_y/2);
 				}
 				
-				if ($_POST['preset_search'] == 2)  //Tiny 10%
+				if (($_POST['preset_search'] ?? null) == 2)  //Tiny 10%
 				{
 					$_POST['r1_region_x'] = $_POST['r2_region_x'] = $_POST['r3_region_x'] = $_POST['r4_region_x'] = $_POST['r5_region_x'] = $_POST['r6_region_x'] = $_POST['r7_region_x'] = $_POST['r8_region_x'] = $r1_region_x = $r2_region_x = $r3_region_x = $r4_region_x = $r5_region_x = $r6_region_x = $r7_region_x = $r8_region_x = intval($imageinfo['dimx']*0.1);
 					$_POST['r1_region_y'] = $_POST['r2_region_y'] = $_POST['r3_region_y'] = $_POST['r4_region_y'] = $_POST['r5_region_y'] = $_POST['r6_region_y'] = $_POST['r7_region_y'] = $_POST['r8_region_y'] = $r1_region_y = $r2_region_y = $r3_region_y = $r4_region_y = $r5_region_y = $r6_region_y = $r7_region_y = $r8_region_y = intval($imageinfo['dimy']*0.1);
@@ -913,7 +913,7 @@ class Protomo2BatchForm extends BasicLayoutForm
 					$_POST['r1_highpass_apod_y'] = $_POST['r2_highpass_apod_y'] = $_POST['r3_highpass_apod_y'] = $_POST['r4_highpass_apod_y'] = $_POST['r5_highpass_apod_y'] = $_POST['r6_highpass_apod_y'] = $_POST['r7_highpass_apod_y'] = $_POST['r8_highpass_apod_y'] = $r1_hp_apod_y = $r2_hp_apod_y = $r3_hp_apod_y = $r4_hp_apod_y = $r5_hp_apod_y = $r6_hp_apod_y = $r7_hp_apod_y = $r8_hp_apod_y = round($r1_hp_diam_y/2);
 				}
 				
-				if ($_POST['preset_search'] == 3)  //Small 25%
+				if (($_POST['preset_search'] ?? null) == 3)  //Small 25%
 				{
 					$_POST['r1_region_x'] = $_POST['r2_region_x'] = $_POST['r3_region_x'] = $_POST['r4_region_x'] = $_POST['r5_region_x'] = $_POST['r6_region_x'] = $_POST['r7_region_x'] = $_POST['r8_region_x'] = $r1_region_x = $r2_region_x = $r3_region_x = $r4_region_x = $r5_region_x = $r6_region_x = $r7_region_x = $r8_region_x = intval($imageinfo['dimx']*0.25);
 					$_POST['r1_region_y'] = $_POST['r2_region_y'] = $_POST['r3_region_y'] = $_POST['r4_region_y'] = $_POST['r5_region_y'] = $_POST['r6_region_y'] = $_POST['r7_region_y'] = $_POST['r8_region_y'] = $r1_region_y = $r2_region_y = $r3_region_y = $r4_region_y = $r5_region_y = $r6_region_y = $r7_region_y = $r8_region_y = intval($imageinfo['dimy']*0.25);
@@ -939,7 +939,7 @@ class Protomo2BatchForm extends BasicLayoutForm
 					$_POST['r1_highpass_apod_y'] = $_POST['r2_highpass_apod_y'] = $_POST['r3_highpass_apod_y'] = $_POST['r4_highpass_apod_y'] = $_POST['r5_highpass_apod_y'] = $_POST['r6_highpass_apod_y'] = $_POST['r7_highpass_apod_y'] = $_POST['r8_highpass_apod_y'] = $r1_hp_apod_y = $r2_hp_apod_y = $r3_hp_apod_y = $r4_hp_apod_y = $r5_hp_apod_y = $r6_hp_apod_y = $r7_hp_apod_y = $r8_hp_apod_y = round($r1_hp_diam_y/2);
 				}
 				
-				if ($_POST['preset_search'] == 4)  //Medium 50%
+				if (($_POST['preset_search'] ?? null) == 4)  //Medium 50%
 				{
 					$_POST['r1_region_x'] = $_POST['r2_region_x'] = $_POST['r3_region_x'] = $_POST['r4_region_x'] = $_POST['r5_region_x'] = $_POST['r6_region_x'] = $_POST['r7_region_x'] = $_POST['r8_region_x'] = $r1_region_x = $r2_region_x = $r3_region_x = $r4_region_x = $r5_region_x = $r6_region_x = $r7_region_x = $r8_region_x = intval($imageinfo['dimx']*0.5);
 					$_POST['r1_region_y'] = $_POST['r2_region_y'] = $_POST['r3_region_y'] = $_POST['r4_region_y'] = $_POST['r5_region_y'] = $_POST['r6_region_y'] = $_POST['r7_region_y'] = $_POST['r8_region_y'] = $r1_region_y = $r2_region_y = $r3_region_y = $r4_region_y = $r5_region_y = $r6_region_y = $r7_region_y = $r8_region_y = intval($imageinfo['dimy']*0.5);
@@ -965,7 +965,7 @@ class Protomo2BatchForm extends BasicLayoutForm
 					$_POST['r1_highpass_apod_y'] = $_POST['r2_highpass_apod_y'] = $_POST['r3_highpass_apod_y'] = $_POST['r4_highpass_apod_y'] = $_POST['r5_highpass_apod_y'] = $_POST['r6_highpass_apod_y'] = $_POST['r7_highpass_apod_y'] = $_POST['r8_highpass_apod_y'] = $r1_hp_apod_y = $r2_hp_apod_y = $r3_hp_apod_y = $r4_hp_apod_y = $r5_hp_apod_y = $r6_hp_apod_y = $r7_hp_apod_y = $r8_hp_apod_y = round($r1_hp_diam_y/2);
 				}
 				
-				if ($_POST['preset_search'] == 5)  //Large 75%
+				if (($_POST['preset_search'] ?? null) == 5)  //Large 75%
 				{
 					$_POST['r1_region_x'] = $_POST['r2_region_x'] = $_POST['r3_region_x'] = $_POST['r4_region_x'] = $_POST['r5_region_x'] = $_POST['r6_region_x'] = $_POST['r7_region_x'] = $_POST['r8_region_x'] = $r1_region_x = $r2_region_x = $r3_region_x = $r4_region_x = $r5_region_x = $r6_region_x = $r7_region_x = $r8_region_x = intval($imageinfo['dimx']*0.75);
 					$_POST['r1_region_y'] = $_POST['r2_region_y'] = $_POST['r3_region_y'] = $_POST['r4_region_y'] = $_POST['r5_region_y'] = $_POST['r6_region_y'] = $_POST['r7_region_y'] = $_POST['r8_region_y'] = $r1_region_y = $r2_region_y = $r3_region_y = $r4_region_y = $r5_region_y = $r6_region_y = $r7_region_y = $r8_region_y = intval($imageinfo['dimy']*0.75);
@@ -991,7 +991,7 @@ class Protomo2BatchForm extends BasicLayoutForm
 					$_POST['r1_highpass_apod_y'] = $_POST['r2_highpass_apod_y'] = $_POST['r3_highpass_apod_y'] = $_POST['r4_highpass_apod_y'] = $_POST['r5_highpass_apod_y'] = $_POST['r6_highpass_apod_y'] = $_POST['r7_highpass_apod_y'] = $_POST['r8_highpass_apod_y'] = $r1_hp_apod_y = $r2_hp_apod_y = $r3_hp_apod_y = $r4_hp_apod_y = $r5_hp_apod_y = $r6_hp_apod_y = $r7_hp_apod_y = $r8_hp_apod_y = round($r1_hp_diam_y/2);
 				}
 				
-				if ($_POST['preset_search'] == 6)  //Full 90%
+				if (($_POST['preset_search'] ?? null) == 6)  //Full 90%
 				{
 					$_POST['r1_region_x'] = $_POST['r2_region_x'] = $_POST['r3_region_x'] = $_POST['r4_region_x'] = $_POST['r5_region_x'] = $_POST['r6_region_x'] = $_POST['r7_region_x'] = $_POST['r8_region_x'] = $r1_region_x = $r2_region_x = $r3_region_x = $r4_region_x = $r5_region_x = $r6_region_x = $r7_region_x = $r8_region_x = intval($imageinfo['dimx']*0.9);
 					$_POST['r1_region_y'] = $_POST['r2_region_y'] = $_POST['r3_region_y'] = $_POST['r4_region_y'] = $_POST['r5_region_y'] = $_POST['r6_region_y'] = $_POST['r7_region_y'] = $_POST['r8_region_y'] = $r1_region_y = $r2_region_y = $r3_region_y = $r4_region_y = $r5_region_y = $r6_region_y = $r7_region_y = $r8_region_y = intval($imageinfo['dimy']*0.9);
@@ -1019,7 +1019,7 @@ class Protomo2BatchForm extends BasicLayoutForm
 				
 				
 				//Size Presets
-				if ($_POST['preset_size'] == 1)  //Generic
+				if (($_POST['preset_size'] ?? null) == 1)  //Generic
 				{
 					$_POST['r1_lowpass_diameter_x'] = $_POST['r1_lowpass_diameter_y'] = $r1_lp_diam_x = $r1_lp_diam_y = min(175, round(0.75*$r1_hp_diam_x));
 					$_POST['r2_lowpass_diameter_x'] = $_POST['r2_lowpass_diameter_y'] = $r2_lp_diam_x = $r2_lp_diam_y = min(150, round(0.75*$r1_hp_diam_x));
@@ -1048,7 +1048,7 @@ class Protomo2BatchForm extends BasicLayoutForm
 					$_POST['thickness'] = $_POST['recon_thickness'] = $thickness = $recon_thickness = 1000;
 				}
 				
-				if ($_POST['preset_size'] == 2)  //Size 10 nm - Steep lowpass
+				if (($_POST['preset_size'] ?? null) == 2)  //Size 10 nm - Steep lowpass
 				{
 					$_POST['r1_lowpass_diameter_x'] = $_POST['r1_lowpass_diameter_y'] = $r1_lp_diam_x = $r1_lp_diam_y = min(50, round(0.75*$r1_hp_diam_x));
 					$_POST['r2_lowpass_diameter_x'] = $_POST['r2_lowpass_diameter_y'] = $r2_lp_diam_x = $r2_lp_diam_y = min(25, round(0.75*$r1_hp_diam_x));
@@ -1077,7 +1077,7 @@ class Protomo2BatchForm extends BasicLayoutForm
 					$_POST['thickness'] = $_POST['recon_thickness'] = $thickness = $recon_thickness = 500;
 				}
 				
-				if ($_POST['preset_size'] == 3)  //Size 25 nm - Steep lowpass
+				if (($_POST['preset_size'] ?? null) == 3)  //Size 25 nm - Steep lowpass
 				{
 					$_POST['r1_lowpass_diameter_x'] = $_POST['r1_lowpass_diameter_y'] = $r1_lp_diam_x = $r1_lp_diam_y = min(125, round(0.75*$r1_hp_diam_x));
 					$_POST['r2_lowpass_diameter_x'] = $_POST['r2_lowpass_diameter_y'] = $r2_lp_diam_x = $r2_lp_diam_y = min(62.5, round(0.75*$r1_hp_diam_x));
@@ -1106,7 +1106,7 @@ class Protomo2BatchForm extends BasicLayoutForm
 					$_POST['thickness'] = $_POST['recon_thickness'] = $thickness = $recon_thickness = 1250;
 				}
 				
-				if ($_POST['preset_size'] == 4)  //Size 50 nm - Steep lowpass
+				if (($_POST['preset_size'] ?? null) == 4)  //Size 50 nm - Steep lowpass
 				{
 					$_POST['r1_lowpass_diameter_x'] = $_POST['r1_lowpass_diameter_y'] = $r1_lp_diam_x = $r1_lp_diam_y = min(250, round(0.75*$r1_hp_diam_x));
 					$_POST['r2_lowpass_diameter_x'] = $_POST['r2_lowpass_diameter_y'] = $r2_lp_diam_x = $r2_lp_diam_y = min(125, round(0.75*$r1_hp_diam_x));
@@ -1135,7 +1135,7 @@ class Protomo2BatchForm extends BasicLayoutForm
 					$_POST['thickness'] = $_POST['recon_thickness'] = $thickness = $recon_thickness = 2500;
 				}
 				
-				if ($_POST['preset_size'] == 5)  //Size 100 nm - Steep lowpass
+				if (($_POST['preset_size'] ?? null) == 5)  //Size 100 nm - Steep lowpass
 				{
 					$_POST['r1_lowpass_diameter_x'] = $_POST['r1_lowpass_diameter_y'] = $r1_lp_diam_x = $r1_lp_diam_y = min(500, round(0.75*$r1_hp_diam_x));
 					$_POST['r2_lowpass_diameter_x'] = $_POST['r2_lowpass_diameter_y'] = $r2_lp_diam_x = $r2_lp_diam_y = min(250, round(0.75*$r1_hp_diam_x));
@@ -1164,7 +1164,7 @@ class Protomo2BatchForm extends BasicLayoutForm
 					$_POST['thickness'] = $_POST['recon_thickness'] = $thickness = $recon_thickness = 5000;
 				}
 				
-				if ($_POST['preset_size'] == 6)  //Size 250 nm - Steep lowpass
+				if (($_POST['preset_size'] ?? null) == 6)  //Size 250 nm - Steep lowpass
 				{
 					$_POST['r1_lowpass_diameter_x'] = $_POST['r1_lowpass_diameter_y'] = $r1_lp_diam_x = $r1_lp_diam_y = min(1250, round(0.75*$r1_hp_diam_x));
 					$_POST['r2_lowpass_diameter_x'] = $_POST['r2_lowpass_diameter_y'] = $r2_lp_diam_x = $r2_lp_diam_y = min(625, round(0.75*$r1_hp_diam_x));
@@ -1193,7 +1193,7 @@ class Protomo2BatchForm extends BasicLayoutForm
 					$_POST['thickness'] = $_POST['recon_thickness'] = $thickness = $recon_thickness = 12500;
 				}
 				
-				if ($_POST['preset_size'] == 7)  //Size 500 nm - Steep lowpass
+				if (($_POST['preset_size'] ?? null) == 7)  //Size 500 nm - Steep lowpass
 				{
 					$_POST['r1_lowpass_diameter_x'] = $_POST['r1_lowpass_diameter_y'] = $r1_lp_diam_x = $r1_lp_diam_y = min(2500, round(0.75*$r1_hp_diam_x));
 					$_POST['r2_lowpass_diameter_x'] = $_POST['r2_lowpass_diameter_y'] = $r2_lp_diam_x = $r2_lp_diam_y = min(1250, round(0.75*$r1_hp_diam_x));
@@ -1222,7 +1222,7 @@ class Protomo2BatchForm extends BasicLayoutForm
 					$_POST['thickness'] = $_POST['recon_thickness'] = $thickness = $recon_thickness = 25000;
 				}
 				
-				if ($_POST['preset_size'] == 8)  //Size 1000 nm - Steep lowpass
+				if (($_POST['preset_size'] ?? null) == 8)  //Size 1000 nm - Steep lowpass
 				{
 					$_POST['r1_lowpass_diameter_x'] = $_POST['r1_lowpass_diameter_y'] = $r1_lp_diam_x = $r1_lp_diam_y = min(5000, round(0.75*$r1_hp_diam_x));
 					$_POST['r2_lowpass_diameter_x'] = $_POST['r2_lowpass_diameter_y'] = $r2_lp_diam_x = $r2_lp_diam_y = min(2500, round(0.75*$r1_hp_diam_x));
@@ -1252,7 +1252,7 @@ class Protomo2BatchForm extends BasicLayoutForm
 				}
 				
 				
-				if ($_POST['preset_size'] == 10)  //Size 10 nm - Decreasing lowpass
+				if (($_POST['preset_size'] ?? null) == 10)  //Size 10 nm - Decreasing lowpass
 				{
 					$_POST['r1_lowpass_diameter_x'] = $_POST['r1_lowpass_diameter_y'] = $r1_lp_diam_x = $r1_lp_diam_y = min(100, round(0.75*$r1_hp_diam_x));
 					$_POST['r2_lowpass_diameter_x'] = $_POST['r2_lowpass_diameter_y'] = $r2_lp_diam_x = $r2_lp_diam_y = min(75, round(0.75*$r1_hp_diam_x));
@@ -1281,7 +1281,7 @@ class Protomo2BatchForm extends BasicLayoutForm
 					$_POST['thickness'] = $_POST['recon_thickness'] = $thickness = $recon_thickness = 500;
 				}
 				
-				if ($_POST['preset_size'] == 11)  //Size 25 nm - Decreasing lowpass
+				if (($_POST['preset_size'] ?? null) == 11)  //Size 25 nm - Decreasing lowpass
 				{
 					$_POST['r1_lowpass_diameter_x'] = $_POST['r1_lowpass_diameter_y'] = $r1_lp_diam_x = $r1_lp_diam_y = min(150, round(0.75*$r1_hp_diam_x));
 					$_POST['r2_lowpass_diameter_x'] = $_POST['r2_lowpass_diameter_y'] = $r2_lp_diam_x = $r2_lp_diam_y = min(125, round(0.75*$r1_hp_diam_x));
@@ -1310,7 +1310,7 @@ class Protomo2BatchForm extends BasicLayoutForm
 					$_POST['thickness'] = $_POST['recon_thickness'] = $thickness = $recon_thickness = 1250;
 				}
 				
-				if ($_POST['preset_size'] == 12)  //Size 50 nm - Decreasing lowpass
+				if (($_POST['preset_size'] ?? null) == 12)  //Size 50 nm - Decreasing lowpass
 				{
 					$_POST['r1_lowpass_diameter_x'] = $_POST['r1_lowpass_diameter_y'] = $r1_lp_diam_x = $r1_lp_diam_y = min(400, round(0.75*$r1_hp_diam_x));
 					$_POST['r2_lowpass_diameter_x'] = $_POST['r2_lowpass_diameter_y'] = $r2_lp_diam_x = $r2_lp_diam_y = min(300, round(0.75*$r1_hp_diam_x));
@@ -1339,7 +1339,7 @@ class Protomo2BatchForm extends BasicLayoutForm
 					$_POST['thickness'] = $_POST['recon_thickness'] = $thickness = $recon_thickness = 2500;
 				}
 				
-				if ($_POST['preset_size'] == 13)  //Size 100 nm - Decreasing lowpass
+				if (($_POST['preset_size'] ?? null) == 13)  //Size 100 nm - Decreasing lowpass
 				{
 					$_POST['r1_lowpass_diameter_x'] = $_POST['r1_lowpass_diameter_y'] = $r1_lp_diam_x = $r1_lp_diam_y = min(800, round(0.75*$r1_hp_diam_x));
 					$_POST['r2_lowpass_diameter_x'] = $_POST['r2_lowpass_diameter_y'] = $r2_lp_diam_x = $r2_lp_diam_y = min(600, round(0.75*$r1_hp_diam_x));
@@ -1368,7 +1368,7 @@ class Protomo2BatchForm extends BasicLayoutForm
 					$_POST['thickness'] = $_POST['recon_thickness'] = $thickness = $recon_thickness = 5000;
 				}
 				
-				if ($_POST['preset_size'] == 14)  //Size 250 nm - Decreasing lowpass
+				if (($_POST['preset_size'] ?? null) == 14)  //Size 250 nm - Decreasing lowpass
 				{
 					$_POST['r1_lowpass_diameter_x'] = $_POST['r1_lowpass_diameter_y'] = $r1_lp_diam_x = $r1_lp_diam_y = min(1500, round(0.75*$r1_hp_diam_x));
 					$_POST['r2_lowpass_diameter_x'] = $_POST['r2_lowpass_diameter_y'] = $r2_lp_diam_x = $r2_lp_diam_y = min(1250, round(0.75*$r1_hp_diam_x));
@@ -1397,7 +1397,7 @@ class Protomo2BatchForm extends BasicLayoutForm
 					$_POST['thickness'] = $_POST['recon_thickness'] = $thickness = $recon_thickness = 12500;
 				}
 				
-				if ($_POST['preset_size'] == 15)  //Size 500 nm - Decreasing lowpass
+				if (($_POST['preset_size'] ?? null) == 15)  //Size 500 nm - Decreasing lowpass
 				{
 					$_POST['r1_lowpass_diameter_x'] = $_POST['r1_lowpass_diameter_y'] = $r1_lp_diam_x = $r1_lp_diam_y = min(4000, round(0.75*$r1_hp_diam_x));
 					$_POST['r2_lowpass_diameter_x'] = $_POST['r2_lowpass_diameter_y'] = $r2_lp_diam_x = $r2_lp_diam_y = min(3000, round(0.75*$r1_hp_diam_x));
@@ -1426,7 +1426,7 @@ class Protomo2BatchForm extends BasicLayoutForm
 					$_POST['thickness'] = $_POST['recon_thickness'] = $thickness = $recon_thickness = 25000;
 				}
 				
-				if ($_POST['preset_size'] == 16)  //Size 1000 nm - Decreasing lowpass
+				if (($_POST['preset_size'] ?? null) == 16)  //Size 1000 nm - Decreasing lowpass
 				{
 					$_POST['r1_lowpass_diameter_x'] = $_POST['r1_lowpass_diameter_y'] = $r1_lp_diam_x = $r1_lp_diam_y = min(8000, round(0.75*$r1_hp_diam_x));
 					$_POST['r2_lowpass_diameter_x'] = $_POST['r2_lowpass_diameter_y'] = $r2_lp_diam_x = $r2_lp_diam_y = min(6000, round(0.75*$r1_hp_diam_x));
@@ -1456,7 +1456,7 @@ class Protomo2BatchForm extends BasicLayoutForm
 				}
 				
 				
-				if ($_POST['preset_size'] == 18)  //Size 10 nm - Constant lowpass
+				if (($_POST['preset_size'] ?? null) == 18)  //Size 10 nm - Constant lowpass
 				{
 					$_POST['r1_lowpass_diameter_x'] = $_POST['r2_lowpass_diameter_x'] = $_POST['r3_lowpass_diameter_x'] = $_POST['r4_lowpass_diameter_x'] = $_POST['r5_lowpass_diameter_x'] = $_POST['r6_lowpass_diameter_x'] = $_POST['r7_lowpass_diameter_x'] = $_POST['r8_lowpass_diameter_x'] = $r1_lp_diam_x=$r2_lp_diam_x=$r3_lp_diam_x=$r4_lp_diam_x=$r5_lp_diam_x=$r6_lp_diam_x=$r7_lp_diam_x=$r8_lp_diam_x=min(50, round(0.75*$r1_hp_diam_x));
 					$_POST['r1_lowpass_diameter_y'] = $_POST['r2_lowpass_diameter_y'] = $_POST['r3_lowpass_diameter_y'] = $_POST['r4_lowpass_diameter_y'] = $_POST['r5_lowpass_diameter_y'] = $_POST['r6_lowpass_diameter_y'] = $_POST['r7_lowpass_diameter_y'] = $_POST['r8_lowpass_diameter_y'] = $r1_lp_diam_y=$r2_lp_diam_y=$r3_lp_diam_y=$r4_lp_diam_y=$r5_lp_diam_y=$r6_lp_diam_y=$r7_lp_diam_y=$r8_lp_diam_y=min(50, round(0.75*$r1_hp_diam_y));
@@ -1465,7 +1465,7 @@ class Protomo2BatchForm extends BasicLayoutForm
 					$_POST['thickness'] = $_POST['recon_thickness'] = $thickness = $recon_thickness = 500;
 				}
 				
-				if ($_POST['preset_size'] == 19)  //Size 25 nm - Constant lowpass
+				if (($_POST['preset_size'] ?? null) == 19)  //Size 25 nm - Constant lowpass
 				{
 					$_POST['r1_lowpass_diameter_x'] = $_POST['r2_lowpass_diameter_x'] = $_POST['r3_lowpass_diameter_x'] = $_POST['r4_lowpass_diameter_x'] = $_POST['r5_lowpass_diameter_x'] = $_POST['r6_lowpass_diameter_x'] = $_POST['r7_lowpass_diameter_x'] = $_POST['r8_lowpass_diameter_x'] = $r1_lp_diam_x=$r2_lp_diam_x=$r3_lp_diam_x=$r4_lp_diam_x=$r5_lp_diam_x=$r6_lp_diam_x=$r7_lp_diam_x=$r8_lp_diam_x=min(125, round(0.75*$r1_hp_diam_x));
 					$_POST['r1_lowpass_diameter_y'] = $_POST['r2_lowpass_diameter_y'] = $_POST['r3_lowpass_diameter_y'] = $_POST['r4_lowpass_diameter_y'] = $_POST['r5_lowpass_diameter_y'] = $_POST['r6_lowpass_diameter_y'] = $_POST['r7_lowpass_diameter_y'] = $_POST['r8_lowpass_diameter_y'] = $r1_lp_diam_y=$r2_lp_diam_y=$r3_lp_diam_y=$r4_lp_diam_y=$r5_lp_diam_y=$r6_lp_diam_y=$r7_lp_diam_y=$r8_lp_diam_y=min(125, round(0.75*$r1_hp_diam_y));
@@ -1474,7 +1474,7 @@ class Protomo2BatchForm extends BasicLayoutForm
 					$_POST['thickness'] = $_POST['recon_thickness'] = $thickness = $recon_thickness = 1250;
 				}
 				
-				if ($_POST['preset_size'] == 20)  //Size 50 nm - Constant lowpass
+				if (($_POST['preset_size'] ?? null) == 20)  //Size 50 nm - Constant lowpass
 				{
 					$_POST['r1_lowpass_diameter_x'] = $_POST['r2_lowpass_diameter_x'] = $_POST['r3_lowpass_diameter_x'] = $_POST['r4_lowpass_diameter_x'] = $_POST['r5_lowpass_diameter_x'] = $_POST['r6_lowpass_diameter_x'] = $_POST['r7_lowpass_diameter_x'] = $_POST['r8_lowpass_diameter_x'] = $r1_lp_diam_x=$r2_lp_diam_x=$r3_lp_diam_x=$r4_lp_diam_x=$r5_lp_diam_x=$r6_lp_diam_x=$r7_lp_diam_x=$r8_lp_diam_x=min(250, round(0.75*$r1_hp_diam_x));
 					$_POST['r1_lowpass_diameter_y'] = $_POST['r2_lowpass_diameter_y'] = $_POST['r3_lowpass_diameter_y'] = $_POST['r4_lowpass_diameter_y'] = $_POST['r5_lowpass_diameter_y'] = $_POST['r6_lowpass_diameter_y'] = $_POST['r7_lowpass_diameter_y'] = $_POST['r8_lowpass_diameter_y'] = $r1_lp_diam_y=$r2_lp_diam_y=$r3_lp_diam_y=$r4_lp_diam_y=$r5_lp_diam_y=$r6_lp_diam_y=$r7_lp_diam_y=$r8_lp_diam_y=min(250, round(0.75*$r1_hp_diam_y));
@@ -1483,7 +1483,7 @@ class Protomo2BatchForm extends BasicLayoutForm
 					$_POST['thickness'] = $_POST['recon_thickness'] = $thickness = $recon_thickness = 2500;
 				}
 				
-				if ($_POST['preset_size'] == 21)  //Size 100 nm - Constant lowpass
+				if (($_POST['preset_size'] ?? null) == 21)  //Size 100 nm - Constant lowpass
 				{
 					$_POST['r1_lowpass_diameter_x'] = $_POST['r2_lowpass_diameter_x'] = $_POST['r3_lowpass_diameter_x'] = $_POST['r4_lowpass_diameter_x'] = $_POST['r5_lowpass_diameter_x'] = $_POST['r6_lowpass_diameter_x'] = $_POST['r7_lowpass_diameter_x'] = $_POST['r8_lowpass_diameter_x'] = $r1_lp_diam_x=$r2_lp_diam_x=$r3_lp_diam_x=$r4_lp_diam_x=$r5_lp_diam_x=$r6_lp_diam_x=$r7_lp_diam_x=$r8_lp_diam_x=min(500, round(0.75*$r1_hp_diam_x));
 					$_POST['r1_lowpass_diameter_y'] = $_POST['r2_lowpass_diameter_y'] = $_POST['r3_lowpass_diameter_y'] = $_POST['r4_lowpass_diameter_y'] = $_POST['r5_lowpass_diameter_y'] = $_POST['r6_lowpass_diameter_y'] = $_POST['r7_lowpass_diameter_y'] = $_POST['r8_lowpass_diameter_y'] = $r1_lp_diam_y=$r2_lp_diam_y=$r3_lp_diam_y=$r4_lp_diam_y=$r5_lp_diam_y=$r6_lp_diam_y=$r7_lp_diam_y=$r8_lp_diam_y=min(500, round(0.75*$r1_hp_diam_y));
@@ -1492,7 +1492,7 @@ class Protomo2BatchForm extends BasicLayoutForm
 					$_POST['thickness'] = $_POST['recon_thickness'] = $thickness = $recon_thickness = 5000;
 				}
 				
-				if ($_POST['preset_size'] == 22)  //Size 250 nm - Constant lowpass
+				if (($_POST['preset_size'] ?? null) == 22)  //Size 250 nm - Constant lowpass
 				{
 					$_POST['r1_lowpass_diameter_x'] = $_POST['r2_lowpass_diameter_x'] = $_POST['r3_lowpass_diameter_x'] = $_POST['r4_lowpass_diameter_x'] = $_POST['r5_lowpass_diameter_x'] = $_POST['r6_lowpass_diameter_x'] = $_POST['r7_lowpass_diameter_x'] = $_POST['r8_lowpass_diameter_x'] = $r1_lp_diam_x=$r2_lp_diam_x=$r3_lp_diam_x=$r4_lp_diam_x=$r5_lp_diam_x=$r6_lp_diam_x=$r7_lp_diam_x=$r8_lp_diam_x=min(1250, round(0.75*$r1_hp_diam_x));
 					$_POST['r1_lowpass_diameter_y'] = $_POST['r2_lowpass_diameter_y'] = $_POST['r3_lowpass_diameter_y'] = $_POST['r4_lowpass_diameter_y'] = $_POST['r5_lowpass_diameter_y'] = $_POST['r6_lowpass_diameter_y'] = $_POST['r7_lowpass_diameter_y'] = $_POST['r8_lowpass_diameter_y'] = $r1_lp_diam_y=$r2_lp_diam_y=$r3_lp_diam_y=$r4_lp_diam_y=$r5_lp_diam_y=$r6_lp_diam_y=$r7_lp_diam_y=$r8_lp_diam_y=min(1250, round(0.75*$r1_hp_diam_y));
@@ -1501,7 +1501,7 @@ class Protomo2BatchForm extends BasicLayoutForm
 					$_POST['thickness'] = $_POST['recon_thickness'] = $thickness = $recon_thickness = 12500;
 				}
 				
-				if ($_POST['preset_size'] == 23)  //Size 500 nm - Constant lowpass
+				if (($_POST['preset_size'] ?? null) == 23)  //Size 500 nm - Constant lowpass
 				{
 					$_POST['r1_lowpass_diameter_x'] = $_POST['r2_lowpass_diameter_x'] = $_POST['r3_lowpass_diameter_x'] = $_POST['r4_lowpass_diameter_x'] = $_POST['r5_lowpass_diameter_x'] = $_POST['r6_lowpass_diameter_x'] = $_POST['r7_lowpass_diameter_x'] = $_POST['r8_lowpass_diameter_x'] = $r1_lp_diam_x=$r2_lp_diam_x=$r3_lp_diam_x=$r4_lp_diam_x=$r5_lp_diam_x=$r6_lp_diam_x=$r7_lp_diam_x=$r8_lp_diam_x=min(2500, round(0.75*$r1_hp_diam_x));
 					$_POST['r1_lowpass_diameter_y'] = $_POST['r2_lowpass_diameter_y'] = $_POST['r3_lowpass_diameter_y'] = $_POST['r4_lowpass_diameter_y'] = $_POST['r5_lowpass_diameter_y'] = $_POST['r6_lowpass_diameter_y'] = $_POST['r7_lowpass_diameter_y'] = $_POST['r8_lowpass_diameter_y'] = $r1_lp_diam_y=$r2_lp_diam_y=$r3_lp_diam_y=$r4_lp_diam_y=$r5_lp_diam_y=$r6_lp_diam_y=$r7_lp_diam_y=$r8_lp_diam_y=min(2500, round(0.75*$r1_hp_diam_y));
@@ -1510,7 +1510,7 @@ class Protomo2BatchForm extends BasicLayoutForm
 					$_POST['thickness'] = $_POST['recon_thickness'] = $thickness = $recon_thickness = 25000;
 				}
 				
-				if ($_POST['preset_size'] == 24)  //Size 1000 nm - Constant lowpass
+				if (($_POST['preset_size'] ?? null) == 24)  //Size 1000 nm - Constant lowpass
 				{
 					$_POST['r1_lowpass_diameter_x'] = $_POST['r2_lowpass_diameter_x'] = $_POST['r3_lowpass_diameter_x'] = $_POST['r4_lowpass_diameter_x'] = $_POST['r5_lowpass_diameter_x'] = $_POST['r6_lowpass_diameter_x'] = $_POST['r7_lowpass_diameter_x'] = $_POST['r8_lowpass_diameter_x'] = $r1_lp_diam_x=$r2_lp_diam_x=$r3_lp_diam_x=$r4_lp_diam_x=$r5_lp_diam_x=$r6_lp_diam_x=$r7_lp_diam_x=$r8_lp_diam_x=min(5000, round(0.75*$r1_hp_diam_x));
 					$_POST['r1_lowpass_diameter_y'] = $_POST['r2_lowpass_diameter_y'] = $_POST['r3_lowpass_diameter_y'] = $_POST['r4_lowpass_diameter_y'] = $_POST['r5_lowpass_diameter_y'] = $_POST['r6_lowpass_diameter_y'] = $_POST['r7_lowpass_diameter_y'] = $_POST['r8_lowpass_diameter_y'] = $r1_lp_diam_y=$r2_lp_diam_y=$r3_lp_diam_y=$r4_lp_diam_y=$r5_lp_diam_y=$r6_lp_diam_y=$r7_lp_diam_y=$r8_lp_diam_y=min(5000, round(0.75*$r1_hp_diam_y));
@@ -1823,7 +1823,7 @@ class Protomo2BatchForm extends BasicLayoutForm
 			$html .= "<br />";
 		}
 		
-		if ($_POST['firststep'] == 1)
+		if (($_POST['firststep'] ?? null) == 1)
 		{
 			$html .= "
 		<H3>Preparation Parameters ".docpop('prep_info', '(Info)')."</H3>
@@ -1866,7 +1866,7 @@ class Protomo2BatchForm extends BasicLayoutForm
 			//$html.= $params->insertTextFieldInRow( "iWidth", $fieldSize ).'| ';
 			//$html.= $params->insertTextField( "DefocusTol", $fieldSize );
 		}
-		if ($_POST['firststep'] <= 2 and $_POST['laststep'] >= 2)
+		if (($_POST['firststep'] ?? null) <= 2 and ($_POST['laststep'] ?? null) >= 2)
 		{
 			$html .= "
 		<br />
@@ -1879,7 +1879,7 @@ class Protomo2BatchForm extends BasicLayoutForm
 			$html.= '</select>'; $html.= docpop('protomo_imod_coarse_align', ' Coarse Align with Imod').'<br>';
 		}
 		
-		if ($_POST['firststep'] <= 3 and $_POST['laststep'] >= 3)
+		if (($_POST['firststep'] ?? null) <= 3 and ($_POST['laststep'] ?? null) >= 3)
 		{
 			$html .= "
 		<br />
@@ -2046,7 +2046,7 @@ class Protomo2BatchForm extends BasicLayoutForm
 			
 		}
 		
-		if ($_POST['firststep'] <= 4 and $_POST['laststep'] == 4)
+		if (($_POST['firststep'] ?? null) <= 4 and ($_POST['laststep'] ?? null) == 4)
 		{
 			$html .= "
 		<br />
@@ -2085,7 +2085,7 @@ class Protomo2BatchForm extends BasicLayoutForm
 			$html.= $params->insertTextField( "dose_c", $fieldSize );
 		}
 		
-		if ($_POST['firststep'] == 6 and $_POST['laststep'] == 6)
+		if (($_POST['firststep'] ?? null) == 6 and ($_POST['laststep'] ?? null) == 6)
 		{
 			$html .= "
 		<br />
@@ -2099,7 +2099,7 @@ class Protomo2BatchForm extends BasicLayoutForm
 			
 		}
 		
-		if ($_POST['firststep'] == 7 and $_POST['laststep'] == 7)
+		if (($_POST['firststep'] ?? null) == 7 and ($_POST['laststep'] ?? null) == 7)
 		{
 			$html .= "
 		<br />
@@ -2120,7 +2120,7 @@ class Protomo2BatchForm extends BasicLayoutForm
 			$html.= $params->insertTextField( "defocus_tlt_iteration", $fieldSize );
 		}
 		
-		if ($_POST['firststep'] == 8 and $_POST['laststep'] == 8)
+		if (($_POST['firststep'] ?? null) == 8 and ($_POST['laststep'] ?? null) == 8)
 		{
 			$html .= "
 		<br />
@@ -2136,7 +2136,7 @@ class Protomo2BatchForm extends BasicLayoutForm
 			
 		}
 		
-		if ($_POST['firststep'] == 9 and $_POST['laststep'] == 9)
+		if (($_POST['firststep'] ?? null) == 9 and ($_POST['laststep'] ?? null) == 9)
 		{
 			$html .= "
 		<br />
@@ -2158,7 +2158,7 @@ class Protomo2BatchForm extends BasicLayoutForm
 			
 		}
 		
-		if ($_POST['firststep'] == 10 and $_POST['laststep'] == 10)
+		if (($_POST['firststep'] ?? null) == 10 and ($_POST['laststep'] ?? null) == 10)
 		{
 			$html .= "
 		<br />
@@ -2174,7 +2174,7 @@ class Protomo2BatchForm extends BasicLayoutForm
 			$html.= $params->insertTextField( "junk_tolerance", $fieldSize );
 		}
 		
-		if ($_POST['firststep'] == 12 and $_POST['laststep'] == 12)
+		if (($_POST['firststep'] ?? null) == 12 and ($_POST['laststep'] ?? null) == 12)
 		{
 			$html .= "
 		<br />
@@ -2439,7 +2439,7 @@ class Protomo2BatchForm extends BasicLayoutForm
 		}
 		
 		
-		if ($_POST['firststep'] == 14 and $_POST['laststep'] == 14)
+		if (($_POST['firststep'] ?? null) == 14 and ($_POST['laststep'] ?? null) == 14)
 		{
 			$html .= "
 		<br />
@@ -2451,7 +2451,7 @@ class Protomo2BatchForm extends BasicLayoutForm
 			$html.= '</select>'; $html.= docpop('protomo_frame_aligned', ' Use Frame Aligned Images').'<br>';
 		}		
 		
-		if ($_POST['firststep'] == 2 or $_POST['firststep'] == 3 or $_POST['firststep'] == 6  or $_POST['firststep'] == 12 or $_POST['laststep'] == 2 or $_POST['laststep'] == 3 or $_POST['laststep'] == 6 or $_POST['laststep'] == 12 or (($_POST['firststep'] == 1 or $_POST['firststep'] == 2 or $_POST['firststep'] == 3) and $_POST['laststep'] == 4))
+		if (($_POST['firststep'] ?? null) == 2 or ($_POST['firststep'] ?? null) == 3 or ($_POST['firststep'] ?? null) == 6  or ($_POST['firststep'] ?? null) == 12 or ($_POST['laststep'] ?? null) == 2 or ($_POST['laststep'] ?? null) == 3 or ($_POST['laststep'] ?? null) == 6 or ($_POST['laststep'] ?? null) == 12 or ((($_POST['firststep'] ?? null) == 1 or ($_POST['firststep'] ?? null) == 2 or ($_POST['firststep'] ?? null) == 3) and ($_POST['laststep'] ?? null) == 4))
 		{
 			$html .= "
 		<br />
@@ -2472,7 +2472,7 @@ class Protomo2BatchForm extends BasicLayoutForm
 			$html.= $params->insertTextField( "map_sampling", $fieldSize );
 		}
 		
-		if ($_POST['firststep'] == 1 and $_POST['laststep'] == 1)
+		if (($_POST['firststep'] ?? null) == 1 and ($_POST['laststep'] ?? null) == 1)
 		{
 			$html .= "
 		<br />
@@ -2509,28 +2509,28 @@ class Protomo2BatchForm extends BasicLayoutForm
 		global $numtiltseries;
 		
 		//Determine what additonal commands need to be given
-		if ($_POST['firststep'] == 1 or $_POST['firststep'] == 2 or $_POST['firststep'] == 3 or $_POST['firststep'] == 4 or $_POST['firststep'] == 6 or $_POST['firststep'] == 7 or $_POST['firststep'] == 8) {$command.="--automation=False ";}
-		if ($_POST['firststep'] == 1 and $_POST['laststep'] == 1) {$command.="--prep_files=True --coarse_align=False --refine=False --reconstruct=False ";}
-		if ($_POST['firststep'] == 1 and $_POST['laststep'] == 2) {$command.="--prep_files=True --coarse_align=True --refine=False --reconstruct=False ";}
-		if ($_POST['firststep'] == 1 and $_POST['laststep'] == 3) {$command.="--prep_files=True --coarse_align=True --refine=True --reconstruct=False ";}
-		if ($_POST['firststep'] == 1 and $_POST['laststep'] == 4) {$command.="--prep_files=True --coarse_align=True --refine=True --reconstruct=True ";}
-		if ($_POST['firststep'] == 2 and $_POST['laststep'] == 2) {$command.="--prep_files=False --coarse_align=True --refine=False --reconstruct=False ";}
-		if ($_POST['firststep'] == 2 and $_POST['laststep'] == 3) {$command.="--prep_files=False --coarse_align=True --refine=True --reconstruct=False ";}
-		if ($_POST['firststep'] == 2 and $_POST['laststep'] == 4) {$command.="--prep_files=False --coarse_align=True --refine=True --reconstruct=True ";}
-		if ($_POST['firststep'] == 3 and $_POST['laststep'] == 3) {$command.="--prep_files=False --coarse_align=False --refine=True --reconstruct=False ";}
-		if ($_POST['firststep'] == 3 and $_POST['laststep'] == 4) {$command.="--prep_files=False --coarse_align=False --refine=True --reconstruct=True ";}
-		if ($_POST['firststep'] == 4 and $_POST['laststep'] == 4) {$command.="--prep_files=False --coarse_align=False --refine=False --reconstruct=True ";}
-		if ($_POST['firststep'] == 7) {$command.="--prep_files=False --coarse_align=False --refine=False --reconstruct=False --defocus_estimate=True ";}
-		if ($_POST['firststep'] == 8) {$command.="--prep_files=False --coarse_align=False --refine=False --reconstruct=False --ctf_correct=True ";}
-		if ($_POST['firststep'] == 9) {$command.="--prep_files=False --coarse_align=False --refine=False --reconstruct=False ";}
-		if ($_POST['firststep'] == 10) {$command.="--prep_files=False --coarse_align=False --refine=False --reconstruct=False --particle_picking=True ";}
-		if ($_POST['firststep'] == 12) {$command.="--automation=True --auto_prep=True --auto_coarse_align=True --auto_refine=True --auto_recon=True --recon_iter_presets=BestBin1or2 --sampling=8 ";}
-		if ($_POST['firststep'] == 14) {$command.="--exporting=True ";}
+		if (($_POST['firststep'] ?? null) == 1 or ($_POST['firststep'] ?? null) == 2 or ($_POST['firststep'] ?? null) == 3 or ($_POST['firststep'] ?? null) == 4 or ($_POST['firststep'] ?? null) == 6 or ($_POST['firststep'] ?? null) == 7 or ($_POST['firststep'] ?? null) == 8) {$command.="--automation=False ";}
+		if (($_POST['firststep'] ?? null) == 1 and ($_POST['laststep'] ?? null) == 1) {$command.="--prep_files=True --coarse_align=False --refine=False --reconstruct=False ";}
+		if (($_POST['firststep'] ?? null) == 1 and ($_POST['laststep'] ?? null) == 2) {$command.="--prep_files=True --coarse_align=True --refine=False --reconstruct=False ";}
+		if (($_POST['firststep'] ?? null) == 1 and ($_POST['laststep'] ?? null) == 3) {$command.="--prep_files=True --coarse_align=True --refine=True --reconstruct=False ";}
+		if (($_POST['firststep'] ?? null) == 1 and ($_POST['laststep'] ?? null) == 4) {$command.="--prep_files=True --coarse_align=True --refine=True --reconstruct=True ";}
+		if (($_POST['firststep'] ?? null) == 2 and ($_POST['laststep'] ?? null) == 2) {$command.="--prep_files=False --coarse_align=True --refine=False --reconstruct=False ";}
+		if (($_POST['firststep'] ?? null) == 2 and ($_POST['laststep'] ?? null) == 3) {$command.="--prep_files=False --coarse_align=True --refine=True --reconstruct=False ";}
+		if (($_POST['firststep'] ?? null) == 2 and ($_POST['laststep'] ?? null) == 4) {$command.="--prep_files=False --coarse_align=True --refine=True --reconstruct=True ";}
+		if (($_POST['firststep'] ?? null) == 3 and ($_POST['laststep'] ?? null) == 3) {$command.="--prep_files=False --coarse_align=False --refine=True --reconstruct=False ";}
+		if (($_POST['firststep'] ?? null) == 3 and ($_POST['laststep'] ?? null) == 4) {$command.="--prep_files=False --coarse_align=False --refine=True --reconstruct=True ";}
+		if (($_POST['firststep'] ?? null) == 4 and ($_POST['laststep'] ?? null) == 4) {$command.="--prep_files=False --coarse_align=False --refine=False --reconstruct=True ";}
+		if (($_POST['firststep'] ?? null) == 7) {$command.="--prep_files=False --coarse_align=False --refine=False --reconstruct=False --defocus_estimate=True ";}
+		if (($_POST['firststep'] ?? null) == 8) {$command.="--prep_files=False --coarse_align=False --refine=False --reconstruct=False --ctf_correct=True ";}
+		if (($_POST['firststep'] ?? null) == 9) {$command.="--prep_files=False --coarse_align=False --refine=False --reconstruct=False ";}
+		if (($_POST['firststep'] ?? null) == 10) {$command.="--prep_files=False --coarse_align=False --refine=False --reconstruct=False --particle_picking=True ";}
+		if (($_POST['firststep'] ?? null) == 12) {$command.="--automation=True --auto_prep=True --auto_coarse_align=True --auto_refine=True --auto_recon=True --recon_iter_presets=BestBin1or2 --sampling=8 ";}
+		if (($_POST['firststep'] ?? null) == 14) {$command.="--exporting=True ";}
 		
-		$image_file_type=$_SESSION['image_file_type'];
-		$pixelsize=$_POST['pixelsize'];
-		$dimx=$_SESSION['dimx'];
-		$dimy=$_SESSION['dimy'];
+		$image_file_type=($_SESSION['image_file_type'] ?? null);
+		$pixelsize=($_POST['pixelsize'] ?? null);
+		$dimx=($_SESSION['dimx'] ?? null);
+		$dimy=($_SESSION['dimy'] ?? null);
 		$command.="--image_file_type=$image_file_type ";
 		$command.="--sessionname=$sessionname ";
 		$command.="--dimx=$dimx ";
@@ -2549,12 +2549,12 @@ class Protomo2BatchForm extends BasicLayoutForm
 		global $imageinfo;
 		global $numtiltseries;
 
-		$_SESSION['runname'] = $_POST['runname'];
+		$_SESSION['runname'] = ($_POST['runname'] ?? null);
 		$_SESSION['sessionname'] = $sessionname;
-		$_SESSION['outdir'] = $_POST['outdir'];
+		$_SESSION['outdir'] = ($_POST['outdir'] ?? null);
 		$_SESSION['imageinfo'] = $imageinfo;
-		$_SESSION['iters'] = $_POST['iters'];
-		$_SESSION['tiltseriesranges'] = $_POST['tiltseriesranges'];
+		$_SESSION['iters'] = ($_POST['iters'] ?? null);
+		$_SESSION['tiltseriesranges'] = ($_POST['tiltseriesranges'] ?? null);
 		
 		// Only display link to next step in tomo processing if on completed Command page
 		if (isset($_POST['procs']) AND (isset($_POST['refine_param_file']) OR isset($_POST['coarse_param_file'])) AND isset($_POST['tiltseriesranges']))

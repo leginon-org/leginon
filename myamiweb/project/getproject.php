@@ -14,19 +14,19 @@ require_once "inc/utilpj.inc.php";
 $share =  (@require_once "inc/share.inc.php") ? true : false;
 $share =  (privilege('shareexperiments') >=1) ? $share : false;
 
-if ($_GET['projectId']) {
-	$selectedprojectId=$_GET['projectId'];
+if ($_GET['projectId'] ?? null) {
+	$selectedprojectId=($_GET['projectId'] ?? null);
 }
 
 checkProjectAccessPrivilege($selectedprojectId);
-if ($_POST['currentproject']) {
-	$selectedprojectId=$_POST['currentproject'];
+if ($_POST['currentproject'] ?? null) {
+	$selectedprojectId=($_POST['currentproject'] ?? null);
 }
-$view = ($_REQUEST['v']=='s') ? 'd' : 's';
+$view = (($_REQUEST['v'] ?? null)=='s') ? 'd' : 's';
 $link = ($view=='s') ? 'Detailed view' : 'Simple view';
 $privilege = privilege('projects');
 $is_admin = checkProjectAdminPrivilege($selectedprojectId);
-$url = $_SERVER['PHP_SELF']."?v=".$_REQUEST['v']."&projectId=".$selectedprojectId;
+$url = $_SERVER['PHP_SELF']."?v=".($_REQUEST['v'] ?? null)."&projectId=".$selectedprojectId;
 $ln=urlencode($url);
 $sharingstatus = "No";
 $sharinglink = "share.php?ln=$ln&expId=";
@@ -45,18 +45,20 @@ $projectowners = $project->getProjectOwners($selectedprojectId);
 $projectname = ": ".$projectinfo['Name'];
 
 // unlink the Processing DB from this project if user selected "unlink" button
-if ($_POST['updateprocessing']) {
+if ($_POST['updateprocessing'] ?? null) {
 	$q="delete from processingdb where `REF|projects|project`='$selectedprojectId'";
 	$r=$project->mysql->SQLQuery($q);
 }
 
 $linkprocessing=false;
-if ($_POST['linkprocessing']) {
+if ($_POST['linkprocessing'] ?? null) {
 	$linkprocessing=true;
 }
 
-if ($_POST['createprocessing'] || $linkprocessing) {
-	$dbname=trim($_POST['dbname']);
+$dberror = null;
+$dberrornb = null;
+if (($_POST['createprocessing'] ?? null) || $linkprocessing) {
+	$dbname=trim($_POST['dbname'] ?? '');
 	if ($dbname) {
 		
 		$q='create database `'.$dbname.'`';
@@ -121,14 +123,14 @@ project_header($title, 'init()');
 
 </script>
 <?php
-$url = $_SERVER['PHP_SELF']."?v=".$_REQUEST['v']."&projectId=".$selectedprojectId;
+$url = $_SERVER['PHP_SELF']."?v=".($_REQUEST['v'] ?? null)."&projectId=".$selectedprojectId;
 $link_on = "<a class='header' href='$url&amp;ld=1'>[x]</a> ";
 $link_off = "<a class='header' href='$url&amp;ld=0'>[o]</a> ";
-$ld = ($_GET['ld']==0) ? $link_on : $link_off;
-$cat  = ($_GET['cat']==0) ? $link_on : $link_off;
+$ld = (($_GET['ld'] ?? null)==0) ? $link_on : $link_off;
+$cat  = (($_GET['cat'] ?? null)==0) ? $link_on : $link_off;
 ?>
 <form method="POST" name="projectform" action="<?php echo $_SERVER['PHP_SELF']."?projectId=".$selectedprojectId; ?>">
-<input type="hidden" name="v" value="<?php echo $_REQUEST['v']; ?>">
+<input type="hidden" name="v" value="<?php echo ($_REQUEST['v'] ?? null); ?>">
 <table border="0" >
 <tr>
 <td valign="top">
@@ -177,8 +179,8 @@ $projectId = $selectedprojectId;
 		} else {
 			$defaultdbname='processing';
 		}
-		if ($_POST['dbname']) {
-			$defaultdbname=trim($_POST['dbname']);
+		if ($_POST['dbname'] ?? null) {
+			$defaultdbname=trim($_POST['dbname'] ?? '');
 		}
 		echo ' <span style="color:red">not set</span> ';
 		if (!$dberror) {
@@ -379,7 +381,7 @@ if (SAMPLE_TRACK) {
 
 // Experiments 
 	// toggle showing projects with few images if user selected the "show" or "hide" projects button
-	if ($_POST['showHidden']) {
+	if ($_POST['showHidden'] ?? null) {
 		$toggleHidden = '<input type="submit" name="hideHidden" value="hide experiments with too few images">';
 		$showHidden = True;
 	} else {
@@ -426,7 +428,7 @@ if (SAMPLE_TRACK) {
 			$experiments[$k]['totalimg']=$numimg;
 
 		// if there is not much data in this experiment, grey out the name and description
-		if ($hide) {
+		if (!empty($hide)) {
 			// these sessions have no image and link is broken
 			$experiments[$k]['name'] = "<font color='#bbbbbb'>".$info['Name']."</font>";
 			$experiments[$k]['description'] = "<font color='#bbbbbb'>".$experiments[$k]['description']."</font>";
@@ -469,7 +471,7 @@ if (SAMPLE_TRACK) {
 	}
 	
 // sort the experiment array if needed
-$orderBy = $_GET['sort'];
+$orderBy = ($_GET['sort'] ?? null);
 if ( $orderBy ) {
 	$orderByArray = array();		
 	foreach ($experiments as $key => $exp) {
@@ -525,7 +527,7 @@ if ($view=='d') {
 	echo divtitle('Description', $ld);
 	$cols = 80;
 	$rows = 10;
-if ($_GET['ld']!=1) {
+if (($_GET['ld'] ?? null)!=1) {
 ?>
 <textarea class='textarea' cols="<?php echo $cols?>" rows="<?php echo $rows?>" readonly="readonly" >
 <?php echo ($projectinfo['Description'])?>

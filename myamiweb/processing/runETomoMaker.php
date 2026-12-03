@@ -15,7 +15,7 @@ require_once "inc/viewer.inc";
 require_once "inc/processing.inc";
 
 // IF VALUES SUBMITTED, EVALUATE DATA
-if ($_POST['process']) {
+if (($_POST['process'] ?? null)) {
 	runETomoMaker();
 }
 
@@ -27,7 +27,7 @@ else {
 
 function createETomoMakerForm($extra=false, $title='subtomomaker.py Launcher', $heading='Extract Particle Sub-Tomogram') {
 	// check if coming directly from a session
-	$expId=$_GET['expId'];
+	$expId=($_GET['expId'] ?? null);
 
 	$particle = new particledata();
 
@@ -63,8 +63,8 @@ function createETomoMakerForm($extra=false, $title='subtomomaker.py Launcher', $
 
 	// Set any existing parameters in form
 	$sampleruns = $particle->getUnfinishedETomoRunsFromSession($expId);
-	$samplerunId = ($_POST['samplerunId']) ? $_POST['samplerunId'] : NULL;
-	$description = $_POST['description'];
+	$samplerunId = (($_POST['samplerunId'] ?? null)) ? ($_POST['samplerunId'] ?? null) : NULL;
+	$description = ($_POST['description'] ?? null);
   
 	if (!(is_array($sampleruns) && count($sampleruns) >0)) {
 		echo "<h3> No sample tomogram run available for manual reconstruction</h3>";
@@ -114,7 +114,7 @@ function createETomoMakerForm($extra=false, $title='subtomomaker.py Launcher', $
   </table>
   </form>\n";
 	// first time loading page, set defaults:
-	if (!$_POST['process']) {
+	if (!($_POST['process'] ?? null)) {
 		echo "<script>switchDefaults(document.viewerform.stackval.options[0].value);</script>\n";
 	}
 	echo imodRef();
@@ -128,12 +128,12 @@ function runETomoMaker() {
 	******************** */
 
 	$projectId=getProjectId();
-	$expId = $_GET['expId'];
+	$expId = ($_GET['expId'] ?? null);
 	#$outdir = $_POST['outdir'];
 	$runname = 'test';
 
-	$sampletomorunId=$_POST['samplerunId'];
-	$sessionname=$_POST['sessionname'];
+	$sampletomorunId=($_POST['samplerunId'] ?? null);
+	$sessionname=($_POST['sessionname'] ?? null);
 
 	/* *******************
 	PART 2: Check for conflicts, if there is an error display the form again

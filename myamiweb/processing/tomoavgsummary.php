@@ -14,17 +14,17 @@ require_once "inc/viewer.inc";
 require_once "inc/processing.inc";
   
 // check if coming directly from a session
-$expId = $_GET['expId'];
+$expId = ($_GET['expId'] ?? null);
 if ($expId) {
         $sessionId=$expId;
         $formAction=$_SERVER['PHP_SELF']."?expId=$expId";
 }
 else {
-        $sessionId=$_POST['sessionId'];
+        $sessionId=($_POST['sessionId'] ?? null);
         $formAction=$_SERVER['PHP_SELF'];
 }
 
-if ($_GET['showHidden'])
+if (($_GET['showHidden'] ?? null))
 	$formAction.="&showHidden=1";
 	$showhidden = True;
 $projectId = getProjectId();
@@ -44,7 +44,7 @@ if (hasPatternInArrayKeys($_POST,'/updateDesc/')) {
 		$particle->updateTableDescriptionAndHiding($_POST,'ApTomoAverageRunData',$t['avgid']);
 }
 // --- Get Averaged tomograms
-if (!$_GET['showHidden']) {
+if (!($_GET['showHidden'] ?? null)) {
 	$shownavgtomos = $particle->getAveragedTomogramsFromSession($sessionId, False);
 	$allavgtomos = $particle->getAveragedTomogramsFromSession($sessionId, True);
 } else {

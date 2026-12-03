@@ -51,7 +51,7 @@ function get_pystruct_elements($pystruct=array()) {
  *
  */
 function array_to_pystruc_str($data) {
-	$type = $data[PAR_TYPE];
+	$type = $data['PAR_TYPE'];
 	switch ($type) {
 		case '{':
 			$open = '{';

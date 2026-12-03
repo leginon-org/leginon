@@ -6,13 +6,15 @@
  */
 
 class Grid {
+	var $mysql;
+
 
 	var $fieldc=23;
 	var $fields=array('gridId', 'projectId', 'sampleId', 'number', 'grsubstrate', 'volume', 'datemade', 'comments', 'dilution', 'type', 'plasma', 'vitrobotblot', 'vitrobotoffset', 'vitrobottemp', 'vitrobotrh', 'stored', 'stain', 'stainconc', 'waterwash', 'stainwash', 'stainvolume', 'grbox', 'grboxslot');
 
 
 
-	function Grid($mysql=""){
+	function __construct($mysql=""){
 		$this->mysql = ($mysql) ? $mysql : new mysql(DB_HOST, DB_USER, DB_PASS, DB_PROJECT);
 	}
 

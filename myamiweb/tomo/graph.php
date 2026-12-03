@@ -3,23 +3,25 @@ require_once "tomography.php";
 require_once "../inc/jpgraph.php";
 require_once "../inc/jpgraph_line.php";
 
-$tiltSeriesId = $_GET['tiltSeriesId'];
-$axis = $_GET['axis'];
-$width = $_GET['width'];
-$height = $_GET['height'];
+$tiltSeriesId = ($_GET['tiltSeriesId'] ?? null);
+$axis = ($_GET['axis'] ?? null);
+$width = ($_GET['width'] ?? null);
+$height = ($_GET['height'] ?? null);
 
-function graphXY($prediction, $position, $correlation, $tilts, $pixel_size, $dimension, $title, $width, $height) {
+function graphXY($prediction_input, $position, $correlation, $tilts, $pixel_size, $dimension, $title, $width, $height) {
 		// --- to avoid jpgraph plot warning image --- merci beaucoup --- //
 		if (count($correlation)==1)
 			$correlation[]=$correlation[0];
 
+		// scaled copy; $prediction_input keeps the original values
+		$prediction = $prediction_input;
     for($i = 0; $i < count($prediction); $i++) {
         $prediction[$i] *= $pixel_size[$i]/1e-6;
         $position[$i] *= $pixel_size[$i]/1e-6;
         $correlation[$i] *= 100/$dimension;
 		}
-		if ($prediction[0]==0) $prediction[0]=$prediction;
-		if ($position[0]==0) $position[0]=$position[1];
+		if ($prediction[0]==0) $prediction[0]=$prediction_input[0];
+		if ($position[0]==0) $position[0]=$position[1] ?? null;
     $graph = new Graph($width, $height, "auto");    
     $graph->SetScale("textlin");
     $graph->SetY2Scale("lin");
@@ -263,7 +265,8 @@ function emptyImage($width, $height, $message) {
 
     $font_size = 12;
     $font_angle = 0;
-    $font_file = TTF_DIR.'arial.ttf';
+    // bundled font: arial.ttf is often missing from TTF_DIR, leaving the message blank
+    $font_file = dirname(__FILE__).'/../inc/fonts/DejaVuSans.ttf';
 
     imagefill($im, 0, 0, $white);
     while (true) {
@@ -280,8 +283,8 @@ function emptyImage($width, $height, $message) {
             break;
         }
     }
-    $left = ($width - $message_width)/2;
-    $bottom = ($height + $message_height)/2;
+    $left = (int)(($width - $message_width)/2);
+    $bottom = (int)(($height + $message_height)/2);
     imagettftext($im, $font_size, $font_angle, $left, $bottom, $black, $font_file, $message);
 
     header("Content-type: image/png");
@@ -301,7 +304,7 @@ if ($tiltSeriesId == NULL or $axis == NULL) {
 $predictionData = $tomography->getPredictionData($tiltSeriesId);
 $predictionData = $tomography->sortPredictionData($predictionData);
 
-$tilts = $predictionData['stage_alpha'];
+$tilts = $predictionData['stage_alpha'] ?? null;
 if ($tilts == NULL) {
     $message = 'No tilt information in the database for this tilt series.';
     emptyImage($width, $height, $message);

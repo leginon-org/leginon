@@ -16,7 +16,7 @@ require_once "inc/processing.inc";
 require_once "inc/summarytables.inc";
 
 // IF VALUES SUBMITTED, EVALUATE DATA
-if ($_POST['process']) {
+if (($_POST['process'] ?? null)) {
 	runrotKerDenSOM();
 } else {
 	createrotKerDenSOMForm();
@@ -25,14 +25,14 @@ if ($_POST['process']) {
 function createrotKerDenSOMForm($extra=false, $title='rotKerdenSOM.py Launcher', 
  $heading='Kernel Probability Density Estimator Self-Organizing Map Applied to Rotational Spectra') {
 	// check if coming directly from a session
-	$expId=$_GET['expId'];
-	$selectAlignId=$_GET['alignId'];
+	$expId=($_GET['expId'] ?? null);
+	$selectAlignId=($_GET['alignId'] ?? null);
 	if ($expId){
 		$sessionId=$expId;
 		$projectId=getProjectId();
 		$formAction=$_SERVER['PHP_SELF']."?expId=$expId";
 	} else {
-		$sessionId=$_POST['sessionId'];
+		$sessionId=($_POST['sessionId'] ?? null);
 		$formAction=$_SERVER['PHP_SELF'];
 		$projectId=getProjectId();
 	}
@@ -79,29 +79,29 @@ function createrotKerDenSOMForm($extra=false, $title='rotKerdenSOM.py Launcher',
 	$sessionpath=getBaseAppionPath($sessioninfo).'/align/';
 
 	// set commit on by default when first loading page, else set
-	$commitcheck = ($_POST['commit']=='on' || !$_POST['process']) ? 'checked' : '';
+	$commitcheck = (($_POST['commit'] ?? null)=='on' || !($_POST['process'] ?? null)) ? 'checked' : '';
 	// Set any existing parameters in form
-	$sessionpathval = ($_POST['outdir']) ? $_POST['outdir'] : $sessionpath;
+	$sessionpathval = (($_POST['outdir'] ?? null)) ? ($_POST['outdir'] ?? null) : $sessionpath;
 	while (file_exists($sessionpathval.'kerden'.($analysisruns+1)))
 		$analysisruns += 1;
-	$runnameval = ($_POST['runname']) ? $_POST['runname'] : 'kerden'.($analysisruns+1);
-	$rundescrval = $_POST['description'];
-	$xdim = ($_POST['xdim']) ? $_POST['xdim'] : '8';
-	$ydim = ($_POST['ydim']) ? $_POST['ydim'] : '8';
+	$runnameval = (($_POST['runname'] ?? null)) ? ($_POST['runname'] ?? null) : 'kerden'.($analysisruns+1);
+	$rundescrval = ($_POST['description'] ?? null);
+	$xdim = (($_POST['xdim'] ?? null)) ? ($_POST['xdim'] ?? null) : '8';
+	$ydim = (($_POST['ydim'] ?? null)) ? ($_POST['ydim'] ?? null) : '8';
 	if ($selectAlignId)
-		$numpart = ($_POST['numpart']) ? $_POST['numpart'] : $particle->getNumAlignStackParticles($selectAlignId);
+		$numpart = (($_POST['numpart'] ?? null)) ? ($_POST['numpart'] ?? null) : $particle->getNumAlignStackParticles($selectAlignId);
 	else
-		$numpart = ($_POST['numpart']) ? $_POST['numpart'] : 0;
+		$numpart = (($_POST['numpart'] ?? null)) ? ($_POST['numpart'] ?? null) : 0;
 
-	$spectrainnerradius = ($_POST['spectrainnerradius']) ? $_POST['spectrainnerradius'] : '1';
-	$spectraouterradius =  $_POST['spectraouterradius'];
+	$spectrainnerradius = (($_POST['spectrainnerradius'] ?? null)) ? ($_POST['spectrainnerradius'] ?? null) : '1';
+	$spectraouterradius =  ($_POST['spectraouterradius'] ?? null);
 
-	$initregulfact       = $_POST['initregulfact']       ? $_POST['initregulfact'] : '1000';;
-	$finalregulfact      = $_POST['finalregulfact']      ? $_POST['finalregulfact'] : '200';;
-	$incrementregulfact  = $_POST['incrementregulfact']  ? $_POST['incrementregulfact'] : '5';;
+	$initregulfact       = ($_POST['initregulfact'] ?? null)       ? ($_POST['initregulfact'] ?? null) : '1000';;
+	$finalregulfact      = ($_POST['finalregulfact'] ?? null)      ? ($_POST['finalregulfact'] ?? null) : '200';;
+	$incrementregulfact  = ($_POST['incrementregulfact'] ?? null)  ? ($_POST['incrementregulfact'] ?? null) : '5';;
 
-	$spectralowharmonic  = $_POST['spectralowharmonic']  ? $_POST['spectralowharmonic'] : '1';;
-	$spectrahighharmonic = $_POST['spectrahighharmonic'] ? $_POST['spectrahighharmonic'] : '15';;
+	$spectralowharmonic  = ($_POST['spectralowharmonic'] ?? null)  ? ($_POST['spectralowharmonic'] ?? null) : '1';;
+	$spectrahighharmonic = ($_POST['spectrahighharmonic'] ?? null) ? ($_POST['spectrahighharmonic'] ?? null) : '15';;
 
 	echo"
 	<table border='0' class='tableborder'>
@@ -247,7 +247,7 @@ function createrotKerDenSOMForm($extra=false, $title='rotKerdenSOM.py Launcher',
 	echo "</table>\n";
 	echo "</form>\n";
 	// first time loading page, set defaults:
-	if (!$_POST['process']) {
+	if (!($_POST['process'] ?? null)) {
 		echo "<script>switchDefaults(document.viewerform.stackid.options[0].value);</script>\n";
 	}
 
@@ -261,27 +261,27 @@ function runrotKerDenSOM() {
 	/* *******************
 	PART 1: Get variables
 	******************** */
-	$expId=$_GET['expId'];
-	$runname=$_POST['runname'];
-	$outdir=$_POST['outdir'];
-	$stackval=$_POST['stackid'];
+	$expId=($_GET['expId'] ?? null);
+	$runname=($_POST['runname'] ?? null);
+	$outdir=($_POST['outdir'] ?? null);
+	$stackval=($_POST['stackid'] ?? null);
 	list($stackid,$apix,$boxsz,$totpart) = preg_split('%\|--\|%',$stackval);
-	$xdim=$_POST['xdim'];
-	$ydim=$_POST['ydim'];
-	$numpart=$_POST['numpart'];
+	$xdim=($_POST['xdim'] ?? null);
+	$ydim=($_POST['ydim'] ?? null);
+	$numpart=($_POST['numpart'] ?? null);
 
-	$spectrainnerradius=$_POST['spectrainnerradius'];
-	$spectraouterradius=$_POST['spectraouterradius'];
+	$spectrainnerradius=($_POST['spectrainnerradius'] ?? null);
+	$spectraouterradius=($_POST['spectraouterradius'] ?? null);
 
-	$initregulfact       = $_POST['initregulfact'];
-	$finalregulfact      = $_POST['finalregulfact'];
-	$incrementregulfact  = $_POST['incrementregulfact'];
+	$initregulfact       = ($_POST['initregulfact'] ?? null);
+	$finalregulfact      = ($_POST['finalregulfact'] ?? null);
+	$incrementregulfact  = ($_POST['incrementregulfact'] ?? null);
 
-	$spectralowharmonic  = $_POST['spectralowharmonic'];
-	$spectrahighharmonic = $_POST['spectrahighharmonic'];
+	$spectralowharmonic  = ($_POST['spectralowharmonic'] ?? null);
+	$spectrahighharmonic = ($_POST['spectrahighharmonic'] ?? null);
 	
-	$commit = ($_POST['commit']=="on") ? '--commit' : '';
-	$description=$_POST['description'];
+	$commit = (($_POST['commit'] ?? null)=="on") ? '--commit' : '';
+	$description=($_POST['description'] ?? null);
 	
 	/* *******************
 	PART 2: Check for conflicts, if there is an error display the form again

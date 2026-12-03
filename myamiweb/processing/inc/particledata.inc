@@ -15,7 +15,7 @@ if( !file_exists(dirname(__FILE__).'/../../config.php') ){
 	exit();
 }
 
-define('DS', "/");
+if (!defined('DS')) define('DS', "/");
 require_once dirname(__FILE__).'/../../config.php';
 require_once "inc/mysql.inc";
 require_once "inc/path.inc";
@@ -23,6 +23,7 @@ require_once "inc/path.inc";
 class particledata {
 
 	var $crlf="\n";
+	var $mysql;
 	var $baseurl=PROCESSING_BASE_URL;
 	var $ace_method_map=array(
 					'ace1'=>array('ApAceParamsData','aceparams'),
@@ -76,7 +77,7 @@ class particledata {
 			."`REF|leginondata|AcquisitionImageData|image` = '$imageId' "
 			."LIMIT 1 ";
 			$r = $this->mysql->getSQLResult($q);
-			return $r[0];
+			return $r[0] ?? null;
 	}
 	
 	function getImageNameFromId ($imageId) {
@@ -89,7 +90,7 @@ class particledata {
 		//echo $q."<br/><br/>\n";
 		$r = $this->mysql->getSQLResult($q);
 		//echo print_r($r)."<br/><br/>\n";
-		$filename = $r[0]['filename'];
+		$filename = $r[0]['filename'] ?? null;
 		//echo "$filename<br/><br/>\n";
 		return $filename;
 	}
@@ -126,7 +127,7 @@ class particledata {
 		$r = $this->mysql->getSQLResult($q);
 		//echo print_r($r)."<br/><br/>\n";
 		//echo "$filename<br/><br/>\n";
-		return $r[0];
+		return $r[0] ?? null;
 	}
 
 	function getSessionData ($sessionId) {
@@ -138,7 +139,7 @@ class particledata {
 		//echo $q."<br/><br/>\n";
 		$r = $this->mysql->getSQLResult($q);
 		//echo print_r($r)."<br/><br/>\n";
-		return $r[0];
+		return $r[0] ?? null;
 	}
 
 	function getFilenamesFromLabel($runId, $label) {
@@ -186,7 +187,7 @@ class particledata {
 			."LEFT JOIN `ApParticleData` AS p "
 			."ON s.`DEF_id` = p.`REF|ApSelectionRunData|selectionrun` ";
 		$r = $this->mysql->getSQLResult($q);
-		return $r[0];
+		return $r[0] ?? null;
 	}
 
 	function getSloppyTotalParticleStats(){
@@ -214,7 +215,7 @@ class particledata {
 			."LEFT JOIN `ApStackParticleData` AS p "
 			."ON s.`DEF_id` = p.`REF|ApStackData|stack` ";
 		$r = $this->mysql->getSQLResult($q);
-		return $r[0];
+		return $r[0] ?? null;
 	}
 
 	function getSloppyTotalStackStats(){
@@ -238,7 +239,7 @@ class particledata {
 			."LEFT JOIN `ApRefineParticleData` AS p "
 			."ON i.`DEF_id` = p.`REF|ApRefineIterData|refineIter` ";
 		$r = $this->mysql->getSQLResult($q);
-		return $r[0];
+		return $r[0] ?? null;
 	}
 
 	function getSloppyTotalReconStats(){
@@ -262,14 +263,14 @@ class particledata {
 		$q = "SELECT count(*) AS templates "
 			."FROM ApTemplateImageData";
 		$r = $this->mysql->getSQLResult($q);
-		return $r[0];
+		return $r[0] ?? null;
 	}
 
 	function getTotalModels(){
 		$q = "SELECT count(*) AS models "
 			."FROM ApInitialModelData";
 		$r = $this->mysql->getSQLResult($q);
-		return $r[0];
+		return $r[0] ?? null;
 	}
 	
 	//------ -------------------- ---------//
@@ -360,7 +361,7 @@ class particledata {
 			."ON tia.`REF|ApTomoAlignmentRunData|alignrun` = a.`DEF_id` "
 			."LEFT JOIN ".DB_LEGINON.".`TiltSeriesData` tilt ON tia.`REF|leginonData|TiltSeriesData|tiltseries` = tilt.`DEF_id` "
 			."WHERE a.`DEF_id` = " .$alignrunId;
-		list($r) = $this->mysql->getSQLResult($q);
+		$r = ($this->mysql->getSQLResult($q))[0] ?? null;
 		if ($r['protomoid']) {
 			$r['method'] = 'protomo';
 		} elseif ($r['raptorid']) {
@@ -382,7 +383,7 @@ class particledata {
 		return $r;
 	}
 
-	function getTomoAlignerInfoFromAlignmentRun($alignid,$showiHidden=false) {
+	function getTomoAlignerInfoFromAlignmentRun($alignid,$showHidden=false) { // was $showiHidden (typo); body reads $showHidden
 		// Workaround the possibility of missing these fields in appion_extra.xml
 		// refs #1223
 		$refinefields = $this->mysql->getFields('ApProtomoRefinementParamsData');
@@ -507,7 +508,7 @@ class particledata {
 		$q = "SELECT t.* "
 			."FROM `ApFullTomogramData` t "
 			."WHERE t.`DEF_id` = " .$tomogramId;
-		list($r) = $this->mysql->getSQLResult($q);
+		$r = ($this->mysql->getSQLResult($q))[0] ?? null;
 		if ($r['REF|ApFullTomogramRunData|reconrun']) $has_run=True;
 		if ($r['REF|ApTomoReconParamsData|reconparam']) $has_param=True;
 
@@ -545,7 +546,7 @@ class particledata {
 		$q .= "LEFT JOIN ".DB_LEGINON.".`TiltSeriesData` tilt ON t.`REF|leginonData|TiltSeriesData|tiltseries` = tilt.`DEF_id` "
 			."WHERE t.`DEF_id` = " .$tomogramId;
 
-		list($r) = $this->mysql->getSQLResult($q);
+		$r = ($this->mysql->getSQLResult($q))[0] ?? null;
 		if (!$r['runname']) {
 			$r['runname'] = array_pop(explode('/',$r['path']));
 		}
@@ -574,7 +575,7 @@ class particledata {
 			."LEFT JOIN ".DB_LEGINON.".`TiltSeriesData` tilt ON t.`REF|leginonData|TiltSeriesData|tiltseries` = tilt.`DEF_id` "
 			."LEFT JOIN `ApParticleData` prtl ON t.`REF|ApParticleData|center` = prtl.`DEF_id` "
 			."WHERE t.`DEF_id` = " .$tomogramId;
-		list($r) = $this->mysql->getSQLResult($q);
+		$r = ($this->mysql->getSQLResult($q))[0] ?? null;
 		return $r;
 	}
 
@@ -592,7 +593,7 @@ class particledata {
 			.", ".DB_LEGINON.".`TomographyPredictionData` p1 "
 			."WHERE p1.`REF|AcquisitionImageData|image`=$image1id "
 			."";
-		list($r) = $this->mysql->getSQLResult($q);
+		$r = ($this->mysql->getSQLResult($q))[0] ?? null;
 		if (count($r) == 0)
 			$r = array(x=>$centerx,y=>$centery);
 		return $r;
@@ -647,7 +648,7 @@ class particledata {
 				."FROM `ApSubTomogramRunData` "
 				."WHERE `REF|ApStackdata|stack` = " .$currentstackId." "
 				."LIMIT 1";
-			list($r) = $this->mysql->getSQLResult($q);
+			$r = ($this->mysql->getSQLResult($q))[0] ?? null;
 			if (!$r['subtomorunid']) {
 				$selectionruns = $this->getParticleRunsFromStack($currentstackId);
 				if (count($selectionruns) > 1) return;
@@ -656,7 +657,7 @@ class particledata {
 					."FROM `ApSubTomogramRunData` "
 					."WHERE `REF|ApSelectionRundata|pick` = " .$selectionrunid." "
 					."LIMIT 1";
-				list($r) = $this->mysql->getSQLResult($q);
+				$r = ($this->mysql->getSQLResult($q))[0] ?? null;
 			}
 			if (!$r['subtomorunid']) {
 				$parentstack = $this->getParentStackId($currentstackId);
@@ -784,7 +785,7 @@ class particledata {
 			."WHERE avgtp.`REF|ApTomoAverageRunData|avgrun` = " .$avgid." "
 			."AND avgtp.`REF|ApTomogramData|subtomo` = ".$subtomoid." ";
 		$r = $this->mysql->getSQLResult($q);
-		return $r[0];
+		return $r[0] ?? null;
 	}
 
 	function getsubTomogramsFromFullTomogram($fullId){
@@ -809,6 +810,7 @@ class particledata {
 	}
 
 	function getTiltSeriesSelector($tiltSeries, $tiltSeriesId=NULL,$selectname='tiltseriesId') {
+		$selected_number = null;
 		$selector = '<select name="'.$selectname.'" '
 				.'size=5 '
 				.'onchange=submit()>';
@@ -836,6 +838,7 @@ class particledata {
 	}
 
 	function getTomoAlignerSelector($aligners, $alignerId=NULL,$selectname='goodalignerId') {
+		$selected_number = null;
 		$selector = '<select name="'.$selectname.'" '
 				.'size=1 '
 				.'onchange=submit()>';
@@ -1020,14 +1023,14 @@ class particledata {
 			."ON (acerun.`REF|ApCtfFind4ParamsData|ctffind4_params` = params.DEF_id) "
 			."WHERE acerun.`REF|leginondata|SessionData|session`='$sessionId' "
 			."AND params.local_refine=1";
-		list($r) = $this->mysql->getSQLResult($q);
+		$r = ($this->mysql->getSQLResult($q))[0] ?? null;
 		return $r['runId'];
 	}
 
 	function getLastCtfRun($sessionId) {
 		$q = "select max(DEF_id) as runId "
 			."from `ApAceRunData` where `REF|leginondata|SessionData|session`='$sessionId'";
-		list($r) = $this->mysql->getSQLResult($q);
+		$r = ($this->mysql->getSQLResult($q))[0] ?? null;
 		return $r['runId'];
 	}
 
@@ -1035,7 +1038,7 @@ class particledata {
 		$q = "select max(DEF_id) as runId "
 			."from `ApAceRunData` where (`REF|leginondata|SessionData|session`='$sessionId' "
 			."AND `REF|ApCtfTiltParamsData|ctftilt_params` IS NOT NULL) ";
-		list($r) = $this->mysql->getSQLResult($q);
+		$r = ($this->mysql->getSQLResult($q))[0] ?? null;
 		return $r['runId'];
 	}
 
@@ -1063,6 +1066,7 @@ class particledata {
 			."where acerun.`DEF_id` = '$acerunId'";
 		//echo $q."<br/><br/>\n";
 		$r = $this->mysql->getSQLResult($q);
+		$result = null;
 		if ($r) $result = end($r);
 		//print_r($r)."<br/><br/>\n";
 
@@ -1235,7 +1239,7 @@ class particledata {
 		// cross_correlation (ctffind) and confidence (ace1 and ace2). After sorting by resolution, old runs should all be tied with 999, so the
 		// final sort will sort by whichever is not null, the ctffind correlation or the Appion overall conf.
 		$c = (empty($ctftable_alias)) ? '':$ctftable_alias.'.';
-		$q .= "	ORDER BY coalesce(".$c."ctffind4_resolution,999) ASC ";
+		$q = "	ORDER BY coalesce(".$c."ctffind4_resolution,999) ASC ";
 		$q .= "	, coalesce(".$c."resolution_80_percent,999) ASC ";
 		$q .= " , coalesce(".$c."resolution_50_percent,999) ASC ";
 		$q .= " , coalesce(".$c."`cross_correlation`, ";
@@ -1551,7 +1555,7 @@ class particledata {
 		$q = "SELECT count(DEF_id) as num "
 			. "FROM `ApCtfData` "
 			. "WHERE `REF|ApAceRunData|acerun` = $ctfId";
-		list($r) = $this->mysql->getSQLResult($q);
+		$r = ($this->mysql->getSQLResult($q))[0] ?? null;
 		
 		# remove the CTF data
 		$q = "DELETE from `ApCtfData` "
@@ -1724,7 +1728,7 @@ class particledata {
 				$link = $link.$datalink;
 				$html .= "<a href='".$link."'>".$datadisplay."</a>";
 			}
-			if ($primary_field == $key && $_SESSION['username']) {
+			if ($primary_field == $key && ($_SESSION['username'] ?? null)) {
 				$primary_id = $params[$key];
 				if ($params['hidden'] == 1) {
 					$html .= "<font color='#cc0000'>HIDDEN</font>\n";
@@ -1732,7 +1736,7 @@ class particledata {
 				} else $html .= " <input class='edit' type='submit' name='hideItem".$primary_id."' value='hide'>\n";
 			}
 			if ('description' == $key && $primary_field) {
-				$descDiv = ($_SESSION['username']) ? editButton($primary_id,$t['description']) : $t['description'];
+				$descDiv = (($_SESSION['username'] ?? null)) ? editButton($primary_id,$t['description']) : $t['description'];
 				$html .= "$descDiv\n";
 			}
 			$html .= "</td>\n";
@@ -1760,7 +1764,7 @@ class particledata {
 				."(t.`REF|ApPathData|path`=p.`DEF_id`) "
 				."WHERE t.`DEF_id` = '$templateId' ";
 		$r = $this->mysql->getSQLResult($q);
-		return $r[0];
+		return $r[0] ?? null;
 	}
 
 	function getRecentTemplateRunFromId ($templateId) {
@@ -1772,7 +1776,7 @@ class particledata {
 				."ORDER BY trun.`DEF_id` DESC "
 				."LIMIT 1 ";
 		$r = $this->mysql->getSQLResult($q);
-		return $r[0];
+		return $r[0] ?? null;
 	}
 
 	function getTemplateStacksFromProject ($projectId, $getHidden=False, $type=False) {
@@ -1810,7 +1814,7 @@ class particledata {
 			."(ts.`REF|ApPathData|path`=path.`DEF_id`) "
 			."  WHERE ts.`DEF_id`='$templateStackId' ";
 		$r = $this->mysql->getSQLResult($q);
-		return $r[0];
+		return $r[0] ?? null;
 	}
 	
 	// Returns a dictionary of values to be used in stack selector GUI elements
@@ -1844,7 +1848,7 @@ class particledata {
 			if (preg_match('~.img~', $s['name'])) $opvals.='|--|'.preg_replace('~img~','hed',$s['name']);
 			
 			// Add this stack to the options dictionary
-			$options[$opvals] = $stackParams[runname]." ID: ".$stackid[alignstackid]." (".$nump." particles, ".$showapix." &Aring;/pix, ".$box."x".$box.")";
+			$options[$opvals] = $stackParams['runname']." ID: ".$stackid['alignstackid']." (".$nump." particles, ".$showapix." &Aring;/pix, ".$box."x".$box.")";
 		}
 		
 		return $options;
@@ -1888,6 +1892,7 @@ class particledata {
 	}
 
 	function getStackSelector($stackIds,$stackidval,$onchange) {
+		$stackvals = null; // no stacks: return '' as before
 		/* THIS FUNCTION SHOULD BE MOVED TO summarytables.inc */
 		# $stackinfo[0] = stackid
 		# $stackinfo[1] = pixel size in angstrums / pixels
@@ -1959,14 +1964,14 @@ class particledata {
 	function getLastAssessmentRun ($sessionId){
 		$q = "select max(DEF_id) as runId "
 			." from ApAssessmentRunData where `REF|leginondata|SessionData|session` = '$sessionId'";
-		list($r) = $this->mysql->getSQLResult($q);
+		$r = ($this->mysql->getSQLResult($q))[0] ?? null;
 		return $r['runId'];
 	}
 
 	function getAssessmentRunIds ($sessionId) {
 		$q = "select * "
 			."from ApAssessmentRun where `REF|leginondata|SessionData|session` = '$sessionId'";
-		list($r) = $this->mysql->getSQLResult($q);
+		$r = ($this->mysql->getSQLResult($q))[0] ?? null;
 		return $r;
 	}
 
@@ -1977,7 +1982,7 @@ class particledata {
 			."from ApAssessmentData "
 			."where `REF|leginondata|AcquisitionImageData|image` = '$imageId' "
 			."and `REF|ApAssessmentRunData|assessmentrun` = '$runId' ";
-		list($r)=$this->mysql->getSQLResult($q);
+		$r = ($this->mysql->getSQLResult($q))[0] ?? null;
 		if ($r) {
 			if ($r['selectionkeep']==0) $keep='no';
 			elseif ($r['selectionkeep']==1) $keep='yes';
@@ -2018,7 +2023,7 @@ class particledata {
 	function getSelectionRunData($runId) {
 		$q = "select * from ApSelectionRunData "
 			." where `DEF_id` = '$runId' ";
-		list($r) = $this->mysql->getSQLResult($q);
+		$r = ($this->mysql->getSQLResult($q))[0] ?? null;
 
 		return $r;
 	}
@@ -2193,17 +2198,18 @@ class particledata {
 		if ($selexval)
 			$q.="p.`correlation`>='$selexval' AND ";
 		$q.="p.`REF|ApSelectionRunData|selectionrun` = '$runId' ";
-		list($r) = $this->mysql->getSQLResult($q);
+		$r = ($this->mysql->getSQLResult($q))[0] ?? null;
 		$tracestats = $this->getTraceStats($runId);
 		# not to replace $r['lastimage'] if no real trace stats
-		if (!$tracestats['lastimage']) $tracestats['lastimge'] = $r['lastimage'];
+		if (empty($tracestats['lastimage'])) $tracestats['lastimage'] = $r['lastimage'];
 		$r = array_merge($r,$tracestats);
 		$q = "select p.`name` "
 			." from ".DB_LEGINON.".AcquisitionImageData a"
 			." , ".DB_LEGINON.".PresetData p"
 			." where a.`REF|PresetData|preset` = p.`DEF_id`"
 			." and a.`DEF_id` = ".$r['lastimage'];
-		list($r1) = $this->mysql->getSQLResult($q);
+		// no particles (e.g. all filtered out): skip the query, which would be invalid SQL
+		$r1 = (empty($r['lastimage'])) ? null : (($this->mysql->getSQLResult($q))[0] ?? null);
 		if ($r1) {
 			$r['preset'] = $r1['name'];
 		} else {
@@ -2229,7 +2235,7 @@ class particledata {
 				." AND "
 				." c.`DEF_id` is not null "
 				." GROUP BY sr.`DEF_id` ";
-		list($r)=$this->mysql->getSQLResult($q);
+		$r = ($this->mysql->getSQLResult($q))[0] ?? null;
 		if (!$r) $r=array('total_object_traced'=>0);
 		return $r;
 	}
@@ -2311,7 +2317,7 @@ class particledata {
 			."OR "
 			."  viewer.`status` IS NOT NULL ) "
 			."AND `REF|ApAssessmentRunData|assessmentrun` = '$rid'";
-		list($r) = $this->mysql->getSQLResult($q);
+		$r = ($this->mysql->getSQLResult($q))[0] ?? null;
 		return $r['num'];
 	}
 
@@ -2328,7 +2334,7 @@ class particledata {
 			. " AND "
 			. "  r.`REF|leginondata|SessionData|session`='$sessionId' ";
 		#echo $q.";<br/><br/>\n";
-		list($r) = $this->mysql->getSQLResult($q);
+		$r = ($this->mysql->getSQLResult($q))[0] ?? null;
 		return $r['num'];
 	}
 
@@ -2350,7 +2356,7 @@ class particledata {
 			. ") AND "
 			. "  partrun.`REF|leginondata|SessionData|session` = '$sessionId' ";
 		#echo $q.";<br/><br/>\n";
-		list($r) = $this->mysql->getSQLResult($q);
+		$r = ($this->mysql->getSQLResult($q))[0] ?? null;
 		return $r['num'];
 	}
 
@@ -2361,7 +2367,7 @@ class particledata {
 			."WHERE "
 			." assess.`selectionkeep` = 0 "
 			."AND `REF|ApAssessmentRunData|assessmentrun` = '$rid'";
-		list($r) = $this->mysql->getSQLResult($q);
+		$r = ($this->mysql->getSQLResult($q))[0] ?? null;
 		return $r['num'];
 	}
 
@@ -2377,7 +2383,7 @@ class particledata {
 			. "  viewer.`status` = 'hidden' "
 			. "AND "
 			. "  r.`REF|leginondata|SessionData|session`='$sessionId' ";
-		list($r) = $this->mysql->getSQLResult($q);
+		$r = ($this->mysql->getSQLResult($q))[0] ?? null;
 		return $r['num'];
 	}
 
@@ -2399,7 +2405,7 @@ class particledata {
 			. ") AND "
 			. "  partrun.`REF|leginondata|SessionData|session` = '$sessionId' ";
 		#echo $q.";<br/><br/>\n";
-		list($r) = $this->mysql->getSQLResult($q);
+		$r = ($this->mysql->getSQLResult($q))[0] ?? null;
 		return $r['num'];
 	}
 
@@ -2412,7 +2418,7 @@ class particledata {
 			."WHERE "
 			." assess.`selectionkeep` = 1 "
 			."AND `REF|ApAssessmentRunData|assessmentrun` = '$rid'";
-		list($r) = $this->mysql->getSQLResult($q);
+		$r = ($this->mysql->getSQLResult($q))[0] ?? null;
 		return $r['num'];
 	}
 
@@ -2429,7 +2435,7 @@ class particledata {
 			. "AND "
 			. "  r.`REF|leginondata|SessionData|session`='$sessionId' ";
 		#echo $q.";<br/><br/>\n";
-		list($r) = $this->mysql->getSQLResult($q);
+		$r = ($this->mysql->getSQLResult($q))[0] ?? null;
 		return $r['num'];
 	}
 
@@ -2451,7 +2457,7 @@ class particledata {
 			. ") AND "
 			. "  partrun.`REF|leginondata|SessionData|session` = '$sessionId' ";
 		#echo $q.";<br/><br/>\n";
-		list($r) = $this->mysql->getSQLResult($q);
+		$r = ($this->mysql->getSQLResult($q))[0] ?? null;
 		return $r['num'];
 	}
 
@@ -2462,8 +2468,8 @@ class particledata {
 			."from `".$table."` "
 			."where `REF|leginondata|SessionData|session` = '$sessionId' "
 			."order by DEF_id desc limit 1";
-		list($r) = $this->mysql->getSQLResult($q);
-		return $r['runId'];
+		$r = ($this->mysql->getSQLResult($q))[0] ?? null;
+		return $r['runId'] ?? null;
 	}
 	
 	function getLastParticleRun($sessionId) 
@@ -2540,7 +2546,8 @@ class particledata {
 			."FROM `ApDDAlignImagePairData` pair "
 			."WHERE pair.`REF|leginondata|AcquisitionImageData|result` = ".$imgid." "
 			."ORDER BY pair.`DEF_timestamp` DESC ";
-		list($r)=$this->mysql->getSQLResult($q);
+		$rows = $this->mysql->getSQLResult($q);
+		$r = (is_array($rows)) ? ($rows[0] ?? null) : null;
 		// Find from source
 		if ( is_array($r) && $r ) {
 		$q = "SELECT pair.`REF|leginondata|AcquisitionImageData|result` result_imgid "
@@ -2566,7 +2573,7 @@ class particledata {
 			."number_of_positions, last_x, last_y FROM `ApDDFrameTrajectoryData` "
 			."WHERE `REF|leginondata|AcquisitionImageData|image`=".$result_imgid." "
 			.";";
-		list($r) = $this->mysql->getSQLResult($q);
+		$r = ($this->mysql->getSQLResult($q))[0] ?? null;
 		$data = array();
 		$pdata = array();
 		$xs = explode(',',substr($r['pos_x'],1,-1));
@@ -2609,16 +2616,17 @@ class particledata {
 			."LEFT JOIN `ApDDStackParamsData` params "
 			."ON run.`REF|ApDDStackParamsData|params` = params.`DEF_id` "
 			."WHERE pair.`REF|leginondata|AcquisitionImageData|result` = ".$result_imgid;
-		list($r) = $this->mysql->getSQLResult($q);
+		$rows = $this->mysql->getSQLResult($q);
+		$r = (is_array($rows)) ? ($rows[0] ?? null) : null;
 		// Log filename depends on the binning
-		$bin = ((int) $r['bin'] < 1) ? 1:(int) $r['bin'];
+		$bin = ((int) ($r['bin'] ?? 0) < 1) ? 1:(int) $r['bin'];
 		$bin_text = ($bin == 1) ? '':'_'.$bin.'x';
-		$source_image_name = $this->getImageNameFromId($r['source_imgid']);
+		$source_image_name = $this->getImageNameFromId($r['source_imgid'] ?? null);
 		// refs #4544 default log without bin_text
-		$default_align_log = $r['rundir'].'/'.$source_image_name.'_st_Log.txt';
+		$default_align_log = ($r['rundir'] ?? '').'/'.$source_image_name.'_st_Log.txt';
 		if (file_exists ($default_align_log)) return $default_align_log;
 		// back compatibility older alignment still use the original binned log
-		$align_log = $r['rundir'].'/'.$source_image_name.'_st'.$bin_text.'_Log.txt';
+		$align_log = ($r['rundir'] ?? '').'/'.$source_image_name.'_st'.$bin_text.'_Log.txt';
 		return $align_log;
 	}
 
@@ -2628,7 +2636,7 @@ class particledata {
 			."FROM `".$table."` AS r "
 			."LEFT JOIN ApPathData AS p ON (r.`REF|ApPathData|path` = p.`DEF_id`) "
 			."WHERE r.`DEF_id` = '$runId'";
-		list($r) = $this->mysql->getSQLResult($q);
+		$r = ($this->mysql->getSQLResult($q))[0] ?? null;
 		return $r;
 	}
 	
@@ -2847,7 +2855,7 @@ class particledata {
 			." FROM ApStackData "
 			." WHERE `DEF_id` = ".$substackId." ";
 		$r = $this->mysql->getSQLResult($q);
-		return $r[0];
+		return $r[0] ?? null;
 	}
 
 	function getSubStackIds ($sessionId, $primarystackid, $showHidden=False) {
@@ -3033,7 +3041,7 @@ class particledata {
 			."(sd.`REF|ApPathData|path` = pd.`DEF_id`) "
 			."WHERE sd.`DEF_id` = '$stackId'";
 		// echo $q."<br/>\n";
-		list($stack_primary_array) = $this->mysql->getSQLResult($q);
+		$stack_primary_array = ($this->mysql->getSQLResult($q))[0] ?? null;
 		if (!$stack_primary_array) return;
 		// Get runs in stack
 		$q = "SELECT r.`REF|ApStackRunData|stackRun` as runid "
@@ -3060,14 +3068,14 @@ class particledata {
 				."LEFT JOIN `ApStackParamsData` p "
 				."ON (p.`DEF_id` = s.`REF|ApStackParamsData|stackParams`) "
 				."WHERE r.`REF|ApStackData|stack` = '$childstackId'";
-			list($r) = $this->mysql->getSQLResult($q);
+			$r = ($this->mysql->getSQLResult($q))[0] ?? null;
 			//echo $q."<br/>\n";
 			$params[]=$r;
 			$selectionstacks[] = $childstackId;
 		}
 		//handle multiple runs in stack
 		if (count($stackrunIds) > 1) {
-			$patharray = explode('/',$stack_primary_array[path]);
+			$patharray = explode('/',$stack_primary_array['path']);
 			$runname = $patharray[count($patharray)-1];
 			$extra=0;
 		} else {
@@ -3122,7 +3130,7 @@ class particledata {
 			. " WHERE 1"
 			. " GROUP BY `REF|ApStackData|stack`) runs"
 			. " where runs.`count` > 1)";
-		list($rstack) = $this->mysql->getSQLResult($q);
+		$rstack = ($this->mysql->getSQLResult($q))[0] ?? null;
 		return $rstack;
 	}
 
@@ -3203,7 +3211,7 @@ class particledata {
 		$q= "SELECT count(DEF_id) as num "
 			."FROM `ApStackParticleData` "
 			."WHERE `REF|ApStackData|stack` = '$stackId'";
-		list($r) = $this->mysql->getSQLResult($q);
+		$r = ($this->mysql->getSQLResult($q))[0] ?? null;
 		return $r['num'];
 	}
 
@@ -3237,7 +3245,7 @@ class particledata {
 		." ON pr.`REF|ApPathData|path` = path.`DEF_id` "
 		." WHERE pr.`DEF_id` = ".$movierunid." "
 		." ";
-		list($r) = $this->mysql->getSQLResult($q);
+		$r = ($this->mysql->getSQLResult($q))[0] ?? null;
 		return $r;
 	}
 
@@ -3245,7 +3253,7 @@ class particledata {
 		$q = "SELECT count(DEF_id) as num "
 			."FROM `ApAlignReferenceData` "
 			."WHERE `REF|ApAlignRunData|alignrun` = '$alignrun'";
-		list($r) = $this->mysql->getSQLResult($q);
+		$r = ($this->mysql->getSQLResult($q))[0] ?? null;
 		return $r['num'];
 	}
 
@@ -3254,7 +3262,7 @@ class particledata {
 		$q = "SELECT count(DEF_id) as num "
 			. "FROM `ApParticleData` "
 			. "WHERE `REF|ApSelectionRunData|selectionrun` = $selectionRunId";
-		list($r) = $this->mysql->getSQLResult($q);
+		$r = ($this->mysql->getSQLResult($q))[0] ?? null;
 		
 		# remove the selection data
 		$q = "DELETE from `ApParticleData` "
@@ -3323,7 +3331,7 @@ class particledata {
 		$q = "SELECT count(DEF_id) as num "
 			."FROM `ApAlignParticleData` "
 			."WHERE `REF|ApAlignStackData|alignstack`=$alignStackId ";
-		list($r) = $this->mysql->getSQLResult($q);
+		$r = ($this->mysql->getSQLResult($q))[0] ?? null;
 		$q = "DELETE FROM `ApAlignParticleData` "
 			."WHERE `REF|ApAlignStackData|alignstack`=$alignStackId ";
 		$this->mysql->getSQLResult($q);
@@ -3379,7 +3387,7 @@ class particledata {
 		$q = "SELECT count(DEF_id) as num "
 			."FROM `ApStackParticleData` "
 			."WHERE `REF|ApStackData|stack` = '$stackId'";
-		list($r) = $this->mysql->getSQLResult($q);
+		$r = ($this->mysql->getSQLResult($q))[0] ?? null;
 		$q = "DELETE from `ApStackParticleData` "
 			. "WHERE `REF|ApStackData|stack` = '$stackId'";
 		$this->mysql->getSQLResult($q);
@@ -3392,7 +3400,7 @@ class particledata {
 		$q= "SELECT * "
 			."FROM `ApRefineRunData` "
 			."WHERE `DEF_id` = '$reconId'";
-		list($r) = $this->mysql->getSQLResult($q);
+		$r = ($this->mysql->getSQLResult($q))[0] ?? null;
 		return $r['REF|ApStackData|stack'];
 	}
 
@@ -3400,7 +3408,7 @@ class particledata {
 		// first see if it's stored in the ApStackData Table (easiest)
 		$q="SELECT pixelsize FROM ApStackData WHERE DEF_id=$stackId";
 		$r = $this->mysql->getSQLResult($q);
-		$apix = $r[0]['pixelsize'];
+		$apix = $r[0]['pixelsize'] ?? null;
 		if ($apix && $apix != 0) return $apix;
 		$preset = $this->getPresetFromStackId($stackId);
 		return $preset['stackpixelsize'];
@@ -3440,9 +3448,9 @@ class particledata {
 			." = p . `REF|leginondata|AcquisitionImageData|image`) "
 			." WHERE sp . `REF|ApStackData|stack`= ".$stackId." "
 			." limit 1 ) sbimage ";
-			list($r1)= $this->mysql->getSQLResult($q);
+			$r1 = ($this->mysql->getSQLResult($q))[0] ?? null;
 		//if no sibling image when defocpair param is not specified, use the original image
-		$imgId = ($r1['image']) ? $r1['image'] : $r1['pimage'];
+		$imgId = ($r1['image'] ?? null) ?: ($r1['pimage'] ?? null);
 		// get image bin and the most recent pixel calibration
 		$q="SELECT pd.`SUBD|binning|x` as imgbin, "
 			."  pc.`pixelsize` as ccdpixelsize, pd.*, "
@@ -3461,14 +3469,14 @@ class particledata {
 			."AND "
 			."pc.`DEF_timestamp`<	a.`DEF_timestamp` "
 			."ORDER BY pc.`DEF_timestamp` DESC ";
-		list($r2)=$this->mysql->getSQLResult($q);
-		if (!is_null($r1['stackbin']) ) {
+		$r2 = ($this->mysql->getSQLResult($q))[0] ?? null;
+		if (!is_null($r1['stackbin'] ?? null) ) {
 			settype($r1['stackbin'],"integer");
 			$stackbin = $r1['stackbin'];
 		} else {
 			$stackbin = 1;
 		}
-		$r2['stackpixelsize'] = $r2['ccdpixelsize']*$r2['imgbin']*$stackbin;
+		$r2['stackpixelsize'] = ($r2['ccdpixelsize'] ?? null)*($r2['imgbin'] ?? null)*$stackbin;
 		return $r2;
 	}
 
@@ -3555,12 +3563,12 @@ class particledata {
 	function getPixelSizeFromImgId ($imgid) {
 		$q = $this->getPixelSizeFromImgIdPresetQuery($imgid);
 		//echo $q."<br/>\n";
-		list($r2)=$this->mysql->getSQLResult($q);
+		$r2 = ($this->mysql->getSQLResult($q))[0] ?? null;
 		//echo print_r($r2)."<br/>\n";
 		if ($r2 === null) {
 			// If the session has only manual images, there is no preset.
 			$q = $this->getPixelSizeFromImgIdEMQuery($imgid);
-			list($r2)=$this->mysql->getSQLResult($q);
+			$r2 = ($this->mysql->getSQLResult($q))[0] ?? null;
 		}
 		if ($r2['imgbin']) {
 			$pixelsize = $r2['ccdpixelsize']*$r2['imgbin'];
@@ -3574,13 +3582,13 @@ class particledata {
 		// return camera physical pixel size in meters
 		$r1 = $this->getStackImages ($stackId, $limit=1);
 		$q = $this->getPixelSizeFromImgIdEMQuery($r1[0]['imgid']);
-		list($r) = $this->mysql->getSQLResult($q);
+		$r = ($this->mysql->getSQLResult($q))[0] ?? null;
 		return $r['physical_pixelsize'];
 	}
 
 
 	function displayParticleStats ($particleruns, $display_keys, $inspect=False, $selexval=False, $dispImg=True) {
-		$expId=$_GET['expId'];
+		$expId=($_GET['expId'] ?? null);
 		if (!is_array($particleruns))
 			return ;
 		$html = "\n<table class='tableborder' border='1' cellspacing='1' cellpadding='5'>\n";
@@ -3605,7 +3613,7 @@ class particledata {
 				.'src="'.$this->baseurl.'particlegraph.php?w=150&hg=1&run='
 				.$runId.'"></a>';
 			$q = "select name from `ApSelectionRunData` where `DEF_id` = $runId";
-			list($r0) = $this->mysql->getSQLResult($q);
+			$r0 = ($this->mysql->getSQLResult($q))[0] ?? null;
 			$html .= '<td><a href="'.$this->baseurl.'particlerunreport.php?expId='.$expId.'&rId='.$runId.'">'.$r0['name'].'</a></td>';
 			$html .= '<td>'.$runId.'</td>';
 			foreach($display_keys as $field) {
@@ -3743,7 +3751,7 @@ class particledata {
 		foreach (array_keys($packagerefs) as $package) {
 			if ($r[0][$packagerefs[$package]]) $r[0]['package'] = $package;
 		}
-		return $r[0];
+		return $r[0] ?? null;
 	}
 
 	function getNumAlignStackParticles ($alignstackid) {
@@ -3752,7 +3760,7 @@ class particledata {
 			."WHERE `REF|ApAlignStackData|alignstack` = '$alignstackid'";
 
 		//echo $q."<br/>\n";
-		list($r) = $this->mysql->getSQLResult($q);
+		$r = ($this->mysql->getSQLResult($q))[0] ?? null;
 		return $r['num'];
 	}
 
@@ -3765,7 +3773,7 @@ class particledata {
 			." AND "
 			." astack.`iteration` = aref.`iteration` ";
 		//echo $q."<br/>\n";
-		list($r) = $this->mysql->getSQLResult($q);
+		$r = ($this->mysql->getSQLResult($q))[0] ?? null;
 		//echo print_r($r)."<br/><br/>\n";
 		return $r['num'];
 	}
@@ -3851,7 +3859,7 @@ class particledata {
 		//echo $q."<br/>\n";
 		$r = $this->mysql->getSQLResult($q);
 		//echo print_r($r)."<br/>\n";
-		return $r[0];
+		return $r[0] ?? null;
 	}
 	function getImagicAnalysisParams ($analysisid) {
 		$q = "SELECT analysis.`DEF_id` AS analysisid, analysis.*, data.*, path.path AS path "
@@ -3864,7 +3872,7 @@ class particledata {
 								."  analysis.`DEF_id` = $analysisid "
 								."LIMIT 1 ";
 		$r = $this->mysql->getSQLResult($q);
-		return $r[0];
+		return $r[0] ?? null;
 	}
 
 	function getCoranEigenDataFromAnalysis ($analysisid) {
@@ -4063,7 +4071,7 @@ class particledata {
 		//echo $q."<br/>\n";
 		$r = $this->mysql->getSQLResult($q);
 		//echo print_r($r)."<br/>\n";
-		return $r[0];
+		return $r[0] ?? null;
 	}
 
 	function getClusteringStackParams ($clusterstackid) {
@@ -4077,7 +4085,7 @@ class particledata {
 		//echo $q."<br/>\n";
 		$r = $this->mysql->getSQLResult($q);
 		//echo print_r($r)."<br/>\n";
-		return $r[0];
+		return $r[0] ?? null;
 	}
 
 	function getClusteringRunsForAlignStack ($alignstackId, $showHidden=false) {
@@ -4157,7 +4165,7 @@ class particledata {
 			."WHERE `DEF_id`=$rid";
 		echo $q;
 		$r=$this->mysql->getSQLResult($q);
-		return $r[0];
+		return $r[0] ?? null;
 	}
 
 	function getRecipeNames() {
@@ -4255,8 +4263,8 @@ class particledata {
 	function getLastMaskMakerRun ($sessionId) {
 		$q = "select max(DEF_id) as runId "
 			."from `ApMaskMakerRunData` where `REF|leginondata|SessionData|session` = '$sessionId'";
-		list($r) = $this->mysql->getSQLResult($q);
-		return $r[runId];
+		$r = ($this->mysql->getSQLResult($q))[0] ?? null;
+		return $r['runId'];
 	}
 
 	function getMaskMakerRunByPath( $sessionId, $path ) 
@@ -4264,19 +4272,19 @@ class particledata {
 		$q = "select m.`DEF_id` as runId "
 			."from `ApMaskMakerRunData` m where m.`REF|leginondata|SessionData|session` = $sessionId "
 			."and m.`REF|ApPathData|path` in (SELECT p.`DEF_id` from `ApPathData` AS p where p.`path` LIKE \"%$path%\") ";
-		list($r) = $this->mysql->getSQLResult($q);
+		$r = ($this->mysql->getSQLResult($q))[0] ?? null;
 		if ($r === False) {
 			$dberror = $this->mysql->getError();
 			echo "error -> $dberror query -> $q \n";
 			error_log("Error: database error in particledata.inc, updateMaskAssessmentByImage(): $dberror /n");
 		}
-		return $r[runId];
+		return $r['runId'];
 	}
 	
 	function getMaskMakerParams ($runId) {
 		$q = "select * from ApMaskMakerRunData "
 			." where `DEF_id` = '$runId' ";
-		list($r)=$this->mysql->getSQLResult($q);
+		$r = ($this->mysql->getSQLResult($q))[0] ?? null;
 
 		//print_r ($r);
 		//echo $r['REF|ApMaskMakerParamsData|params'];
@@ -4325,7 +4333,7 @@ class particledata {
 		}
 		$q.="r.`REF|ApMaskMakerRunData|maskrun` = '$runId' ";
 		$r = $this->mysql->getSQLResult($q);
-		return $r[0];
+		return $r[0] ?? null;
 
 	}
 
@@ -4383,9 +4391,10 @@ class particledata {
 			."where `REF|leginondata|SessionData|session` = '$sessionId' "
 			." group by `name` ";
 		$r = $this->mysql->getSQLResult($q);
+		$names = null; // no assessment runs: null, as before
 		if ($r) {
 			$names=array();
-			foreach ($r as $ra) $names[]=$ra[name];
+			foreach ($r as $ra) $names[]=$ra['name'];
 		}
 		return $names;
 	}
@@ -4409,7 +4418,7 @@ class particledata {
 		$q.="m.`REF|ApMaskAssessmentRunData|run` = '$runId' AND "
 			."m.`keep` = 1 ";
 		$r = $this->mysql->getSQLResult($q);
-		return $r[0];
+		return $r[0] ?? null;
 
 	}
 	
@@ -4525,7 +4534,7 @@ class particledata {
 	function getSymmetryInfo($id) {
 		$q="SELECT * "
 			."FROM `ApSymmetryData` WHERE DEF_id = $id";
-		list($r)=$this->mysql->getSQLResult($q);
+		$r = ($this->mysql->getSQLResult($q))[0] ?? null;
 		return $r;
 	}
 
@@ -4537,7 +4546,7 @@ class particledata {
 		#echo $q."<br/>";
 		$r = $this->mysql->getSQLResult($q);
 		#echo print_r($r[0])."<br/>";
-		return $r[0];
+		return $r[0] ?? null;
 	}
 
 	function getModelsFromProject ($projectId, $getHidden=False) {
@@ -4659,7 +4668,7 @@ class particledata {
 			."(j.`REF|ApPathData|clusterpath` = c.`DEF_id`) "
 			."WHERE j.`DEF_id` = $jobid";
 		$r = $this->mysql->getSQLResult($q);
-		return $r[0];
+		return $r[0] ?? null;
 	}
 
 	function getJobFileFromPath($path,$name=False) {
@@ -4729,10 +4738,10 @@ class particledata {
 	}
 
 	function displayHidingOption($expId,$allruns,$shownruns,$show = False) {
-		if (!$_GET['showHidden'] && count($allruns) != count($shownruns)) {
+		if (!($_GET['showHidden'] ?? null) && count($allruns) != count($shownruns)) {
 			$numhidden = count($allruns) - count($shownruns);
 			$html = "<a href='".$_SERVER['PHP_SELF']."?expId=$expId&showHidden=1'>[Show ".$numhidden." hidden runs]</a><br/><br/>\n";
-		} elseif ($_GET['showHidden']) {
+		} elseif (($_GET['showHidden'] ?? null)) {
 			$html .= "<a href='".$_SERVER['PHP_SELF']."?expId=$expId&showHidden=0'>[Hide hidden runs]</a><br/><br/>\n";
 		}
 		return $html;
@@ -4772,7 +4781,7 @@ class particledata {
 		//update hidden if posted
 		if ($post['hideItem'.$updateid] == 'hide') {
 			$this->updateHide($updatetable, $updateid, '1');
-		} elseif ($_POST['unhideItem'.$updateid] == 'unhide') {
+		} elseif (($_POST['unhideItem'.$updateid] ?? null) == 'unhide') {
 			$this->updateHide($updatetable, $updateid, '0');
 		}
 	}
@@ -4830,7 +4839,7 @@ class particledata {
 			."FROM `ApRefineRunData` "
 			."WHERE `REF|ApAppionJobData|job` = $jobid";
 		$r = $this->mysql->getSQLResult($q);
-		return $r[0];
+		return $r[0] ?? null;
 	}
 	
 	// This tells us if the job has already been uploaded
@@ -4839,7 +4848,7 @@ class particledata {
 			."FROM `ApAlignRunData` "
 			."WHERE `REF|ApPathData|path` = $pathid";
 		$r = $this->mysql->getSQLResult($q);
-		return $r[0];
+		return $r[0] ?? null;
 	}
 
 	function getJobNamesFromJobType( $jobtype, $sessionId )
@@ -4863,7 +4872,8 @@ class particledata {
 		
 		// check if the runname has a timestamp appended seperated by '-'
 		// explode returns an empty array if the delimiter is not found and the limit is negative
-		list($baseRunName, $extension) = explode( "-", $runname, -1 );
+		// no "-" in the runname gives an empty array: pad so both read as null, as before
+		list($baseRunName, $extension) = array_pad(explode( "-", $runname, -1 ), 2, null);
 		
 		// check if the jobtype and id are followed by a '.' with other stuff 
 		if ( !$baseRunName ) {
@@ -5070,7 +5080,7 @@ class particledata {
 			."(r.`REF|ApPathData|path` = p.`DEF_id`) "
 			."WHERE r.`DEF_id` = '$refineRunId' ";
 		//echo $q."<br/><br/>\n";
-		list($r) = $this->mysql->getSQLResult($q);
+		$r = ($this->mysql->getSQLResult($q))[0] ?? null;
 		//echo print_r($r)."<br/>\n";
 		return $r;
 	}
@@ -5096,7 +5106,7 @@ class particledata {
 			."(d.`REF|ApPathData|path` = p.`DEF_id`) "
 			."WHERE d.`name` LIKE '$filename' "
 			."AND p.`path` LIKE '$rundir' ";
-	list($r) = $this->mysql->getSQLResult($q);
+	$r = ($this->mysql->getSQLResult($q))[0] ?? null;
 		return $r['DEF_id'];
 	}
 
@@ -5106,7 +5116,7 @@ class particledata {
 				."LEFT JOIN ApPathData AS p ON "
 				."(d.`REF|ApPathData|path` = p.`DEF_id`) "
 				."WHERE d.`DEF_id` = '$densityId' ";
-		list($r) = $this->mysql->getSQLResult($q);
+		$r = ($this->mysql->getSQLResult($q))[0] ?? null;
 		return $r;
 	}
 
@@ -5116,21 +5126,21 @@ class particledata {
 				."LEFT JOIN ApPathData AS p ON "
 				."(d.`REF|ApPathData|path` = p.`DEF_id`) "
 				."WHERE d.`DEF_id` = '$modelId' ";
-		list($r) = $this->mysql->getSQLResult($q);
+		$r = ($this->mysql->getSQLResult($q))[0] ?? null;
 		return $r;
 	}
 
 	function getResolutionInfo ($resId) {
 		$q = "SELECT * "
 				."FROM `ApResolutionData` WHERE `DEF_id` = '$resId'";
-		list($r) = $this->mysql->getSQLResult($q);
+		$r = ($this->mysql->getSQLResult($q))[0] ?? null;
 		return $r;
 	}
 
 	function getRMeasureInfo ($resId) {
 		$q = "SELECT * "
 				."FROM `ApRMeasureData` WHERE `DEF_id` = '$resId'";
-		list($r) = $this->mysql->getSQLResult($q);
+		$r = ($this->mysql->getSQLResult($q))[0] ?? null;
 		return $r;
 	}
 
@@ -5145,7 +5155,7 @@ class particledata {
 				//."ORDER by rmeas.rMeasure ";
 				."ORDER by res.half ";
 		$r = $this->mysql->getSQLResult($q);
-		return $r[0];
+		return $r[0] ?? null;
 	}
 
 	function getHighestRMeasureForRecon ($reconid) {
@@ -5159,7 +5169,7 @@ class particledata {
 				."ORDER by rmeas.rMeasure ";
 				//."ORDER by res.half ";
 		$r = $this->mysql->getSQLResult($q);
-		return $r[0];
+		return $r[0] ?? null;
 	}
 
 	function getIterationInfo ($reconId,$iteration=0) {
@@ -5224,7 +5234,7 @@ class particledata {
 		//echo $q."<br/><br/>\n";
 		$r = $this->mysql->getSQLResult($q);
 		//echo print_r($r)."<br/><br/>\n";
-		return $r[0];
+		return $r[0] ?? null;
 	}
 
 	function getStackFromRefineIter ($refineIterId) {
@@ -5238,7 +5248,7 @@ class particledata {
 				."ON (s.`REF|ApPathData|path` = path.`DEF_id`) "
 				."WHERE r.`DEF_id` = $refineIterId";
 		$r = $this->mysql->getSQLResult($q);
-		return $r[0];
+		return $r[0] ?? null;
 	}
 
 	function getRefineParticleCounts($refineIterId) {
@@ -5251,7 +5261,7 @@ class particledata {
 		//echo print_r($r)."<br/><br/>\n";
 		if (!$r)
 			return;
-		return $r[0];
+		return $r[0] ?? null;
 	}
 
 	function getSubsetParticlesInStack ($refineIterId, $subset, $refinetype='refine') {
@@ -5391,7 +5401,7 @@ class particledata {
 			. " LEFT JOIN `ApPathData` path ON ( asd.`REF|ApPathData|path` = path.`DEF_id`) "
 			. " WHERE acpd.`REF|ApClusteringStackData|clusterstack` = '$clusterStackId'  LIMIT 1";
 		$r = $this->mysql->getSQLResult($q);
-		return $r[0];
+		return $r[0] ?? null;
 	}
 
 	function getRawStackFromAlign ($alignStackId) {
@@ -5402,7 +5412,7 @@ class particledata {
 			. " LEFT JOIN `ApPathData` path ON ( asd.`REF|ApPathData|path` = path.`DEF_id`) "
 			. " WHERE aapd.`REF|ApAlignStackData|alignstack` = '$alignStackId' LIMIT 1";
 		$r = $this->mysql->getSQLResult($q);
-		return $r[0];
+		return $r[0] ?? null;
 	}
 
 	function getAlignedStackFromCluster ($clusterStackId) {
@@ -5413,7 +5423,7 @@ class particledata {
 			. " LEFT JOIN `ApPathData` path ON ( aasd.`REF|ApPathData|path` = path.`DEF_id`) "
 			. " WHERE acpd.`REF|ApClusteringStackData|clusterstack` = '$clusterStackId' LIMIT 1";
 		$r = $this->mysql->getSQLResult($q);
-		return $r[0];
+		return $r[0] ?? null;
 	}
 
 	function getAlignedStackFromAlign ($alignStackId) {
@@ -5423,7 +5433,7 @@ class particledata {
 			. " LEFT JOIN `ApPathData` path ON ( aasd.`REF|ApPathData|path` = path.`DEF_id`) "
 			. " WHERE aapd.`REF|ApAlignStackData|alignstack` = '$alignStackId' LIMIT 1";
 		$r = $this->mysql->getSQLResult($q);
-		return $r[0];
+		return $r[0] ?? null;
 	}
 
 	function getSubsetParticlesFromCluster ($clusterStackId, $refnums, $count=False) {
@@ -5497,7 +5507,7 @@ class particledata {
 		//echo $q."<br/><br/>\n";
 		$r = $this->mysql->getSQLResult($q);
 		//echo print_r($r)."<br/><br/>\n";
-		return $r[0];
+		return $r[0] ?? null;
 	}
 
 	function getEulerJumpsMM ($multiModelRefineRunId) {
@@ -5525,7 +5535,7 @@ class particledata {
 		//echo $q."<br/><br/>\n";
 		$r = $this->mysql->getSQLResult($q);
 		//echo print_r($r)."<br/><br/>\n";
-		return $r[0];
+		return $r[0] ?? null;
 	}
 
 	function getEulerJumps ($refineRunId) {
@@ -5555,7 +5565,7 @@ class particledata {
 	//		."FROM `ApRefineParticleData` "
 	//		."WHERE `REF|ApRefineIterData|refineIter` = '$refinementDataId' "
 	//		."AND `REF|ApEulerData|eulers` = $eulerId";
-	//	list($r) = $this->mysql->getSQLResult($q);
+	//	$r = ($this->mysql->getSQLResult($q))[0] ?? null;
 	//	return $r['num'];
 	//}
 
@@ -5564,7 +5574,7 @@ class particledata {
 			."FROM `ApEulerData` "
 			."WHERE `DEF_id` = $eulerId";
 		$r = $this->mysql->getSQLResult($q);
-		return $r[0];
+		return $r[0] ?? null;
 	}
 
 	function getCommonParticles ($refine1, $refine2) {
@@ -5639,7 +5649,7 @@ class particledata {
 		$q = "SELECT particleNumber "
 			."FROM `ApStackParticleData` "
 			."WHERE `DEF_id` = $particleId";
-		list($r) = $this->mysql->getSQLResult($q);
+		$r = ($this->mysql->getSQLResult($q))[0] ?? null;
 		return $r['particleNumber'];
 	}
 
@@ -5671,7 +5681,7 @@ class particledata {
 		."ON (`ApPathData`.`DEF_id`=`ApRefineRunData`.`REF|ApPathData|path`) "
 		."WHERE `ApRefineIterData`.`DEF_id`=$refineid ";
 		$r=$this->mysql->getSQLResult($q);
-		return $r[0];
+		return $r[0] ?? null;
 	}
 
 	function insertEulerStats($stats) {
@@ -5906,7 +5916,7 @@ class particledata {
 			."WHERE "
 			."  rctrun.`DEF_id` = '$rctId' ";
 		$r=$this->mysql->getSQLResult($q);
-		return $r[0];
+		return $r[0] ?? null;
 	}
 
 	function getOtrRunsFromSession($sessionId, $showHidden=False) {
@@ -5963,7 +5973,7 @@ class particledata {
 			."WHERE "
 			."  otrrun.`DEF_id` = '$otrId' ";
 		$r=$this->mysql->getSQLResult($q);
-		return $r[0];
+		return $r[0] ?? null;
 	}
 
 	function get3dDensitysFromSession($sessionId, $showHidden=False) {
@@ -6008,7 +6018,7 @@ class particledata {
 		$q .= "WHERE "
 			."  dens.`DEF_id` = '$densityId' ";
 		$r=$this->mysql->getSQLResult($q);
-		return $r[0];
+		return $r[0] ?? null;
 	}
 	
 	function getAutomatedCommonLinesRunsCs($sessionId) {
@@ -6071,7 +6081,7 @@ class particledata {
 			."WHERE "
 			."  ar.`DEF_id` = '$aclId' ";
 		$r=$this->mysql->getSQLResult($q);
-		return $r[0];
+		return $r[0] ?? null;
 	}
 
 	function getSIMPLEOrigamiRuns($sessionId) {
@@ -6104,7 +6114,7 @@ class particledata {
 			."FROM ApSIMPLEOrigamiParamsData as sp "
 			."WHERE sp.`DEF_id` = $paramId";
 		$r=$this->mysql->getSQLResult($q);
-		return $r[0];
+		return $r[0] ?? null;
 	} 
 
 	function getSIMPLEOrigamiRunInfo($runId) {
@@ -6116,7 +6126,7 @@ class particledata {
 			."  ON sr.`REF|ApPathData|path` = path.`DEF_id` "
 			."WHERE sr.`DEF_id` = $runId";
 		$r=$this->mysql->getSQLResult($q);
-		return $r[0];
+		return $r[0] ?? null;
 	}
 
 	function getImagic3dRefinementRunsFromSessionId($sessionId) {
@@ -6189,7 +6199,7 @@ class particledata {
 			."LEFT JOIN ApPathData AS p ON "
 			."(r.`REF|ApPathData|path` = p.`DEF_id`) "
 			."WHERE r.`DEF_id` = '$hipId' ";
-		list($r) = $this->mysql->getSQLResult($q);
+		$r = ($this->mysql->getSQLResult($q))[0] ?? null;
 		return $r;
 	}
 
@@ -6197,7 +6207,7 @@ class particledata {
 		$q = "SELECT * "
 				."FROM `ApHipParamsData` r "
 				."WHERE r.`REF|ApHipRunData|hipRun` = '$hipId' ";
-		list($r) = $this->mysql->getSQLResult($q);
+		$r = ($this->mysql->getSQLResult($q))[0] ?? null;
 		return $r;
 	}
 
@@ -6205,7 +6215,7 @@ class particledata {
 		$q= "SELECT * "
 			."FROM `ApHipRunData` "
 			."WHERE `DEF_id` = '$hipId'";
-		list($r) = $this->mysql->getSQLResult($q);
+		$r = ($this->mysql->getSQLResult($q))[0] ?? null;
 		return $r['REF|ApStackData|stack'];
 	}
 
@@ -6219,7 +6229,7 @@ class particledata {
 		."ON (`ApPathData`.`DEF_id`=`ApHipRunData`.`REF|ApPathData|path`) "
 		."WHERE `ApHipIterData`.`DEF_id`=$refineid ";
 		$r=$this->mysql->getSQLResult($q);
-		return $r[0];
+		return $r[0] ?? null;
 	}
 
 	function getHipRefinementData ($hipRunId, $iteration=False) {
@@ -6254,7 +6264,7 @@ class particledata {
 				//."ORDER by rmeas.rMeasure ";
 				."ORDER by res.half ";
 		$r = $this->mysql->getSQLResult($q);
-		return $r[0];
+		return $r[0] ?? null;
 	}
 
 	function getPostProcsFromHipRefId($refid, $getHidden=False) {
@@ -6322,7 +6332,7 @@ class particledata {
 			."WHERE `REF|ApAppionJobData|job` = ".$jobid." "
 			."ORDER BY progrun.`DEF_timestamp` DESC "
 			."LIMIT 1 ";
-		list($r) = $this->mysql->getSQLResult($q);
+		$r = ($this->mysql->getSQLResult($q))[0] ?? null;
 		return $r;
 	}
 	function getProgramRunParams ($progrunid) {
@@ -6347,7 +6357,7 @@ class particledata {
 		//echo $q."<br/><br/>\n";
 		$r = $this->mysql->getSQLResult($q);
 		//echo print_r($r[0])."<br/><br/>\n";
-		return $r[0];
+		return $r[0] ?? null;
 	}
 
 	function getProgramCommands ($progrunid) {
@@ -6425,6 +6435,7 @@ function simplify($e) {
 function displayCTFstats($stats, $display_keys) {
 	if (!is_array($stats) || !is_array($display_keys))
 		return ;
+	$head = false;
 	$html = "<table class='paleBlueRows'>";
 	foreach($stats as  $field=>$data) {
 		$field_shown = ($field == 'resolution_appion') ? "resolution<br/><br>highest of res(pkg),<br/>res(0.5),res(0.8)": $field;
@@ -6522,8 +6533,8 @@ function getBaseAppionPath($sessioninfo,$new_base='appion') {
 			if (defined('APPION_PARENT_REPLACEMENT') && APPION_PARENT_REPLACEMENT < 0) {
 				# replace one part into DEFAULT_APPION_PATH
 				$replace_part = $parts[$leginon_index+APPION_PARENT_REPLACEMENT];
-				if ($_SESSION['username']){
-					$login_user = $_SESSION['username']; #for topaz and reporting http://emg.nysbc.org/redmine/issues/7962#note-5
+				if (($_SESSION['username'] ?? null)){
+					$login_user = ($_SESSION['username'] ?? null); #for topaz and reporting http://emg.nysbc.org/redmine/issues/7962#note-5
 					$replace_part = $login_user;
 				}
 				$appion_parts = explode(DS,$appion_path);
@@ -6532,8 +6543,8 @@ function getBaseAppionPath($sessioninfo,$new_base='appion') {
 			}
 			if ($parent_addition_number > 0) {
 				$addition_parts = array_splice($parts,$session_index-APPION_PARENT_ADDITION,APPION_PARENT_ADDITION);
-				if ($_SESSION['username']){
-					$addition_parts[0] = $_SESSION['username']; #for topaz and reporting http://emg.nysbc.org/redmine/issues/7962#note-5
+				if (($_SESSION['username'] ?? null)){
+					$addition_parts[0] = ($_SESSION['username'] ?? null); #for topaz and reporting http://emg.nysbc.org/redmine/issues/7962#note-5
 				}
 				$appion_path = Path::formatEndPath(Path::formatEndPath($appion_path).implode(DS,$addition_parts));
 				

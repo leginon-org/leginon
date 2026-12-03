@@ -22,7 +22,7 @@ require_once "inc/forms/simpleParamsForm.inc";
 // Decide which method to enter. If this is our first time through, we create the form.
 // If the form values have already been submitted by the user, we create a processing run command.
 // The POST array is an associative array of variables passed to the current script via the HTTP POST method. 
-if ( $_POST['process'] ) 
+if ( ($_POST['process'] ?? null) ) 
 {
 	// if form values have been submitted, evaluate them and create a command
 	createCommand();
@@ -37,13 +37,13 @@ function createForm( $extra=false, $title='runSimpleCluster.py Launcher', $headi
 	// ------ Get Project and Session (aka Experiment) Ids ------ //
 	// This is a standard chunck of code that does not often change.
 	// Get the experiment ID that was passed to this script in the URL.
-	$expId = $_GET['expId'];
+	$expId = ($_GET['expId'] ?? null);
 	if ( $expId )
 	{
 		$sessionId = $expId;
 		$formAction = $_SERVER['PHP_SELF']."?expId=$expId";
 	} else {
-		$sessionId = $_POST['sessionId'];
+		$sessionId = ($_POST['sessionId'] ?? null);
 		$formAction = $_SERVER['PHP_SELF'];
 	}
 	$projectId = getProjectId();
@@ -99,14 +99,14 @@ function createForm( $extra=false, $title='runSimpleCluster.py Launcher', $headi
 	}
 
 	// set commit on by default when first loading page, else set
-	$commitcheck = ($_POST['commit']=='on' || !$_POST['process']) ? 'checked' : '';
+	$commitcheck = (($_POST['commit'] ?? null)=='on' || !($_POST['process'] ?? null)) ? 'checked' : '';
 	// Set any existing parameters in form
-	$sessionpathval = ($_POST['outdir']) ? $_POST['outdir'] : $sessionpath;
+	$sessionpathval = (($_POST['outdir'] ?? null)) ? ($_POST['outdir'] ?? null) : $sessionpath;
 	while (file_exists($sessionpathval.'simple'.($alignruns+1)))
 		$alignruns += 1;
-	$runname = ($_POST['runname']) ? $_POST['runname'] : 'simple'.($alignruns+1);
+	$runname = (($_POST['runname'] ?? null)) ? ($_POST['runname'] ?? null) : 'simple'.($alignruns+1);
 	//$description = $_POST['description'];
-	$stackidstr = $_POST['stackval'];
+	$stackidstr = ($_POST['stackval'] ?? null);
 	//var_dump($stackidstr);
 	list($stackidval,$apix,$boxsz) = split('\|--\|',$stackidstr);
 
@@ -209,7 +209,7 @@ function createForm( $extra=false, $title='runSimpleCluster.py Launcher', $headi
 	echo"</form><br/>\n";	
 	
 	// first time loading page, set defaults:
-	if (!$_POST['process']) {
+	if (!($_POST['process'] ?? null)) {
 		echo "<script>switchDefaults(document.viewerform.stackval.options[0].value);</script>\n";
 	}
 
@@ -232,8 +232,8 @@ function createCommand()
 	$simpleParamsForm = new SimpleParamsForm();
 	$errorMsg .= $simpleParamsForm->validate( $_POST );
 	
-	$stackval=$_POST['stackval'];
-	$commit = ($_POST['commit']=="on") ? true : false;
+	$stackval=($_POST['stackval'] ?? null);
+	$commit = (($_POST['commit'] ?? null)=="on") ? true : false;
 
 	// get stack id, apix, & box size from input
 	list($stackid,$apix,$boxsz) = split('\|--\|',$stackval);

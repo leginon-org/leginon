@@ -48,7 +48,7 @@ class UploadCtf extends BasicLayoutForm
 
 		// Add each of the parameters here.
 		// addParam( "key", default_value, "Label that appears in GUI")
-		$params->addParam( "filename", $ctfDatFile, "" );
+		$params->addParam( "filename", $filename, "" ); // was the undefined $ctfDatFile
 
 		// Validations
 		$params->addValidation( "filename", "req" );
@@ -60,6 +60,7 @@ class UploadCtf extends BasicLayoutForm
 	// function that is found in the BasicLayoutForm class.
 	public function generateAdditionalFormLeft()
 	{
+		$html = '';
 		$this->updateFormParams();
 		$params = $this->getFormParams();
 		$fieldSize = 64;

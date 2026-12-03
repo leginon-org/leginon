@@ -50,6 +50,7 @@ class uploadRelion3DRefineForm extends BasicLayoutForm
 
 	public function generateAdditionalFormLeft()
 	{
+		$html = '';
 		$this->updateFormParams();
 		$params = $this->getFormParams();
 		$fieldSize = 15;
@@ -73,7 +74,7 @@ class uploadRelion3DRefineForm extends BasicLayoutForm
 		$command = parent::buildCommand( $postArray );
 		$params = $this->getFormParams();
 
-		$sessionname=$_POST['sessionname'];
+		$sessionname=($_POST['sessionname'] ?? null);
 		var_dump($sessionname);
 		$command.= " --session=$sessionname ";
 		

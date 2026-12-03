@@ -15,7 +15,7 @@ require_once "inc/processing.inc";
 require_once "inc/summarytables.inc";
   
 // IF VALUES SUBMITTED, EVALUATE DATA
-if ($_POST['process']) {
+if (($_POST['process'] ?? null)) {
 	runDeleteParticles();
 }
 
@@ -25,9 +25,9 @@ else {
 }
 
 function createDeleteParticlesForm($extra=false, $title='Delete Particles Run', $heading='Delete Particles Run Page') {
-	$expId = $_GET['expId'];
+	$expId = ($_GET['expId'] ?? null);
 	$projectId = getProjectId();
-	$partId=$_GET['partId'];
+	$partId=($_GET['partId'] ?? null);
 
 	$formAction=$_SERVER['PHP_SELF']."?expId=$expId&partId=$partId";
 
@@ -82,9 +82,9 @@ function runDeleteParticles() {
 	/* *******************
 	PART 1: Get variables
 	******************** */
-	$expId = $_GET['expId'];
+	$expId = ($_GET['expId'] ?? null);
 	$projectId = getProjectId();
-	$partId=$_GET['partId'];
+	$partId=($_GET['partId'] ?? null);
 
 	/* *******************
 	PART 2: Remove CTF run from database 

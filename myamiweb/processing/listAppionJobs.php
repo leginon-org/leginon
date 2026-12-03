@@ -8,16 +8,16 @@ require_once "inc/processing.inc";
 checkJobs();
 
 function checkJobs($showjob=False,$showall=False,$extra=False) {
-	$expId= $_GET['expId'];
-	$jobtype = $_GET['jobtype'];
+	$expId= ($_GET['expId'] ?? null);
+	$jobtype = ($_GET['jobtype'] ?? null);
 	$particle = new particledata();
 
 	processing_header("Appion Jobs Currently Running","Appion Jobs Currently Running");
 
 	$formAction=$_SERVER['PHP_SELF']."?expId=$expId&jobtype=$jobtype";
 
-	$user = $_SESSION['username'];
-	$pass = $_SESSION['password'];
+	$user = ($_SESSION['username'] ?? null);
+	$pass = ($_SESSION['password'] ?? null);
 
 	
 	// get info for specified job types

@@ -17,17 +17,16 @@ require_once "inc/image.inc";
 require_once "inc/imagerequest.inc";
 require_once "inc/cachedb.inc";
 
-if(!$imgId=$_GET['id']) {
+if(!$imgId=($_GET['id'] ?? null)) {
 	$img = blankimage(200,60);
 	header("Content-type: image/png");
 	imagepng($img);
-	imagedestroy($img);
 	exit;
 }
-$preset=$_GET['preset'];
+$preset=($_GET['preset'] ?? null);
 //default works for jpg images
-$minpix = ($_GET['np']) ? $_GET['np'] : 0;
-$maxpix = ($_GET['xp']) ? $_GET['xp'] : 255;
+$minpix = ($_GET['np'] ?? null) ?: 0;
+$maxpix = ($_GET['xp'] ?? null) ?: 255;
 
 // --- find image
 $newimage = $leginondata->findImage($imgId, $preset);
@@ -40,14 +39,15 @@ $imagerequest = new imageRequester();
 $fileinfo = $imagerequest->requestInfo($filepath);
 $range = 3;
 // mrc or redux cache
-if ($fileinfo && !$_GET['np'] && !$_GET['xp']) {
+if ($fileinfo && !($_GET['np'] ?? null) && !($_GET['xp'] ?? null)) {
 	// allow external overwrite
 	$minpix = $fileinfo->amean - $range * $fileinfo->rms;
 	$maxpix = $fileinfo->amean + $range * $fileinfo->rms;
 }
 
 $nb_bars = 40;
-if ($_GET['tf']==1) {
+$data = null;
+if (($_GET['tf'] ?? null)==1) {
 	// first attempt to get histogram.  This will succeed if
 	// file exists or is in redux cache
 	$data = $imagerequest->requestHistdata($filepath, $nb_bars, $minpix, $maxpix);
@@ -63,7 +63,7 @@ if ($_GET['tf']==1) {
 }
 
 //handle extra values
-if ($_GET['tf']==1) {
+if (($_GET['tf'] ?? null)==1) {
 	if (count($data[1]) > count($data[0])) array_pop($data[1]);
 	$datax = $data[1];
 	$datay = $data[0];
@@ -74,11 +74,10 @@ if (!is_array($data) || !is_array($data[1]) || count($data[1]) < 2) {
        $img = blankimage(200,60);
        header("Content-type: image/png");
        imagepng($img);
-       imagedestroy($img);
        exit;
 }
 
-if ($_GET['rp']==1) {
+if (($_GET['rp'] ?? null)==1) {
 	$graph = new Graph(256,256);
 	$graph->title->Set("Histogram");
 	$graph->SetMargin(50,40,20,20);
@@ -99,6 +98,5 @@ $graph->xaxis->SetTextLabelInterval(2);
 $source = $graph->Stroke(_IMG_HANDLER);
 header("Content-type: image/png");
 imagepng($source);
-imagedestroy($source);
 
 ?>

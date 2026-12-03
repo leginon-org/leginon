@@ -15,12 +15,12 @@ require_once "inc/viewer.inc";
 require_once "inc/processing.inc";
 
 // IF VALUES SUBMITTED, EVALUATE DATA
-if ($_POST['process']) {
+if (($_POST['process'] ?? null)) {
   runAlignment();
 }
 
  // Create the form page
-elseif ($_POST['templates']) {
+elseif (($_POST['templates'] ?? null)) {
   createAlignmentForm();
 }
 
@@ -36,7 +36,7 @@ else {
 //***************************************
 function createTemplateForm() {
 	// check if coming directly from a session
-	$expId = $_GET[expId];
+	$expId = ($_GET['expId'] ?? null);
 	$formAction=$_SERVER['PHP_SELF'];	
 	$projectId=getProjectId();
 
@@ -61,7 +61,7 @@ function createTemplateForm() {
 			else
 				$templatetable.="<td>\n";
 			if (is_array($templateinfo)) {
-				$filename = $templateinfo[path] ."/".$templateinfo[templatename];
+				$filename = $templateinfo['path'] ."/".$templateinfo['templatename'];
 				$checkboxname='template'.$i;
 				// create the image template table
 				$templatetable.="<img src='loadimg.php?filename=$filename&s=90' WIDTH='90'>\n";
@@ -73,9 +73,9 @@ function createTemplateForm() {
 				$templatetable.="Diameter:  $templateinfo[diam]<br>\n";
 				$templatetable.="Pixel Size: $templateinfo[apix]<br>\n";
 				$templatetable.="File:&nbsp;<I>\n";
-				$templatetable.=$templateinfo[templatename]."</I><br/>\n";
+				$templatetable.=$templateinfo['templatename']."</I><br/>\n";
 				$templatetable.="Description:&nbsp;<I>\n";
-				$templatetable.=$templateinfo[description]."</I>\n";
+				$templatetable.=$templateinfo['description']."</I>\n";
 				$i++;
 			}
 			if ($i%2 == 1)
@@ -110,19 +110,19 @@ function createTemplateForm() {
 //***************************************
 function createAlignmentForm($extra=false, $title='refBasedAlignment.py Launcher', $heading='Perform a reference-based Alignment') {
   // check if coming directly from a session
-	$expId=$_GET['expId'];
+	$expId=($_GET['expId'] ?? null);
 	if ($expId){
 		$sessionId=$expId;
 		$formAction=$_SERVER['PHP_SELF']."?expId=$expId";
 	} else {
-		$sessionId=$_POST['sessionId'];
+		$sessionId=($_POST['sessionId'] ?? null);
 		$formAction=$_SERVER['PHP_SELF'];
 	}
 	$projectId=getProjectId();
 
 	// connect to particle info
 	$particle = new particledata();
-	$templateid = $_POST['templateid'];
+	$templateid = ($_POST['templateid'] ?? null);
 	$templateForm.="<INPUT TYPE='hidden' NAME='templateid' VALUE='$templateid'>\n";
 	$templateinfo = $particle->getTemplatesFromId($templateid);
 	$stackIds = $particle->getStackIds($sessionId);
@@ -158,41 +158,41 @@ function createAlignmentForm($extra=false, $title='refBasedAlignment.py Launcher
 	$sessionpath=getBaseAppionPath($sessioninfo).'/align/';
   
   // Set any existing parameters in form
-	$sessionpathval = ($_POST['outdir']) ? $_POST['outdir'] : $sessionpath;
+	$sessionpathval = (($_POST['outdir'] ?? null)) ? ($_POST['outdir'] ?? null) : $sessionpath;
 	while (file_exists($sessionpathval.'refbased'.($alignruns+1)))
 		$alignruns += 1;
-	$runnameval = ($_POST['runname']) ? $_POST['runname'] : 'refbased'.($alignruns+1);
-	$rundescrval = $_POST['description'];
-	$stackinfo=explode('|--|',$_POST['stackval']);
+	$runnameval = (($_POST['runname'] ?? null)) ? ($_POST['runname'] ?? null) : 'refbased'.($alignruns+1);
+	$rundescrval = ($_POST['description'] ?? null);
+	$stackinfo=explode('|--|',($_POST['stackval'] ?? null));
 	$stackidval=$stackinfo[0];
-	$commitcheck = ($_POST['commit']=='on' || !$_POST['process']) ? 'checked' : '';
+	$commitcheck = (($_POST['commit'] ?? null)=='on' || !($_POST['process'] ?? null)) ? 'checked' : '';
 	// alignment params
-	$numpart = ($_POST['numpart']) ? $_POST['numpart'] : $initparts;
-	$iters = ($_POST['iters']) ? $_POST['iters'] : 3;
-	$lowpass = ($_POST['lowpass']) ? $_POST['lowpass'] : 10;
-	$highpass = ($_POST['highpass']) ? $_POST['highpass'] : 2000;
-	$xysearch = ($_POST['xysearch']) ? $_POST['xysearch'] : '5';
-	$xystep = ($_POST['xystep']) ? $_POST['xystep'] : '1';
+	$numpart = (($_POST['numpart'] ?? null)) ? ($_POST['numpart'] ?? null) : $initparts;
+	$iters = (($_POST['iters'] ?? null)) ? ($_POST['iters'] ?? null) : 3;
+	$lowpass = (($_POST['lowpass'] ?? null)) ? ($_POST['lowpass'] ?? null) : 10;
+	$highpass = (($_POST['highpass'] ?? null)) ? ($_POST['highpass'] ?? null) : 2000;
+	$xysearch = (($_POST['xysearch'] ?? null)) ? ($_POST['xysearch'] ?? null) : '5';
+	$xystep = (($_POST['xystep'] ?? null)) ? ($_POST['xystep'] ?? null) : '1';
 	$boxsz = $firststack['boxsize'];
 	$bestbin = floor($boxsz/100)+1;
-	$lastring = ($_POST['lastring']) ? $_POST['lastring'] : floor($boxsz/3.0/$bestbin);
-	$firstring = ($_POST['firstring']) ? $_POST['firstring'] : '4';
-	$csym = ($_POST['csym']) ? $_POST['csym'] : '';
-	$bin = ($_POST['bin']) ? $_POST['bin'] : $bestbin;
+	$lastring = (($_POST['lastring'] ?? null)) ? ($_POST['lastring'] ?? null) : floor($boxsz/3.0/$bestbin);
+	$firstring = (($_POST['firstring'] ?? null)) ? ($_POST['firstring'] ?? null) : '4';
+	$csym = (($_POST['csym'] ?? null)) ? ($_POST['csym'] ?? null) : '';
+	$bin = (($_POST['bin'] ?? null)) ? ($_POST['bin'] ?? null) : $bestbin;
 
-	$templateList=($_POST['templateList']) ? $_POST['templateList']: '';
-	$numtemplates = ($_POST['numtemplates']) ? $_POST['numtemplates']: 0;
+	$templateList=(($_POST['templateList'] ?? null)) ? ($_POST['templateList'] ?? null): '';
+	$numtemplates = (($_POST['numtemplates'] ?? null)) ? ($_POST['numtemplates'] ?? null): 0;
 	if (!$templateList) {
 		$templateTable.="<table><TR>\n";
 		for ($i=1; $i<=$numtemplates; $i++) {
 			$templateimg = "template".$i;
-			if ($_POST[$templateimg]){
+			if (($_POST[$templateimg] ?? null)){
 				$templateTable.="<TD VALIGN='TOP'><TABLE CLASS='tableborder'>\n";
 				$templateIdName="templateId".$i;
-				$templateId=$_POST[$templateIdName];
+				$templateId=($_POST[$templateIdName] ?? null);
 				$templateList.=$i.":".$templateId.",";
 				$templateinfo=$particle->getTemplatesFromId($templateId);
-				$filename=$templateinfo[path]."/".$templateinfo['templatename'];
+				$filename=$templateinfo['path']."/".$templateinfo['templatename'];
 				$templateTable.="<TR><TD VALIGN='TOP'><img src='loadimg.php?w=125&filename=$filename' WIDTH='125'></TD></tr>\n";
 				$templateTable.="<TR><TD VALIGN='TOP'>".$templateinfo['templatename']."</TD></tr>\n";
 				$templateForm.="<INPUT TYPE='hidden' NAME='$templateIdName' VALUE='$templateId'>\n";
@@ -214,7 +214,7 @@ function createAlignmentForm($extra=false, $title='refBasedAlignment.py Launcher
 		foreach ($templatearray as $templateId) {
 			$templateTable.="<TD VALIGN='TOP'><TABLE CLASS='tableborder'>\n";
 			$templateinfo=$particle->getTemplatesFromId($templateId);
-			$filename=$templateinfo[path]."/".$templateinfo['templatename'];
+			$filename=$templateinfo['path']."/".$templateinfo['templatename'];
 			$templateTable.="<TR><TD VALIGN='TOP'><img src='loadimg.php?w=125&filename=$filename' WIDTH='125'></TD></tr>\n";
 			$templateTable.="<TR><TD VALIGN='TOP'>".$templateinfo['templatename']."</TD></tr>\n";
 			$templateTable.="</table></TD>\n";
@@ -357,26 +357,26 @@ function runAlignment() {
 	/* *******************
 	PART 1: Get variables
 	******************** */
-	$expId   = $_GET['expId'];
-	$outdir  = $_POST['outdir'];
-	$runname = $_POST['runname'];
+	$expId   = ($_GET['expId'] ?? null);
+	$outdir  = ($_POST['outdir'] ?? null);
+	$runname = ($_POST['runname'] ?? null);
 
-	$stackval=$_POST['stackval'];
+	$stackval=($_POST['stackval'] ?? null);
 	list($stackid,$apix,$boxsz) = preg_split('%\|--\|%',$stackval);
-	$lastring=$_POST['lastring'];
-	$firstring=$_POST['firstring'];
-	$bin=$_POST['bin'];
-	$csym=$_POST['csym'];
-	$lowpass=$_POST['lowpass'];
-	$highpass=$_POST['highpass'];
-	$xysearch=$_POST['xysearch'];
-	$xystep=$_POST['xystep'];
-	$refid=$_POST['refid'];
-	$iters=$_POST['iters'];
-	$commit = ($_POST['commit']=="on") ? 'commit' : '';
-	$inverttempl = ($_POST['inverttempl']=="on") ? 'inverttempl' : '';
-	$numpart=$_POST['numpart'];
-	$description=$_POST['description'];
+	$lastring=($_POST['lastring'] ?? null);
+	$firstring=($_POST['firstring'] ?? null);
+	$bin=($_POST['bin'] ?? null);
+	$csym=($_POST['csym'] ?? null);
+	$lowpass=($_POST['lowpass'] ?? null);
+	$highpass=($_POST['highpass'] ?? null);
+	$xysearch=($_POST['xysearch'] ?? null);
+	$xystep=($_POST['xystep'] ?? null);
+	$refid=($_POST['refid'] ?? null);
+	$iters=($_POST['iters'] ?? null);
+	$commit = (($_POST['commit'] ?? null)=="on") ? 'commit' : '';
+	$inverttempl = (($_POST['inverttempl'] ?? null)=="on") ? 'inverttempl' : '';
+	$numpart=($_POST['numpart'] ?? null);
+	$description=($_POST['description'] ?? null);
 	
 	/* *******************
 	PART 2: Check for conflicts, if there is an error display the form again
@@ -459,7 +459,7 @@ function runAlignment() {
 function templateIds () {
 	$command = "";
 	// get the list of templates
-	$templateList=$_POST['templateList'];
+	$templateList=($_POST['templateList'] ?? null);
 	$templates=preg_split("%,%", $templateList);
 	foreach ($templates as $tmplt) {
 		list($tmpltNum,$tmpltId)=preg_split("%:%",$tmplt);

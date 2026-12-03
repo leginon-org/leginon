@@ -16,7 +16,7 @@ require_once "inc/processing.inc";
 require_once "inc/summarytables.inc";
 
 // IF VALUES SUBMITTED, EVALUATE DATA
-if ($_POST['process']) {
+if (($_POST['process'] ?? null)) {
 	runSubStack();
 } else {
 	createSubStackForm();
@@ -27,17 +27,17 @@ if ($_POST['process']) {
 // *************************************
 function createSubStackForm($extra=false, $title='subStack.py Launcher', $heading='Make a partial Stack') {
 	// check if coming directly from a session
-	$expId=$_GET['expId'];
+	$expId=($_GET['expId'] ?? null);
 	if (!$expId) {
 		echo "<b>ERROR: Experiment ID (expId) number is missing</b><br/>\n";
 		exit;
 	}
 
 	$projectId=getProjectId();
-	$stackId = $_GET['sId'];
-	$include = $_GET['include'];
-	$exclude = $_GET['exclude'];
-	$mean = $_GET['mean'];
+	$stackId = ($_GET['sId'] ?? null);
+	$include = ($_GET['include'] ?? null);
+	$exclude = ($_GET['exclude'] ?? null);
+	$mean = ($_GET['mean'] ?? null);
 	$formAction=$_SERVER['PHP_SELF']."?expId=$expId";
 
 	// save other params to url formaction
@@ -54,40 +54,40 @@ function createSubStackForm($extra=false, $title='subStack.py Launcher', $headin
 	$outdir=getBaseAppionPath($sessioninfo).'/stacks';
 
 	// Set any existing parameters in form
-	if (!$description) $description = $_POST['description'];
+	if (!$description) $description = ($_POST['description'] ?? null);
 	// set sub-stack name
 	if ($mean)
 		$defrunname = 'meanfilt'.$stackId;
 	else
 		$defrunname = 'sub'.$stackId;
-	$runname = ($_POST['runname']) ? $_POST['runname'] : $defrunname;
+	$runname = (($_POST['runname'] ?? null)) ? ($_POST['runname'] ?? null) : $defrunname;
 	if (file_exists($outdir.'/'.$runname)) $count += 1;
 	while (file_exists($outdir.'/'.$runname.'_'.$count)) {
 		$count += 1;
 	}
 	if ($count != 0) $runname = $runname.'_'.$count;
-	$subcheck = ($_POST['subsplit']=='sub' || !$_POST['process']) ? 'checked' : '';		
+	$subcheck = (($_POST['subsplit'] ?? null)=='sub' || !($_POST['process'] ?? null)) ? 'checked' : '';		
 	$firstpdisable = ($subcheck) ? '' : 'disabled';		
 	$lastpdisable = ($subcheck) ? '' : 'disabled';		
-	$splitcheck = ($_POST['subsplit']=='split') ? 'checked' : '';	
-	$randomcheck = ($_POST['subsplit']=='random') ? 'checked' : '';
-	$keepcheck = ($_POST['subsplit']=='keepfile') ? 'checked' : '';
+	$splitcheck = (($_POST['subsplit'] ?? null)=='split') ? 'checked' : '';	
+	$randomcheck = (($_POST['subsplit'] ?? null)=='random') ? 'checked' : '';
+	$keepcheck = (($_POST['subsplit'] ?? null)=='keepfile') ? 'checked' : '';
 	$randomdisable = ($randomcheck) ? '' : 'disabled';	
 	$keepdisable = ($keepcheck) ? '' : 'disabled';
 	$splitdisable = ($splitcheck) ? '' : 'disabled';		
-	$split = ($_POST['split']) ? $_POST['split'] : '2';		
-	$firstp = ($_POST['firstp']) ? $_POST['firstp'] : '';		
-	$lastp = ($_POST['lastp']) ? $_POST['lastp'] : '';
-	$numOfParticles = ($_POST['numOfParticles']) ? $_POST['numOfParticles'] : '';
-	$keepListFile = ($_POST['keepListFile']) ? $_POST['keepListFile'] : '';
-	$correctbtcheck = ($_POST['correctbt']=='on') ? 'checked' : '';
-	$commitcheck = ($_POST['commit']=='on' || !$_POST['process']) ? 'checked' : '';
-	$reversecheck = ($_POST['reverse']=='on') ? 'checked' : '';
+	$split = (($_POST['split'] ?? null)) ? ($_POST['split'] ?? null) : '2';		
+	$firstp = (($_POST['firstp'] ?? null)) ? ($_POST['firstp'] ?? null) : '';		
+	$lastp = (($_POST['lastp'] ?? null)) ? ($_POST['lastp'] ?? null) : '';
+	$numOfParticles = (($_POST['numOfParticles'] ?? null)) ? ($_POST['numOfParticles'] ?? null) : '';
+	$keepListFile = (($_POST['keepListFile'] ?? null)) ? ($_POST['keepListFile'] ?? null) : '';
+	$correctbtcheck = (($_POST['correctbt'] ?? null)=='on') ? 'checked' : '';
+	$commitcheck = (($_POST['commit'] ?? null)=='on' || !($_POST['process'] ?? null)) ? 'checked' : '';
+	$reversecheck = (($_POST['reverse'] ?? null)=='on') ? 'checked' : '';
 
-	$minx = (is_numeric($_POST['minx'])) ? $_POST['minx'] : '';	
-	$maxx = (is_numeric($_POST['maxx'])) ? $_POST['maxx'] : '';
-	$miny = (is_numeric($_POST['miny'])) ? $_POST['miny'] : '';
-	$maxy = (is_numeric($_POST['maxy'])) ? $_POST['maxy'] : '';
+	$minx = (is_numeric(($_POST['minx'] ?? null))) ? ($_POST['minx'] ?? null) : '';	
+	$maxx = (is_numeric(($_POST['maxx'] ?? null))) ? ($_POST['maxx'] ?? null) : '';
+	$miny = (is_numeric(($_POST['miny'] ?? null))) ? ($_POST['miny'] ?? null) : '';
+	$maxy = (is_numeric(($_POST['maxy'] ?? null))) ? ($_POST['maxy'] ?? null) : '';
 
 	$javafunctions .= writeJavaPopupFunctions('appion');
 	$javafunctions .="<script language='JavaScript'>\n";
@@ -308,25 +308,25 @@ function runSubStack() {
 	/* *******************
 	PART 1: Get variables
 	******************** */
-	$mean = $_GET['mean'];
-	$stackId=$_POST['stackId'];
-	$include=$_POST['include'];
-	$exclude=$_POST['exclude'];
-	$commit=$_POST['commit'];
-	$subsplit = $_POST['subsplit'];
-	$firstp = $_POST['firstp'];
-	$lastp = $_POST['lastp'];
-	$split = $_POST['split'];
-	$correctbt=$_POST['correctbt'];
-	$stackId = $_POST['stackId'];
-	$numOfParticles = $_POST['numOfParticles'];
-	$keepListFile = $_POST['keepListFile'];
-	$minx = (is_numeric($_POST['minx'])) ? $_POST['minx'] : '';	
-	$maxx = (is_numeric($_POST['maxx'])) ? $_POST['maxx'] : '';
-	$miny = (is_numeric($_POST['miny'])) ? $_POST['miny'] : '';
-	$maxy = (is_numeric($_POST['maxy'])) ? $_POST['maxy'] : '';
-	$reverse = ($_POST['reverse']=='on') ? '--keep-above ' : '';
-	$description=$_POST['description'];
+	$mean = ($_GET['mean'] ?? null);
+	$stackId=($_POST['stackId'] ?? null);
+	$include=($_POST['include'] ?? null);
+	$exclude=($_POST['exclude'] ?? null);
+	$commit=($_POST['commit'] ?? null);
+	$subsplit = ($_POST['subsplit'] ?? null);
+	$firstp = ($_POST['firstp'] ?? null);
+	$lastp = ($_POST['lastp'] ?? null);
+	$split = ($_POST['split'] ?? null);
+	$correctbt=($_POST['correctbt'] ?? null);
+	$stackId = ($_POST['stackId'] ?? null);
+	$numOfParticles = ($_POST['numOfParticles'] ?? null);
+	$keepListFile = ($_POST['keepListFile'] ?? null);
+	$minx = (is_numeric(($_POST['minx'] ?? null))) ? ($_POST['minx'] ?? null) : '';	
+	$maxx = (is_numeric(($_POST['maxx'] ?? null))) ? ($_POST['maxx'] ?? null) : '';
+	$miny = (is_numeric(($_POST['miny'] ?? null))) ? ($_POST['miny'] ?? null) : '';
+	$maxy = (is_numeric(($_POST['maxy'] ?? null))) ? ($_POST['maxy'] ?? null) : '';
+	$reverse = (($_POST['reverse'] ?? null)=='on') ? '--keep-above ' : '';
+	$description=($_POST['description'] ?? null);
 
 	
 	/* *******************

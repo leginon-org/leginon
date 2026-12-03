@@ -53,6 +53,7 @@ class MakeDDStackForm extends BasicLoopForm
 
 	public function generateAdditionalFormRight()
 	{
+		$html = '';
 		$this->updateFormParams();
 		$params = $this->getFormParams();
 
@@ -73,8 +74,8 @@ class MakeDDStackForm extends BasicLoopForm
 	{
 		$msg = parent::validate( $postArray );
 		// Get recent image to check nframes against alignoffset and nrw.
-		$preset = $postArray['preset'];
-		$testfilename = $postArray['testfilename'];
+		$preset = $postArray['preset'] ?? null;
+		$testfilename = $postArray['testfilename'] ?? null;
 		$leginondata = new leginondata();
 		if ( $testfilename ) {
 			// testing

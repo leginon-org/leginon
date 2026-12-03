@@ -15,7 +15,7 @@ require_once "inc/processing.inc";
 require_once "inc/summarytables.inc";
   
 // IF VALUES SUBMITTED, EVALUATE DATA
-if ($_POST['process']) {
+if (($_POST['process'] ?? null)) {
 	runDeleteCtf();
 }
 
@@ -25,9 +25,9 @@ else {
 }
 
 function createDeleteCtfForm($extra=false, $title='DumimgsCTF Run', $heading='Delete CTF Run Page') {
-	$expId = $_GET['expId'];
+	$expId = ($_GET['expId'] ?? null);
 	$projectId = getProjectId();
-	$ctfId=$_GET['ctfId'];
+	$ctfId=($_GET['ctfId'] ?? null);
 
 	$formAction=$_SERVER['PHP_SELF']."?expId=$expId&ctfId=$ctfId";
 
@@ -96,9 +96,9 @@ function runDeleteCtf() {
 	/* *******************
 	PART 1: Get variables
 	******************** */
-	$expId = $_GET['expId'];
+	$expId = ($_GET['expId'] ?? null);
 	$projectId = getProjectId();
-	$ctfId=$_GET['ctfId'];
+	$ctfId=($_GET['ctfId'] ?? null);
 
 	/* *******************
 	PART 2: Remove CTF run from database 

@@ -16,18 +16,18 @@ require_once "inc/summarytables.inc";
 require_once "inc/forms/ddstackForm.inc";
 
 // IF VALUES SUBMITTED, EVALUATE DATA
-if ($_POST['process']) {
+if (($_POST['process'] ?? null)) {
 	runStackIntoPicks();
 } else {
 	createStackIntoPicksForm();
 }
 
 function createStackIntoPicksForm($extra=false, $title='Run Stack Into Picks', $heading='Run Stack Into Picks') {
-	$expId = $_GET['expId'];
+	$expId = ($_GET['expId'] ?? null);
 	$projectId = getProjectId();
 	//echo "Project ID: ".$projectId." <br/>\n";
 	$formAction=$_SERVER['PHP_SELF']."?expId=$expId";
-	if ($_GET['showHidden']) $formAction.="&showHidden=True";
+	if (($_GET['showHidden'] ?? null)) $formAction.="&showHidden=True";
 
 	$javascript.= editTextJava();
 	$javascript .= writeJavaPopupFunctions('appion');
@@ -50,10 +50,10 @@ function createStackIntoPicksForm($extra=false, $title='Run Stack Into Picks', $
 	$lastprtlruns = count($particle->getParticleRunIds($sessionId, True));
 	while (file_exists($sessionpath.'stackrun'.($lastprtlruns+1)))
 		$lastprtlruns += 1;
-	$runname = ($_POST['runname']) ? $_POST['runname'] : 'stackrun'.($lastprtlruns+1);
-	$description = $_POST['description'];
+	$runname = (($_POST['runname'] ?? null)) ? ($_POST['runname'] ?? null) : 'stackrun'.($lastprtlruns+1);
+	$description = ($_POST['description'] ?? null);
 	$stackparam = $particle->getStackParams($stackids[0]['stackid']);
-	$outdir = ($_POST['outdir']) ? $_POST['outdir'] : $sessionpath;
+	$outdir = (($_POST['outdir'] ?? null)) ? ($_POST['outdir'] ?? null) : $sessionpath;
 	$ddstackform = new DDStackForm('','Apply to ddframe stack result images','ddstack.transfer2ddstack' );
 
 	if ($stackids) {
@@ -80,7 +80,7 @@ function createStackIntoPicksForm($extra=false, $title='Run Stack Into Picks', $
 		foreach ($stackids as $stackdata) {
 			$stackid = $stackdata['stackid'];
 			echo "<tr><td>\n<input type='radio' name='stackid' value='$stackid'";
-			if ($_POST['stack'.$stackid]) echo " checked";
+			if (($_POST['stack'.$stackid] ?? null)) echo " checked";
 			echo ">convert<br/>stack id $stackid\n</td><td>\n";
 			echo ministacksummarytable($stackid);
 			echo "</td></tr>\n";
@@ -102,11 +102,11 @@ function runStackIntoPicks() {
 	/* *******************
 	PART 1: Get variables
 	******************** */
-	$expId = $_GET['expId'];
+	$expId = ($_GET['expId'] ?? null);
 	$projectId = getProjectId();
-	$runname=$_POST['runname'];
-	$outdir=$_POST['outdir'];
-	$stackid=$_POST['stackid'];
+	$runname=($_POST['runname'] ?? null);
+	$outdir=($_POST['outdir'] ?? null);
+	$stackid=($_POST['stackid'] ?? null);
 
 	/* *******************
 	PART 2: Check for conflicts, if there is an error display the form again

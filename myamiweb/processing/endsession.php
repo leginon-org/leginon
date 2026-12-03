@@ -1,6 +1,6 @@
 <?php
-$expId=$_GET['expId'];
-$projectId=$_GET['projectId'];
+$expId=($_GET['expId'] ?? null);
+$projectId=($_GET['projectId'] ?? null);
 require_once "../config.php";
 require_once "inc/session.inc";
 setsession();

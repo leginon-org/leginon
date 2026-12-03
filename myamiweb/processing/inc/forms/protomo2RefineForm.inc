@@ -18,11 +18,11 @@ ini_set('session.gc_maxlifetime', 604800);
 session_set_cookie_params(604800);
 
 session_start();
-$tiltseries=$_SESSION['tiltseries'];
-$sessionname=$_SESSION['sessionname'];
-$imageinfo=$_SESSION['imageinfo'];
+$tiltseries=($_SESSION['tiltseries'] ?? null);
+$sessionname=($_SESSION['sessionname'] ?? null);
+$imageinfo=($_SESSION['imageinfo'] ?? null);
 $_SESSION['erase_coarse'] = 0;
-if ($_SESSION['manual'] == 1) {$_POST['image_file_type']='mrc';}
+if (($_SESSION['manual'] ?? null) == 1) {$_POST['image_file_type']='mrc';}
 
 class Protomo2RefineForm extends BasicLayoutForm
 {
@@ -67,15 +67,15 @@ class Protomo2RefineForm extends BasicLayoutForm
 		
 		//Initialize Express/Basic/Advanced Settings
 		if (!isset($_POST['settings'])) {$_POST['settings']=1;}
-		if ($_GET['basic'] == 1) {$_POST['settings']=2;}
-		if ($_GET['advanced'] == 1) {$_POST['settings']=3;}
+		if (($_GET['basic'] ?? null) == 1) {$_POST['settings']=2;}
+		if (($_GET['advanced'] ?? null) == 1) {$_POST['settings']=3;}
 		
 		$settings=array("Express", "Basic", "Advanced");
 
 		$html.= '<select name="settings" onchange=submit() style="width:100px">';
 		for ($i = 1; $i < count($settings)+1; $i++) {
 			$html.= '<option ';
-			if ($i == $_POST['settings']) {
+			if ($i == ($_POST['settings'] ?? null)) {
 				$html.= 'selected ';
 			}
 			$html.= 'value="'.$i.'">'.$settings[$i-1].'</option>';
@@ -88,12 +88,12 @@ class Protomo2RefineForm extends BasicLayoutForm
 	    <hr />";
 		
 		//Determine maximum usable search area from alignment file
-		$maxsearch_coarse1 = glob($_SESSION['outdir']."/".$_SESSION['runname']."/coarse_series".sprintf('%04d',$_SESSION['tiltseries']).".tlt.maxsearch.*");
-		$maxsearch_coarse2 = glob($_SESSION['outdir']."/".$_SESSION['runname']."/coarse_series".sprintf('%04d',$_SESSION['tiltseries'])."_iter2.tlt.maxsearch.*");
-		$maxsearch_imod_coarse = glob($_SESSION['outdir']."/".$_SESSION['runname']."/imod_coarse_series".sprintf('%04d',$_SESSION['tiltseries']).".tlt.maxsearch.*");
-		$maxsearch_manual = glob($_SESSION['outdir']."/".$_SESSION['runname']."/manual_series".sprintf('%04d',$_SESSION['tiltseries']).".tlt.maxsearch.*");
-		$maxsearch_initial = glob($_SESSION['outdir']."/".$_SESSION['runname']."/original.tlt.maxsearch.*");
-		$maxsearch_my = glob($_SESSION['outdir']."/".$_SESSION['runname']."/series".sprintf('%04d',$_SESSION['tiltseries']).".tlt.maxsearch.*");
+		$maxsearch_coarse1 = glob(($_SESSION['outdir'] ?? null)."/".($_SESSION['runname'] ?? null)."/coarse_series".sprintf('%04d',($_SESSION['tiltseries'] ?? null)).".tlt.maxsearch.*");
+		$maxsearch_coarse2 = glob(($_SESSION['outdir'] ?? null)."/".($_SESSION['runname'] ?? null)."/coarse_series".sprintf('%04d',($_SESSION['tiltseries'] ?? null))."_iter2.tlt.maxsearch.*");
+		$maxsearch_imod_coarse = glob(($_SESSION['outdir'] ?? null)."/".($_SESSION['runname'] ?? null)."/imod_coarse_series".sprintf('%04d',($_SESSION['tiltseries'] ?? null)).".tlt.maxsearch.*");
+		$maxsearch_manual = glob(($_SESSION['outdir'] ?? null)."/".($_SESSION['runname'] ?? null)."/manual_series".sprintf('%04d',($_SESSION['tiltseries'] ?? null)).".tlt.maxsearch.*");
+		$maxsearch_initial = glob(($_SESSION['outdir'] ?? null)."/".($_SESSION['runname'] ?? null)."/original.tlt.maxsearch.*");
+		$maxsearch_my = glob(($_SESSION['outdir'] ?? null)."/".($_SESSION['runname'] ?? null)."/series".sprintf('%04d',($_SESSION['tiltseries'] ?? null)).".tlt.maxsearch.*");
 		$maxsearch_coarse1_file = array_reverse(explode('.',$maxsearch_coarse1[0]));
 		$maxsearch_coarse1_x = intval($maxsearch_coarse1_file[1]); $maxsearch_coarse1_y = intval($maxsearch_coarse1_file[0]);
 		$maxsearch_coarse2_file = array_reverse(explode('.',$maxsearch_coarse2[0]));
@@ -109,32 +109,32 @@ class Protomo2RefineForm extends BasicLayoutForm
 		
 		//Initialize presets
 		if (!isset($_POST['preset_size'])) {$_POST['preset_size']=1;}
-		if (isset($_GET['preset_size']) && !empty($_GET['preset_size'])) {$_POST['preset_size']=$_GET['preset_size'];}
+		if (isset($_GET['preset_size']) && !empty($_GET['preset_size'])) {$_POST['preset_size']=($_GET['preset_size'] ?? null);}
 		if (!isset($_POST['preset_search'])) {$_POST['preset_search']=1;}
-		if (isset($_GET['preset_search']) && !empty($_GET['preset_search'])) {$_POST['preset_search']=$_GET['preset_search'];}
+		if (isset($_GET['preset_search']) && !empty($_GET['preset_search'])) {$_POST['preset_search']=($_GET['preset_search'] ?? null);}
 		if (!isset($_POST['preset_type'])) {$_POST['preset_type']=1;}
-		if (isset($_GET['preset_type']) && !empty($_GET['preset_type'])) {$_POST['preset_type']=$_GET['preset_type'];}
+		if (isset($_GET['preset_type']) && !empty($_GET['preset_type'])) {$_POST['preset_type']=($_GET['preset_type'] ?? null);}
 		if (count($maxsearch_coarse2) > 0 and (!isset($_POST['starting_tlt_file']))) {$_POST['starting_tlt_file']=2;} elseif (count($maxsearch_coarse2) == 0 and (!isset($_POST['starting_tlt_file']))) {$_POST['starting_tlt_file']=1;}
-		if (isset($_GET['starting_tlt_file']) && !empty($_GET['starting_tlt_file'])) {$_POST['starting_tlt_file']=$_GET['starting_tlt_file'];}
-		if ($_POST['preset_size'] == 6) {$_POST['preset_size']=1;} //The dotted line divider
-		if ($_POST['preset_size'] == 11) {$_POST['preset_size']=1;} //The dotted line divider
-		if ($_POST['preset_search'] == 9) {$_POST['preset_search']=1;} //The dotted line divider
-		if ((count($maxsearch_coarse2) == 0) and $_POST['starting_tlt_file'] == 2) {$_POST['starting_tlt_file']=1; echo "<b>Error:</b> 'Coarse Iter 2' alignment does not exist.<br><br>";}
-		if ((count($maxsearch_imod_coarse) == 0) and $_POST['starting_tlt_file'] == 3) {$_POST['starting_tlt_file']=1; echo "<b>Error:</b> 'Imod Coarse' alignment does not exist.<br><br>";}
-		if ((count($maxsearch_manual) == 0) and $_POST['starting_tlt_file'] == 4) {$_POST['starting_tlt_file']=1; echo "<b>Error:</b> 'Manual' alignment does not exist.<br><br>";}
-		if ((count($maxsearch_initial) == 0) and $_POST['starting_tlt_file'] == 5) {$_POST['starting_tlt_file']=1; echo "<b>Error:</b> 'Initial' alignment does not exist.<br><br>";}
-		$my_tlt_file = glob($_SESSION['outdir']."/".$_SESSION['runname']."/series".sprintf('%04d',$_SESSION['tiltseries']).".*tlt");
-		if ((count($my_tlt_file) == 0) and $_POST['starting_tlt_file'] == 6) {$_POST['starting_tlt_file']=1; echo "Error: 'My tlt file' <b>does not exist</b>. Place series".sprintf('%04d',$_SESSION['tiltseries']).".tlt in the run directory and remove the corresponding series".sprintf('%04d',$_SESSION['tiltseries']).".tlt.maxsearch file to use this option.<br><br>";}
-		elseif ((count($my_tlt_file) > 0) and $_POST['starting_tlt_file'] == 6) {echo "series".sprintf('%04d',$_SESSION['tiltseries']).".tlt found in the run directory. If you placed this file here, then proceed normally to use it. If not, then overwrite this file with your own.<br><br>";}
-		if ((count($maxsearch_my) == 0) and $_POST['starting_tlt_file'] == 6 and $_POST['preset_search'] < 9) {$_POST['preset_search'] = 13;}
-		if ($_POST['starting_tlt_file'] == 1) {$maxsearch_x = $maxsearch_coarse1_x; $maxsearch_y = $maxsearch_coarse1_y;}
-		if ($_POST['starting_tlt_file'] == 2) {$maxsearch_x = $maxsearch_coarse2_x; $maxsearch_y = $maxsearch_coarse2_y;}
-		if ($_POST['starting_tlt_file'] == 3) {$maxsearch_x = $maxsearch_imod_coarse_x; $maxsearch_y = $maxsearch_imod_coarse_y;}
-		if ($_POST['starting_tlt_file'] == 4) {$maxsearch_x = $maxsearch_manual_x; $maxsearch_y = $maxsearch_manual_y;}
-		if ($_POST['starting_tlt_file'] == 5) {$maxsearch_x = $maxsearch_initial_x; $maxsearch_y = $maxsearch_initial_y;}
-		if ($_POST['starting_tlt_file'] == 6) {$maxsearch_x = $maxsearch_my_x; $maxsearch_y = $maxsearch_my_y;}
+		if (isset($_GET['starting_tlt_file']) && !empty($_GET['starting_tlt_file'])) {$_POST['starting_tlt_file']=($_GET['starting_tlt_file'] ?? null);}
+		if (($_POST['preset_size'] ?? null) == 6) {$_POST['preset_size']=1;} //The dotted line divider
+		if (($_POST['preset_size'] ?? null) == 11) {$_POST['preset_size']=1;} //The dotted line divider
+		if (($_POST['preset_search'] ?? null) == 9) {$_POST['preset_search']=1;} //The dotted line divider
+		if ((count($maxsearch_coarse2) == 0) and ($_POST['starting_tlt_file'] ?? null) == 2) {$_POST['starting_tlt_file']=1; echo "<b>Error:</b> 'Coarse Iter 2' alignment does not exist.<br><br>";}
+		if ((count($maxsearch_imod_coarse) == 0) and ($_POST['starting_tlt_file'] ?? null) == 3) {$_POST['starting_tlt_file']=1; echo "<b>Error:</b> 'Imod Coarse' alignment does not exist.<br><br>";}
+		if ((count($maxsearch_manual) == 0) and ($_POST['starting_tlt_file'] ?? null) == 4) {$_POST['starting_tlt_file']=1; echo "<b>Error:</b> 'Manual' alignment does not exist.<br><br>";}
+		if ((count($maxsearch_initial) == 0) and ($_POST['starting_tlt_file'] ?? null) == 5) {$_POST['starting_tlt_file']=1; echo "<b>Error:</b> 'Initial' alignment does not exist.<br><br>";}
+		$my_tlt_file = glob(($_SESSION['outdir'] ?? null)."/".($_SESSION['runname'] ?? null)."/series".sprintf('%04d',($_SESSION['tiltseries'] ?? null)).".*tlt");
+		if ((count($my_tlt_file) == 0) and ($_POST['starting_tlt_file'] ?? null) == 6) {$_POST['starting_tlt_file']=1; echo "Error: 'My tlt file' <b>does not exist</b>. Place series".sprintf('%04d',($_SESSION['tiltseries'] ?? null)).".tlt in the run directory and remove the corresponding series".sprintf('%04d',($_SESSION['tiltseries'] ?? null)).".tlt.maxsearch file to use this option.<br><br>";}
+		elseif ((count($my_tlt_file) > 0) and ($_POST['starting_tlt_file'] ?? null) == 6) {echo "series".sprintf('%04d',($_SESSION['tiltseries'] ?? null)).".tlt found in the run directory. If you placed this file here, then proceed normally to use it. If not, then overwrite this file with your own.<br><br>";}
+		if ((count($maxsearch_my) == 0) and ($_POST['starting_tlt_file'] ?? null) == 6 and ($_POST['preset_search'] ?? null) < 9) {$_POST['preset_search'] = 13;}
+		if (($_POST['starting_tlt_file'] ?? null) == 1) {$maxsearch_x = $maxsearch_coarse1_x; $maxsearch_y = $maxsearch_coarse1_y;}
+		if (($_POST['starting_tlt_file'] ?? null) == 2) {$maxsearch_x = $maxsearch_coarse2_x; $maxsearch_y = $maxsearch_coarse2_y;}
+		if (($_POST['starting_tlt_file'] ?? null) == 3) {$maxsearch_x = $maxsearch_imod_coarse_x; $maxsearch_y = $maxsearch_imod_coarse_y;}
+		if (($_POST['starting_tlt_file'] ?? null) == 4) {$maxsearch_x = $maxsearch_manual_x; $maxsearch_y = $maxsearch_manual_y;}
+		if (($_POST['starting_tlt_file'] ?? null) == 5) {$maxsearch_x = $maxsearch_initial_x; $maxsearch_y = $maxsearch_initial_y;}
+		if (($_POST['starting_tlt_file'] ?? null) == 6) {$maxsearch_x = $maxsearch_my_x; $maxsearch_y = $maxsearch_my_y;}
 		$maxsearch_avg = ($maxsearch_x + $maxsearch_y)/2;
-		if ($maxsearch_avg < 100 and $_POST['starting_tlt_file'] != 6) {$_POST['starting_tlt_file']=1; echo "<b>Error:</b> There is not enough search area in common between all tilt images for the given 'Starting Alignment'.<br>If you would like to use this 'Starting Alignment', then manually align or remove the offending tilt images before performing Coarse Alignment.<br><br>";}
+		if ($maxsearch_avg < 100 and ($_POST['starting_tlt_file'] ?? null) != 6) {$_POST['starting_tlt_file']=1; echo "<b>Error:</b> There is not enough search area in common between all tilt images for the given 'Starting Alignment'.<br>If you would like to use this 'Starting Alignment', then manually align or remove the offending tilt images before performing Coarse Alignment.<br><br>";}
 		
 		//Preset pulldown menus
 		$size_presets=array("Generic", "10 nm objects(s) - Steep lowpass", "25 nm objects(s) - Steep lowpass", "50 nm objects(s) - Steep lowpass", "100 nm objects(s) - Steep lowpass", "------------------", "10 nm objects(s) - Decreasing lowpass", "25 nm objects(s) - Decreasing lowpass", "50 nm objects(s) - Decreasing lowpass", "100 nm objects(s) - Decreasing lowpass", "------------------", "10 nm objects(s) - Constant lowpass", "25 nm objects(s) - Constant lowpass", "50 nm objects(s) - Constant lowpass", "100 nm objects(s) - Constant lowpass");
@@ -146,7 +146,7 @@ class Protomo2RefineForm extends BasicLayoutForm
 		$html.= '<center><select name="preset_size" onchange=submit() style="width:150px">';
 		for ($i = 1; $i < count($size_presets)+1; $i++) {
 			$html.= '<option ';
-			if ($i == $_POST['preset_size']) {
+			if ($i == ($_POST['preset_size'] ?? null)) {
 				$html.= 'selected ';
 			}
 			$html.= 'value="'.$i.'">'.$size_presets[$i-1].'</option>';
@@ -156,7 +156,7 @@ class Protomo2RefineForm extends BasicLayoutForm
 		$html.= '<select name="preset_search" onchange=submit() style="width:150px">';
 		for ($i = 1; $i < count($search_presets)+1; $i++) {
 			$html.= '<option ';
-			if ($i == $_POST['preset_search']) {
+			if ($i == ($_POST['preset_search'] ?? null)) {
 				$html.= 'selected ';
 			}
 			$html.= 'value="'.$i.'">'.$search_presets[$i-1].'</option>';
@@ -166,7 +166,7 @@ class Protomo2RefineForm extends BasicLayoutForm
 		$html.= '<br><center><select name="starting_tlt_file" onchange=submit() style="width:150px">';
 		for ($i = 1; $i < count($starting_tlt_file)+1; $i++) {
 			$html.= '<option ';
-			if ($i == $_POST['starting_tlt_file']) {
+			if ($i == ($_POST['starting_tlt_file'] ?? null)) {
 				$html.= 'selected ';
 			}
 			$html.= 'value="'.$i.'">'.$starting_tlt_file[$i-1].'</option>';
@@ -176,7 +176,7 @@ class Protomo2RefineForm extends BasicLayoutForm
 		$html.= '<select name="preset_type" onchange=submit() style="width:150px">';
 		for ($i = 1; $i < count($type_presets)+1; $i++) {
 			$html.= '<option ';
-			if ($i == $_POST['preset_type']) {
+			if ($i == ($_POST['preset_type'] ?? null)) {
 				$html.= 'selected ';
 			}
 			$html.= 'value="'.$i.'">'.$type_presets[$i-1].'</option>';
@@ -185,8 +185,8 @@ class Protomo2RefineForm extends BasicLayoutForm
 		$html .= closeRoundBorder();
 		
 		global $imageinfo;
-		$_POST['runname']=$_SESSION['runname'];
-		$_POST['outdir']=$_SESSION['outdir'];
+		$_POST['runname']=($_SESSION['runname'] ?? null);
+		$_POST['outdir']=($_SESSION['outdir'] ?? null);
 		//if ($imageinfo['dimx'] < 2049 or $imageinfo['dimy'] < 2049){
 		//	$_POST['map_sampling'] = $map_sampling='4';
 		//}else{
@@ -194,7 +194,7 @@ class Protomo2RefineForm extends BasicLayoutForm
 		//}
 		$_POST['map_sampling'] = $map_sampling='8';
 		
-		if ($_POST['settings'] == 1 or $_POST['settings'] == 2)  //Express or Basic Settings
+		if (($_POST['settings'] ?? null) == 1 or ($_POST['settings'] ?? null) == 2)  //Express or Basic Settings
 		{
 			//General Parameters
 			$_POST['logging'] = $logging = 'true';
@@ -249,10 +249,10 @@ class Protomo2RefineForm extends BasicLayoutForm
 		}
 		
 		////Preset Defaults////
-		if ($_POST['process'] != "Just Show Command")
+		if (($_POST['process'] ?? null) != "Just Show Command")
 		{
 			//Search Area Presets (placed before size presets because they depend on these)
-			if ($_POST['preset_search'] == 1)  //Generic (85% of max search)
+			if (($_POST['preset_search'] ?? null) == 1)  //Generic (85% of max search)
 			{
 				$_POST['r1_region_x'] = $_POST['r2_region_x'] = $_POST['r3_region_x'] = $_POST['r4_region_x'] = $_POST['r5_region_x'] = $r1_region_x = $r2_region_x = $r3_region_x = $r4_region_x = $r5_region_x = intval($maxsearch_x*0.85);
 				$_POST['r1_region_y'] = $_POST['r2_region_y'] = $_POST['r3_region_y'] = $_POST['r4_region_y'] = $_POST['r5_region_y'] = $r1_region_y = $r2_region_y = $r3_region_y = $r4_region_y = $r5_region_y = intval($maxsearch_y*0.85);
@@ -272,7 +272,7 @@ class Protomo2RefineForm extends BasicLayoutForm
 				$_POST['r1_highpass_apod_y'] = $_POST['r2_highpass_apod_y'] = $_POST['r3_highpass_apod_y'] = $_POST['r4_highpass_apod_y'] = $_POST['r5_highpass_apod_y'] = $r1_hp_apod_y = $r2_hp_apod_y = $r3_hp_apod_y = $r4_hp_apod_y = $r5_hp_apod_y = round($r1_hp_diam_y/2);
 			}
 			
-			if ($_POST['preset_search'] == 2)  //10% of max search
+			if (($_POST['preset_search'] ?? null) == 2)  //10% of max search
 			{
 				$_POST['r1_region_x'] = $_POST['r2_region_x'] = $_POST['r3_region_x'] = $_POST['r4_region_x'] = $_POST['r5_region_x'] = $r1_region_x = $r2_region_x = $r3_region_x = $r4_region_x = $r5_region_x = intval($maxsearch_x*0.1);
 				$_POST['r1_region_y'] = $_POST['r2_region_y'] = $_POST['r3_region_y'] = $_POST['r4_region_y'] = $_POST['r5_region_y'] = $r1_region_y = $r2_region_y = $r3_region_y = $r4_region_y = $r5_region_y = intval($maxsearch_y*0.1);
@@ -292,7 +292,7 @@ class Protomo2RefineForm extends BasicLayoutForm
 				$_POST['r1_highpass_apod_y'] = $_POST['r2_highpass_apod_y'] = $_POST['r3_highpass_apod_y'] = $_POST['r4_highpass_apod_y'] = $_POST['r5_highpass_apod_y'] = $r1_hp_apod_y = $r2_hp_apod_y = $r3_hp_apod_y = $r4_hp_apod_y = $r5_hp_apod_y = round($r1_hp_diam_y/2);
 			}
 			
-			if ($_POST['preset_search'] == 3)  //25% of max search
+			if (($_POST['preset_search'] ?? null) == 3)  //25% of max search
 			{
 				$_POST['r1_region_x'] = $_POST['r2_region_x'] = $_POST['r3_region_x'] = $_POST['r4_region_x'] = $_POST['r5_region_x'] = $r1_region_x = $r2_region_x = $r3_region_x = $r4_region_x = $r5_region_x = intval($maxsearch_x*0.25);
 				$_POST['r1_region_y'] = $_POST['r2_region_y'] = $_POST['r3_region_y'] = $_POST['r4_region_y'] = $_POST['r5_region_y'] = $r1_region_y = $r2_region_y = $r3_region_y = $r4_region_y = $r5_region_y = intval($maxsearch_y*0.25);
@@ -312,7 +312,7 @@ class Protomo2RefineForm extends BasicLayoutForm
 				$_POST['r1_highpass_apod_y'] = $_POST['r2_highpass_apod_y'] = $_POST['r3_highpass_apod_y'] = $_POST['r4_highpass_apod_y'] = $_POST['r5_highpass_apod_y'] = $r1_hp_apod_y = $r2_hp_apod_y = $r3_hp_apod_y = $r4_hp_apod_y = $r5_hp_apod_y = round($r1_hp_diam_y/2);
 			}
 			
-			if ($_POST['preset_search'] == 4)  //40% of max search
+			if (($_POST['preset_search'] ?? null) == 4)  //40% of max search
 			{
 				$_POST['r1_region_x'] = $_POST['r2_region_x'] = $_POST['r3_region_x'] = $_POST['r4_region_x'] = $_POST['r5_region_x'] = $r1_region_x = $r2_region_x = $r3_region_x = $r4_region_x = $r5_region_x = intval($maxsearch_x*0.4);
 				$_POST['r1_region_y'] = $_POST['r2_region_y'] = $_POST['r3_region_y'] = $_POST['r4_region_y'] = $_POST['r5_region_y'] = $r1_region_y = $r2_region_y = $r3_region_y = $r4_region_y = $r5_region_y = intval($maxsearch_y*0.4);
@@ -332,7 +332,7 @@ class Protomo2RefineForm extends BasicLayoutForm
 				$_POST['r1_highpass_apod_y'] = $_POST['r2_highpass_apod_y'] = $_POST['r3_highpass_apod_y'] = $_POST['r4_highpass_apod_y'] = $_POST['r5_highpass_apod_y'] = $r1_hp_apod_y = $r2_hp_apod_y = $r3_hp_apod_y = $r4_hp_apod_y = $r5_hp_apod_y = round($r1_hp_diam_y/2);
 			}
 			
-			if ($_POST['preset_search'] == 5)  //50% of max search
+			if (($_POST['preset_search'] ?? null) == 5)  //50% of max search
 			{
 				$_POST['r1_region_x'] = $_POST['r2_region_x'] = $_POST['r3_region_x'] = $_POST['r4_region_x'] = $_POST['r5_region_x'] = $r1_region_x = $r2_region_x = $r3_region_x = $r4_region_x = $r5_region_x = intval($maxsearch_x*0.5);
 				$_POST['r1_region_y'] = $_POST['r2_region_y'] = $_POST['r3_region_y'] = $_POST['r4_region_y'] = $_POST['r5_region_y'] = $r1_region_y = $r2_region_y = $r3_region_y = $r4_region_y = $r5_region_y = intval($maxsearch_y*0.5);
@@ -352,7 +352,7 @@ class Protomo2RefineForm extends BasicLayoutForm
 				$_POST['r1_highpass_apod_y'] = $_POST['r2_highpass_apod_y'] = $_POST['r3_highpass_apod_y'] = $_POST['r4_highpass_apod_y'] = $_POST['r5_highpass_apod_y'] = $r1_hp_apod_y = $r2_hp_apod_y = $r3_hp_apod_y = $r4_hp_apod_y = $r5_hp_apod_y = round($r1_hp_diam_y/2);
 			}
 			
-			if ($_POST['preset_search'] == 6)  //60% of max search
+			if (($_POST['preset_search'] ?? null) == 6)  //60% of max search
 			{
 				$_POST['r1_region_x'] = $_POST['r2_region_x'] = $_POST['r3_region_x'] = $_POST['r4_region_x'] = $_POST['r5_region_x'] = $r1_region_x = $r2_region_x = $r3_region_x = $r4_region_x = $r5_region_x = intval($maxsearch_x*0.6);
 				$_POST['r1_region_y'] = $_POST['r2_region_y'] = $_POST['r3_region_y'] = $_POST['r4_region_y'] = $_POST['r5_region_y'] = $r1_region_y = $r2_region_y = $r3_region_y = $r4_region_y = $r5_region_y = intval($maxsearch_y*0.6);
@@ -372,7 +372,7 @@ class Protomo2RefineForm extends BasicLayoutForm
 				$_POST['r1_highpass_apod_y'] = $_POST['r2_highpass_apod_y'] = $_POST['r3_highpass_apod_y'] = $_POST['r4_highpass_apod_y'] = $_POST['r5_highpass_apod_y'] = $r1_hp_apod_y = $r2_hp_apod_y = $r3_hp_apod_y = $r4_hp_apod_y = $r5_hp_apod_y = round($r1_hp_diam_y/2);
 			}
 			
-			if ($_POST['preset_search'] == 7)  //75% of max search
+			if (($_POST['preset_search'] ?? null) == 7)  //75% of max search
 			{
 				$_POST['r1_region_x'] = $_POST['r2_region_x'] = $_POST['r3_region_x'] = $_POST['r4_region_x'] = $_POST['r5_region_x'] = $r1_region_x = $r2_region_x = $r3_region_x = $r4_region_x = $r5_region_x = intval($maxsearch_x*0.75);
 				$_POST['r1_region_y'] = $_POST['r2_region_y'] = $_POST['r3_region_y'] = $_POST['r4_region_y'] = $_POST['r5_region_y'] = $r1_region_y = $r2_region_y = $r3_region_y = $r4_region_y = $r5_region_y = intval($maxsearch_y*0.75);
@@ -392,7 +392,7 @@ class Protomo2RefineForm extends BasicLayoutForm
 				$_POST['r1_highpass_apod_y'] = $_POST['r2_highpass_apod_y'] = $_POST['r3_highpass_apod_y'] = $_POST['r4_highpass_apod_y'] = $_POST['r5_highpass_apod_y'] = $r1_hp_apod_y = $r2_hp_apod_y = $r3_hp_apod_y = $r4_hp_apod_y = $r5_hp_apod_y = round($r1_hp_diam_y/2);
 			}
 			
-			if ($_POST['preset_search'] == 8)  //90% of max search
+			if (($_POST['preset_search'] ?? null) == 8)  //90% of max search
 			{
 				$_POST['r1_region_x'] = $_POST['r2_region_x'] = $_POST['r3_region_x'] = $_POST['r4_region_x'] = $_POST['r5_region_x'] = $r1_region_x = $r2_region_x = $r3_region_x = $r4_region_x = $r5_region_x = intval($maxsearch_x*0.9);
 				$_POST['r1_region_y'] = $_POST['r2_region_y'] = $_POST['r3_region_y'] = $_POST['r4_region_y'] = $_POST['r5_region_y'] = $r1_region_y = $r2_region_y = $r3_region_y = $r4_region_y = $r5_region_y = intval($maxsearch_y*0.9);
@@ -412,7 +412,7 @@ class Protomo2RefineForm extends BasicLayoutForm
 				$_POST['r1_highpass_apod_y'] = $_POST['r2_highpass_apod_y'] = $_POST['r3_highpass_apod_y'] = $_POST['r4_highpass_apod_y'] = $_POST['r5_highpass_apod_y'] = $r1_hp_apod_y = $r2_hp_apod_y = $r3_hp_apod_y = $r4_hp_apod_y = $r5_hp_apod_y = round($r1_hp_diam_y/2);
 			}
 			
-			if ($_POST['preset_search'] == 2)  //Tiny 10%
+			if (($_POST['preset_search'] ?? null) == 2)  //Tiny 10%
 			{
 				$_POST['r1_region_x'] = $_POST['r2_region_x'] = $_POST['r3_region_x'] = $_POST['r4_region_x'] = $_POST['r5_region_x'] = $r1_region_x = $r2_region_x = $r3_region_x = $r4_region_x = $r5_region_x = intval($imageinfo['dimx']*0.1);
 				$_POST['r1_region_y'] = $_POST['r2_region_y'] = $_POST['r3_region_y'] = $_POST['r4_region_y'] = $_POST['r5_region_y'] = $r1_region_y = $r2_region_y = $r3_region_y = $r4_region_y = $r5_region_y = intval($imageinfo['dimy']*0.1);
@@ -432,7 +432,7 @@ class Protomo2RefineForm extends BasicLayoutForm
 				$_POST['r1_highpass_apod_y'] = $_POST['r2_highpass_apod_y'] = $_POST['r3_highpass_apod_y'] = $_POST['r4_highpass_apod_y'] = $_POST['r5_highpass_apod_y'] = $r1_hp_apod_y = $r2_hp_apod_y = $r3_hp_apod_y = $r4_hp_apod_y = $r5_hp_apod_y = round($r1_hp_diam_y/2);
 			}
 			
-			if ($_POST['preset_search'] == 10)  //Small 25%
+			if (($_POST['preset_search'] ?? null) == 10)  //Small 25%
 			{
 				$_POST['r1_region_x'] = $_POST['r2_region_x'] = $_POST['r3_region_x'] = $_POST['r4_region_x'] = $_POST['r5_region_x'] = $r1_region_x = $r2_region_x = $r3_region_x = $r4_region_x = $r5_region_x = intval($imageinfo['dimx']*0.25);
 				$_POST['r1_region_y'] = $_POST['r2_region_y'] = $_POST['r3_region_y'] = $_POST['r4_region_y'] = $_POST['r5_region_y'] = $r1_region_y = $r2_region_y = $r3_region_y = $r4_region_y = $r5_region_y = intval($imageinfo['dimy']*0.25);
@@ -452,7 +452,7 @@ class Protomo2RefineForm extends BasicLayoutForm
 				$_POST['r1_highpass_apod_y'] = $_POST['r2_highpass_apod_y'] = $_POST['r3_highpass_apod_y'] = $_POST['r4_highpass_apod_y'] = $_POST['r5_highpass_apod_y'] = $r1_hp_apod_y = $r2_hp_apod_y = $r3_hp_apod_y = $r4_hp_apod_y = $r5_hp_apod_y = round($r1_hp_diam_y/2);
 			}
 			
-			if ($_POST['preset_search'] == 11)  //Medium-Small 40%
+			if (($_POST['preset_search'] ?? null) == 11)  //Medium-Small 40%
 			{
 				$_POST['r1_region_x'] = $_POST['r2_region_x'] = $_POST['r3_region_x'] = $_POST['r4_region_x'] = $_POST['r5_region_x'] = $r1_region_x = $r2_region_x = $r3_region_x = $r4_region_x = $r5_region_x = intval($imageinfo['dimx']*0.4);
 				$_POST['r1_region_y'] = $_POST['r2_region_y'] = $_POST['r3_region_y'] = $_POST['r4_region_y'] = $_POST['r5_region_y'] = $r1_region_y = $r2_region_y = $r3_region_y = $r4_region_y = $r5_region_y = intval($imageinfo['dimy']*0.4);
@@ -472,7 +472,7 @@ class Protomo2RefineForm extends BasicLayoutForm
 				$_POST['r1_highpass_apod_y'] = $_POST['r2_highpass_apod_y'] = $_POST['r3_highpass_apod_y'] = $_POST['r4_highpass_apod_y'] = $_POST['r5_highpass_apod_y'] = $r1_hp_apod_y = $r2_hp_apod_y = $r3_hp_apod_y = $r4_hp_apod_y = $r5_hp_apod_y = round($r1_hp_diam_y/2);
 			}
 			
-			if ($_POST['preset_search'] == 12)  //Medium 50%
+			if (($_POST['preset_search'] ?? null) == 12)  //Medium 50%
 			{
 				$_POST['r1_region_x'] = $_POST['r2_region_x'] = $_POST['r3_region_x'] = $_POST['r4_region_x'] = $_POST['r5_region_x'] = $r1_region_x = $r2_region_x = $r3_region_x = $r4_region_x = $r5_region_x = intval($imageinfo['dimx']*0.5);
 				$_POST['r1_region_y'] = $_POST['r2_region_y'] = $_POST['r3_region_y'] = $_POST['r4_region_y'] = $_POST['r5_region_y'] = $r1_region_y = $r2_region_y = $r3_region_y = $r4_region_y = $r5_region_y = intval($imageinfo['dimy']*0.5);
@@ -492,7 +492,7 @@ class Protomo2RefineForm extends BasicLayoutForm
 				$_POST['r1_highpass_apod_y'] = $_POST['r2_highpass_apod_y'] = $_POST['r3_highpass_apod_y'] = $_POST['r4_highpass_apod_y'] = $_POST['r5_highpass_apod_y'] = $r1_hp_apod_y = $r2_hp_apod_y = $r3_hp_apod_y = $r4_hp_apod_y = $r5_hp_apod_y = round($r1_hp_diam_y/2);
 			}
 			
-			if ($_POST['preset_search'] == 13)  //Medium-Large 60%
+			if (($_POST['preset_search'] ?? null) == 13)  //Medium-Large 60%
 			{
 				$_POST['r1_region_x'] = $_POST['r2_region_x'] = $_POST['r3_region_x'] = $_POST['r4_region_x'] = $_POST['r5_region_x'] = $r1_region_x = $r2_region_x = $r3_region_x = $r4_region_x = $r5_region_x = intval($imageinfo['dimx']*0.6);
 				$_POST['r1_region_y'] = $_POST['r2_region_y'] = $_POST['r3_region_y'] = $_POST['r4_region_y'] = $_POST['r5_region_y'] = $r1_region_y = $r2_region_y = $r3_region_y = $r4_region_y = $r5_region_y = intval($imageinfo['dimy']*0.6);
@@ -512,7 +512,7 @@ class Protomo2RefineForm extends BasicLayoutForm
 				$_POST['r1_highpass_apod_y'] = $_POST['r2_highpass_apod_y'] = $_POST['r3_highpass_apod_y'] = $_POST['r4_highpass_apod_y'] = $_POST['r5_highpass_apod_y'] = $r1_hp_apod_y = $r2_hp_apod_y = $r3_hp_apod_y = $r4_hp_apod_y = $r5_hp_apod_y = round($r1_hp_diam_y/2);
 			}
 			
-			if ($_POST['preset_search'] == 14)  //Large 75%
+			if (($_POST['preset_search'] ?? null) == 14)  //Large 75%
 			{
 				$_POST['r1_region_x'] = $_POST['r2_region_x'] = $_POST['r3_region_x'] = $_POST['r4_region_x'] = $_POST['r5_region_x'] = $r1_region_x = $r2_region_x = $r3_region_x = $r4_region_x = $r5_region_x = intval($imageinfo['dimx']*0.75);
 				$_POST['r1_region_y'] = $_POST['r2_region_y'] = $_POST['r3_region_y'] = $_POST['r4_region_y'] = $_POST['r5_region_y'] = $r1_region_y = $r2_region_y = $r3_region_y = $r4_region_y = $r5_region_y = intval($imageinfo['dimy']*0.75);
@@ -532,7 +532,7 @@ class Protomo2RefineForm extends BasicLayoutForm
 				$_POST['r1_highpass_apod_y'] = $_POST['r2_highpass_apod_y'] = $_POST['r3_highpass_apod_y'] = $_POST['r4_highpass_apod_y'] = $_POST['r5_highpass_apod_y'] = $r1_hp_apod_y = $r2_hp_apod_y = $r3_hp_apod_y = $r4_hp_apod_y = $r5_hp_apod_y = round($r1_hp_diam_y/2);
 			}
 			
-			if ($_POST['preset_search'] == 15)  //Full 90%
+			if (($_POST['preset_search'] ?? null) == 15)  //Full 90%
 			{
 				$_POST['r1_region_x'] = $_POST['r2_region_x'] = $_POST['r3_region_x'] = $_POST['r4_region_x'] = $_POST['r5_region_x'] = $r1_region_x = $r2_region_x = $r3_region_x = $r4_region_x = $r5_region_x = intval($imageinfo['dimx']*0.9);
 				$_POST['r1_region_y'] = $_POST['r2_region_y'] = $_POST['r3_region_y'] = $_POST['r4_region_y'] = $_POST['r5_region_y'] = $r1_region_y = $r2_region_y = $r3_region_y = $r4_region_y = $r5_region_y = intval($imageinfo['dimy']*0.9);
@@ -554,7 +554,7 @@ class Protomo2RefineForm extends BasicLayoutForm
 			
 			
 			//Size Presets
-			if ($_POST['preset_size'] == 1)  //Generic
+			if (($_POST['preset_size'] ?? null) == 1)  //Generic
 			{
 				$_POST['r1_lowpass_diameter_x'] = $_POST['r1_lowpass_diameter_y'] = $r1_lp_diam_x = $r1_lp_diam_y = min(16*round($imageinfo['pixelsize']*pow(10,10),2)*2, round(0.75*$r1_hp_diam_x));
 				$_POST['r2_lowpass_diameter_x'] = $_POST['r2_lowpass_diameter_y'] = $r2_lp_diam_x = $r2_lp_diam_y = min(8*round($imageinfo['pixelsize']*pow(10,10),2)*2, round(0.75*$r1_hp_diam_x));
@@ -574,7 +574,7 @@ class Protomo2RefineForm extends BasicLayoutForm
 				$_POST['thickness'] = $thickness = "50,250,800,1500";
 			}
 			
-			if ($_POST['preset_size'] == 2)  //Size 10 nm - Steep lowpass
+			if (($_POST['preset_size'] ?? null) == 2)  //Size 10 nm - Steep lowpass
 			{
 				$_POST['r1_lowpass_diameter_x'] = $_POST['r1_lowpass_diameter_y'] = $r1_lp_diam_x = $r1_lp_diam_y = min(16*round($imageinfo['pixelsize']*pow(10,10),2)*2, round(0.75*$r1_hp_diam_x));
 				$_POST['r2_lowpass_diameter_x'] = $_POST['r2_lowpass_diameter_y'] = $r2_lp_diam_x = $r2_lp_diam_y = min(8*round($imageinfo['pixelsize']*pow(10,10),2)*2, round(0.75*$r1_hp_diam_x));
@@ -594,7 +594,7 @@ class Protomo2RefineForm extends BasicLayoutForm
 				$_POST['thickness'] = $thickness = "50,150,300,450";
 			}
 			
-			if ($_POST['preset_size'] == 3)  //Size 25 nm - Steep lowpass
+			if (($_POST['preset_size'] ?? null) == 3)  //Size 25 nm - Steep lowpass
 			{
 				$_POST['r1_lowpass_diameter_x'] = $_POST['r1_lowpass_diameter_y'] = $r1_lp_diam_x = $r1_lp_diam_y = min(32*round($imageinfo['pixelsize']*pow(10,10),2)*2, round(0.75*$r1_hp_diam_x));
 				$_POST['r2_lowpass_diameter_x'] = $_POST['r2_lowpass_diameter_y'] = $r2_lp_diam_x = $r2_lp_diam_y = min(16*round($imageinfo['pixelsize']*pow(10,10),2)*2, round(0.75*$r1_hp_diam_x));
@@ -614,7 +614,7 @@ class Protomo2RefineForm extends BasicLayoutForm
 				$_POST['thickness'] = $thickness = "400,750,1000,1250";
 			}
 			
-			if ($_POST['preset_size'] == 4)  //Size 50 nm - Steep lowpass
+			if (($_POST['preset_size'] ?? null) == 4)  //Size 50 nm - Steep lowpass
 			{
 				$_POST['r1_lowpass_diameter_x'] = $_POST['r1_lowpass_diameter_y'] = $r1_lp_diam_x = $r1_lp_diam_y = min(64*round($imageinfo['pixelsize']*pow(10,10),2)*2, round(0.75*$r1_hp_diam_x));
 				$_POST['r2_lowpass_diameter_x'] = $_POST['r2_lowpass_diameter_y'] = $r2_lp_diam_x = $r2_lp_diam_y = min(32*round($imageinfo['pixelsize']*pow(10,10),2)*2, round(0.75*$r1_hp_diam_x));
@@ -634,7 +634,7 @@ class Protomo2RefineForm extends BasicLayoutForm
 				$_POST['thickness'] = $thickness = "1200,1500,1900,2250";
 			}
 			
-			if ($_POST['preset_size'] == 5)  //Size 100 nm - Steep lowpass
+			if (($_POST['preset_size'] ?? null) == 5)  //Size 100 nm - Steep lowpass
 			{
 				$_POST['r1_lowpass_diameter_x'] = $_POST['r1_lowpass_diameter_y'] = $r1_lp_diam_x = $r1_lp_diam_y = min(128*round($imageinfo['pixelsize']*pow(10,10),2)*2, round(0.75*$r1_hp_diam_x));
 				$_POST['r2_lowpass_diameter_x'] = $_POST['r2_lowpass_diameter_y'] = $r2_lp_diam_x = $r2_lp_diam_y = min(64*round($imageinfo['pixelsize']*pow(10,10),2)*2, round(0.75*$r1_hp_diam_x));
@@ -655,7 +655,7 @@ class Protomo2RefineForm extends BasicLayoutForm
 			}
 			
 			
-			if ($_POST['preset_size'] == 7)  //Size 10 nm - Decreasing lowpass
+			if (($_POST['preset_size'] ?? null) == 7)  //Size 10 nm - Decreasing lowpass
 			{
 				$_POST['r1_lowpass_diameter_x'] = $_POST['r1_lowpass_diameter_y'] = $r1_lp_diam_x = $r1_lp_diam_y = min(20*round($imageinfo['pixelsize']*pow(10,10),2)*2, round(0.75*$r1_hp_diam_x));
 				$_POST['r2_lowpass_diameter_x'] = $_POST['r2_lowpass_diameter_y'] = $r2_lp_diam_x = $r2_lp_diam_y = min(15*round($imageinfo['pixelsize']*pow(10,10),2)*2, round(0.75*$r1_hp_diam_x));
@@ -675,7 +675,7 @@ class Protomo2RefineForm extends BasicLayoutForm
 				$_POST['thickness'] = $thickness = "50,150,300,450";
 			}
 			
-			if ($_POST['preset_size'] == 8)  //Size 25 nm - Decreasing lowpass
+			if (($_POST['preset_size'] ?? null) == 8)  //Size 25 nm - Decreasing lowpass
 			{
 				$_POST['r1_lowpass_diameter_x'] = $_POST['r1_lowpass_diameter_y'] = $r1_lp_diam_x = $r1_lp_diam_y = min(40*round($imageinfo['pixelsize']*pow(10,10),2)*2, round(0.75*$r1_hp_diam_x));
 				$_POST['r2_lowpass_diameter_x'] = $_POST['r2_lowpass_diameter_y'] = $r2_lp_diam_x = $r2_lp_diam_y = min(30*round($imageinfo['pixelsize']*pow(10,10),2)*2, round(0.75*$r1_hp_diam_x));
@@ -695,7 +695,7 @@ class Protomo2RefineForm extends BasicLayoutForm
 				$_POST['thickness'] = $thickness = "400,750,1000,1250";
 			}
 			
-			if ($_POST['preset_size'] == 9)  //Size 50 nm - Decreasing lowpass
+			if (($_POST['preset_size'] ?? null) == 9)  //Size 50 nm - Decreasing lowpass
 			{
 				$_POST['r1_lowpass_diameter_x'] = $_POST['r1_lowpass_diameter_y'] = $r1_lp_diam_x = $r1_lp_diam_y = min(75*round($imageinfo['pixelsize']*pow(10,10),2)*2, round(0.75*$r1_hp_diam_x));
 				$_POST['r2_lowpass_diameter_x'] = $_POST['r2_lowpass_diameter_y'] = $r2_lp_diam_x = $r2_lp_diam_y = min(60*round($imageinfo['pixelsize']*pow(10,10),2)*2, round(0.75*$r1_hp_diam_x));
@@ -715,7 +715,7 @@ class Protomo2RefineForm extends BasicLayoutForm
 				$_POST['thickness'] = $thickness = "1200,1500,1900,2250";
 			}
 			
-			if ($_POST['preset_size'] == 10)  //Size 100 nm - Decreasing lowpass
+			if (($_POST['preset_size'] ?? null) == 10)  //Size 100 nm - Decreasing lowpass
 			{
 				$_POST['r1_lowpass_diameter_x'] = $_POST['r1_lowpass_diameter_y'] = $r1_lp_diam_x = $r1_lp_diam_y = min(350*round($imageinfo['pixelsize']*pow(10,10),2)*2, round(0.75*$r1_hp_diam_x));
 				$_POST['r2_lowpass_diameter_x'] = $_POST['r2_lowpass_diameter_y'] = $r2_lp_diam_x = $r2_lp_diam_y = min(200*round($imageinfo['pixelsize']*pow(10,10),2)*2, round(0.75*$r1_hp_diam_x));
@@ -736,7 +736,7 @@ class Protomo2RefineForm extends BasicLayoutForm
 			}
 			
 			
-			if ($_POST['preset_size'] == 12)  //Size 10 nm - Constant lowpass
+			if (($_POST['preset_size'] ?? null) == 12)  //Size 10 nm - Constant lowpass
 			{
 				$_POST['r1_lowpass_diameter_x'] = $_POST['r2_lowpass_diameter_x'] = $_POST['r3_lowpass_diameter_x'] = $_POST['r4_lowpass_diameter_x'] = $_POST['r5_lowpass_diameter_x'] = $r1_lp_diam_x=$r2_lp_diam_x=$r3_lp_diam_x=$r4_lp_diam_x=$r5_lp_diam_x=min(4*round($imageinfo['pixelsize']*pow(10,10),2)*2, round(0.75*$r1_hp_diam_x));
 				$_POST['r1_lowpass_diameter_y'] = $_POST['r2_lowpass_diameter_y'] = $_POST['r3_lowpass_diameter_y'] = $_POST['r4_lowpass_diameter_y'] = $_POST['r5_lowpass_diameter_y'] = $r1_lp_diam_y=$r2_lp_diam_y=$r3_lp_diam_y=$r4_lp_diam_y=$r5_lp_diam_y=min(4*round($imageinfo['pixelsize']*pow(10,10),2)*2, round(0.75*$r1_hp_diam_y));
@@ -745,7 +745,7 @@ class Protomo2RefineForm extends BasicLayoutForm
 				$_POST['thickness'] = $thickness = "50,150,300,450";
 			}
 			
-			if ($_POST['preset_size'] == 13)  //Size 25 nm - Constant lowpass
+			if (($_POST['preset_size'] ?? null) == 13)  //Size 25 nm - Constant lowpass
 			{
 				$_POST['r1_lowpass_diameter_x'] = $_POST['r2_lowpass_diameter_x'] = $_POST['r3_lowpass_diameter_x'] = $_POST['r4_lowpass_diameter_x'] = $_POST['r5_lowpass_diameter_x'] = $r1_lp_diam_x=$r2_lp_diam_x=$r3_lp_diam_x=$r4_lp_diam_x=$r5_lp_diam_x=min(8*round($imageinfo['pixelsize']*pow(10,10),2)*2, round(0.75*$r1_hp_diam_x));
 				$_POST['r1_lowpass_diameter_y'] = $_POST['r2_lowpass_diameter_y'] = $_POST['r3_lowpass_diameter_y'] = $_POST['r4_lowpass_diameter_y'] = $_POST['r5_lowpass_diameter_y'] = $r1_lp_diam_y=$r2_lp_diam_y=$r3_lp_diam_y=$r4_lp_diam_y=$r5_lp_diam_y=min(8*round($imageinfo['pixelsize']*pow(10,10),2)*2, round(0.75*$r1_hp_diam_y));
@@ -754,7 +754,7 @@ class Protomo2RefineForm extends BasicLayoutForm
 				$_POST['thickness'] = $thickness = "400,750,1000,1250";
 			}
 			
-			if ($_POST['preset_size'] == 14)  //Size 50 nm - Constant lowpass
+			if (($_POST['preset_size'] ?? null) == 14)  //Size 50 nm - Constant lowpass
 			{
 				$_POST['r1_lowpass_diameter_x'] = $_POST['r2_lowpass_diameter_x'] = $_POST['r3_lowpass_diameter_x'] = $_POST['r4_lowpass_diameter_x'] = $_POST['r5_lowpass_diameter_x'] = $r1_lp_diam_x=$r2_lp_diam_x=$r3_lp_diam_x=$r4_lp_diam_x=$r5_lp_diam_x=min(15*round($imageinfo['pixelsize']*pow(10,10),2)*2, round(0.75*$r1_hp_diam_x));
 				$_POST['r1_lowpass_diameter_y'] = $_POST['r2_lowpass_diameter_y'] = $_POST['r3_lowpass_diameter_y'] = $_POST['r4_lowpass_diameter_y'] = $_POST['r5_lowpass_diameter_y'] = $r1_lp_diam_y=$r2_lp_diam_y=$r3_lp_diam_y=$r4_lp_diam_y=$r5_lp_diam_y=min(15*round($imageinfo['pixelsize']*pow(10,10),2)*2, round(0.75*$r1_hp_diam_y));
@@ -763,7 +763,7 @@ class Protomo2RefineForm extends BasicLayoutForm
 				$_POST['thickness'] = $thickness = "1200,1500,1900,2250";
 			}
 			
-			if ($_POST['preset_size'] == 15)  //Size 100 nm - Constant lowpass
+			if (($_POST['preset_size'] ?? null) == 15)  //Size 100 nm - Constant lowpass
 			{
 				$_POST['r1_lowpass_diameter_x'] = $_POST['r2_lowpass_diameter_x'] = $_POST['r3_lowpass_diameter_x'] = $_POST['r4_lowpass_diameter_x'] = $_POST['r5_lowpass_diameter_x'] = $r1_lp_diam_x=$r2_lp_diam_x=$r3_lp_diam_x=$r4_lp_diam_x=$r5_lp_diam_x=min(25*round($imageinfo['pixelsize']*pow(10,10),2)*2, round(0.75*$r1_hp_diam_x));
 				$_POST['r1_lowpass_diameter_y'] = $_POST['r2_lowpass_diameter_y'] = $_POST['r3_lowpass_diameter_y'] = $_POST['r4_lowpass_diameter_y'] = $_POST['r5_lowpass_diameter_y'] = $r1_lp_diam_y=$r2_lp_diam_y=$r3_lp_diam_y=$r4_lp_diam_y=$r5_lp_diam_y=min(25*round($imageinfo['pixelsize']*pow(10,10),2)*2, round(0.75*$r1_hp_diam_y));
@@ -774,7 +774,7 @@ class Protomo2RefineForm extends BasicLayoutForm
 			
 			
 			//Refinement Type Presets
-			if ($_POST['preset_type'] == 1 or $_GET['preset_type'] == 1)  //Generic refinement
+			if (($_POST['preset_type'] ?? null) == 1 or ($_GET['preset_type'] ?? null) == 1)  //Generic refinement
 			{
 				$_POST['r1_iters'] = $r1_iters = '10';
 				$_POST['r2_iters'] = $r2_iters = '10';
@@ -788,7 +788,7 @@ class Protomo2RefineForm extends BasicLayoutForm
 				$_POST['orientation_switch'] = $orientation_switch='';
 			}
 			
-			if ($_POST['preset_type'] == 2)  //Quick refinement
+			if (($_POST['preset_type'] ?? null) == 2)  //Quick refinement
 			{
 				$_POST['r1_iters'] = $r1_iters = '10';
 				$_POST['r2_iters'] = $r2_iters = '5';
@@ -802,7 +802,7 @@ class Protomo2RefineForm extends BasicLayoutForm
 				$_POST['orientation_switch'] = $orientation_switch='';
 			}
 			
-			if ($_POST['preset_type'] == 3)  //Modest refinement
+			if (($_POST['preset_type'] ?? null) == 3)  //Modest refinement
 			{
 				$_POST['r1_iters'] = $r1_iters = '20';
 				$_POST['r2_iters'] = $r2_iters = '15';
@@ -816,7 +816,7 @@ class Protomo2RefineForm extends BasicLayoutForm
 				$_POST['orientation_switch'] = $orientation_switch='';
 			}
 			
-			if ($_POST['preset_type'] == 4)  //Full refinement
+			if (($_POST['preset_type'] ?? null) == 4)  //Full refinement
 			{
 				$_POST['r1_iters'] = $r1_iters = '20';
 				$_POST['r2_iters'] = $r2_iters = '20';
@@ -830,7 +830,7 @@ class Protomo2RefineForm extends BasicLayoutForm
 				$_POST['orientation_switch'] = $orientation_switch='';
 			}
 			
-			if ($_POST['preset_type'] == 5 or $_GET['preset_type'] == 5)  //Exhaustive refinement
+			if (($_POST['preset_type'] ?? null) == 5 or ($_GET['preset_type'] ?? null) == 5)  //Exhaustive refinement
 			{
 				$_POST['r1_iters'] = $r1_iters = '20';
 				$_POST['r2_iters'] = $r2_iters = '20';
@@ -865,25 +865,25 @@ class Protomo2RefineForm extends BasicLayoutForm
 		$_POST['translimit'] = intval(0.1*($imageinfo['dimx']+$imageinfo['dimy'])/2);
 		
 		// Shift rounds to the left
-		if (intval($_GET['shift_left']) > 0 or intval($_SESSION['shift_left']) > 0)
+		if (intval(($_GET['shift_left'] ?? null)) > 0 or intval(($_SESSION['shift_left'] ?? null)) > 0)
 		{
-			if ($_POST['process'] != "Just Show Command") {
-				for ($i = 1; $i <= intval($_GET['shift_left']); $i++) {
-					if ($_POST['r2_iters'] != 0) {$_POST['r1_iters'] = $r1_iters = $_POST['r2_iters'];} $_POST['r2_iters'] = $r2_iters = $_POST['r3_iters']; $_POST['r3_iters'] = $r3_iters = $_POST['r4_iters']; $_POST['r4_iters'] = $r4_iters = $_POST['r5_iters']; $_POST['r5_iters'] = $r5_iters = 0;
-					$_POST['r1_sampling'] = $r1_sampling = $_POST['r2_sampling']; $_POST['r2_sampling'] = $r2_sampling = $_POST['r3_sampling']; $_POST['r3_sampling'] = $r3_sampling = $_POST['r4_sampling']; $_POST['r4_sampling'] = $r4_sampling = $_POST['r5_sampling']; $_POST['r5_sampling'] = $r5_sampling = 1;
-					$_POST['r1_mask_width_x'] = $r1_mask_width_x = $_POST['r2_mask_width_x']; $_POST['r2_mask_width_x'] = $r2_mask_width_x = $_POST['r3_mask_width_x']; $_POST['r3_mask_width_x'] = $r3_mask_width_x = $_POST['r4_mask_width_x']; $_POST['r4_mask_width_x'] = $r4_mask_width_x = $_POST['r5_mask_width_x'];
-					$_POST['r1_mask_width_y'] = $r1_mask_width_y = $_POST['r2_mask_width_y']; $_POST['r2_mask_width_y'] = $r2_mask_width_y = $_POST['r3_mask_width_y']; $_POST['r3_mask_width_y'] = $r3_mask_width_y = $_POST['r4_mask_width_y']; $_POST['r4_mask_width_y'] = $r4_mask_width_y = $_POST['r5_mask_width_y'];
-					$_POST['r1_highpass_apod_x'] = $r1_highpass_apod_x = $_POST['r2_highpass_apod_x']; $_POST['r2_highpass_apod_x'] = $r2_highpass_apod_x = $_POST['r3_highpass_apod_x']; $_POST['r3_highpass_apod_x'] = $r3_highpass_apod_x = $_POST['r4_highpass_apod_x']; $_POST['r4_highpass_apod_x'] = $r4_highpass_apod_x = $_POST['r5_highpass_apod_x'];
-					$_POST['r1_highpass_apod_y'] = $r1_highpass_apod_y = $_POST['r2_highpass_apod_y']; $_POST['r2_highpass_apod_y'] = $r2_highpass_apod_y = $_POST['r3_highpass_apod_y']; $_POST['r3_highpass_apod_y'] = $r3_highpass_apod_y = $_POST['r4_highpass_apod_y']; $_POST['r4_highpass_apod_y'] = $r4_highpass_apod_y = $_POST['r5_highpass_apod_y'];
-					$_POST['r1_lowpass_diameter_x'] = $r1_lowpass_diameter_x = $_POST['r2_lowpass_diameter_x']; $_POST['r2_lowpass_diameter_x'] = $r2_lowpass_diameter_x = $_POST['r3_lowpass_diameter_x']; $_POST['r3_lowpass_diameter_x'] = $r3_lowpass_diameter_x = $_POST['r4_lowpass_diameter_x']; $_POST['r4_lowpass_diameter_x'] = $r4_lowpass_diameter_x = $_POST['r5_lowpass_diameter_x'];
-					$_POST['r1_lowpass_diameter_y'] = $r1_lowpass_diameter_y = $_POST['r2_lowpass_diameter_y']; $_POST['r2_lowpass_diameter_y'] = $r2_lowpass_diameter_y = $_POST['r3_lowpass_diameter_y']; $_POST['r3_lowpass_diameter_y'] = $r3_lowpass_diameter_y = $_POST['r4_lowpass_diameter_y']; $_POST['r4_lowpass_diameter_y'] = $r4_lowpass_diameter_y = $_POST['r5_lowpass_diameter_y'];
-					$_POST['r1_lowpass_apod_x'] = $r1_lowpass_apod_x = $_POST['r2_lowpass_apod_x']; $_POST['r2_lowpass_apod_x'] = $r2_lowpass_apod_x = $_POST['r3_lowpass_apod_x']; $_POST['r3_lowpass_apod_x'] = $r3_lowpass_apod_x = $_POST['r4_lowpass_apod_x']; $_POST['r4_lowpass_apod_x'] = $r4_lowpass_apod_x = $_POST['r5_lowpass_apod_x'];
-					$_POST['r1_lowpass_apod_y'] = $r1_lowpass_apod_y = $_POST['r2_lowpass_apod_y']; $_POST['r2_lowpass_apod_y'] = $r2_lowpass_apod_y = $_POST['r3_lowpass_apod_y']; $_POST['r3_lowpass_apod_y'] = $r3_lowpass_apod_y = $_POST['r4_lowpass_apod_y']; $_POST['r4_lowpass_apod_y'] = $r4_lowpass_apod_y = $_POST['r5_lowpass_apod_y'];
+			if (($_POST['process'] ?? null) != "Just Show Command") {
+				for ($i = 1; $i <= intval(($_GET['shift_left'] ?? null)); $i++) {
+					if (($_POST['r2_iters'] ?? null) != 0) {$_POST['r1_iters'] = $r1_iters = ($_POST['r2_iters'] ?? null);} $_POST['r2_iters'] = $r2_iters = ($_POST['r3_iters'] ?? null); $_POST['r3_iters'] = $r3_iters = ($_POST['r4_iters'] ?? null); $_POST['r4_iters'] = $r4_iters = ($_POST['r5_iters'] ?? null); $_POST['r5_iters'] = $r5_iters = 0;
+					$_POST['r1_sampling'] = $r1_sampling = ($_POST['r2_sampling'] ?? null); $_POST['r2_sampling'] = $r2_sampling = ($_POST['r3_sampling'] ?? null); $_POST['r3_sampling'] = $r3_sampling = ($_POST['r4_sampling'] ?? null); $_POST['r4_sampling'] = $r4_sampling = ($_POST['r5_sampling'] ?? null); $_POST['r5_sampling'] = $r5_sampling = 1;
+					$_POST['r1_mask_width_x'] = $r1_mask_width_x = ($_POST['r2_mask_width_x'] ?? null); $_POST['r2_mask_width_x'] = $r2_mask_width_x = ($_POST['r3_mask_width_x'] ?? null); $_POST['r3_mask_width_x'] = $r3_mask_width_x = ($_POST['r4_mask_width_x'] ?? null); $_POST['r4_mask_width_x'] = $r4_mask_width_x = ($_POST['r5_mask_width_x'] ?? null);
+					$_POST['r1_mask_width_y'] = $r1_mask_width_y = ($_POST['r2_mask_width_y'] ?? null); $_POST['r2_mask_width_y'] = $r2_mask_width_y = ($_POST['r3_mask_width_y'] ?? null); $_POST['r3_mask_width_y'] = $r3_mask_width_y = ($_POST['r4_mask_width_y'] ?? null); $_POST['r4_mask_width_y'] = $r4_mask_width_y = ($_POST['r5_mask_width_y'] ?? null);
+					$_POST['r1_highpass_apod_x'] = $r1_highpass_apod_x = ($_POST['r2_highpass_apod_x'] ?? null); $_POST['r2_highpass_apod_x'] = $r2_highpass_apod_x = ($_POST['r3_highpass_apod_x'] ?? null); $_POST['r3_highpass_apod_x'] = $r3_highpass_apod_x = ($_POST['r4_highpass_apod_x'] ?? null); $_POST['r4_highpass_apod_x'] = $r4_highpass_apod_x = ($_POST['r5_highpass_apod_x'] ?? null);
+					$_POST['r1_highpass_apod_y'] = $r1_highpass_apod_y = ($_POST['r2_highpass_apod_y'] ?? null); $_POST['r2_highpass_apod_y'] = $r2_highpass_apod_y = ($_POST['r3_highpass_apod_y'] ?? null); $_POST['r3_highpass_apod_y'] = $r3_highpass_apod_y = ($_POST['r4_highpass_apod_y'] ?? null); $_POST['r4_highpass_apod_y'] = $r4_highpass_apod_y = ($_POST['r5_highpass_apod_y'] ?? null);
+					$_POST['r1_lowpass_diameter_x'] = $r1_lowpass_diameter_x = ($_POST['r2_lowpass_diameter_x'] ?? null); $_POST['r2_lowpass_diameter_x'] = $r2_lowpass_diameter_x = ($_POST['r3_lowpass_diameter_x'] ?? null); $_POST['r3_lowpass_diameter_x'] = $r3_lowpass_diameter_x = ($_POST['r4_lowpass_diameter_x'] ?? null); $_POST['r4_lowpass_diameter_x'] = $r4_lowpass_diameter_x = ($_POST['r5_lowpass_diameter_x'] ?? null);
+					$_POST['r1_lowpass_diameter_y'] = $r1_lowpass_diameter_y = ($_POST['r2_lowpass_diameter_y'] ?? null); $_POST['r2_lowpass_diameter_y'] = $r2_lowpass_diameter_y = ($_POST['r3_lowpass_diameter_y'] ?? null); $_POST['r3_lowpass_diameter_y'] = $r3_lowpass_diameter_y = ($_POST['r4_lowpass_diameter_y'] ?? null); $_POST['r4_lowpass_diameter_y'] = $r4_lowpass_diameter_y = ($_POST['r5_lowpass_diameter_y'] ?? null);
+					$_POST['r1_lowpass_apod_x'] = $r1_lowpass_apod_x = ($_POST['r2_lowpass_apod_x'] ?? null); $_POST['r2_lowpass_apod_x'] = $r2_lowpass_apod_x = ($_POST['r3_lowpass_apod_x'] ?? null); $_POST['r3_lowpass_apod_x'] = $r3_lowpass_apod_x = ($_POST['r4_lowpass_apod_x'] ?? null); $_POST['r4_lowpass_apod_x'] = $r4_lowpass_apod_x = ($_POST['r5_lowpass_apod_x'] ?? null);
+					$_POST['r1_lowpass_apod_y'] = $r1_lowpass_apod_y = ($_POST['r2_lowpass_apod_y'] ?? null); $_POST['r2_lowpass_apod_y'] = $r2_lowpass_apod_y = ($_POST['r3_lowpass_apod_y'] ?? null); $_POST['r3_lowpass_apod_y'] = $r3_lowpass_apod_y = ($_POST['r4_lowpass_apod_y'] ?? null); $_POST['r4_lowpass_apod_y'] = $r4_lowpass_apod_y = ($_POST['r5_lowpass_apod_y'] ?? null);
 				}
-				$_SESSION['shift_left'] = $_GET['shift_left'];
+				$_SESSION['shift_left'] = ($_GET['shift_left'] ?? null);
 			} else {
-				for ($i = 1; $i <= intval($_SESSION['shift_left']); $i++) {
-					$_POST['r1_sampling'] = $r1_sampling = $_POST['r2_sampling']; $_POST['r2_sampling'] = $r2_sampling = $_POST['r3_sampling']; $_POST['r3_sampling'] = $r3_sampling = $_POST['r4_sampling']; $_POST['r4_sampling'] = $r4_sampling = $_POST['r5_sampling']; $_POST['r5_sampling'] = $r5_sampling = 1;
+				for ($i = 1; $i <= intval(($_SESSION['shift_left'] ?? null)); $i++) {
+					$_POST['r1_sampling'] = $r1_sampling = ($_POST['r2_sampling'] ?? null); $_POST['r2_sampling'] = $r2_sampling = ($_POST['r3_sampling'] ?? null); $_POST['r3_sampling'] = $r3_sampling = ($_POST['r4_sampling'] ?? null); $_POST['r4_sampling'] = $r4_sampling = ($_POST['r5_sampling'] ?? null); $_POST['r5_sampling'] = $r5_sampling = 1;
 				}
 			}
 		}
@@ -1098,7 +1098,7 @@ class Protomo2RefineForm extends BasicLayoutForm
 		$params->addParam( "restart_from_iteration", $restart_from_iteration, "Iteration" );
 		
 		// Validations
-		if ($_POST['settings'] == 2 or $_POST['settings'] == 3)  //Basic or Advanced Settings
+		if (($_POST['settings'] ?? null) == 2 or ($_POST['settings'] ?? null) == 3)  //Basic or Advanced Settings
 		{
 			$params->addValidation( "r1_region_x", "req" );
 			$params->addValidation( "r1_region_x", "num" );
@@ -1114,24 +1114,24 @@ class Protomo2RefineForm extends BasicLayoutForm
 	// Generate a form for the parameters that are specific to this program (not Appion params)
 	public function generateAdditionalFormLeft()
 	{
-		if ($_SESSION['erase_refine']==1)
+		if (($_SESSION['erase_refine'] ?? null)==1)
 		{
 			$html .= "<br></br>
 			<b><center>Either remove all previous Refinements by copying and pasting this series of commands into a terminal window (you can copy them all at once):</center></b>";
 			$html .= "<br></br>
-			<center><code>rm ".$_SESSION['outdir']."/".$_SESSION['runname']."/media/correlations/series".sprintf('%04d',$_SESSION['tiltseries'])."*<br>
-			rm ".$_SESSION['outdir']."/".$_SESSION['runname']."/media/reconstructions/series".sprintf('%04d',$_SESSION['tiltseries'])."*<br>
-			rm ".$_SESSION['outdir']."/".$_SESSION['runname']."/media/corrplots/series".sprintf('%04d',$_SESSION['tiltseries'])."*<br>
-			rm ".$_SESSION['outdir']."/".$_SESSION['runname']."/media/tiltseries/series".sprintf('%04d',$_SESSION['tiltseries'])."*<br>
-			rm ".$_SESSION['outdir']."/".$_SESSION['runname']."/media/quality_assessment/series".sprintf('%04d',$_SESSION['tiltseries'])."*<br>
-			rm ".$_SESSION['outdir']."/".$_SESSION['runname']."/media/angle_refinement/series".sprintf('%04d',$_SESSION['tiltseries'])."*<br>
-			rm ".$_SESSION['outdir']."/".$_SESSION['runname']."/cache/series".sprintf('%04d',$_SESSION['tiltseries'])."*<br>
-			rm ".$_SESSION['outdir']."/".$_SESSION['runname']."/out/series".sprintf('%04d',$_SESSION['tiltseries'])."*<br>
-			rm ".$_SESSION['outdir']."/".$_SESSION['runname']."/series".sprintf('%04d',$_SESSION['tiltseries']).".i3t<br>
-			rm ".$_SESSION['outdir']."/".$_SESSION['runname']."/series".sprintf('%04d',$_SESSION['tiltseries']).".param<br>
-			rm ".$_SESSION['outdir']."/".$_SESSION['runname']."/series".sprintf('%04d',$_SESSION['tiltseries'])."[0,1,2,3,4,5,6,7,8,9]*<br>
-			rm ".$_SESSION['outdir']."/".$_SESSION['runname']."/best.*<br>
-			rm ".$_SESSION['outdir']."/".$_SESSION['runname']."/worst.*<br></code></center>";
+			<center><code>rm ".($_SESSION['outdir'] ?? null)."/".($_SESSION['runname'] ?? null)."/media/correlations/series".sprintf('%04d',($_SESSION['tiltseries'] ?? null))."*<br>
+			rm ".($_SESSION['outdir'] ?? null)."/".($_SESSION['runname'] ?? null)."/media/reconstructions/series".sprintf('%04d',($_SESSION['tiltseries'] ?? null))."*<br>
+			rm ".($_SESSION['outdir'] ?? null)."/".($_SESSION['runname'] ?? null)."/media/corrplots/series".sprintf('%04d',($_SESSION['tiltseries'] ?? null))."*<br>
+			rm ".($_SESSION['outdir'] ?? null)."/".($_SESSION['runname'] ?? null)."/media/tiltseries/series".sprintf('%04d',($_SESSION['tiltseries'] ?? null))."*<br>
+			rm ".($_SESSION['outdir'] ?? null)."/".($_SESSION['runname'] ?? null)."/media/quality_assessment/series".sprintf('%04d',($_SESSION['tiltseries'] ?? null))."*<br>
+			rm ".($_SESSION['outdir'] ?? null)."/".($_SESSION['runname'] ?? null)."/media/angle_refinement/series".sprintf('%04d',($_SESSION['tiltseries'] ?? null))."*<br>
+			rm ".($_SESSION['outdir'] ?? null)."/".($_SESSION['runname'] ?? null)."/cache/series".sprintf('%04d',($_SESSION['tiltseries'] ?? null))."*<br>
+			rm ".($_SESSION['outdir'] ?? null)."/".($_SESSION['runname'] ?? null)."/out/series".sprintf('%04d',($_SESSION['tiltseries'] ?? null))."*<br>
+			rm ".($_SESSION['outdir'] ?? null)."/".($_SESSION['runname'] ?? null)."/series".sprintf('%04d',($_SESSION['tiltseries'] ?? null)).".i3t<br>
+			rm ".($_SESSION['outdir'] ?? null)."/".($_SESSION['runname'] ?? null)."/series".sprintf('%04d',($_SESSION['tiltseries'] ?? null)).".param<br>
+			rm ".($_SESSION['outdir'] ?? null)."/".($_SESSION['runname'] ?? null)."/series".sprintf('%04d',($_SESSION['tiltseries'] ?? null))."[0,1,2,3,4,5,6,7,8,9]*<br>
+			rm ".($_SESSION['outdir'] ?? null)."/".($_SESSION['runname'] ?? null)."/best.*<br>
+			rm ".($_SESSION['outdir'] ?? null)."/".($_SESSION['runname'] ?? null)."/worst.*<br></code></center>";
 			
 			$html .= "<br></br>
 			<a href='runAppionLoop.php?expId=".$this->expId."&form=Protomo2RefineForm'><b><center>and then Click here or Refresh this page to continue</center></b></a>";
@@ -1151,17 +1151,17 @@ class Protomo2RefineForm extends BasicLayoutForm
 			$fieldSize2 = 3;
 			$fieldSize3 = 10;
 			
-			if ($_POST['settings'] == 1 or $_POST['settings'] == 2)  //Express or Basic Settings
+			if (($_POST['settings'] ?? null) == 1 or ($_POST['settings'] ?? null) == 2)  //Express or Basic Settings
 			{
-				if ($_POST['settings'] == 1)  //Express Settings just hide all of the Basic Settings. Basic Settings are still required to be on the webpage somewhere.
+				if (($_POST['settings'] ?? null) == 1)  //Express Settings just hide all of the Basic Settings. Basic Settings are still required to be on the webpage somewhere.
 					{$html.= '<div id="express" style="display:none">';}
 				
 				$html .= "
 			    <br />
 			    <H4>General Parameters ".docpop('genparam_info2', '(Info)')."</H4>
 			    <hr />";
-				$shift_left = $_GET['shift_left'] + 1;
-				$html .= "<a href='runAppionLoop.php?expId=".$this->expId."&form=Protomo2RefineForm&shift_left=".$shift_left."&basic=1&preset_size=".$_POST['preset_size']."&preset_search=".$_POST['preset_search']."&preset_type=".$_POST['preset_type']."'><b><font size='3'>←</font>Shift Rounds Left</b></a><br>";
+				$shift_left = ($_GET['shift_left'] ?? null) + 1;
+				$html .= "<a href='runAppionLoop.php?expId=".$this->expId."&form=Protomo2RefineForm&shift_left=".$shift_left."&basic=1&preset_size=".($_POST['preset_size'] ?? null)."&preset_search=".($_POST['preset_search'] ?? null)."&preset_type=".($_POST['preset_type'] ?? null)."'><b><font size='3'>←</font>Shift Rounds Left</b></a><br>";
 				$html.= $params->insertTextFieldInRow( "r1_iters", $fieldSize2 ).'│ ';
 				$html.= $params->insertTextFieldInRow( "r2_iters", $fieldSize2 ).'│ ';
 				$html.= $params->insertTextFieldInRow( "r3_iters", $fieldSize2 ).'│ ';
@@ -1390,18 +1390,18 @@ class Protomo2RefineForm extends BasicLayoutForm
 				$html.= '</select>'; $html.= docpop('protomo_video_type', ' Video Type').'<br>';
 				
 				$html .= "<hr />";
-				if ($_POST['settings'] == 1)  //Express Settings
+				if (($_POST['settings'] ?? null) == 1)  //Express Settings
 					{$html.= "</div>";}
 			}
 			
-			if ($_POST['settings'] == 3)  //Advanced Settings
+			if (($_POST['settings'] ?? null) == 3)  //Advanced Settings
 			{
 				$html .= "
 			    <br />
 			    <H4>General Parameters ".docpop('genparam_info2', '(Info)')."</H4>
 			    <hr />";
-				$shift_left = $_GET['shift_left'] + 1;
-				$html .= "<a href='runAppionLoop.php?expId=".$this->expId."&form=Protomo2RefineForm&shift_left=".$shift_left."&advanced=1&preset_size=".$_POST['preset_size']."&preset_search=".$_POST['preset_search']."&preset_type=".$_POST['preset_type']."'><b><font size='3'>←</font>Shift Rounds Left</b></a><br>";
+				$shift_left = ($_GET['shift_left'] ?? null) + 1;
+				$html .= "<a href='runAppionLoop.php?expId=".$this->expId."&form=Protomo2RefineForm&shift_left=".$shift_left."&advanced=1&preset_size=".($_POST['preset_size'] ?? null)."&preset_search=".($_POST['preset_search'] ?? null)."&preset_type=".($_POST['preset_type'] ?? null)."'><b><font size='3'>←</font>Shift Rounds Left</b></a><br>";
 				$html.= $params->insertTextFieldInRow( "r1_iters", $fieldSize2 ).'│ ';
 				$html.= $params->insertTextFieldInRow( "r2_iters", $fieldSize2 ).'│ ';
 				$html.= $params->insertTextFieldInRow( "r3_iters", $fieldSize2 ).'│ ';
@@ -1733,25 +1733,25 @@ class Protomo2RefineForm extends BasicLayoutForm
 		$command   = parent::buildCommand( $postArray );global $tiltseries;
 		global $sessionname;
 		
-		$pixelsize=$_POST['pixelsize'];
-		$dimx=$_SESSION['dimx'];
-		$dimy=$_SESSION['dimy'];
-		$image_file_type=$_SESSION['image_file_type'];
+		$pixelsize=($_POST['pixelsize'] ?? null);
+		$dimx=($_SESSION['dimx'] ?? null);
+		$dimy=($_SESSION['dimy'] ?? null);
+		$image_file_type=($_SESSION['image_file_type'] ?? null);
 		$command.="--tiltseries=$tiltseries ";
 		$command.="--sessionname=$sessionname ";
 		$command.="--pixelsize=$pixelsize ";
 		$command.="--dimx=$dimx ";
 		$command.="--dimy=$dimy ";
-		if ($_SESSION['manual'] != 1) {$command.="--image_file_type=$image_file_type ";}
+		if (($_SESSION['manual'] ?? null) != 1) {$command.="--image_file_type=$image_file_type ";}
 		$command.="--coarse=False ";
-		if ($_POST['starting_tlt_file'] == 1) {$command = str_replace("--starting_tlt_file=1","--starting_tlt_file=Coarse_Iter_1",$command);}
-		elseif ($_POST['starting_tlt_file'] == 2) {$command = str_replace("--starting_tlt_file=2","--starting_tlt_file=Coarse_Iter_2",$command);}
-		elseif ($_POST['starting_tlt_file'] == 3) {$command = str_replace("--starting_tlt_file=3","--starting_tlt_file=Imod_Coarse",$command);}
-		elseif ($_POST['starting_tlt_file'] == 4) {$command = str_replace("--starting_tlt_file=4","--starting_tlt_file=Manual",$command);}
-		elseif ($_POST['starting_tlt_file'] == 5) {$command = str_replace("--starting_tlt_file=5","--starting_tlt_file=Initial",$command);}
-		elseif ($_POST['starting_tlt_file'] == 6) {$command = str_replace("--starting_tlt_file=6","--starting_tlt_file=My_tlt_file",$command);}
-		if (!is_numeric($_POST['thickness']) && strpos($_POST['thickness'], ".") == false){
-			print gettype($_POST['thickness']);
+		if (($_POST['starting_tlt_file'] ?? null) == 1) {$command = str_replace("--starting_tlt_file=1","--starting_tlt_file=Coarse_Iter_1",$command);}
+		elseif (($_POST['starting_tlt_file'] ?? null) == 2) {$command = str_replace("--starting_tlt_file=2","--starting_tlt_file=Coarse_Iter_2",$command);}
+		elseif (($_POST['starting_tlt_file'] ?? null) == 3) {$command = str_replace("--starting_tlt_file=3","--starting_tlt_file=Imod_Coarse",$command);}
+		elseif (($_POST['starting_tlt_file'] ?? null) == 4) {$command = str_replace("--starting_tlt_file=4","--starting_tlt_file=Manual",$command);}
+		elseif (($_POST['starting_tlt_file'] ?? null) == 5) {$command = str_replace("--starting_tlt_file=5","--starting_tlt_file=Initial",$command);}
+		elseif (($_POST['starting_tlt_file'] ?? null) == 6) {$command = str_replace("--starting_tlt_file=6","--starting_tlt_file=My_tlt_file",$command);}
+		if (!is_numeric(($_POST['thickness'] ?? null)) && strpos(($_POST['thickness'] ?? null), ".") == false){
+			print gettype(($_POST['thickness'] ?? null));
 			$command = str_replace("protomo2aligner.py","protomo2multirefine.py",$command);
 			$command = str_replace("--thickness=","--thicknesses=",$command);
 		}
@@ -1765,31 +1765,32 @@ class Protomo2RefineForm extends BasicLayoutForm
 	// to the next step of the Protomo workflow.
 	public function generateFormFooter()
 	{
+		$html = '';
 		global $tiltseries;
 		global $sessionname;
 		global $imageinfo;
 		
-		$_SESSION['thickness'] = $_POST['thickness'];
+		$_SESSION['thickness'] = ($_POST['thickness'] ?? null);
 		$_SESSION['tiltseries'] = $tiltseries;
-		$_SESSION['runname'] = $_POST['runname'];
+		$_SESSION['runname'] = ($_POST['runname'] ?? null);
 		$_SESSION['sessionname'] = $sessionname;
-		$_SESSION['outdir'] = $_POST['outdir'];
-		$_SESSION['iters'] = $_POST['r1_iters'] + $_POST['r2_iters'] + $_POST['r3_iters'] + $_POST['r4_iters'] + $_POST['r5_iters'];
+		$_SESSION['outdir'] = ($_POST['outdir'] ?? null);
+		$_SESSION['iters'] = ($_POST['r1_iters'] ?? null) + ($_POST['r2_iters'] ?? null) + ($_POST['r3_iters'] ?? null) + ($_POST['r4_iters'] ?? null) + ($_POST['r5_iters'] ?? null);
 		$_SESSION['imageinfo'] = $imageinfo;
-		$_SESSION['protomo_outdir'] = $_POST['protomo_outdir'];
-		$_SESSION['preset_size'] = $_POST['preset_size'];
-		$_SESSION['preset_search'] = $_POST['preset_search'];
-		$_SESSION['preset_type'] = $_POST['preset_type'];
+		$_SESSION['protomo_outdir'] = ($_POST['protomo_outdir'] ?? null);
+		$_SESSION['preset_size'] = ($_POST['preset_size'] ?? null);
+		$_SESSION['preset_search'] = ($_POST['preset_search'] ?? null);
+		$_SESSION['preset_type'] = ($_POST['preset_type'] ?? null);
 
 		// Only display link to next step in tomo processing if on completed Command page
-		if (!is_numeric($_POST['thickness']) && strpos($_POST['thickness'], ".") == false AND isset($_POST['process']))
+		if (!is_numeric(($_POST['thickness'] ?? null)) && strpos(($_POST['thickness'] ?? null), ".") == false AND isset($_POST['process']))
 		{
 			$html .= openRoundBorder();
 			$html .= "<table border='0'>";
 			$html .= "<br></br>
 				<b><center>[This command runs multiple refinements with the different requested thicknesses.<br>To access a particular refinement run, return back to 'Align Tilt-Series' on the left and input the appropriate runname.]</center></b><br>";
 			$html .= "<br>
-				<a href='runAppionLoop.php?expId=".$this->expId."&form=Protomo2ReconstructionForm'><b><center>[Click here to continue onto <font size='4'>Reconstruction</font> for ".$_SESSION['runname']."] <font size='5'>→</font></center></b></a>";
+				<a href='runAppionLoop.php?expId=".$this->expId."&form=Protomo2ReconstructionForm'><b><center>[Click here to continue onto <font size='4'>Reconstruction</font> for ".($_SESSION['runname'] ?? null)."] <font size='5'>→</font></center></b></a>";
 			$html .= "<br></tr>\n";
 			$html .= "</table>\n";
 			$html .= closeRoundBorder();

@@ -13,8 +13,8 @@ require_once "inc/getleginondata.php";
 
 $package = new Package();
 
-$packageId = ($_GET['id']) ? $_GET['id'] : $_POST['packageId'];
-$projectId = ($_GET['pid']) ? $_GET['pid'] : $_POST['projectId'];
+$packageId = ($_GET['id'] ?? null) ?: ($_POST['packageId'] ?? null);
+$projectId = ($_GET['pid'] ?? null) ?: ($_POST['projectId'] ?? null);
 checkProjectAccessPrivilege($projectId);
 
 $project = new project();
@@ -22,16 +22,16 @@ $projectinfo = $project->getProjectInfo($projectId);
 $projectname = $projectinfo['Name'];
 
 $curpackage = $package->getPackageInfo($packageId);
-$packagenumber = $package->format_number($curpackage['number']);
+$packagenumber = $package->format_number(($curpackage['number'] ?? null));
 $packagenumber = "$projectname.$packagenumber";
 
-$packagelabel = $curpackage['label'];
-$condition = strtolower($curpackage['condition']);
-$shipmethod = $curpackage['shipmethod'];
-$arrival = $curpackage['arrivedate']." ".$curpackage['arrivetime'];
-$carrier = $curpackage['expcarrier'];
-$tracking = $curpackage['carriernumber'];
-$numaliquots = $curpackage['numaliquots'];
+$packagelabel = ($curpackage['label'] ?? null);
+$condition = strtolower($curpackage['condition'] ?? '');
+$shipmethod = ($curpackage['shipmethod'] ?? null);
+$arrival = ($curpackage['arrivedate'] ?? null)." ".($curpackage['arrivetime'] ?? null);
+$carrier = ($curpackage['expcarrier'] ?? null);
+$tracking = ($curpackage['carriernumber'] ?? null);
+$numaliquots = ($curpackage['numaliquots'] ?? null);
 
 $sample=new Sample();
 $where=array("projectId"=>$projectId, "packageId"=>$packageId);
@@ -201,6 +201,12 @@ function get_totimg_mag($info, $mag) {
 	return $tot_img;
 }
 
+if (!function_exists('PDF_new')) {
+	// needs the PDFlib PHP extension, which is not installed
+	header("Content-type: text/plain");
+	echo "PDF report unavailable: the PDFlib PHP extension (PDF_new) is not installed.\n";
+	exit;
+}
 $p = PDF_new();
 if (PDF_begin_document($p, "", "") == 0) {
      die("Error: " . PDF_get_errmsg($p));

@@ -19,7 +19,7 @@ define("FORM_TITLE", SCRIPT_NAME.' Launcher');
 define("FORM_HEADING", ' Automated Tomogram Alignment and Reconstruction');
 
 // IF VALUES SUBMITTED, EVALUATE DATA
-if ($_POST['process']) {
+if ($_POST['process'] ?? null) {
 	runAppionScript();
 }
 
@@ -31,7 +31,7 @@ else {
 function createAppionScriptForm($extra=false, $title=FORM_TITLE, $heading=FORM_HEADING) {
 	$particle = new particledata();
 	// check if coming directly from a session
-	$expId=$_GET['expId'];
+	$expId=($_GET['expId'] ?? null);
 	
 
 	$projectId=getProjectId();
@@ -59,25 +59,25 @@ function createAppionScriptForm($extra=false, $title=FORM_TITLE, $heading=FORM_H
 	$autoreconruns = $particle->getJobIdsFromSession($expId,SCRIPT_NAME,false,false);
 	$autoreconcount = (is_array($autoreconruns)) ? count($autoreconruns) : 0;
 	$autorunname = ($autoreconruns) ? 'auto'.($autoreconcount+1):'auto1';
-	$runname = ($_POST['runname']) ? $_POST['runname']:$autorunname;
-	$outdir = ($_POST['outdir']) ? $_POST['outdir']: $outdir;
-	$description = ($_POST['description']) ? $_POST['description']: $description;
-	$wait = ($_POST['wait']=="on") ? "CHECKED" : "";
-	$leginoncheck = ($_POST['alignmethod'] == 'leginon'|| !($_POST['alignmethod'])) ? "CHECKED" : "";
-	$protomocheck = ($_POST['alignmethod'] == 'protomo' ) ? "CHECKED" : "";
-	$imodcheck = ($_POST['alignmethod'] == 'imod-shift') ? "CHECKED" : "";
-	$raptorcheck = ($_POST['alignmethod'] == 'raptor') ? "CHECKED" : "";
-	$sample = ($_POST['sample']) ? $_POST['sample'] : 4;
-	$region = ($_POST['region']) ? $_POST['region'] : 50;
-	$extrabin = ($_POST['extrabin']) ? $_POST['extrabin'] : '1';
-	$thickness = ($_POST['thickness']) ? $_POST['thickness'] : '200';
-	$timeout = ($_POST['timeout']) ? $_POST['timeout'] : '180';
-	$imagelimit = ($_POST['imagelimit']) ? $_POST['imagelimit'] : '50';
+	$runname = ($_POST['runname'] ?? null) ?:$autorunname;
+	$outdir = ($_POST['outdir'] ?? null) ?: $outdir;
+	$description = ($_POST['description'] ?? null) ?: null; // no earlier value to fall back on
+	$wait = (($_POST['wait'] ?? null)=="on") ? "CHECKED" : "";
+	$leginoncheck = (($_POST['alignmethod'] ?? null) == 'leginon'|| !($_POST['alignmethod'] ?? null)) ? "CHECKED" : "";
+	$protomocheck = (($_POST['alignmethod'] ?? null) == 'protomo' ) ? "CHECKED" : "";
+	$imodcheck = (($_POST['alignmethod'] ?? null) == 'imod-shift') ? "CHECKED" : "";
+	$raptorcheck = (($_POST['alignmethod'] ?? null) == 'raptor') ? "CHECKED" : "";
+	$sample = ($_POST['sample'] ?? null) ?: 4;
+	$region = ($_POST['region'] ?? null) ?: 50;
+	$extrabin = ($_POST['extrabin'] ?? null) ?: '1';
+	$thickness = ($_POST['thickness'] ?? null) ?: '200';
+	$timeout = ($_POST['timeout'] ?? null) ?: '180';
+	$imagelimit = ($_POST['imagelimit'] ?? null) ?: '50';
 	//raptor parameters
-	$markersize = ($_POST['markersize']) ? $_POST['markersize'] : 10;
-	$markernumber = ($_POST['markernumber']) ? $_POST['markernumber'] : 0;
+	$markersize = ($_POST['markersize'] ?? null) ?: 10;
+	$markernumber = ($_POST['markernumber'] ?? null) ?: 0;
 	if ($raptorcheck) 
-	  $extrabin = ($_POST['extrabin']) ? $_POST['extrabin'] : '2';
+	  $extrabin = ($_POST['extrabin'] ?? null) ?: '2';
 
 	//Build input table
 	echo"
@@ -184,36 +184,36 @@ function runAppionScript() {
 	PART 1: Get variables
 	******************** */
 	$projectId=getProjectId();
-	$expId = $_GET['expId'];
-	$sessionname=$_POST['sessionname'];
-	$outdir = $_POST['outdir'];
-	$description=$_POST['description'];
-	$runname=$_POST['runname'];
-	$wait=$_POST['wait'];
-	$alignmethod = $_POST['alignmethod'];
+	$expId = ($_GET['expId'] ?? null);
+	$sessionname=($_POST['sessionname'] ?? null);
+	$outdir = ($_POST['outdir'] ?? null);
+	$description=($_POST['description'] ?? null);
+	$runname=($_POST['runname'] ?? null);
+	$wait=($_POST['wait'] ?? null);
+	$alignmethod = ($_POST['alignmethod'] ?? null);
 	if ($alignmethod == 'protomo') {
-		$alignsample=$_POST['sample'];
-		$alignregion=$_POST['region'];
+		$alignsample=($_POST['sample'] ?? null);
+		$alignregion=($_POST['region'] ?? null);
 	} else {
 		$alignsample = 1;
 		$alignregion = 100;
 	}
-	$reconbin=$_POST['extrabin'];
-	$thickness=$_POST['thickness'];
-	$timeout=$_POST['timeout'];
-	$imagelimit=$_POST['imagelimit'];
+	$reconbin=($_POST['extrabin'] ?? null);
+	$thickness=($_POST['thickness'] ?? null);
+	$timeout=($_POST['timeout'] ?? null);
+	$imagelimit=($_POST['imagelimit'] ?? null);
 	//for Raptor
-	$markersize=$_POST['markersize'];
-	$markernumber=$_POST['markernumber'];
+	$markersize=($_POST['markersize'] ?? null);
+	$markernumber=($_POST['markernumber'] ?? null);
 
 	/* *******************
 	PART 2: Check for conflicts, if there is an error display the form again
 	******************** */
 	//make sure a description was provided
-	$description=$_POST['description'];
+	$description=($_POST['description'] ?? null);
 	if (!$description) createAppionScriptForm("<b>ERROR:</b> Enter a brief description of the tomogram");
 	//make sure the protomo sampling is valid
-	if ($alignsample < 1 && $alignmethod=='protomo') createTomoAlignerForm("<b>ERROR:</b> Protomo Alignment Sampling must >= 1");
+	if ($alignsample < 1 && $alignmethod=='protomo') createAppionScriptForm("<b>ERROR:</b> Protomo Alignment Sampling must >= 1");
 
 	/* *******************
 	PART 3: Create program command
@@ -246,18 +246,19 @@ function runAppionScript() {
 
 	// Add reference to top of the page
 	$alignref = ($alignmethod == 'protomo') ? protomoRef(): imodRef();
-	$headinfo .= $alignref.imodWeightedBackProjRef(); // main initModelRef ref
+	$headinfo = $alignref.imodWeightedBackProjRef(); // main initModelRef ref
 
 	/* *******************
 	PART 5: Show or Run Command
 	******************** */
 
 	// submit command
+	$nproc = null; // never set in this script (was passed undefined)
 	$errors = showOrSubmitCommand($command, $headinfo, SCRIPT_NAME, $nproc);
 
 	// if error display them
 	if ($errors)
-		createAppionForm($errors);
+		createAppionScriptForm($errors);
 	exit;
 }
 ?>

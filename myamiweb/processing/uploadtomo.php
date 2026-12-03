@@ -15,7 +15,7 @@ require_once "inc/viewer.inc";
 require_once "inc/processing.inc";
 
 // IF VALUES SUBMITTED, EVALUATE DATA
-if ($_POST['process']) {
+if (($_POST['process'] ?? null)) {
 	runUploadTomogram();
 }
 
@@ -26,7 +26,7 @@ else {
 
 function createUploadTomogramForm($extra=false, $title='UploadTomogram.py Launcher', $heading='Upload Tomogram') {
 	// check if coming directly from a session
-	$expId=$_GET['expId'];
+	$expId=($_GET['expId'] ?? null);
 
 	$particle = new particledata();
 
@@ -54,29 +54,29 @@ function createUploadTomogramForm($extra=false, $title='UploadTomogram.py Launch
 	}
 
 	// Set any existing parameters in form
-	$extrabin = ($_POST['extrabin']) ? $_POST['extrabin'] : '1';
-	$tiltseriesId = ($_POST['tiltseriesId']) ? $_POST['tiltseriesId'] : NULL;
+	$extrabin = (($_POST['extrabin'] ?? null)) ? ($_POST['extrabin'] ?? null) : '1';
+	$tiltseriesId = (($_POST['tiltseriesId'] ?? null)) ? ($_POST['tiltseriesId'] ?? null) : NULL;
 	// Runname is determined by tiltseries if not manually set
 	$alignruns = $particle->countTomoAlignmentRuns($tiltseriesId);
 	$autorunname = 'upload'.($alignruns+1);
-	$runname = ($_POST['lasttiltseries']==$tiltseriesId) ? $_POST['runname']:$autorunname;
+	$runname = (($_POST['lasttiltseries'] ?? null)==$tiltseriesId) ? ($_POST['runname'] ?? null):$autorunname;
 	// Volumename is determined by tiltseries amd runname if not manually set
-	$tomofilename = ($_POST['tomofilename']) ? $_POST['tomofilename'] : '';
-	$xffilename = ($_POST['xffilename']) ? $_POST['xffilename'] : '';
-	$fulltomocheck = ($_POST['tomogramtype'] == 'full' || !($_POST['tomogramtype'])) ? "CHECKED" : "";
-	$subtomocheck = ($_POST['tomogramtype'] == 'sub') ? "CHECKED" : "";
+	$tomofilename = (($_POST['tomofilename'] ?? null)) ? ($_POST['tomofilename'] ?? null) : '';
+	$xffilename = (($_POST['xffilename'] ?? null)) ? ($_POST['xffilename'] ?? null) : '';
+	$fulltomocheck = (($_POST['tomogramtype'] ?? null) == 'full' || !(($_POST['tomogramtype'] ?? null))) ? "CHECKED" : "";
+	$subtomocheck = (($_POST['tomogramtype'] ?? null) == 'sub') ? "CHECKED" : "";
 	$default_orientation =  ($fulltomocheck) ? "XZY:left-handed" : "XYZ:left-handed";
-	$orientation = ($_POST['orientation'] && $last_subtomocheck===$subtomocheck) ? $_POST['orientation'] : $default_orientation;
-	$snapshot = ($_POST['snapshot']) ? $_POST['snapshot'] : '';
-	$description = $_POST['description'];
+	$orientation = (($_POST['orientation'] ?? null) && $last_subtomocheck===$subtomocheck) ? ($_POST['orientation'] ?? null) : $default_orientation;
+	$snapshot = (($_POST['snapshot'] ?? null)) ? ($_POST['snapshot'] ?? null) : '';
+	$description = ($_POST['description'] ?? null);
 	$alltiltseries = $particle->getTiltSeries($expId);
 	$seriesselector_array = $particle->getTiltSeriesSelector($alltiltseries,$tiltseriesId); 
 	$tiltSeriesSelector = $seriesselector_array[0];
 	$volumeruns = $particle->countTomogramsByAlignment($tiltseriesId,$runname);
 	$autovolumename = 'volume'.($volumeruns+1);
 	if ($subtomocheck)
-		$volume = ($_POST['lastrunname']==$runname && $_POST['lasttiltseries']==$tiltseriesId && $_POST['lastsubtomocheck']===$subtomocheck) ? $_POST['volume']:$autovolumename;
-	$basedir = ($_POST['basedir']) ? $_POST['basedir'] : $basedir;
+		$volume = (($_POST['lastrunname'] ?? null)==$runname && ($_POST['lasttiltseries'] ?? null)==$tiltseriesId && ($_POST['lastsubtomocheck'] ?? null)===$subtomocheck) ? ($_POST['volume'] ?? null):$autovolumename;
+	$basedir = (($_POST['basedir'] ?? null)) ? ($_POST['basedir'] ?? null) : $basedir;
 
 	// Need these to notify that the values has changed in the next reload
 	echo "<input type='hidden' name='lasttiltseries' value='$tiltseriesId'>\n";
@@ -212,19 +212,19 @@ function runUploadTomogram() {
 	PART 1: Get variables
 	******************** */
 
-	$basedir=$_POST['basedir'];
-	$runname=$_POST['runname'];
-	$sessionname=$_POST['sessionname'];
-	$description=$_POST['description'];
+	$basedir=($_POST['basedir'] ?? null);
+	$runname=($_POST['runname'] ?? null);
+	$sessionname=($_POST['sessionname'] ?? null);
+	$description=($_POST['description'] ?? null);
 
-	$tomofilename=$_POST['tomofilename'];
-	$xffilename=$_POST['xffilename'];
-	$tiltseriesId=$_POST['tiltseriesId'];
-	$tomogramtype=$_POST['tomogramtype'];
-	$volume =  ($tomogramtype == 'sub') ? $_POST['volume']: '';
-	$extrabin=$_POST['extrabin'];
-	$snapshot=$_POST['snapshot'];
-	$orientation=$_POST['orientation'];
+	$tomofilename=($_POST['tomofilename'] ?? null);
+	$xffilename=($_POST['xffilename'] ?? null);
+	$tiltseriesId=($_POST['tiltseriesId'] ?? null);
+	$tomogramtype=($_POST['tomogramtype'] ?? null);
+	$volume =  ($tomogramtype == 'sub') ? ($_POST['volume'] ?? null): '';
+	$extrabin=($_POST['extrabin'] ?? null);
+	$snapshot=($_POST['snapshot'] ?? null);
+	$orientation=($_POST['orientation'] ?? null);
 
 	/* *******************
 	PART 2: Check for conflicts, if there is an error display the form again

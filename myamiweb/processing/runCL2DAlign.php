@@ -17,7 +17,7 @@ require_once "inc/processing.inc";
 require_once "inc/forms/remoteJobParamsForm.inc";
 
 // IF VALUES SUBMITTED, EVALUATE DATA
-if ($_POST['process']) {
+if (($_POST['process'] ?? null)) {
 	runCL2DAlign();
 } else {
 	createCL2DAlignForm();
@@ -26,13 +26,13 @@ if ($_POST['process']) {
 
 function createCL2DAlignForm($extra=false, $title='runXmippCL2D.py Launcher', $heading='Clustering 2D Alignment') {
 	// check if coming directly from a session
-	$expId=$_GET['expId'];
+	$expId=($_GET['expId'] ?? null);
 	if ($expId){
 		$sessionId=$expId;
 		$projectId=getProjectId();
 		$formAction=$_SERVER['PHP_SELF']."?expId=$expId";
 	} else {
-		$sessionId=$_POST['sessionId'];
+		$sessionId=($_POST['sessionId'] ?? null);
 		$projectId=getProjectId();
 		$formAction=$_SERVER['PHP_SELF'];
 	}
@@ -93,25 +93,25 @@ function createCL2DAlignForm($extra=false, $title='runXmippCL2D.py Launcher', $h
 	}
 
 	// set commit on by default when first loading page, else set
-	$commitcheck = ($_POST['commit']=='on' || !$_POST['process']) ? 'checked' : '';
+	$commitcheck = (($_POST['commit'] ?? null)=='on' || !($_POST['process'] ?? null)) ? 'checked' : '';
 	// Set any existing parameters in form
-	$sessionpathval = ($_POST['outdir']) ? $_POST['outdir'] : $sessionpath;
+	$sessionpathval = (($_POST['outdir'] ?? null)) ? ($_POST['outdir'] ?? null) : $sessionpath;
 	while (file_exists($sessionpathval.'cl2d'.($alignruns+1)))
 		$alignruns += 1;
-	$runname = ($_POST['runname']) ? $_POST['runname'] : 'cl2d'.($alignruns+1);
-	$description = $_POST['description'];
-	$stackidstr = $_POST['stackval'];
+	$runname = (($_POST['runname'] ?? null)) ? ($_POST['runname'] ?? null) : 'cl2d'.($alignruns+1);
+	$description = ($_POST['description'] ?? null);
+	$stackidstr = ($_POST['stackval'] ?? null);
 	list($stackidval) = split('\|--\|',$stackidstr);
-	$bin = ($_POST['bin']) ? $_POST['bin'] : '1';
-	$numpart = ($_POST['numpart']) ? $_POST['numpart'] : '3000';
-	$lowpass = ($_POST['lowpass']) ? $_POST['lowpass'] : '10';
-	$highpass = ($_POST['highpass']) ? $_POST['highpass'] : '2000';
-	$numref = ($_POST['numref']) ? $_POST['numref'] : '20';
-	$nproc = ($_POST['nproc']) ? $_POST['nproc'] : '4';
-	$clipdiam = ($_POST['clipdiam']) ? $_POST['clipdiam'] : '';
-	$maxiter = ($_POST['maxiter']) ? $_POST['maxiter'] : '15';
-	$image2imagedistanceval = ($_POST['image2imagedistance']) ? $_POST['image2imagedistance'] : 'correlation';
-	$image2clusterdistanceval = ($_POST['image2clusterdistance']) ? $_POST['image2clusterdistance'] : 'minimum';
+	$bin = (($_POST['bin'] ?? null)) ? ($_POST['bin'] ?? null) : '1';
+	$numpart = (($_POST['numpart'] ?? null)) ? ($_POST['numpart'] ?? null) : '3000';
+	$lowpass = (($_POST['lowpass'] ?? null)) ? ($_POST['lowpass'] ?? null) : '10';
+	$highpass = (($_POST['highpass'] ?? null)) ? ($_POST['highpass'] ?? null) : '2000';
+	$numref = (($_POST['numref'] ?? null)) ? ($_POST['numref'] ?? null) : '20';
+	$nproc = (($_POST['nproc'] ?? null)) ? ($_POST['nproc'] ?? null) : '4';
+	$clipdiam = (($_POST['clipdiam'] ?? null)) ? ($_POST['clipdiam'] ?? null) : '';
+	$maxiter = (($_POST['maxiter'] ?? null)) ? ($_POST['maxiter'] ?? null) : '15';
+	$image2imagedistanceval = (($_POST['image2imagedistance'] ?? null)) ? ($_POST['image2imagedistance'] ?? null) : 'correlation';
+	$image2clusterdistanceval = (($_POST['image2clusterdistance'] ?? null)) ? ($_POST['image2clusterdistance'] ?? null) : 'minimum';
 //	$dontAlign = ($_POST['dontAlign']=='on' || !$_POST['dontAlign']) ? 'unchecked' : '';
 	
 	//$fast = ($_POST['fast']=='on' || !$_POST['fast']) ? 'checked' : '';
@@ -246,7 +246,7 @@ function createCL2DAlignForm($extra=false, $title='runXmippCL2D.py Launcher', $h
 	echo "</table>\n";
 	echo "</form>\n";
 	// first time loading page, set defaults:
-	if (!$_POST['process']) {
+	if (!($_POST['process'] ?? null)) {
 		echo "<script>switchDefaults(document.viewerform.stackval.options[0].value);</script>\n";
 	}
 
@@ -261,22 +261,22 @@ function createCL2DAlignForm($extra=false, $title='runXmippCL2D.py Launcher', $h
 
 
 function runCL2DAlign() {
-	$expId=$_GET['expId'];
-	$stackval=$_POST['stackval'];
-	$highpass=$_POST['highpass'];
-	$lowpass=$_POST['lowpass'];
-	$numpart=$_POST['numpart'];
-	$numref=$_POST['numref'];
-	$clipdiam=$_POST['clipdiam'];
-	$maxiter=$_POST['maxiter'];
-	$bin=$_POST['bin'];
-	$description=$_POST['description'];
+	$expId=($_GET['expId'] ?? null);
+	$stackval=($_POST['stackval'] ?? null);
+	$highpass=($_POST['highpass'] ?? null);
+	$lowpass=($_POST['lowpass'] ?? null);
+	$numpart=($_POST['numpart'] ?? null);
+	$numref=($_POST['numref'] ?? null);
+	$clipdiam=($_POST['clipdiam'] ?? null);
+	$maxiter=($_POST['maxiter'] ?? null);
+	$bin=($_POST['bin'] ?? null);
+	$description=($_POST['description'] ?? null);
 	$fast = true;
-	$converge = $_POST['converge'];
-	$image2imagedistanceval = $_POST['image2imagedistance'];
-	$image2clusterdistanceval = $_POST['image2clusterdistance'];
+	$converge = ($_POST['converge'] ?? null);
+	$image2imagedistanceval = ($_POST['image2imagedistance'] ?? null);
+	$image2clusterdistanceval = ($_POST['image2clusterdistance'] ?? null);
 //	$dontAlign = ($_POST['dontAlign']=="on") ? true : false;
-	$commit = ($_POST['commit']=="on") ? true : false;
+	$commit = (($_POST['commit'] ?? null)=="on") ? true : false;
 
 	// get stack id, apix, & box size from input
 	list($stackid,$apix,$boxsz) = split('\|--\|',$stackval);
@@ -286,7 +286,7 @@ function runCL2DAlign() {
 	$errorMsg .= $remoteParamForm->validate( $_POST );
 	
 	// Calculate the total noded required after checking that they are set in the validate
-	$nproc = ($_POST['nodes'] * $_POST['ppn']);
+	$nproc = (($_POST['nodes'] ?? null) * ($_POST['ppn'] ?? null));
 	
 
 	if (!$description)

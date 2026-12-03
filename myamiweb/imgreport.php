@@ -117,7 +117,7 @@ if ($displaytree)
 </script>
 </head>
 <body onload="init(); initviewer();">
-<form name="tf" method="POST" action="<?php echo $REQUEST_URI; ?>">
+<form name="tf" method="POST" action="<?php echo htmlspecialchars($_SERVER['REQUEST_URI'] ?? ''); ?>">
 <input type="hidden" name="datatree" value="<?php echo $displaytreevalue; ?>">
 </form>
 <?php
@@ -268,7 +268,7 @@ if (is_object($fileinfo)) {
 	<td>
 
 <?php
-if (is_array($imageinfo) && $id=$imageinfo['parentId']) {
+if (is_array($imageinfo) && $id=($imageinfo['parentId'] ?? null)) {
 	$parentlinks = array ('parentId', 'parentimage');
 	echo divtitle("Parent Image Information");
 	echo "<table border='0'>";

@@ -9,8 +9,8 @@
 
 require_once 'inc/leginon.inc';
 
-$id=$_GET['id'];
-$preset=$_GET['preset'];
+$id=$_GET['id'] ?? null;
+$preset=$_GET['preset'] ?? null;
 
 // --- find image
 $newimage = $leginondata->findImage($id, $preset);
@@ -23,8 +23,8 @@ function editImageCommentTable($sessionId, $imageId, $commentv) {
 		$leginondata->updateImageComment($sessionId, $imageId, $_POST['comment']);
 		$commentv = $_POST['comment'];
 	}
-	$display .= '
-			<form name="commentform" method="POST" action="'.$_SERVER['REQUEST_URI'].'">
+	$display = '
+			<form name="commentform" method="POST" action="'.($_SERVER['REQUEST_URI'] ?? '').'">
 				<table width=100% cellpadding="0" cellspacing="0" style="position:relative; border: 1px #696969 solid">
 					<tr valign="top">
 						<td>

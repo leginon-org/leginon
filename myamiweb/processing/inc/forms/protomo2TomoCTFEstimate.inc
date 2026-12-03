@@ -19,8 +19,8 @@ session_set_cookie_params(604800);
 
 session_start();
 
-if (isset($_GET['outdir'])) {$_POST['outdir'] = $_GET['outdir'];$_SESSION['outdir'] = $_GET['outdir'];}
-if (isset($_GET['runname'])) {$_POST['runname'] = $_GET['runname'];$_SESSION['runname'] = $_GET['runname'];}
+if (isset($_GET['outdir'])) {$_POST['outdir'] = ($_GET['outdir'] ?? null);$_SESSION['outdir'] = ($_GET['outdir'] ?? null);}
+if (isset($_GET['runname'])) {$_POST['runname'] = ($_GET['runname'] ?? null);$_SESSION['runname'] = ($_GET['runname'] ?? null);}
 
 class Protomo2TomoCTFEstimate extends BasicLayoutForm
 {
@@ -47,13 +47,13 @@ class Protomo2TomoCTFEstimate extends BasicLayoutForm
 		$html.= "	<table border=0>
 					<tr>
 						<td Valign='TOP'>\n";
-		$tiltseriesId = ($_POST['tiltseriesId']) ? $_POST['tiltseriesId'] : NULL;
-		$tiltseriesId2 = ($_POST['tiltseriesId2']) ? $_POST['tiltseriesId2'] : NULL;
+		$tiltseriesId = (($_POST['tiltseriesId'] ?? null)) ? ($_POST['tiltseriesId'] ?? null) : NULL;
+		$tiltseriesId2 = (($_POST['tiltseriesId2'] ?? null)) ? ($_POST['tiltseriesId2'] ?? null) : NULL;
 		$particle = new particledata();
 		$leginondata = new leginondata();
 		
 		// Select tilt-series
-		$alltiltseries = $particle->getTiltSeries($_GET['expId']);
+		$alltiltseries = $particle->getTiltSeries(($_GET['expId'] ?? null));
 		$seriesselector_array = $particle->getTiltSeriesSelector($alltiltseries,$tiltseriesId);
 		$seriesselector_array2 = $particle->getTiltSeriesSelector($alltiltseries,$tiltseriesId2,'tiltseriesId2'); 
 		$tiltSeriesSelector = $seriesselector_array[0];
@@ -94,20 +94,20 @@ class Protomo2TomoCTFEstimate extends BasicLayoutForm
 		$this->setPublications( $pubList );
 		$this->setJobType( 'protomo' );
 		$this->setOutputDirectory( 'protomo_alignments' );
-		if ($_POST['process'] != "Just Show Command"){
-			if (isset($tiltseriesinfos[0]['number']) and (($_POST['runname'] == 'FIRST_SELECT_A_TILT-SERIES_BELOW') or ($tiltseriesinfos[0]['number'] != $_SESSION['internal_num']))){
+		if (($_POST['process'] ?? null) != "Just Show Command"){
+			if (isset($tiltseriesinfos[0]['number']) and ((($_POST['runname'] ?? null) == 'FIRST_SELECT_A_TILT-SERIES_BELOW') or ($tiltseriesinfos[0]['number'] != ($_SESSION['internal_num'] ?? null)))){
 				$num = sprintf('%04d', $tiltseriesinfos[0]['number']);
 				$_SESSION['internal_num'] = $tiltseriesinfos[0]['number'];
-				if ((isset($_SESSION['runname'])) and ($_POST['runname'] != 'FIRST_SELECT_A_TILT-SERIES_BELOW')){
-					$_POST['runname'] = $_SESSION['runname'];
+				if ((isset($_SESSION['runname'])) and (($_POST['runname'] ?? null) != 'FIRST_SELECT_A_TILT-SERIES_BELOW')){
+					$_POST['runname'] = ($_SESSION['runname'] ?? null);
 				}else{
 					$_POST['runname'] = 'tiltseries'.$num;
 				}
-			}elseif (isset($tiltseriesinfos[0]['number']) and ($_POST['runname'] != 'FIRST_SELECT_A_TILT-SERIES_BELOW')){
+			}elseif (isset($tiltseriesinfos[0]['number']) and (($_POST['runname'] ?? null) != 'FIRST_SELECT_A_TILT-SERIES_BELOW')){
 				//nothing
 			}else{
 				$_POST['runname'] = 'FIRST_SELECT_A_TILT-SERIES_BELOW';
-				if (isset($_GET['runname'])) {$_POST['runname'] = $_GET['runname'];}
+				if (isset($_GET['runname'])) {$_POST['runname'] = ($_GET['runname'] ?? null);}
 			}
 		}
 		#$this->setBaseRunName( $protomorunname );
@@ -147,7 +147,7 @@ class Protomo2TomoCTFEstimate extends BasicLayoutForm
 	// Generate a form for the parameters that are specific to this program (not Appion params)
 	public function generateAdditionalFormLeft()
 	{
-		if (empty($_POST['tiltseriesId']) AND $_SESSION['erase_coarse'] != 1 AND $_SESSION['manual'] != 1)
+		if (empty($_POST['tiltseriesId']) AND ($_SESSION['erase_coarse'] ?? null) != 1 AND ($_SESSION['manual'] ?? null) != 1)
 		{
 			global $html;
 			$html .= "<br></br>
@@ -195,9 +195,9 @@ class Protomo2TomoCTFEstimate extends BasicLayoutForm
 	{
 		$command   = parent::buildCommand( $postArray );
 		
-		$sessionname=$_POST['sessionname'];
-		$tiltseries=$_SESSION['tiltseries'];
-		$pixelsize=$_SESSION['pixelsize'];
+		$sessionname=($_POST['sessionname'] ?? null);
+		$tiltseries=($_SESSION['tiltseries'] ?? null);
+		$pixelsize=($_SESSION['pixelsize'] ?? null);
 		$command.="--sessionname=$sessionname ";
 		$command.="--tiltseries=$tiltseries ";
 		$command.="--pixelsize=$pixelsize ";
@@ -211,10 +211,10 @@ class Protomo2TomoCTFEstimate extends BasicLayoutForm
 	{
 		global $imageinfo;
 		
-		$tiltseries = $_SESSION['tiltseries'] = $_SESSION['tiltseries'];
-		$runname = $_SESSION['runname'] = $_POST['runname'];
-		$_SESSION['sessionname'] = $_POST['sessionname'];
-		$outdir = $_SESSION['outdir'] = $_POST['outdir'];
+		$tiltseries = $_SESSION['tiltseries'] = ($_SESSION['tiltseries'] ?? null);
+		$runname = $_SESSION['runname'] = ($_POST['runname'] ?? null);
+		$_SESSION['sessionname'] = ($_POST['sessionname'] ?? null);
+		$outdir = $_SESSION['outdir'] = ($_POST['outdir'] ?? null);
 		$_SESSION['imageinfo'] = $imageinfo;
 		
 		return $html;

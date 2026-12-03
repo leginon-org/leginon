@@ -15,21 +15,21 @@ require_once "inc/processing.inc";
 require_once "inc/summarytables.inc";
 
 // IF VALUES SUBMITTED, EVALUATE DATA
-if ($_POST['bake']){
+if (($_POST['bake'] ?? null)){
 	bakeRecipe();
-} elseif ($_GET['remove']){
+} elseif (($_GET['remove'] ?? null)){
 	removeRecipe();
 } else {
 	checkSelectedRecipe();
 }
 
 function bakeRecipe($extra=false, $title='Bake Processing Recipe', $heading='Bake Processing Recipe') {
-	$expId = $_GET['expId'];
-	$stackid = $_GET['stackid'];
-	$alignstackid = $_GET['alignstackid'];
-	$name = $_POST['name'];
-	$description = $_POST['description'];
-	$ctfids = ($_POST['ctfrunids']) ? implode(',',$_POST['ctfrunids']) : '';
+	$expId = ($_GET['expId'] ?? null);
+	$stackid = ($_GET['stackid'] ?? null);
+	$alignstackid = ($_GET['alignstackid'] ?? null);
+	$name = ($_POST['name'] ?? null);
+	$description = ($_POST['description'] ?? null);
+	$ctfids = (($_POST['ctfrunids'] ?? null)) ? implode(',',($_POST['ctfrunids'] ?? null)) : '';
 	# turn ctfids into list if exist
 
 	$particle = new particledata();
@@ -43,9 +43,9 @@ function bakeRecipe($extra=false, $title='Bake Processing Recipe', $heading='Bak
 }
 
 function checkSelectedRecipe($extra=false, $title='Bake Processing Recipe', $heading='Bake Processing Recipe') {
-	$expId = $_GET['expId'];
-	$stackid = $_GET['stackid'];
-	$alignstackid = $_GET['alignstackid'];
+	$expId = ($_GET['expId'] ?? null);
+	$stackid = ($_GET['stackid'] ?? null);
+	$alignstackid = ($_GET['alignstackid'] ?? null);
 	$formAction = $_SERVER['PHP_SELF']."?expId=$expId&";
 	if ($stackid) $formAction .="stackid=$stackid";
 	elseif ($alignstackid) $formAction .="alignstackid=$alignstackid";
@@ -238,7 +238,7 @@ function checkSelectedRecipe($extra=false, $title='Bake Processing Recipe', $hea
 }
 
 function removeRecipe() {
-	$recipeid = $_GET['remove'];
+	$recipeid = ($_GET['remove'] ?? null);
 
 	$particle = new particledata();
 

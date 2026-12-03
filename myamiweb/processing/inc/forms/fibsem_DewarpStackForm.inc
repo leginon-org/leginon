@@ -59,6 +59,7 @@ class fibsem_DewarpStackForm extends BasicLayoutForm
 
 	public function generateAdditionalFormRight()
 	{
+		$html = '';
 		$this->updateFormParams();
 		$params = $this->getFormParams();
 

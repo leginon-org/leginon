@@ -15,7 +15,7 @@ require_once "inc/viewer.inc";
 require_once "inc/processing.inc";
 
 // IF VALUES SUBMITTED, EVALUATE DATA
-if ($_POST['process']) {
+if (($_POST['process'] ?? null)) {
 	runSubTomogram();
 }
 
@@ -26,7 +26,7 @@ else {
 
 function createSubTomogramForm($extra=false, $title='subtomomaker.py Launcher', $heading='Extract Particle Sub-Tomogram') {
 	// check if coming directly from a session
-	$expId=$_GET['expId'];
+	$expId=($_GET['expId'] ?? null);
 
 	$particle = new particledata();
 
@@ -62,26 +62,26 @@ function createSubTomogramForm($extra=false, $title='subtomomaker.py Launcher', 
 	}
 
 	// Set any existing parameters in form
-	$tiltseriesId = ($_POST['tiltseriesId']) ? $_POST['tiltseriesId'] : NULL;
-	$tiltseriesnumber = ($_POST['tiltseriesnumber']) ? $_POST['tiltseriesnumber'] : NULL;
-	$runname = ($_POST['runname']) ? $_POST['runname'] : 'subtomo1';
-	$fulltomoval = ($_POST['fulltomoId']) ? $_POST['fulltomoId'] : NULL;
-	$prtlrunval = ($_POST['prtlrunId']) ? $_POST['prtlrunId'] : NULL;
-	$sizex = ($_POST['sizex']) ? $_POST['sizex'] : NULL;
-	$sizey = ($_POST['sizey']) ? $_POST['sizey'] : NULL;
-	$sizez = ($_POST['sizez']) ? $_POST['sizez'] : 100;
-	$offsetz = ($_POST['offsetz']) ? $_POST['offsetz'] : 0;
-	$bin = ($_POST['bin']) ? $_POST['bin'] : 1;
-	$invertv = ($_POST['invert']=="on") ? "CHECKED" : "";
-	$description = $_POST['description'];
-	$regiontype = ($_POST['regiontype']) ? $_POST['regiontype'] : "";
+	$tiltseriesId = (($_POST['tiltseriesId'] ?? null)) ? ($_POST['tiltseriesId'] ?? null) : NULL;
+	$tiltseriesnumber = (($_POST['tiltseriesnumber'] ?? null)) ? ($_POST['tiltseriesnumber'] ?? null) : NULL;
+	$runname = (($_POST['runname'] ?? null)) ? ($_POST['runname'] ?? null) : 'subtomo1';
+	$fulltomoval = (($_POST['fulltomoId'] ?? null)) ? ($_POST['fulltomoId'] ?? null) : NULL;
+	$prtlrunval = (($_POST['prtlrunId'] ?? null)) ? ($_POST['prtlrunId'] ?? null) : NULL;
+	$sizex = (($_POST['sizex'] ?? null)) ? ($_POST['sizex'] ?? null) : NULL;
+	$sizey = (($_POST['sizey'] ?? null)) ? ($_POST['sizey'] ?? null) : NULL;
+	$sizez = (($_POST['sizez'] ?? null)) ? ($_POST['sizez'] ?? null) : 100;
+	$offsetz = (($_POST['offsetz'] ?? null)) ? ($_POST['offsetz'] ?? null) : 0;
+	$bin = (($_POST['bin'] ?? null)) ? ($_POST['bin'] ?? null) : 1;
+	$invertv = (($_POST['invert'] ?? null)=="on") ? "CHECKED" : "";
+	$description = ($_POST['description'] ?? null);
+	$regiontype = (($_POST['regiontype'] ?? null)) ? ($_POST['regiontype'] ?? null) : "";
 
 	$alltiltseries = $particle->getTiltSeries($expId);
 	$prtlrunIds = $particle->getParticleRunIds($expId);
 	// find each stack entry in database
 	// THIS IS REALLY, REALLY SLOW
 	$stackIds = $particle->getStackIds($expId);
-	$stackinfo=explode('|--|',$_POST['stackval']);
+	$stackinfo=explode('|--|',($_POST['stackval'] ?? null));
 	$stackidval=$stackinfo[0];
 	$apix=$stackinfo[1];
 	$box=$stackinfo[2];
@@ -120,7 +120,7 @@ function createSubTomogramForm($extra=false, $title='subtomomaker.py Launcher', 
 
 	if ($regiontype=='p') {
 		if (!$prtlrunval) {
-			$runname = "subtomo_pick".$prtlrunIds[0][DEF_id];
+			$runname = "subtomo_pick".$prtlrunIds[0]['DEF_id'];
 		} else {
 			$runname = "subtomo_pick".$prtlrunval;
 		}
@@ -143,7 +143,7 @@ function createSubTomogramForm($extra=false, $title='subtomomaker.py Launcher', 
 	}
 	if ($regiontype=='s') {
 		if (!$stackidval) {
-			$runname = "subtomo_stack".$stackIds[0][stackid];
+			$runname = "subtomo_stack".$stackIds[0]['stackid'];
 		} else {
 			$runname = "subtomo_stack".$stackidval;
 		}
@@ -255,7 +255,7 @@ function createSubTomogramForm($extra=false, $title='subtomomaker.py Launcher', 
   </table>
   </form>\n";
 	// first time loading page, set defaults:
-	if (!$_POST['process']) {
+	if (!($_POST['process'] ?? null)) {
 		echo "<script>switchDefaults(document.viewerform.stackval.options[0].value);</script>\n";
 	}
 	echo imodRef();
@@ -269,24 +269,24 @@ function runSubTomogram() {
 	******************** */
 
 	$projectId=getProjectId();
-	$expId = $_GET['expId'];
-	$outdir = $_POST['outdir'];
+	$expId = ($_GET['expId'] ?? null);
+	$outdir = ($_POST['outdir'] ?? null);
 
-	$xffilename=$_POST['xffilename'];
-	$tiltseriesId=$_POST['tiltseriesId'];
-	$tiltseriesnumber = $_POST['tiltseriesnumber'];
-	$runname=$_POST['runname'];
-	$prtlrunId=$_POST['prtlrunId'];
-	$stackinfo=explode('|--|',$_POST['stackval']);
+	$xffilename=($_POST['xffilename'] ?? null);
+	$tiltseriesId=($_POST['tiltseriesId'] ?? null);
+	$tiltseriesnumber = ($_POST['tiltseriesnumber'] ?? null);
+	$runname=($_POST['runname'] ?? null);
+	$prtlrunId=($_POST['prtlrunId'] ?? null);
+	$stackinfo=explode('|--|',($_POST['stackval'] ?? null));
 	$stackidval=$stackinfo[0];
-	$sizex=$_POST['sizex'];
-	$sizey=$_POST['sizey'];
-	$sizez=$_POST['sizez'];
-	$offsetz=$_POST['offsetz'];
-	$sessionname=$_POST['sessionname'];
-	$fulltomoId=$_POST['fulltomoId'];
-	$bin=$_POST['bin'];
-	$invertv = $_POST['invert'];
+	$sizex=($_POST['sizex'] ?? null);
+	$sizey=($_POST['sizey'] ?? null);
+	$sizez=($_POST['sizez'] ?? null);
+	$offsetz=($_POST['offsetz'] ?? null);
+	$sessionname=($_POST['sessionname'] ?? null);
+	$fulltomoId=($_POST['fulltomoId'] ?? null);
+	$bin=($_POST['bin'] ?? null);
+	$invertv = ($_POST['invert'] ?? null);
 
 	/* *******************
 	PART 2: Check for conflicts, if there is an error display the form again
@@ -299,7 +299,7 @@ function runSubTomogram() {
 	//make sure a particle run or stack is chosen
 	if (!$prtlrunId && !$stackidval) createSubTomogramForm("<B>ERROR:</B> Select a particle run or stack");
 	//make sure a description was provided
-	$description=$_POST['description'];
+	$description=($_POST['description'] ?? null);
 	if (!$description) createSubTomogramForm("<B>ERROR:</B> Enter a brief description of the tomogram");
 
 	/* *******************

@@ -702,17 +702,17 @@ require_once "inc/leginon.inc";
 require_once "inc/project.inc";
 
 // --- Set  experimentId
-$expId = $_GET['expId'];
+$expId = ($_GET['expId'] ?? null);
 if (!is_numeric($expId) || $expId == 0) {
 	// special case for uploading images to a new session coming from a known project
-	$projectId = $_GET['projectId'];
+	$projectId = ($_GET['projectId'] ?? null);
 	checkProjectAccessPrivilege($projectId);
 } else {
 	checkExptAccessPrivilege($expId,'data');
 	$projectId = getProjectId();
 }
 // check if logged in
-if ($_POST['login']) {
+if (($_POST['login'] ?? null)) {
 	$errors = checkLogin();
 }
 
@@ -781,22 +781,22 @@ function toggle(divID) {
 	$html.= "<div class='middlebar'>\n"; // open middlebar div
 	$html.= "<div style='float: right; padding:10px'>\n"; // open
 	// login div
-	if ($_SESSION['username']) {
-		$html.='<i>logged in as <b>'.$_SESSION['username'].'</b></i>'."\n";
+	if (($_SESSION['username'] ?? null)) {
+		$html.='<i>logged in as <b>'.($_SESSION['username'] ?? null).'</b></i>'."\n";
 		if (!empty($_GET['expId']))
-			$html.='<a class="header" href="endsession.php?expId='.$_GET['expId'].'">[Log Out]</a>'."\n";
+			$html.='<a class="header" href="endsession.php?expId='.($_GET['expId'] ?? null).'">[Log Out]</a>'."\n";
 		else
-			$html.='<a class="header" href="endsession.php?projectId='.$_GET['projectId'].'">[Log Out]</a>'."\n";
+			$html.='<a class="header" href="endsession.php?projectId='.($_GET['projectId'] ?? null).'">[Log Out]</a>'."\n";
 		$_SESSION['loggedin']=true;
 	}
 	else {
-		$expId=$_GET['expId'];
+		$expId=($_GET['expId'] ?? null);
 		$projectId=getProjectId();
 		// retain the original formAction if expId is not specified as in the case of uploadimage
 		if (!empty($expId)) {
 			// Some forms need the class name to be specified in the url.
 			if (!empty($_GET['form'])) {
-				$form = $_GET['form'];
+				$form = ($_GET['form'] ?? null);
 				$formAction=$_SERVER['PHP_SELF']."?expId=$expId&form=$form";
 			} else { 
 				$formAction=$_SERVER['PHP_SELF']."?expId=$expId";
@@ -879,16 +879,16 @@ function toggle(divID) {
 	echo $html;
 	//var_dump($_POST);
 //if ($_SESSION['loggedin']) {
-	if ($_POST['process']) {
+	if (($_POST['process'] ?? null)) {
 		if (isset($_POST['preprocess'])){
 			$command = 'runTopaz.py topaz preprocess ';
-			$command .= str_replace("*", '"\*"',$_POST['input1']);
-			$command .= ' --scale '.$_POST['scale1'];
-			$command .= ' --num-workers '.$_POST['numworkers1'];
-			$command .= ' --format '.$_POST['format1'];
-			$command .= ' --niters '.$_POST['niters1'];
-			$command .= ' --verbose --destdir '.$_POST['output1'];
-			$path_parts = pathinfo($_POST['output1']);
+			$command .= str_replace("*", '"\*"',$_POST['input1'] ?? '');
+			$command .= ' --scale '.($_POST['scale1'] ?? null);
+			$command .= ' --num-workers '.($_POST['numworkers1'] ?? null);
+			$command .= ' --format '.($_POST['format1'] ?? null);
+			$command .= ' --niters '.($_POST['niters1'] ?? null);
+			$command .= ' --verbose --destdir '.($_POST['output1'] ?? null);
+			$path_parts = pathinfo(($_POST['output1'] ?? null));
 			$_POST['runname'] = $path_parts['basename'];
 			$_POST['outdir'] = $path_parts['dirname'];
 			//$errors = showOrSubmitCommand($command);
@@ -900,9 +900,9 @@ function toggle(divID) {
 			else {
 				echo '<script> $(document).ready(function() { popenTab("Picking"); });</script>';
 				echo "<center><h4>Submitted Preprocessing Job</h4></center>";
-				$inputCount =  count(glob($_POST['input1']));
+				$inputCount =  count(glob(($_POST['input1'] ?? null)));
 				for ($x = 0; $x <= 100; $x++) {
-					$fileList = glob($_POST['output1']."*.png");
+					$fileList = glob(($_POST['output1'] ?? null)."*.png");
 					if (count($fileList) == $inputCount) {
 						echo "<div>All output files are ready.</div>";
 						break;
@@ -917,7 +917,7 @@ function toggle(divID) {
 			}
 		}
 		elseif (isset($_POST['selectedpicks'])){
-			$txt = $_POST['selectedpicks'];
+			$txt = ($_POST['selectedpicks'] ?? null);
 			$outstr = str_replace("download.php?expId=".$expId."&file=",'',$txt);
 			$outstr = str_replace($output1,'',$outstr);
 			
@@ -926,40 +926,40 @@ function toggle(divID) {
 			fwrite($handle, $outstr);
 			fclose($handle);
 			$connection = ssh2_connect($PROCESSING_HOSTS[0]['host']);
-			ssh2_auth_password($connection, $_SESSION['username'], $_SESSION['password']);
+			ssh2_auth_password($connection, ($_SESSION['username'] ?? null), ($_SESSION['password'] ?? null));
 			ssh2_scp_send($connection, $tmpfname, $picks_dest, 0644);
 			echo '<script> $(document).ready(function() { popenTab("Training"); });</script>';
 			echo "<center><h4>Saved ".$picks_dest."</h4></center>";
 		}
 		elseif (isset($_POST['train'])){
 			$command = "runTopaz.py topaz train --train-images ";
-			$command .= $_POST['trainimages2'];
-			$command .= ' --train-targets '.$_POST['traintargets2'];
-			$command .= ' --output '.$_POST['output2'].'results.txt';
-			$command .= ' --save-prefix '.$_POST['output2'];
-			$command .= ' --radius '.$_POST['radius2'];
-			$command .= ' --autoencoder '.$_POST['autoencoder2'];
-			$command .= ' --num-epochs '.$_POST['numepochs2'];
-			$command .= ' --device '.$_POST['device2'];
-			$command .= ' --num-workers '.$_POST['numworkers2'];
-			$command .= ' --model '.$_POST['model2'];
-			$command .= ' --method '.$_POST['method2'];
-			$command .= ' --num-particles '.$_POST['numparticles2'];
-			$command .= ' --k-fold '.$_POST['kfold2'];
-			$command .= ' --fold '.$_POST['fold2'];
-			$command .= ' --image-ext '.$_POST['imageext2'];
-			$command .= ' --units '.$_POST['units2'];
-			$command .= ' --dropout '.$_POST['dropout2'];
-			$command .= ' --bn '.$_POST['bn2'];
-			$command .= ' --unit-scaling '.$_POST['unitscaling2'];
-			$command .= ' --ngf '.$_POST['ngf2'];
-			$command .= ' --l2 '.$_POST['l22'];
-			$command .= ' --learning-rate '.$_POST['learningrate2'];
-			$command .= ' --minibatch-size '.$_POST['minibatchsize2'];
-			$command .= ' --minibatch-balance '.$_POST['minibatchbalance2'];
-			$command .= ' --epoch-size '.$_POST['epochsize2'];
-			$command .= ' --test-batch-size '.$_POST['testbatchsize2'];
-			$path_parts = pathinfo($_POST['output2']);
+			$command .= ($_POST['trainimages2'] ?? null);
+			$command .= ' --train-targets '.($_POST['traintargets2'] ?? null);
+			$command .= ' --output '.($_POST['output2'] ?? null).'results.txt';
+			$command .= ' --save-prefix '.($_POST['output2'] ?? null);
+			$command .= ' --radius '.($_POST['radius2'] ?? null);
+			$command .= ' --autoencoder '.($_POST['autoencoder2'] ?? null);
+			$command .= ' --num-epochs '.($_POST['numepochs2'] ?? null);
+			$command .= ' --device '.($_POST['device2'] ?? null);
+			$command .= ' --num-workers '.($_POST['numworkers2'] ?? null);
+			$command .= ' --model '.($_POST['model2'] ?? null);
+			$command .= ' --method '.($_POST['method2'] ?? null);
+			$command .= ' --num-particles '.($_POST['numparticles2'] ?? null);
+			$command .= ' --k-fold '.($_POST['kfold2'] ?? null);
+			$command .= ' --fold '.($_POST['fold2'] ?? null);
+			$command .= ' --image-ext '.($_POST['imageext2'] ?? null);
+			$command .= ' --units '.($_POST['units2'] ?? null);
+			$command .= ' --dropout '.($_POST['dropout2'] ?? null);
+			$command .= ' --bn '.($_POST['bn2'] ?? null);
+			$command .= ' --unit-scaling '.($_POST['unitscaling2'] ?? null);
+			$command .= ' --ngf '.($_POST['ngf2'] ?? null);
+			$command .= ' --l2 '.($_POST['l22'] ?? null);
+			$command .= ' --learning-rate '.($_POST['learningrate2'] ?? null);
+			$command .= ' --minibatch-size '.($_POST['minibatchsize2'] ?? null);
+			$command .= ' --minibatch-balance '.($_POST['minibatchbalance2'] ?? null);
+			$command .= ' --epoch-size '.($_POST['epochsize2'] ?? null);
+			$command .= ' --test-batch-size '.($_POST['testbatchsize2'] ?? null);
+			$path_parts = pathinfo(($_POST['output2'] ?? null));
 			$_POST['runname'] = $path_parts['basename'];
 			$_POST['outdir'] = $path_parts['dirname'];
 			$errors = submitJob($command);
@@ -970,9 +970,9 @@ function toggle(divID) {
 			else {
 				echo '<script> $(document).ready(function() { popenTab("Extracting"); });</script>';
 				echo "<center><h4>Submitted Training Job</h4><br><h4>Hit Enter in URL bar and select Extract when the training job is complete.</h4></center>";
-				$inputCount =  count(glob($_POST['input1']));
+				$inputCount =  count(glob(($_POST['input1'] ?? null)));
 				for ($x = 0; $x <= 100; $x++) {
-					$fileList = glob($_POST['output2']."*");
+					$fileList = glob(($_POST['output2'] ?? null)."*");
 					if (count($fileList) > 1) {
 						break;
 					}
@@ -984,18 +984,18 @@ function toggle(divID) {
 		}
 		elseif (isset($_POST['extract'])){
 			$command = 'runTopaz.py topaz extract ';
-			$command .= str_replace("*", '"\*"',$_POST['input4']);
-			$command .= ' --model '.$_POST['model4'];
-			$command .= ' --radius '.$_POST['radius4'];
-			$command .= ' --output '.$_POST['output4'];
-			$command .= ' --up-scale '.$_POST['upscale4'];
-			$command .= ' --num-workers '.$_POST['numworkers4'];
-			$command .= ' --device '.$_POST['device4'];
-			$command .= ' --threshold '.$_POST['threshold4'];
-			$command .= ' --min-radius '.$_POST['minradius4'];
-			$command .= ' --max-radius '.$_POST['maxradius4'];
-			$command .= ' --step-radius '.$_POST['stepradius4'];
-			$path_parts = pathinfo($_POST['output4']);
+			$command .= str_replace("*", '"\*"',$_POST['input4'] ?? '');
+			$command .= ' --model '.($_POST['model4'] ?? null);
+			$command .= ' --radius '.($_POST['radius4'] ?? null);
+			$command .= ' --output '.($_POST['output4'] ?? null);
+			$command .= ' --up-scale '.($_POST['upscale4'] ?? null);
+			$command .= ' --num-workers '.($_POST['numworkers4'] ?? null);
+			$command .= ' --device '.($_POST['device4'] ?? null);
+			$command .= ' --threshold '.($_POST['threshold4'] ?? null);
+			$command .= ' --min-radius '.($_POST['minradius4'] ?? null);
+			$command .= ' --max-radius '.($_POST['maxradius4'] ?? null);
+			$command .= ' --step-radius '.($_POST['stepradius4'] ?? null);
+			$path_parts = pathinfo(($_POST['output4'] ?? null));
 			$_POST['runname'] = "extract";
 			$_POST['outdir'] = $path_parts['dirname'];
 			$errors = submitJob($command);
@@ -1202,7 +1202,7 @@ function toggle(divID) {
 	  
 <?php 
 echo '<input type="hidden" name="preprocess" value=""/>';
-if ($_SESSION['loggedin']) {
+if (($_SESSION['loggedin'] ?? null)) {
 	echo '<center><input type="submit" name="process" value="Submit"></center>';
 }
 else {
@@ -1768,7 +1768,7 @@ POSSIBILITY OF SUCH DAMAGE.
 <?php 
 echo "<FORM NAME='savepicks' method='POST' ACTION='$formAction'>\n";
 echo '<input type="hidden" name="selectedpicks" value=""/>';
-if ($_SESSION['loggedin']) {
+if (($_SESSION['loggedin'] ?? null)) {
 	echo '<center><input onclick=do_save_picks(); type="submit" name="process" value="Save Picks"></center>';
 }
 else {
@@ -1836,7 +1836,7 @@ echo "</form>\n";
 	  </div></span></code>
 <?php 
 echo '<input type="hidden" name="train" value=""/>';
-if ($_SESSION['loggedin']) {
+if (($_SESSION['loggedin'] ?? null)) {
 	echo '<center><input type="submit" name="process" value="Train"></center>';
 }
 else {
@@ -1920,7 +1920,7 @@ echo "</form>\n";
 	  </div></span></code>
 <?php 
 echo '<input type="hidden" name="extract" value=""/>';
-if ($_SESSION['loggedin']) {
+if (($_SESSION['loggedin'] ?? null)) {
 	echo '<center><input type="submit" name="process" value="Extract"></center>';
 }
 else {

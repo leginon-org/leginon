@@ -7,7 +7,7 @@
  *	see  http://leginon.org
  */
 //initialization
-$HTTP_USER_AGENT = $_SERVER["HTTP_USER_AGENT"];
+$HTTP_USER_AGENT = $_SERVER['HTTP_USER_AGENT'] ?? '';
 $BName = '';
 $BVersion = '';
 $BPlatform = '';
@@ -234,6 +234,10 @@ class dropdown {
 	var $height=80;
 	var $width=80;
 	var $closeval="x";
+	// declared for PHP 8.2+ (no dynamic properties); null = previous implicit value
+	var $html;
+	var $menuname;
+	var $menunameid;
 
 	function __construct($menuname, $id="") {
 		$this->menuname=$menuname;
@@ -365,7 +369,7 @@ function matrix_multiply($matrix, $vector) {
 	foreach ($matrix as $i=>$row) {
 		$k=0;
 		foreach ($row as $v) {
-			$vect[$i] += $v * $vector[$k];
+			$vect[$i] = ($vect[$i] ?? 0) + $v * $vector[$k];
 			$k++;
 		}
 	}
@@ -420,12 +424,8 @@ function format_filename_str($filename) {
 	return $filestr;
 }
 
-function format_sci_number($data) {
-
-	$numargs = func_num_args();
-	$decimal = @func_get_arg(1);
-	if ($numargs > 2)
-		$nohtmlsup = @func_get_arg(2);
+function format_sci_number($data, $decimal=null, $nohtmlsup=false) {
+	$power = 0;
 	$sup1 = ($nohtmlsup) ? 'E' : 'x10<sup>';
 	$sup2 = ($nohtmlsup) ? '' : '</sup>';
 	if (!$data) return $data;
@@ -587,7 +587,7 @@ function display_table($title, $content) {
 }
 
 function array2table($data, $columns=array(), $display_header=false, $tableoption="class='tableborder' border='1' cellpadding='5'") {
-	$fields = ($columns) ? $columns : array_keys((array)$data[0]);
+	$fields = ($columns) ? $columns : array_keys((array)($data[0] ?? null));
 	$html = "<table $tableoption >";
 	if ($display_header) {
 		$html .= "<thead><tr>\n";
@@ -714,7 +714,8 @@ function array_stats($a) {
 		$sumsq += $a[$i]*$a[$i];
 	}
 
-	$median = ($len & 1) ? ($a[$len/2]+$a[$len/2+1])/2 : $a[$len/2];
+	// array keys must be int; (int) truncates exactly as the implicit float-key conversion did
+	$median = ($len & 1) ? ($a[(int)($len/2)]+$a[(int)($len/2+1)])/2 : $a[(int)($len/2)];
 	$mean = $sum/$len;
 	$var = ($len > 1) ? ($sumsq - $len*$mean*$mean) / ($len-1) : 0;
 	$stddev = sqrt($var);

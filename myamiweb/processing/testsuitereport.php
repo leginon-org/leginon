@@ -16,7 +16,7 @@
 
 require_once "inc/basicreport.inc";
 
-$expId = $_GET['expId'];
+$expId = ($_GET['expId'] ?? null);
 
 try {
 	// Create an instance of the BasicReport class to display all the testsuite runs from this session.

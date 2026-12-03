@@ -16,7 +16,7 @@ require_once "inc/processing.inc";
 require_once "inc/appionloop.inc";
 
 // IF VALUES SUBMITTED, EVALUATE DATA
-if ($_POST['process']) {
+if ($_POST['process'] ?? null) {
 	runPyAce();
 }
 // CREATE FORM PAGE
@@ -54,31 +54,33 @@ if (!empty($sessioninfo)) {
 
 // --- parse data and process on submit
 function runPyAce() {
+		$headinfo = '';
+		$command = '';
 	
 	/* *******************
 	PART 1: Get variables
 	******************** */
-	$expId   = $_GET['expId'];
-	$outdir  = $_POST['outdir'];
-	$runname = $_POST['runname'];
+	$expId   = ($_GET['expId'] ?? null);
+	$outdir  = ($_POST['outdir'] ?? null);
+	$runname = ($_POST['runname'] ?? null);
 	// parse params
-	$edgethcarbon=$_POST[edgethcarbon];
-	$edgethice=$_POST[edgethice];
-	$pfcarbon=$_POST[pfcarbon];
-	$pfice=$_POST[pfice];
-	$overlap=$_POST[overlap];
-	$fieldsize=$_POST[fieldsize];
-	$resamplefr=$_POST[resamplefr];
-	$medium=$_POST[medium];
-	$nominal=$_POST[nominal];
-	$reprocess=$_POST[reprocess];
-	$display = ($_POST[display]=="on") ? "1" : '0';
-	$newnominal = ($_POST[newnominal]=="on") ? "1" : '0';
-	$drange = ($_POST[drange]=="on") ? "1" : '0';
-	$stig = ($_POST[stig]=="on") ? "1" : '0';
-	$continue = ($_POST[cont]=="on") ? "1" : '0';
-	$commit = ($_POST[commit]=="on") ? "1" : '0';
-	$proc = $_POST[processor];
+	$edgethcarbon=($_POST['edgethcarbon'] ?? null);
+	$edgethice=($_POST['edgethice'] ?? null);
+	$pfcarbon=($_POST['pfcarbon'] ?? null);
+	$pfice=($_POST['pfice'] ?? null);
+	$overlap=($_POST['overlap'] ?? null);
+	$fieldsize=($_POST['fieldsize'] ?? null);
+	$resamplefr=($_POST['resamplefr'] ?? null);
+	$medium=($_POST['medium'] ?? null);
+	$nominal=($_POST['nominal'] ?? null);
+	$reprocess=($_POST['reprocess'] ?? null);
+	$display = (($_POST['display'] ?? null)=="on") ? "1" : '0';
+	$newnominal = (($_POST['newnominal'] ?? null)=="on") ? "1" : '0';
+	$drange = (($_POST['drange'] ?? null)=="on") ? "1" : '0';
+	$stig = (($_POST['stig'] ?? null)=="on") ? "1" : '0';
+	$continue = (($_POST['cont'] ?? null)=="on") ? "1" : '0';
+	$commit = (($_POST['commit'] ?? null)=="on") ? "1" : '0';
+	$proc = ($_POST['processor'] ?? null);
 	
 	/* *******************
 	PART 2: Check for conflicts, if there is an error display the form again
@@ -90,9 +92,9 @@ function runPyAce() {
 	}
 	// check the tilt situation
 	$particle = new particledata();
-	$maxang = $particle->getMaxTiltAngle($_GET['expId']);
+	$maxang = $particle->getMaxTiltAngle($_GET['expId'] ?? null);
 	if ($maxang > 5) {
-		$tiltangle = $_POST['tiltangle'];
+		$tiltangle = ($_POST['tiltangle'] ?? null);
 		if ($tiltangle!='notilt') {
 			createPyAceForm("ACE 1 does not work on tilted images");
 			exit;
@@ -156,18 +158,18 @@ function runPyAce() {
 // CREATE FORM PAGE
 function createPyAceForm($extra=false) {
 	// check if coming directly from a session
-	$expId = $_GET['expId'];
+	$expId = ($_GET['expId'] ?? null);
 	if ($expId) {
 		$sessionId=$expId;
 		$formAction=$_SERVER['PHP_SELF']."?expId=$expId";
 	}
 	else {
-		$sessionId=$_POST['sessionId'];
+		$sessionId=($_POST['sessionId'] ?? null);
 		$formAction=$_SERVER['PHP_SELF'];	
 	}
 	$projectId=getProjectId();
 
-	$presetval = ($_POST['preset']) ? $_POST['preset'] : 'en';
+	$presetval = ($_POST['preset'] ?? null) ?: 'en';
 	$javafunctions="
 	<script src='../js/viewer.js'></script>
 	<script LANGUAGE='JavaScript'>
@@ -224,7 +226,7 @@ function createPyAceForm($extra=false) {
 		echo "<font color='#cc3333' size='+2'>$extra</font>\n<hr/>\n";
 	}
 	echo"
-	<FORM NAME='viewerform' method='POST' action='$phpself'>\n";
+	<FORM NAME='viewerform' method='POST' action=''>\n";
 	$sessiondata=getSessionList($projectId,$expId);
 	$sessioninfo=$sessiondata['info'];
 	$presets=$sessiondata['presets'];
@@ -235,7 +237,7 @@ function createPyAceForm($extra=false) {
 	$lastrunnumber = $ctf->getLastRunNumberForType($sessionId,'ApAceRunData','name'); 
 	while (file_exists($sessionpath.'acerun'.($lastrunnumber+1)))
 		$lastrunnumber += 1;
-  $defrunname = ($_POST['runname']) ? $_POST['runname'] : 'acerun'.($lastrunnumber+1);
+  $defrunname = ($_POST['runname'] ?? null) ?: 'acerun'.($lastrunnumber+1);
 	echo"
 	<TABLE BORDER=0 CLASS=tableborder CELLPADDING=15>
 	<TR>

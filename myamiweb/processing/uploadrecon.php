@@ -1,6 +1,6 @@
 <?php
 // compress this file if the browser accepts it.
-if (substr_count($_SERVER['HTTP_ACCEPT_ENCODING'], 'gzip')) ob_start("ob_gzhandler"); else ob_start();
+if (substr_count($_SERVER['HTTP_ACCEPT_ENCODING'] ?? '', 'gzip')) ob_start("ob_gzhandler"); else ob_start();
 /**
  *      The Leginon software is Copyright under 
  *      Apache License, Version 2.0
@@ -18,7 +18,7 @@ require_once "inc/processing.inc";
 require_once "inc/summarytables.inc";
 
 // IF valueS SUBMITTED, EVALUATE DATA
-if ($_POST['process']) {
+if (($_POST['process'] ?? null)) {
 	runUploadRecon();
 } else {
 	// Create the form page
@@ -27,16 +27,19 @@ if ($_POST['process']) {
 
 function createUploadReconForm( $extra=false, $title='UploadRecon.py Launcher', $heading='Upload Reconstruction Results' ) 
 {
+	// these fall back to themselves below before they are ever set
+	$outdir = $method = $runname = $description = $apix = $boxsize = null;
+	$javafunctions = '';
 	// check if session provided
-	$expId = $_GET['expId'];
-	$jobId = $_GET['jobId'];
+	$expId = ($_GET['expId'] ?? null);
+	$jobId = ($_GET['jobId'] ?? null);
 	if ($expId) {
 		$sessionId=$expId;
 		$formAction=$_SERVER['PHP_SELF']."?expId=$expId";
 		if ($jobId) $formAction.="&jobId=$jobId";
 	}
 	else {
-		$sessionId=$_POST['sessionId'];
+		$sessionId=($_POST['sessionId'] ?? null);
 		$formAction=$_SERVER['PHP_SELF'];
 	}
 	
@@ -120,20 +123,20 @@ function createUploadReconForm( $extra=false, $title='UploadRecon.py Launcher', 
 	echo "<input type='hidden' name='outdir' value='$outdir'>\n";
 	
 	// Set any existing parameters in form
-	$method = ($_POST['package']) ? $_POST['package'] : $method;
-	$contour = ($_POST['contour']) ? $_POST['contour'] : '2.0';
-	$mass = ($_POST['mass']) ? $_POST['mass'] : '';
-	$zoom = ($_POST['zoom']) ? $_POST['zoom'] : '1.0';
-	$filter = ($_POST['filter']) ? $_POST['filter'] : '';
-	$runname = ($_POST['runname']) ? $_POST['runname'] : $runname;
-	$reconpath = ($_POST['reconpath']) ? $_POST['reconpath'] : $rundir;
-	$description = $_POST['description'] ? $_POST['description'] : $description;
-	$itertype = ($_POST['itertype']) ? $_POST['itertype'] : "all";
-	$iteration = $_POST['iteration'];
-	$startiteration = $_POST['startiteration'];
-	$enditeration = $_POST['enditeration'];
-	$apix = $_POST['apix'] ? $_POST['apix'] : $apix;
-	$boxsize = $_POST['boxsize'] ? $_POST['boxsize'] : $boxsize;
+	$method = (($_POST['package'] ?? null)) ? ($_POST['package'] ?? null) : $method;
+	$contour = (($_POST['contour'] ?? null)) ? ($_POST['contour'] ?? null) : '2.0';
+	$mass = (($_POST['mass'] ?? null)) ? ($_POST['mass'] ?? null) : '';
+	$zoom = (($_POST['zoom'] ?? null)) ? ($_POST['zoom'] ?? null) : '1.0';
+	$filter = (($_POST['filter'] ?? null)) ? ($_POST['filter'] ?? null) : '';
+	$runname = (($_POST['runname'] ?? null)) ? ($_POST['runname'] ?? null) : $runname;
+	$reconpath = (($_POST['reconpath'] ?? null)) ? ($_POST['reconpath'] ?? null) : $rundir;
+	$description = ($_POST['description'] ?? null) ? ($_POST['description'] ?? null) : $description;
+	$itertype = (($_POST['itertype'] ?? null)) ? ($_POST['itertype'] ?? null) : "all";
+	$iteration = ($_POST['iteration'] ?? null);
+	$startiteration = ($_POST['startiteration'] ?? null);
+	$enditeration = ($_POST['enditeration'] ?? null);
+	$apix = ($_POST['apix'] ?? null) ? ($_POST['apix'] ?? null) : $apix;
+	$boxsize = ($_POST['boxsize'] ?? null) ? ($_POST['boxsize'] ?? null) : $boxsize;
 
 	echo "<input type='hidden' name='boxsize' value='$boxsize'>\n";
 	echo "<input type='hidden' name='apix' value='$apix'>\n";
@@ -181,9 +184,9 @@ function createUploadReconForm( $extra=false, $title='UploadRecon.py Launcher', 
 			<OPTION value=''>Select One</OPTION>\n";
 		$models=$particle->getModelsFromProject($projectId);
 		foreach ($models as $model) {
-			echo "<OPTION value='$model['DEF_id']'";
-			if ($model['DEF_id']==$_POST['model']) echo " SELECTED";
-			echo "> ".$model['DEF_id']." ($model['description'])";
+			echo "<OPTION value='{$model['DEF_id']}'";
+			if ($model['DEF_id']==($_POST['model'] ?? null)) echo " SELECTED";
+			echo "> ".$model['DEF_id']." ({$model['description']})";
 			echo "</OPTION>\n";
 		}
 		echo "</SELECT>\n";
@@ -201,18 +204,18 @@ function createUploadReconForm( $extra=false, $title='UploadRecon.py Launcher', 
 	echo "<textarea name='description' rows='3' cols='80'>$description</textarea><br/>";
 	echo "<b>Iterations to upload:</b><br/>";
 	echo "<input type='radio' name='itertype' value='all' ";
-	if ($_POST['itertype'] == 'all' || !$_POST['itertype']) echo "checked";
+	if (($_POST['itertype'] ?? null) == 'all' || !($_POST['itertype'] ?? null)) echo "checked";
 	echo ">";
 	echo "Upload all iterations<br/>";
 	echo "\n";
 	echo "<input type='radio' name='itertype' value='one' ";
-	if ($_POST['itertype'] == 'one') echo "checked";
+	if (($_POST['itertype'] ?? null) == 'one') echo "checked";
 	echo ">";
 	echo "Upload only iteration ";
 	echo "<input type='text' name='iteration' value='$iteration' size='4'/><br />";
 	echo "\n";
 	echo "<input type='radio' name='itertype' value='range' ";
-	if ($_POST['itertype'] == 'range') echo "checked";
+	if (($_POST['itertype'] ?? null) == 'range') echo "checked";
 	echo ">";
 	echo "Start with iteration <input type='text' name='startiteration' value='$startiteration' size='4'/>";
 	echo "End early with iteration </b><input type='text' name='enditeration' value='$enditeration' size='4'/><br/>";
@@ -239,10 +242,10 @@ function createUploadReconForm( $extra=false, $title='UploadRecon.py Launcher', 
 		echo "Process Used:
 				<select name='package'> ";
 		foreach ($packages as $p) {
-			echo "<option value='$p['setting']'";
+			echo "<option value='{$p['setting']}'";
 			// select previously set package on resubmit
 			if ($p['setting']==$method) echo " SELECTED";
-			echo ">  $p['description']";
+			echo ">  {$p['description']}";
 			echo "</option>\n";
 		}
 		echo "</select>";
@@ -280,7 +283,7 @@ function createUploadReconForm( $extra=false, $title='UploadRecon.py Launcher', 
 
 	// Our methods have been postpended with the word "recon"
 	// remove it so our references show up correctly.
-	$refType = str_replace("recon", "", $method);
+	$refType = str_replace("recon", "", $method ?? '');
 	echo showReference( $refType );
 
 	processing_footer();
@@ -292,22 +295,22 @@ function runUploadRecon() {
 	PART 1: Get variables
 	******************** */
 	// parse params
-	$jobId=$_GET['jobId'];
-	$description=$_POST['description'];
-	$contour=$_POST['contour'];
-	$mass=$_POST['mass'];
-	$zoom=$_POST['zoom'];
-	$filter=$_POST['filter'];
-	$itertype=$_POST['itertype'];
-	$iteration=$_POST['iteration'];
-	$startiteration=$_POST['startiteration'];
-	$enditeration=$_POST['enditeration'];
-	$runname=$_POST['runname'];
-	$description=$_POST['description'];
-	$method=$_POST['package'];
-	$modelid = $_POST['modelid'];
-	$boxsize = $_POST['boxsize'];
-	$apix = $_POST['apix'];
+	$jobId=($_GET['jobId'] ?? null);
+	$description=($_POST['description'] ?? null);
+	$contour=($_POST['contour'] ?? null);
+	$mass=($_POST['mass'] ?? null);
+	$zoom=($_POST['zoom'] ?? null);
+	$filter=($_POST['filter'] ?? null);
+	$itertype=($_POST['itertype'] ?? null);
+	$iteration=($_POST['iteration'] ?? null);
+	$startiteration=($_POST['startiteration'] ?? null);
+	$enditeration=($_POST['enditeration'] ?? null);
+	$runname=($_POST['runname'] ?? null);
+	$description=($_POST['description'] ?? null);
+	$method=($_POST['package'] ?? null);
+	$modelid = ($_POST['modelid'] ?? null);
+	$boxsize = ($_POST['boxsize'] ?? null);
+	$apix = ($_POST['apix'] ?? null);
 	
 	/* *******************
 	PART 2: Check for conflicts, if there is an error display the form again
@@ -318,10 +321,10 @@ function runUploadRecon() {
 		createUploadReconForm("<B>ERROR:</B> Enter a name of the recon run");
 	
 	//make sure a stack was chosen
-	if ($_POST['stackid'])
-		$refinestackid = $_POST['stackid'];
-	elseif ($_POST['stackval'])
-		list($refinestackid, $apix, $boxsize) = preg_split('%\|--\|%',$_POST['stackval']);
+	if (($_POST['stackid'] ?? null))
+		$refinestackid = ($_POST['stackid'] ?? null);
+	elseif (($_POST['stackval'] ?? null))
+		list($refinestackid, $apix, $boxsize) = preg_split('%\|--\|%',($_POST['stackval'] ?? null));
 	else
 		createUploadReconForm("<B>ERROR:</B> Select the image stack used");
 
@@ -338,8 +341,8 @@ function runUploadRecon() {
 		createUploadReconForm("<B>ERROR:</B> Enter a description of the reconstruction");
 
 	//make sure a package was chosen
-	if ($_POST['reconpath'] && $_POST['reconpath']!="./") {
-		$reconpath = $_POST['reconpath'];
+	if (($_POST['reconpath'] ?? null) && ($_POST['reconpath'] ?? null)!="./") {
+		$reconpath = ($_POST['reconpath'] ?? null);
 		if (substr($reconpath,-1,1)!='/') $reconpath.='/';
 		//$runpath = $reconpath.$runname."";
 		$runpath = $reconpath."recon/";
@@ -457,7 +460,7 @@ function runUploadRecon() {
 	// Add reference to top of the page
 	// Our methods have been postpended with the word "recon"
 	// remove it so our references show up correctly.
-	$refType = str_replace("recon", "", $method);
+	$refType = str_replace("recon", "", $method ?? '');
 	$headinfo .= showReference( $refType );
 	
 	/* *******************

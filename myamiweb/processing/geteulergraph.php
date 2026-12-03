@@ -9,8 +9,8 @@
 	require_once "inc/jpgraph_scatter.php";
 
 	$begin=getmicrotime();
-	$reconId=$_GET['reconId'];
-	$iter=$_GET['iter'];
+	$reconId=($_GET['reconId'] ?? null);
+	$iter=($_GET['iter'] ?? null);
 
 	$reconId=159;
 	$reconId=118;

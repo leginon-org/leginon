@@ -17,13 +17,13 @@ require_once "inc/project.inc";
 $particle=new particledata();
 
 // check if coming directly from a session
-$expId=$_GET['expId'];
+$expId=($_GET['expId'] ?? null);
 if ($expId) {
 	$sessionId=$expId;
 	$formAction=$_SERVER['PHP_SELF']."?expId=$expId";
 }
 else {
-	$sessionId=$_POST['sessionId'];
+	$sessionId=($_POST['sessionId'] ?? null);
 	$formAction=$_SERVER['PHP_SELF'];	
 }
 $projectId=getProjectId();
@@ -70,7 +70,7 @@ if (!empty($sessioninfo)) {
 }
 
 // Collect all Possible in an array
-$run = array("label"=>"not selected","name"=>"as_input","imgtype"=>$_POST['imgtype'],"path"=>$_POST['imgdir']);
+$run = array("label"=>"not selected","name"=>"as_input","imgtype"=>($_POST['imgtype'] ?? null),"path"=>($_POST['imgdir'] ?? null));
 $allruns = array($run);
 
 $run = array("label"=>"original mrcs","name"=>"rawdata","imgtype"=>"mrc","path"=>$sessionpath."/");
@@ -105,23 +105,23 @@ while ($i < $count) {
 
 // Choose best combination of settings
 $lastimgrun = count($allruns)-1;
-if ($_POST['oldimgtype'] != $_POST['imgtype']) {
+if (($_POST['oldimgtype'] ?? null) != ($_POST['imgtype'] ?? null)) {
 	// Do not change $imgrun nor $imgdir if the change is $imgtype
-	$imgrun = $_POST['imgrun'];
-	$imgdir = $_POST['imgdir'];
-	$imgtype = $_POST['imgtype'];
+	$imgrun = ($_POST['imgrun'] ?? null);
+	$imgdir = ($_POST['imgdir'] ?? null);
+	$imgtype = ($_POST['imgtype'] ?? null);
 } else {
-	if ($_POST['imgrun'] or count($_POST)) {
+	if (($_POST['imgrun'] ?? null) or count($_POST)) {
 		// if selected run is changed, change the output directory etc.
-		$imgrun = $_POST['imgrun'];
-		if ($_POST['oldimgrun'] != $_POST['imgrun']) {
+		$imgrun = ($_POST['imgrun'] ?? null);
+		if (($_POST['oldimgrun'] ?? null) != ($_POST['imgrun'] ?? null)) {
 			$imgdir = $allruns[$imgrun]['path'];
 			$imgtype = $allruns[$imgrun]['imgtype'];
 		
 		} else {
 
-			$imgdir = $_POST['imgdir'];
-			$imgtype = $_POST['imgtype'];
+			$imgdir = ($_POST['imgdir'] ?? null);
+			$imgtype = ($_POST['imgtype'] ?? null);
 		}
 	} else {
 		// default at first loading.
@@ -152,7 +152,7 @@ echo"<TABLE CLASS='tableborder' CELLPADING='10' CELLSPACING='5'>\n";
 echo"<TR><TD COLSPAN='3' ALIGN='CENTER'>\n";
 
 $files = array();
-$presettype = $_POST['presettype'];
+$presettype = ($_POST['presettype'] ?? null);
 if ($presettype=='all') {
 	$typematch ='';
 } else {
@@ -192,7 +192,7 @@ if ($imgdir) {
 			// save sorted file list
 			foreach($files as $t) $fileList[] = $t[0];
 			// display image
-			$imlst = $_POST['imagelist'];
+			$imlst = ($_POST['imagelist'] ?? null);
 			displayImage($imlst,$fileList,$imgdir,$leginondata,$particle,$assessmentrid);
 		}
 		else echo"<FONT class='apcomment'>No file found in this directory with extension: $ext or preset: $presettype </FONT><HR>\n";
@@ -239,7 +239,7 @@ echo"<TD VALIGN='TOP'>\n";
 echo"<B>Preset:</B><br>\n";
 echo"<SELECT NAME='presettype' onchange='this.form.submit()'>\n";
 foreach ($presets as $type) {
-	$s = ($_POST['presettype']==$type) ? 'SELECTED' : '';
+	$s = (($_POST['presettype'] ?? null)==$type) ? 'SELECTED' : '';
 	echo "<OPTION $s>$type</OPTION>\n";
 }
 echo"</SELECT>\n";
@@ -256,8 +256,8 @@ processing_footer();
 function displayImage ($imlst,$files,$imgdir,$leginondata,$particle,$assessmentrid) {
 	var_dump($imlst);
 	$numfiles=count($files);
-	$imgindx= ($_POST['imgindex']) ? $_POST['imgindex'] : 0;
-	$imgrescl= ($_POST['imgrescale']) ? $_POST['imgrescale'] : 0.5; 
+	$imgindx= (($_POST['imgindex'] ?? null)) ? ($_POST['imgindex'] ?? null) : 0;
+	$imgrescl= (($_POST['imgrescale'] ?? null)) ? ($_POST['imgrescale'] ?? null) : 0.5; 
 	//echo "<br>\n";
 
 	//find first and last good images
@@ -284,9 +284,9 @@ function displayImage ($imlst,$files,$imgdir,$leginondata,$particle,$assessmentr
 					break;
 				}
 				$statdata=getImageStatus($files[$timgindx],$leginondata,$particle,$assessmentrid);
-				if ($_POST['skipimages']!='none' && $statdata['status']=='no')
+				if (($_POST['skipimages'] ?? null)!='none' && $statdata['status']=='no')
 					$tfound='FALSE';
-				elseif ($_POST['skipimages']=='all' && $statdata['status']=='yes')
+				elseif (($_POST['skipimages'] ?? null)=='all' && $statdata['status']=='yes')
 					$tfound='FALSE';
 				else
 					$tfound='TRUE';
@@ -296,28 +296,28 @@ function displayImage ($imlst,$files,$imgdir,$leginondata,$particle,$assessmentr
 	}
 		
 	// go directly to a particular image by number or filename
-	if ($_POST['imgjump']) {
+	if (($_POST['imgjump'] ?? null)) {
 		// change the name to the same tail as the files
 		$pieces = explode(".", $files[0]);
 		if (count($pieces) > 1) {
 			$tailpieces = array_slice($pieces,1);
 			$tail = implode(".",$tailpieces);
-			$jpieces = explode(".", $_POST['imgjump']);
+			$jpieces = explode(".", ($_POST['imgjump'] ?? null));
 			if (count($jpieces) > 1) {
 				$jhead = $jpieces[0];
 				$jumpimg = $jhead.'.'.$tail;
 			} else {
-				$jumpimg = $_POST['imgjump'];
+				$jumpimg = ($_POST['imgjump'] ?? null);
 			}
 		} else {
-			$jumpimg = $_POST['imgjump'];
+			$jumpimg = ($_POST['imgjump'] ?? null);
 		}
 
 		$key = array_search($jumpimg,$files);
 		if ($key) {
 			$imgindx=$key;
 		} else {
-			$imgindx=$_POST['imgjump']-1;
+			$imgindx=($_POST['imgjump'] ?? null)-1;
 		}
 		// make sure it's within range
 		if ($imgindx < $firstindx) $imgindx = $firstindx;
@@ -337,17 +337,17 @@ function displayImage ($imlst,$files,$imgdir,$leginondata,$particle,$assessmentr
 					break;
 				}
 				$statdata=getImageStatus($files[$imgindx],$leginondata,$particle,$assessmentrid);
-				if ($_POST['skipimages']!='none' && $statdata['status']=='no')
+				if (($_POST['skipimages'] ?? null)!='none' && $statdata['status']=='no')
 					$found='FALSE';
-				elseif ($_POST['skipimages']=='all' && $statdata['status']=='yes')
+				elseif (($_POST['skipimages'] ?? null)=='all' && $statdata['status']=='yes')
 					$found='FALSE';
 				else
 					$found='TRUE';
 			}
 		}
 		elseif ($imlst=='Next' || $imlst=='Keep' || $imlst=='Remove') {
-			if($imlst=='Keep') $particle->updateKeepStatus($_POST['imageid'],$assessmentrid,'1');
-			if($imlst=='Remove') $particle->updateKeepStatus($_POST['imageid'],$assessmentrid,'0');
+			if($imlst=='Keep') $particle->updateKeepStatus(($_POST['imageid'] ?? null),$assessmentrid,'1');
+			if($imlst=='Remove') $particle->updateKeepStatus(($_POST['imageid'] ?? null),$assessmentrid,'0');
 			while ($found!='TRUE') {
 				$imgindx++;
 				if ($imgindx > $lastindx) {
@@ -357,9 +357,9 @@ function displayImage ($imlst,$files,$imgdir,$leginondata,$particle,$assessmentr
 					break;
 				}
 				$statdata=getImageStatus($files[$imgindx],$leginondata,$particle,$assessmentrid);
-				if ($_POST['skipimages']!='none' && $statdata['status']=='no')
+				if (($_POST['skipimages'] ?? null)!='none' && $statdata['status']=='no')
 					$found='FALSE';
-				elseif ($_POST['skipimages']=='all' && $statdata['status']=='yes')
+				elseif (($_POST['skipimages'] ?? null)=='all' && $statdata['status']=='yes')
 					$found='FALSE';
 				else
 					$found='TRUE';
@@ -411,9 +411,9 @@ function displayImage ($imlst,$files,$imgdir,$leginondata,$particle,$assessmentr
 	echo"</TD><TD ALIGN='RIGHT'>\n";
 	echo"Scale Factor: <INPUT TYPE='text' NAME='imgrescale' VALUE='$imgrescl' SIZE='4'>\n";
 	echo"</TD></tr><TR><TD ALIGN='CENTER' COLSPAN='3'>\n";
-	$skipallcheck=($_POST['skipimages']=='all') ? 'CHECKED' : '';
-	$skiprejcheck=($_POST['skipimages']=='rejectonly') ? 'CHECKED' : '';
-	$skipcheck=($_POST['skipimages']!='all' && $_POST['skipimages']!='rejectonly') ? 'CHECKED' : '';
+	$skipallcheck=(($_POST['skipimages'] ?? null)=='all') ? 'CHECKED' : '';
+	$skiprejcheck=(($_POST['skipimages'] ?? null)=='rejectonly') ? 'CHECKED' : '';
+	$skipcheck=(($_POST['skipimages'] ?? null)!='all' && ($_POST['skipimages'] ?? null)!='rejectonly') ? 'CHECKED' : '';
 	echo"<input type='radio' name='skipimages' value='all' $skipallcheck>Skip all assessed images&nbsp;\n";
 	//echo "<INPUT TYPE='CHECKBOX' NAME='skipdone' $skipcheck>Skip assessed images\n";
 	echo"<input type='radio' name='skipimages' value='rejectonly' $skiprejcheck>Skip only rejected images\n";

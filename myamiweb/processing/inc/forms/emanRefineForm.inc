@@ -24,6 +24,7 @@ class EmanRefineForm extends BasicRefineForm
 	
 	public function advancedParamForm()
 	{
+		$html = '';
 		// classes extended from BasicRefineForm should get the selected default values
 		$params = $this->getFormParams();
 		

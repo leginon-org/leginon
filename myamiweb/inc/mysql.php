@@ -21,7 +21,7 @@ class mysql {
 		);
 	var $crlf = "\n";
 
-	function mysql ($db_host, $db_user, $db_pass, $db) {
+	function __construct ($db_host, $db_user, $db_pass, $db) {
 		$this->db_host	= $db_host;
 		$this->db_user	= $db_user;
 		$this->db_pass	= $db_pass;

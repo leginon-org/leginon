@@ -40,6 +40,14 @@ class ScaleRing {
 	var $labelfontsize=4;
 	var $offsetbarX=10;
 	var $offsetbarY=20;
+	var $img;
+	var $size;
+	var $value;
+	var $nbpixels;
+	var $label;
+	var $color;
+	var $offsetlabelX;
+	var $offsetlabelY;
 
 	function __construct($img, $size, $value) {
 		// --- value is pixelsize should be in 1/meter --- //

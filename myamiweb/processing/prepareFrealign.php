@@ -16,15 +16,15 @@ require_once "inc/project.inc";
 require_once "inc/summarytables.inc";
 
 $selectedcluster=$CLUSTER_CONFIGS[0];
-if ($_POST['cluster']) {
-	$selectedcluster=$_POST['cluster'];
+if (($_POST['cluster'] ?? null)) {
+	$selectedcluster=($_POST['cluster'] ?? null);
 }
 $selectedcluster=strtolower($selectedcluster);
 @include_once $selectedcluster.".php";
 
-if ($_POST['process'])
+if (($_POST['process'] ?? null))
 	prepareFrealign(); // generate command
-elseif ($_POST['stackval'] && $_POST['model'])
+elseif (($_POST['stackval'] ?? null) && ($_POST['model'] ?? null))
 	jobForm(); // set parameters
 else
 	stackModelForm(); // select stack and model
@@ -37,7 +37,7 @@ SELECT STACK AND INITIAL MODEL
 
 function stackModelForm($extra=False) {
 	// check if session provided
-	$expId = $_GET['expId'];
+	$expId = ($_GET['expId'] ?? null);
 	$projectId = getProjectId();
 
 	processing_header("FREALIGN Job Generator","FREALIGN Job Generator",$javafunc);
@@ -56,9 +56,9 @@ function stackModelForm($extra=False) {
 	// find each stack entry in database
 	$stackIds = $particle->getStackIds($expId, false, false, true);
 
-	$stackinfo = explode('|--|', $_POST['stackval']);
+	$stackinfo = explode('|--|', ($_POST['stackval'] ?? null));
 	$stackid = $stackinfo[0];
-	$reconstackinfo = explode('|--|', $_POST['reconstackval']);
+	$reconstackinfo = explode('|--|', ($_POST['reconstackval'] ?? null));
 	$reconstackid = $reconstackinfo[0];
 
 	// write out errors, if any came up:
@@ -104,7 +104,7 @@ function stackModelForm($extra=False) {
 		."<A HREF='uploadmodel.php?expId=$expId'>[Upload a new initial model]</A><br>\n";
 	echo "<P><input type='SUBMIT' NAME='submitstackmodel' VALUE='Use this stack and model'><br>\n";
 
-	$minf = explode('|--|',$_POST['model']);
+	$minf = explode('|--|',($_POST['model'] ?? null));
 	if (is_array($models) && count($models)>0) {
 		echo "<table class='tableborder' border='1'>\n";
 		foreach ($models as $model) {
@@ -142,12 +142,12 @@ MAIN FORM TO SET PARAMETERS
 ****************************************** */
 
 function jobForm($extra=false) {
-	$expId = $_GET['expId'];
+	$expId = ($_GET['expId'] ?? null);
 	$projectId = getProjectId();
 
-	if (!$_POST['model'])
+	if (!($_POST['model'] ?? null))
 		stackModelForm("ERROR: no initial model selected");
-	if (!$_POST['stackval'])
+	if (!($_POST['stackval'] ?? null))
 		stackModelForm("ERROR: no stack selected");
 
 
@@ -161,7 +161,7 @@ function jobForm($extra=false) {
 		exit;
 	}
 	$particle = new particledata();
-	$outdir = ($_POST['outdir']) ? $_POST['outdir'] : $sessionpath;
+	$outdir = (($_POST['outdir'] ?? null)) ? ($_POST['outdir'] ?? null) : $sessionpath;
 	$reconruns = count($particle->getReconIdsFromSession($expId));
 	while (glob($outdir.'*recon'.($reconruns+1))) {
 		$reconruns += 1;
@@ -172,14 +172,14 @@ function jobForm($extra=false) {
 	$ctffindruns = $particle->getCtfRunIds($expId, $showHidden=False, $ctffind=True);
 
 	## get stack data
-	$stackinfo = explode('|--|',$_POST['stackval']);
+	$stackinfo = explode('|--|',($_POST['stackval'] ?? null));
 	$stackid=$stackinfo[0];
 	$nump=$particle->getNumStackParticles($stackid);
 	$apix=$stackinfo[1];
 	$box=$stackinfo[2];
   
-	if ($_POST['reconstackval']) {
-		$reconstackinfo = explode('|--|',$_POST['reconstackval']);
+	if (($_POST['reconstackval'] ?? null)) {
+		$reconstackinfo = explode('|--|',($_POST['reconstackval'] ?? null));
 		$reconstackid=$reconstackinfo[0];
 		$reconapix=$reconstackinfo[1];
 		$reconbox=$reconstackinfo[2];
@@ -193,7 +193,7 @@ function jobForm($extra=false) {
 	}
 	
 	## get model data
-	$modelinfo = explode('|--|',$_POST['model']);
+	$modelinfo = explode('|--|',($_POST['model'] ?? null));
 	$modelid = $modelinfo[0];
 	$modelpath = $modelinfo[1];
 	$modelname = $modelinfo[2];
@@ -202,9 +202,9 @@ function jobForm($extra=false) {
 	$modsym = $syminfo[0];
 	if ($modsym == 'Icosahedral') $modsym='icos';
 
-	$nodes = ($_POST['nodes']) ? $_POST['nodes'] : C_NODES_DEF;
-	$ppn = ($_POST['ppn']) ? $_POST['ppn'] : C_PPN_DEF;
-	$rpn = ($_POST['rpn']) ? $_POST['rpn'] : C_RPROCS_DEF;
+	$nodes = (($_POST['nodes'] ?? null)) ? ($_POST['nodes'] ?? null) : C_NODES_DEF;
+	$ppn = (($_POST['ppn'] ?? null)) ? ($_POST['ppn'] ?? null) : C_PPN_DEF;
+	$rpn = (($_POST['rpn'] ?? null)) ? ($_POST['rpn'] ?? null) : C_RPROCS_DEF;
 
 	// preset information from stackid
 	$presetinfo = $particle->getPresetFromStackId($stackid);
@@ -216,27 +216,27 @@ function jobForm($extra=false) {
 	if ($extra) echo "<font color='#cc3333' size='+2'>$extra</font>\n<hr/>\n";
 
 	echo "<form name='frealignjob' method='post' action='$formaction'><br/>\n";
-	echo "<input type='hidden' name='model' value='".$_POST['model']."'>\n";
-	echo "<input type='hidden' name='stackval' value='".$_POST['stackval']."'>\n";
-	if ($_POST['reconstackval'] && $stackid != $reconstackid)
-		echo "<input type='hidden' name='reconstackval' value='".$_POST['reconstackval']."'>\n";
+	echo "<input type='hidden' name='model' value='".($_POST['model'] ?? null)."'>\n";
+	echo "<input type='hidden' name='stackval' value='".($_POST['stackval'] ?? null)."'>\n";
+	if (($_POST['reconstackval'] ?? null) && $stackid != $reconstackid)
+		echo "<input type='hidden' name='reconstackval' value='".($_POST['reconstackval'] ?? null)."'>\n";
 
-	$sym = ($_POST['sym']) ? $_POST['sym'] : $modsym;
+	$sym = (($_POST['sym'] ?? null)) ? ($_POST['sym'] ?? null) : $modsym;
 
 	// if importing reconstruction eulers
-	if ($_POST['importrecon'] && $_POST['importrecon']!='None'){
+	if (($_POST['importrecon'] ?? null) && ($_POST['importrecon'] ?? null)!='None'){
 		$_POST['initmethod']='importrecon';
 		$_POST['write']='True';
 		$importcheck='checked';
 	}
-	$angcheck = ($_POST['initmethod']=='projmatch' || !$_POST['write']) ? 'checked' : '';
-	$inparfilecheck = ($_POST['initmethod']=='inparfile') ? 'checked' : '';
+	$angcheck = (($_POST['initmethod'] ?? null)=='projmatch' || !($_POST['write'] ?? null)) ? 'checked' : '';
+	$inparfilecheck = (($_POST['initmethod'] ?? null)=='inparfile') ? 'checked' : '';
 
 	/* ******************************************
 	SCRIPT PARAMETERS
 	****************************************** */
-	$runname = ($_POST['runname']) ? $_POST['runname'] : $defrunid;
-	$numiter = ($_POST['numiter']) ? $_POST['numiter'] : '10';
+	$runname = (($_POST['runname'] ?? null)) ? ($_POST['runname'] ?? null) : $defrunid;
+	$numiter = (($_POST['numiter'] ?? null)) ? ($_POST['numiter'] ?? null) : '10';
 
 	echo "<table class='tableborder' border='1' cellpadding='4' cellspacing='4'>\n";
 	echo "<tr><td colspan='2' align='center'>\n";
@@ -260,8 +260,8 @@ function jobForm($extra=false) {
 	****************************************** */
 
 	### Frealign initial search only
-	$dang   = $_POST['dang'] ? $_POST['dang'] : '5';
-	$initlp = $_POST['initlp'] ? $_POST['initlp'] : '25';
+	$dang   = ($_POST['dang'] ?? null) ? ($_POST['dang'] ?? null) : '5';
+	$initlp = ($_POST['initlp'] ?? null) ? ($_POST['initlp'] ?? null) : '25';
 
 	echo "<br/>\n";
 	echo openRoundBorder();
@@ -282,7 +282,7 @@ function jobForm($extra=false) {
 		echo "   <option value='None'>Select Reconstruction</option>\n";
 	  	foreach ($recons as $r) {
 			$ropt = "<option value='".$r['DEF_id']."' ";
-			$ropt.= ($_POST['importrecon']==$r['DEF_id']) ? 'selected':'';
+			$ropt.= (($_POST['importrecon'] ?? null)==$r['DEF_id']) ? 'selected':'';
 			$ropt.= ">";
 			$ropt.= $r['name']." (id: ".$r['DEF_id'].") -- ".substr($r['description'],0,60);
 			$ropt.= "</option>\n";
@@ -295,17 +295,17 @@ function jobForm($extra=false) {
 	echo "<br/>\n";
 
 	// if a reconstruction has been selected, show iterations & resolutions
-	if ($_POST['importrecon'] && $_POST['importrecon']!='None') {
+	if (($_POST['importrecon'] ?? null) && ($_POST['importrecon'] ?? null)!='None') {
 		echo "&nbsp;&nbsp;&nbsp; Iteration:\n";
-		$iterinfo = $particle->getRefinementData($_POST['importrecon']);
+		$iterinfo = $particle->getRefinementData(($_POST['importrecon'] ?? null));
 		echo "<select name='importiter'>\n";
 		if (is_array($iterinfo)) {
 			foreach ($iterinfo as $iter){
-			  	$iterstuff = $particle->getIterationInfo($_POST['importrecon'],$iter['iteration']);
+			  	$iterstuff = $particle->getIterationInfo(($_POST['importrecon'] ?? null),$iter['iteration']);
 				$rmeas = $particle->getRMeasureInfo($iter['REF|ApRMeasureData|rMeasure']);
 				$fsc = $particle->getResolutionInfo($iter['REF|ApResolutionData|resolution']);
 				$iopt.="<option value='".$iter['DEF_id']."' ";
-				$iopt.= ($_POST['importiter']==$iter['DEF_id']) ? 'selected':'';
+				$iopt.= (($_POST['importiter'] ?? null)==$iter['DEF_id']) ? 'selected':'';
 				$iopt.= ">Iter ".$iter['iteration'];
 				$iopt.= ": Ang=".$iterstuff['ang'];
 				$iopt.= ", FSC=".sprintf('%.1f',$fsc['half']);
@@ -349,9 +349,9 @@ function jobForm($extra=false) {
 	/* ******************************************
 	CLUSTER PARAMETERS
 	****************************************** */
-	$nodes = ($_POST['nodes']) ? $_POST['nodes'] : C_NODES_DEF;
-	$ppn = ($_POST['ppn']) ? $_POST['ppn'] : C_PPN_DEF;
-	$rpn = ($_POST['rpn']) ? $_POST['rpn'] : C_RPROCS_DEF;
+	$nodes = (($_POST['nodes'] ?? null)) ? ($_POST['nodes'] ?? null) : C_NODES_DEF;
+	$ppn = (($_POST['ppn'] ?? null)) ? ($_POST['ppn'] ?? null) : C_PPN_DEF;
+	$rpn = (($_POST['rpn'] ?? null)) ? ($_POST['rpn'] ?? null) : C_RPROCS_DEF;
 
 	echo openRoundBorder();
 	echo "<table border='0' cellpadding='4' cellspacing='4'>\n";
@@ -387,23 +387,23 @@ function jobForm($extra=false) {
 	//$astigrefine=($_POST[$astigrefinen]=='on') ? 'CHECKED' : '';
 
 	###set default values that iterate
-	$mask  = $_POST["mask"] ? $_POST["mask"] : round($apix*$box/3.0);
-	$imask = $_POST["imask"] ? $_POST["imask"] : 0;
-	$wgh   = $_POST["wgh"] ? $_POST["wgh"] : 0.07;
-	$xstd  = $_POST["xstd"] ? $_POST["xstd"] : 0;
-	$pbc   = $_POST["pbc"] ? $_POST["pbc"] : 100;
-	$boff  = $_POST["boff"] ? $_POST["boff"] : 70;
-	$itmax = $_POST["itmax"] ? $_POST["itmax"] : 10;
-	$ipmax = $_POST["ipmax"] ? $_POST["ipmax"] : 0;
+	$mask  = ($_POST["mask"] ?? null) ? ($_POST["mask"] ?? null) : round($apix*$box/3.0);
+	$imask = ($_POST["imask"] ?? null) ? ($_POST["imask"] ?? null) : 0;
+	$wgh   = ($_POST["wgh"] ?? null) ? ($_POST["wgh"] ?? null) : 0.07;
+	$xstd  = ($_POST["xstd"] ?? null) ? ($_POST["xstd"] ?? null) : 0;
+	$pbc   = ($_POST["pbc"] ?? null) ? ($_POST["pbc"] ?? null) : 100;
+	$boff  = ($_POST["boff"] ?? null) ? ($_POST["boff"] ?? null) : 70;
+	$itmax = ($_POST["itmax"] ?? null) ? ($_POST["itmax"] ?? null) : 10;
+	$ipmax = ($_POST["ipmax"] ?? null) ? ($_POST["ipmax"] ?? null) : 0;
 
-	$target = $_POST["target"] ? $_POST["target"] : 15;
-	$thresh = $_POST["thresh"] ? $_POST["thresh"] : 85;
+	$target = ($_POST["target"] ?? null) ? ($_POST["target"] ?? null) : 15;
+	$thresh = ($_POST["thresh"] ?? null) ? ($_POST["thresh"] ?? null) : 85;
 
-	$rrec = $_POST["rrec"] ? $_POST["rrec"] : (ceil($apix*20))/10;
-	$hp = $_POST["hp"] ? $_POST["hp"] : 50;
-	$lp = $_POST["lp"] ? $_POST["lp"] : (ceil($apix*40))/10;
-	$rbfact = $_POST["rbfact"] ? $_POST["rbfact"] : 0;
-	$ctffindcheck = ($_POST['ctffindonly']=='on') ? 'checked':'';
+	$rrec = ($_POST["rrec"] ?? null) ? ($_POST["rrec"] ?? null) : (ceil($apix*20))/10;
+	$hp = ($_POST["hp"] ?? null) ? ($_POST["hp"] ?? null) : 50;
+	$lp = ($_POST["lp"] ?? null) ? ($_POST["lp"] ?? null) : (ceil($apix*40))/10;
+	$rbfact = ($_POST["rbfact"] ?? null) ? ($_POST["rbfact"] ?? null) : 0;
+	$ctffindcheck = (($_POST['ctffindonly'] ?? null)=='on') ? 'checked':'';
 
 	echo "<table class='tableborder' border='1' cellpadding='4' cellspacing='4'>\n";
 	echo "<tr><td colspan='2' align='center'>\n";
@@ -508,7 +508,7 @@ function jobForm($extra=false) {
 	//echo "StackID: $stackid -- ModelID: $modelid<br/>\n";
 	echo "<table class='tablebubble'><tr><td>\n";
 	echo stacksummarytable($stackid, true);
-	if ($_POST['reconstackval'] && $stackid != $reconstackid) {
+	if (($_POST['reconstackval'] ?? null) && $stackid != $reconstackid) {
 		echo "</td></tr><tr><td>\n";
 		echo stacksummarytable($reconstackid, true);
 	}
@@ -532,61 +532,61 @@ function prepareFrealign ($extra=False) {
 	/* *******************
 	PART 1: Get variables
 	******************** */
-	$expId = $_GET['expId'];
+	$expId = ($_GET['expId'] ?? null);
 	$formAction=$_SERVER['PHP_SELF']."?expId=$expId";
-	$nodes = $_POST['nodes'];
-	$ppn = $_POST['ppn'];
-	$rpn = $_POST['rpn'];
+	$nodes = ($_POST['nodes'] ?? null);
+	$ppn = ($_POST['ppn'] ?? null);
+	$rpn = ($_POST['rpn'] ?? null);
 
 	// get the stack info (pixel size, box size)
-	$stackinfo=explode('|--|',$_POST['stackval']);
+	$stackinfo=explode('|--|',($_POST['stackval'] ?? null));
 	$stackid=$stackinfo[0];
 
-	if ($_POST['reconstackval']) {
-		$reconstackinfo=explode('|--|',$_POST['reconstackval']);
+	if (($_POST['reconstackval'] ?? null)) {
+		$reconstackinfo=explode('|--|',($_POST['reconstackval'] ?? null));
 		$reconstackid=$reconstackinfo[0];
 	}
 
 	// get the model id
-	$modelinfo=explode('|--|',$_POST['model']);
+	$modelinfo=explode('|--|',($_POST['model'] ?? null));
 	$modelid=$modelinfo[0];
 	$modelpath = $modelinfo[1];
 	$modelname = $modelinfo[2];
 
-	$last=$_POST['last'];
-	$kv=$_POST['kv'];
-	$mask=$_POST["mask"];
-	$imask=$_POST["imask"];
-	$wgh=$_POST["wgh"];
-	$xstd=$_POST["xstd"];
-	$pbc=$_POST["pbc"];
-	$boff=$_POST["boff"];
-	$dang = ($_POST['initmethod']=='projmatch') ? $_POST["ang"] : '';
-	$itmax=$_POST["itmax"];
-	$ipmax=$_POST["ipmax"];
-	$sym=$_POST["sym"];
-	$target=$_POST["target"];
-	$thresh=$_POST["thresh"];
-	$rrec=$_POST['rrec'];
-	$hp=$_POST["hp"];
-	$lp=$_POST["lp"];
-	$rbfact=$_POST["rbfact"];
-	$numiter=$_POST['numiter'];
-	$inpar=$_POST['inparfile'];
-	$importiter=$_POST['importiter'];
-	$ctffindonly=($_POST['ctffindonly']=='on') ? True:'';
+	$last=($_POST['last'] ?? null);
+	$kv=($_POST['kv'] ?? null);
+	$mask=($_POST["mask"] ?? null);
+	$imask=($_POST["imask"] ?? null);
+	$wgh=($_POST["wgh"] ?? null);
+	$xstd=($_POST["xstd"] ?? null);
+	$pbc=($_POST["pbc"] ?? null);
+	$boff=($_POST["boff"] ?? null);
+	$dang = (($_POST['initmethod'] ?? null)=='projmatch') ? ($_POST["ang"] ?? null) : '';
+	$itmax=($_POST["itmax"] ?? null);
+	$ipmax=($_POST["ipmax"] ?? null);
+	$sym=($_POST["sym"] ?? null);
+	$target=($_POST["target"] ?? null);
+	$thresh=($_POST["thresh"] ?? null);
+	$rrec=($_POST['rrec'] ?? null);
+	$hp=($_POST["hp"] ?? null);
+	$lp=($_POST["lp"] ?? null);
+	$rbfact=($_POST["rbfact"] ?? null);
+	$numiter=($_POST['numiter'] ?? null);
+	$inpar=($_POST['inparfile'] ?? null);
+	$importiter=($_POST['importiter'] ?? null);
+	$ctffindonly=(($_POST['ctffindonly'] ?? null)=='on') ? True:'';
 
 	/* *******************
 	PART 2: Check for conflicts, if there is an error display the form again
 	******************** */
-	if ($_POST['ppn'] > C_PPN_MAX )
+	if (($_POST['ppn'] ?? null) > C_PPN_MAX )
 		jobForm("ERROR: Max processors per node is ".C_PPN_MAX);
-	if ($_POST['nodes'] > C_NODES_MAX )
+	if (($_POST['nodes'] ?? null) > C_NODES_MAX )
 		jobForm("ERROR: Max nodes on ".C_NAME." is ".C_NODES_MAX);
 
-	if ($_POST['initmethod']=='projmatch' && !$_POST['dang'])
+	if (($_POST['initmethod'] ?? null)=='projmatch' && !($_POST['dang'] ?? null))
 		jobForm("<b>ERROR:</b> Enter an angular increment");
-	if (!$_POST['mask'])
+	if (!($_POST['mask'] ?? null))
 		jobForm("<b>ERROR:</b> Enter an outer mask radius");
 
 	/* *******************

@@ -15,7 +15,7 @@ require_once "inc/viewer.inc";
 require_once "inc/processing.inc";
 
 // IF valueS SUBMITTED, EVALUATE DATA
-if ($_POST['process']) {
+if (($_POST['process'] ?? null)) {
 	runUploadRecon();
 }
 
@@ -26,15 +26,15 @@ else {
 
 function createUploadReconForm($extra=false, $title='UploadXmippRecon.py Launcher', $heading='Upload Reconstruction Results') {
   // check if session provided
-  $expId = $_GET['expId'];
-  $jobId = $_GET['jobId'];
+  $expId = ($_GET['expId'] ?? null);
+  $jobId = ($_GET['jobId'] ?? null);
   if ($expId) {
     $sessionId=$expId;
     $formAction=$_SERVER['PHP_SELF']."?expId=$expId";
     if ($jobId) $formAction.="&jobId=$jobId";
   }
   else {
-    $sessionId=$_POST['sessionId'];
+    $sessionId=($_POST['sessionId'] ?? null);
     $formAction=$_SERVER['PHP_SELF'];
   }
 
@@ -79,16 +79,16 @@ function createUploadReconForm($extra=false, $title='UploadXmippRecon.py Launche
   echo "<input type='hidden' name='outdir' value='$sessionpath'>\n";
   
   // Set any existing parameters in form
-  $contour = ($_POST['contour']) ? $_POST['contour'] : '2.0';
-  $mass = ($_POST['mass']) ? $_POST['mass'] : '';
-  $zoom = ($_POST['zoom']) ? $_POST['zoom'] : '1.0';
-  $filter = ($_POST['filter']) ? $_POST['filter'] : '';
-  $model = ($_POST['model']) ? $_POST['model'] : '';
-  $runname = ($_POST['runname']) ? $_POST['runname'] : $runname;
-  $reconpath = ($_POST['reconpath']) ? $_POST['reconpath'] : $sessionpath;
-  $description = $_POST['description'];
-  $oneiteration = ($_POST['oneiteration']=="on") ? "CHECKED" : "";
-  $iteration = $_POST['iteration'];
+  $contour = (($_POST['contour'] ?? null)) ? ($_POST['contour'] ?? null) : '2.0';
+  $mass = (($_POST['mass'] ?? null)) ? ($_POST['mass'] ?? null) : '';
+  $zoom = (($_POST['zoom'] ?? null)) ? ($_POST['zoom'] ?? null) : '1.0';
+  $filter = (($_POST['filter'] ?? null)) ? ($_POST['filter'] ?? null) : '';
+  $model = (($_POST['model'] ?? null)) ? ($_POST['model'] ?? null) : '';
+  $runname = (($_POST['runname'] ?? null)) ? ($_POST['runname'] ?? null) : $runname;
+  $reconpath = (($_POST['reconpath'] ?? null)) ? ($_POST['reconpath'] ?? null) : $sessionpath;
+  $description = ($_POST['description'] ?? null);
+  $oneiteration = (($_POST['oneiteration'] ?? null)=="on") ? "CHECKED" : "";
+  $iteration = ($_POST['iteration'] ?? null);
   echo"
   <table border='3' class='tableborder'>
   <tr>
@@ -140,7 +140,7 @@ function createUploadReconForm($extra=false, $title='UploadXmippRecon.py Launche
       $opvals = "$stackid[stackid]";
       echo "<option value='$stackid[stackid]'";
       // select previously set stack on resubmit
-      if ($stackid['stackid']==$_POST['stack']) echo " selected";
+      if ($stackid['stackid']==($_POST['stack'] ?? null)) echo " selected";
       echo">$stackid[stackid] ($s[shownstackname]: $nump particles, $apix &Aring;/pix, ".$box."x".$box.")</option>\n";
     }
     echo "</select>\n";
@@ -163,7 +163,7 @@ function createUploadReconForm($extra=false, $title='UploadXmippRecon.py Launche
 
     foreach ($models as $model) {
       echo "<OPTION value='$model[DEF_id]'";
-      if ($model['DEF_id']==$_POST['model']) echo " SELECTED";
+      if ($model['DEF_id']==($_POST['model'] ?? null)) echo " SELECTED";
       echo "> ".$model['DEF_id']." ($model[description])";
       echo "</OPTION>\n";
     }
@@ -208,14 +208,14 @@ function runUploadRecon() {
 	/* *******************
 	PART 1: Get variables
 	******************** */
- 	$jobId=$_GET['jobId'];
-	$model=$_POST['stack'];
-	$description=$_POST['description'];
-	$mass=$_POST['mass'];
-	$runname=$_POST['runname'];
-	if ($_POST['stack']) $stack=$_POST['stack'];
-	if ($_POST['model']) $model=$_POST['model'];
-	$description=$_POST['description'];
+ 	$jobId=($_GET['jobId'] ?? null);
+	$model=($_POST['stack'] ?? null);
+	$description=($_POST['description'] ?? null);
+	$mass=($_POST['mass'] ?? null);
+	$runname=($_POST['runname'] ?? null);
+	if (($_POST['stack'] ?? null)) $stack=($_POST['stack'] ?? null);
+	if (($_POST['model'] ?? null)) $model=($_POST['model'] ?? null);
+	$description=($_POST['description'] ?? null);
 
 	/* *******************
 	PART 2: Check for conflicts, if there is an error display the form again
@@ -234,8 +234,8 @@ function runUploadRecon() {
 	if (!$description) createUploadReconForm("<B>ERROR:</B> Enter a description of the reconstruction");
 
 	//make sure a package was chosen
-	if ($_POST['reconpath'] && $_POST['reconpath']!="./") {
-		$reconpath = $_POST['reconpath'];
+	if (($_POST['reconpath'] ?? null) && ($_POST['reconpath'] ?? null)!="./") {
+		$reconpath = ($_POST['reconpath'] ?? null);
 		if (substr($reconpath,-1,1)!='/') $reconpath.='/';
 		$runpath = $reconpath.$runname;
 		if (!file_exists($runpath)) createUploadReconForm("<B>ERROR:</B> Could not find recon run directory: ".$runpath);

@@ -129,13 +129,14 @@ class makeDEPerParticle extends BasicLayoutForm
 	// function that is found in the BasicLayoutForm class.
 	public function generateAdditionalFormRight($displayAdvanced=False)
 	{
+		$html = '';
 		$this->updateFormParams();
 		$params = $this->getFormParams();
 		$html .= $this->DEAlignTable->generateForm($enable=true);
 	
 		// When loading this page the first time, use the switchDefaults javascript function to set 
                 // form parameters based on the currently selected stack.
-                if (!$_POST['process']) {
+                if (!($_POST['process'] ?? null)) {
                         $html.= "<script>switchDefaults(document.viewerform.stack.options[document.viewerform.stack.selectedIndex].value);</script>\n";
                 }
 
@@ -146,6 +147,7 @@ class makeDEPerParticle extends BasicLayoutForm
 
 	public function generateAdditionalFormLeft()
 	{
+		$html = '';
 		$this->updateFormParams();
 		$params = $this->getFormParams();
               $params = $this->DEAlignTable->getFormParams();
@@ -177,6 +179,7 @@ class makeDEPerParticle extends BasicLayoutForm
 	}
 
 	public function buildCommand($postArray) {
+		$command = '';
 		// multi-thread findem by template
 
 		$command .= parent::buildCommand($postArray);

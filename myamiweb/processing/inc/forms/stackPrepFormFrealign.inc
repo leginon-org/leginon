@@ -51,7 +51,7 @@ class StackPrepFormFrealign extends StackPrepForm
 		
 		// find if there are ctffind runs (for frealign option)
 		$particle = new particledata();
-		$showCTFFind = $particle->getCtfRunIds($_GET['expId'], $showHidden=False, $ctffind=True);
+		$showCTFFind = $particle->getCtfRunIds(($_GET['expId'] ?? null), $showHidden=False, $ctffind=True);
 			
 		// give option of only using ctffind runs
 		if ( $showCTFFind ) {
@@ -59,7 +59,7 @@ class StackPrepFormFrealign extends StackPrepForm
 			$html .=  $params->insertCheckboxField( "ctffindonly" );
 		}
 		// find if there are ctftilt runs (for frealign option)
-		$showCTFTilt = $particle->hasCtfTiltData($_GET['expId']);
+		$showCTFTilt = $particle->hasCtfTiltData(($_GET['expId'] ?? null));
 		if ( $showCTFTilt ) {
 			$html .=  "<br>\n";
 			$html .=  $params->insertCheckboxField( "ctftilt" );
@@ -113,7 +113,7 @@ class StackPrepFormFrealign extends StackPrepForm
 			
 			foreach ($recons as $r) {
 				$ropt = "<option value='".$r['DEF_id']."' ";
-				$ropt.= ($_POST['importrecon'] == $r['DEF_id']) ? 'selected':'';
+				$ropt.= (($_POST['importrecon'] ?? null) == $r['DEF_id']) ? 'selected':'';
 				$ropt.= ">";
 				$ropt.= $r['name']." (id: ".$r['DEF_id'].") -- ".substr($r['description'],0,60);
 				$ropt.= "</option>\n";
@@ -126,18 +126,18 @@ class StackPrepFormFrealign extends StackPrepForm
 		$html .=  "<br/>\n";
 		
 		// if a reconstruction has been selected, show iterations & resolutions
-		if ($_POST['importrecon'] && $_POST['importrecon']!='None') {
+		if (($_POST['importrecon'] ?? null) && ($_POST['importrecon'] ?? null)!='None') {
 			$html .=  "&nbsp;&nbsp;&nbsp; Iteration:\n";
-			$iterinfo = $particle->getRefinementData($_POST['importrecon']);
+			$iterinfo = $particle->getRefinementData(($_POST['importrecon'] ?? null));
 			$html .=  "<select name='reconiterid'>\n";
 			
 			if (is_array($iterinfo)) {
 				foreach ($iterinfo as $iter){
-					$iterstuff = $particle->getIterationInfo($_POST['importrecon'],$iter['iteration']);
+					$iterstuff = $particle->getIterationInfo(($_POST['importrecon'] ?? null),$iter['iteration']);
 					$rmeas = $particle->getRMeasureInfo($iter['REF|ApRMeasureData|rMeasure']);
 					$fsc = $particle->getResolutionInfo($iter['REF|ApResolutionData|resolution']);
 					$iopt.="<option value='".$iter['DEF_id']."' ";
-					$iopt.= ($_POST['reconiterid']==$iter['DEF_id']) ? 'selected':'';
+					$iopt.= (($_POST['reconiterid'] ?? null)==$iter['DEF_id']) ? 'selected':'';
 					$iopt.= ">Iter ".$iter['iteration'];
 					$iopt.= ": Ang=".$iterstuff['ang'];
 					$iopt.= ", FSC=".sprintf('%.1f',$fsc['half']);

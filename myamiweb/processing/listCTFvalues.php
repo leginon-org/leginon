@@ -11,10 +11,10 @@ require_once "inc/particledata.inc";
 require_once "inc/leginon.inc";
 require_once "inc/project.inc";
 
-$expId = $_GET['expId'];
-$stackId = $_GET['sId'];
-$acerunId = ($_GET['ctfrunId']) ? $_GET['ctfrunId']:'';
-$ff = ($_GET['ff']) ? $_GET['ff'] : 'FREALIGN';
+$expId = ($_GET['expId'] ?? null);
+$stackId = ($_GET['sId'] ?? null);
+$acerunId = (($_GET['ctfrunId'] ?? null)) ? ($_GET['ctfrunId'] ?? null):'';
+$ff = (($_GET['ff'] ?? null)) ? ($_GET['ff'] ?? null) : 'FREALIGN';
 
 $particle = new particledata();
 $leginon = new leginondata();

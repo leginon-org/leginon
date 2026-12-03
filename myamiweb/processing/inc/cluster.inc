@@ -250,7 +250,7 @@ class Cluster {
     function setRemoteOutputPath($appionPathAddon) {
         $leginondata = new leginondata();
         // TODO: should we pass in the expID?
-        $sessiondata = $leginondata->getSessionInfo($_GET['expId']);
+        $sessiondata = $leginondata->getSessionInfo(($_GET['expId'] ?? null));
         $sessionname = $sessiondata['Name'];
         $leginon_imagepath = $sessiondata['Image path'];
         $addition_parts = array(); // additional directories to add to the path prior to session name
@@ -268,18 +268,18 @@ class Cluster {
         //$rootpath = $sessionname.$this->dirSeparator."recon".$this->dirSeparator;
         // if no baseoutdir was provided, set it to the current user's home directory 
         if ($this->baseoutdir === "") {
-            $this->baseoutdir = Path::join('~' . $_SESSION['username'], "appion");
+            $this->baseoutdir = Path::join('~' . ($_SESSION['username'] ?? null), "appion");
         }
 
         $remoteOutputPath = Path::join($this->baseoutdir, $rootpath);
-        $remoteOutputPath = ($_POST['clusterpath']) ? $_POST['clusterpath'] : $remoteOutputPath;
+        $remoteOutputPath = (($_POST['clusterpath'] ?? null)) ? ($_POST['clusterpath'] ?? null) : $remoteOutputPath;
         // Some forms are calling this 'remoteoutdir'
-        $remoteOutputPath = ($_POST['remoteoutdir']) ? $_POST['remoteoutdir'] : $remoteOutputPath;
+        $remoteOutputPath = (($_POST['remoteoutdir'] ?? null)) ? ($_POST['remoteoutdir'] ?? null) : $remoteOutputPath;
         $this->remoteOutputPath = $this->formatEndPath($remoteOutputPath);
     }
 
     function getPath($outdir = "recon") {
-        $path = $_POST['clusterpath'] ? $_POST['clusterpath'] : $this->remoteOutputPath;
+        $path = ($_POST['clusterpath'] ?? null) ? ($_POST['clusterpath'] ?? null) : $this->remoteOutputPath;
         // Check what the current basename is and don't add the outdir if they match.
         // There is a good chance that the page is being reloaded and we don't want it to occur mutiple times.
         if (basename($path) != $outdir) {

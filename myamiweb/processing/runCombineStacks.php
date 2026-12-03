@@ -15,18 +15,18 @@ require_once "inc/processing.inc";
 require_once "inc/summarytables.inc";
 
 // IF VALUES SUBMITTED, EVALUATE DATA
-if ($_POST['process']) {
+if (($_POST['process'] ?? null)) {
 	runCombineStack();
 } else {
 	createCombineStackForm();
 }
 
 function createCombineStackForm($extra=false, $title='combinestack.py Launcher', $heading='Combine Stack') {
-	$expId = $_GET['expId'];
+	$expId = ($_GET['expId'] ?? null);
 	$projectId = getProjectId();
 	//echo "Project ID: ".$projectId." <br/>\n";
 	$formAction=$_SERVER['PHP_SELF']."?expId=$expId";
-	if ($_GET['showHidden']) $formAction.="&showHidden=True";
+	if (($_GET['showHidden'] ?? null)) $formAction.="&showHidden=True";
 
 	$javascript.= editTextJava();
 
@@ -38,19 +38,19 @@ function createCombineStackForm($extra=false, $title='combinestack.py Launcher',
 	// --- Get Stack Data --- //
 	$particle = new particledata();
 	$stackids = $particle->getStackIdsForProject($projectId, False);
-	$description = $_POST['description'];
+	$description = ($_POST['description'] ?? null);
 	$sessiondata=getSessionList($projectId,$expId);
 	$sessioninfo=$sessiondata['info'];
 	if (!empty($sessioninfo)) {
 		$sessionpath=getBaseAppionPath($sessioninfo).'/stacks/';
 	}
-	$outdir = ($_POST['outdir']) ? $_POST['outdir'] : $sessionpath;
+	$outdir = (($_POST['outdir'] ?? null)) ? ($_POST['outdir'] ?? null) : $sessionpath;
 
 	$stackruninfos = $particle->getStackIds($expId, True);
 	$stackruns = ($stackruninfos) ? count($stackruninfos) : 0;
 	while (file_exists($sessionpath.'stack'.($stackruns+1)))
 		$stackruns += 1;
-	$runname = ($_POST['runname']) ? $_POST['runname'] : 'combine'.($stackruns+1);
+	$runname = (($_POST['runname'] ?? null)) ? ($_POST['runname'] ?? null) : 'combine'.($stackruns+1);
 
 	if ($stackids) {
 		echo "<form name='stackform' method='post' action='$formAction'>\n";
@@ -98,7 +98,7 @@ function createCombineStackForm($extra=false, $title='combinestack.py Launcher',
 			}
 			//echo "<br/><br/><br/><br/>";
 			echo "<tr><td>\n<input type='checkbox' name='stack$stackid'";
-			if ($_POST['stack'.$stackid]) echo " checked";
+			if (($_POST['stack'.$stackid] ?? null)) echo " checked";
 			echo ">combine<br/>stack id $stackid\n</td><td>\n";
 			echo ministacksummarytable($stackid);
 			echo "</td></tr>\n";
@@ -118,12 +118,12 @@ function runCombineStack() {
 	/* *******************
 	PART 1: Get variables
 	******************** */
-	$expId = $_GET['expId'];
+	$expId = ($_GET['expId'] ?? null);
 	$projectId = getProjectId();
-	$runname=$_POST['runname'];
-	$outdir=$_POST['outdir'];
+	$runname=($_POST['runname'] ?? null);
+	$outdir=($_POST['outdir'] ?? null);
 
-	$description=$_POST['description'];
+	$description=($_POST['description'] ?? null);
 	
 	/* *******************
 	PART 2: Check for conflicts, if there is an error display the form again
@@ -140,7 +140,7 @@ function runCombineStack() {
 		$stackid = $stackdata['stackid'];
 		$key = 'stack'.$stackid;
 		//$stacklist .= $key.": ".$_POST[$key]."<br/>\n";
-		if ($_POST[$key] == 'on') {
+		if (($_POST[$key] ?? null) == 'on') {
 			$count++;
 			$stacks[]=$stackid;
 		}

@@ -54,6 +54,18 @@ class viewer {
     var $addsessionsel = false;
     var $addscopesel = false;
     var $addautolabel = false;
+    // declared for PHP 8.2+ (no dynamic properties); null = previous implicit value
+    var $addcommentbox;
+    var $addfiltersel;
+    var $addloicontrol;
+    var $addloijavascript;
+    var $commentId;
+    var $comment_box_val;
+    var $displaytargetstats;
+    var $filterId;
+    var $qcountbox;
+    var $username;
+    var $views;
 
 	function __construct() {
 	}
@@ -95,7 +107,7 @@ class viewer {
 		$projectselector = '<select name="projectId" onchange="newexp()">'.$this->crlf;
 		foreach ($projects as $project) {
 			if ($project['id']==$this->projectId) $s='selected'; else $s='';
-			if ($project['age'] && $project['age'] < 30) $style="style='background-color: Beige;'"; else $style='';
+			if (!empty($project['age']) && $project['age'] < 30) $style="style='background-color: Beige;'"; else $style='';
 			$projectselector .= "<option $style value=".$project['id']." ".$s." >"
 						.substr($project['name'],0,32)." (".$project['id'].")</option>".$this->crlf; 
 		}
@@ -323,7 +335,7 @@ class viewer {
 		if ($size) $htmlsize = "size=$size";
 		$selector = '#images :'.count($filenames).'<br />';
 		$selector .= '<select style="width: 250px text-align:left" name="imageId" '.$htmlsize .' >'.$this->crlf;
-		$default = ($this->imageId) ? $this->imageId : $filenames[0]['id'];
+		$default = ($this->imageId) ? $this->imageId : ($filenames[0]['id'] ?? null);
 		foreach ((array)$filenames as $filename) {
 			$filestr = preg_replace('%[[:alnum:]]+_(.*)%', '\1', $filename['name']);
 			$filestr = preg_replace('%_0*%', '_', $filestr);
@@ -676,6 +688,7 @@ class view {
     var $gradient="";
     var $filter= "default";
 	var $fftbin= "a";
+	var $jsptclpick= "";
 	var $binning= "auto";
 	var $autoscale = "s;5";
 	var $loadjpg= "1";
@@ -690,6 +703,43 @@ class view {
 		// tag?
 	var $jstagpar1 = "1";
 	var $jstagpar2 = "1";
+	// declared for PHP 8.2+ (no dynamic properties); null = previous implicit value
+	var $autoscalememo;
+	var $binningmemo;
+	var $btacememo;
+	var $btacestate;
+	var $btddmemo;
+	var $btfftmemo;
+	var $btnptclmemo;
+	var $btscalememo;
+	var $btsortstate;
+	var $bttagmemo;
+	var $bttargetmemo;
+	var $cacheonlymemo;
+	var $comment;
+	var $datatypes;
+	var $displayexportbt;
+	var $displayfilenamememo;
+	var $fftbinnmemo;
+	var $filtermemo;
+	var $gradientmemo;
+	var $imageId;
+	var $ismaster;
+	var $jsacescx;
+	var $jsacescy;
+	var $jsdwdformat;
+	var $loadjpgmemo;
+	var $maxpix;
+	var $maxpixmemo;
+	var $minpix;
+	var $minpixmemo;
+	var $newitems;
+	var $preset;
+	var $ptclselmemo;
+	var $qualitymemo;
+	var $selecteddatatype;
+	var $span;
+	var $useauto;
 
 	function __construct($title, $name) {
 		global $VIEWNB;
@@ -811,10 +861,10 @@ class view {
 
 	function __setJSNames() {
 		if ($_POST) {
-			$this->jstagpar1 = ($_REQUEST[$this->name.'tagp1']) ? "1" : $_POST[$this->name.'tagp1'];
-			$this->jstagpar2 = ($_REQUEST[$this->name.'tagp2']) ? "1" : "0";
+			// unchecked checkboxes are not posted
+			$this->jstagpar1 = ($_REQUEST[$this->name.'tagp1'] ?? null) ? "1" : ($_POST[$this->name.'tagp1'] ?? null);
+			$this->jstagpar2 = ($_REQUEST[$this->name.'tagp2'] ?? null) ? "1" : "0";
 		}
-		$this->jsprtlpick= "1";
 		// memos are used to send the state to javascript
 		$this->ptclselmemo = $this->name.'psel';
 		$this->qualitymemo = $this->name.'q';
@@ -826,9 +876,10 @@ class view {
 		$this->minpixmemo = $this->name.'minpix';
 		$this->autoscalememo = $this->name.'autos';
 		$this->displayfilenamememo= $this->name.'df';
-		$this->loadjpgmemo= $this->name.'df';
+		$this->loadjpgmemo= $this->name.'loadjpg';
 		$this->cacheonlymemo= $this->name.'cacheonly';
 		$this->btfftmemo = $this->name.'fft_bt_st';
+		$this->btacememo = $this->name.'ace_bt_st';
 		$this->bttagmemo = $this->name.'tag_bt_st';
 		$this->btnptclmemo = $this->name.'nptcl_bt_st';
 		$this->bttargetmemo = $this->name.'target_bt_st';
@@ -838,44 +889,44 @@ class view {
 
 	function __setStatesFromRequest() {
 		// set options through javascript
-		if ($ptcl=$_REQUEST[$this->ptclselmemo])
+		if ($ptcl=$_REQUEST[$this->ptclselmemo] ?? null)
 			$this->ptclsel = $ptcl;
-		if ($quality=$_REQUEST[$this->qualitymemo])
+		if ($quality=$_REQUEST[$this->qualitymemo] ?? null)
 			$this->quality = $quality;
-		if ($gradient=$_REQUEST[$this->gradientmemo])
+		if ($gradient=$_REQUEST[$this->gradientmemo] ?? null)
 			$this->gradient = $gradient;
-		if ($fftbin=$_REQUEST[$this->fftbinnmemo])
+		if ($fftbin=$_REQUEST[$this->fftbinnmemo] ?? null)
 			$this->fftbin = $fftbin;
-		if ($binning=$_REQUEST[$this->binningmemo])
+		if ($binning=$_REQUEST[$this->binningmemo] ?? null)
 			$this->binning = $binning;
-		if ($filter=$_REQUEST[$this->filtermemo])
+		if ($filter=$_REQUEST[$this->filtermemo] ?? null)
 			$this->filter = $filter;
-		if ($minpix=$_REQUEST[$this->minpixmemo])
+		if ($minpix=$_REQUEST[$this->minpixmemo] ?? null)
 			$this->minpix = $minpix;
-		if ($maxpix=$_REQUEST[$this->maxpixmemo])
+		if ($maxpix=$_REQUEST[$this->maxpixmemo] ?? null)
 			$this->maxpix = $maxpix;
-		if ($autoscale=$_REQUEST[$this->autoscalememo])
+		if ($autoscale=$_REQUEST[$this->autoscalememo] ?? null)
 			$this->autoscale= $autoscale;
-		if ($displayfilename=$_REQUEST[$this->displayfilenamememo])
+		if ($displayfilename=$_REQUEST[$this->displayfilenamememo] ?? null)
 			$this->displayfilename= $displayfilename;
-		if ($loadjpg=$_REQUEST[$this->loadjpgmemo])
+		if ($loadjpg=$_REQUEST[$this->loadjpgmemo] ?? null)
 			$this->loadjpg= $loadjpg;
-		if ($cacheonly=$_REQUEST[$this->cacheonlymemo])
+		if ($cacheonly=$_REQUEST[$this->cacheonlymemo] ?? null)
 			$this->cacheonly= $cacheonly;
 		// set toggle button state from javascript
-		if ($btfftstate=$_REQUEST[$this->btfftmemo])
+		if ($btfftstate=$_REQUEST[$this->btfftmemo] ?? null)
 			$this->btfftstate = $btfftstate;
-		if ($btacestate=$_REQUEST[$this->btacememo])
+		if ($btacestate=$_REQUEST[$this->btacememo] ?? null)
 			$this->btacestate = $btacestate;
-		if ($bttargetstate=$_REQUEST[$this->bttargetmemo])
+		if ($bttargetstate=$_REQUEST[$this->bttargetmemo] ?? null)
 			$this->bttargetstate = $bttargetstate;
-		if ($bttagstate=$_REQUEST[$this->bttagmemo])
+		if ($bttagstate=$_REQUEST[$this->bttagmemo] ?? null)
 			$this->bttagstate = $bttagstate;
-		if ($btnptclstate=$_REQUEST[$this->btnptclmemo])
+		if ($btnptclstate=$_REQUEST[$this->btnptclmemo] ?? null)
 			$this->btnptclstate = $btnptclstate;
-		if ($btscalestate=$_REQUEST[$this->btscalememo])
+		if ($btscalestate=$_REQUEST[$this->btscalememo] ?? null)
 			$this->btscalestate = $btscalestate;
-		if ($btddstate=$_REQUEST[$this->btddmemo])
+		if ($btddstate=$_REQUEST[$this->btddmemo] ?? null)
 			$this->btddstate = $btddstate;
 	}
 
@@ -1029,7 +1080,7 @@ class view {
 
 	function displayPTCL($state) {
 		$state_str = ($state) ? "true" : "false";
-		if ($btnptclstate=$_REQUEST[$this->btnptclmemo])
+		if ($btnptclstate=$_REQUEST[$this->btnptclmemo] ?? null)
 			return $btnptclstate;
 		$this->nptcl_st= $state_str;
 		$this->btnptclstate = $state_str;
@@ -1224,7 +1275,7 @@ class view {
 	}
 
 	function getViewState() {
-		$this->displayview = ($_POST[$this->displayname]) ? $_POST[$this->displayname] : "true";
+		$this->displayview = ($_POST[$this->displayname] ?? null) ?: "true";
 		return $this->displayview;
 	}
 
@@ -1304,9 +1355,9 @@ class view {
 		$imgname = $this->name.'img';
 		$prename = $this->name.'pre';
 		$prememo = $this->name.'prem';
-		$defaultdatatype = ($this->selecteddatatype) ? $this->selecteddatatype : $datatypes[0];
-		$defaultpre = ($_POST[$prememo]) ? $_POST[$prememo] : $defaultdatatype;
-		$selpre = ($_POST[$prename]) ? $_POST[$prename] : $defaultpre;
+		$defaultdatatype = ($this->selecteddatatype) ? $this->selecteddatatype : ($datatypes[0] ?? null);
+		$defaultpre = ($_POST[$prememo] ?? null) ?: $defaultdatatype;
+		$selpre = ($_POST[$prename] ?? null) ?: $defaultpre;
 		$displayview = $this->getViewState();
 
 		$htmlframe = '
@@ -1314,7 +1365,7 @@ class view {
 		<input type="hidden" name="'.$prename.'m" value="'.$selpre.'"> 
 		<input type="hidden" name="'.$this->qualitymemo.'" value="'.$this->quality.'"> 
 		<input type="hidden" name="'.$this->gradientmemo.'" value="'.$this->gradient.'"> 
-		<input type="hidden" name="'.$this->fftbinmemo.'" value="'.$this->fftbin.'"> 
+		<input type="hidden" name="'.$this->fftbinnmemo.'" value="'.$this->fftbin.'"> 
 		<input type="hidden" name="'.$this->binningmemo.'" value="'.$this->binning.'"> 
 		<input type="hidden" name="'.$this->filtermemo.'" value="'.$this->filter.'">
 		<input type="hidden" name="'.$this->autoscalememo.'" value="'.$this->autoscale.'">
@@ -1434,9 +1485,9 @@ class view {
 			$ptclmenu->width="";
 			$ptclform='Picks:<br /><select name="'.$name.'ptclrun" id="'.$name.'ptclparam" onchange="getParticleStat(\''.$name.'\');setPtclParam(\''.$name.'\');setPtclLabels(\''.$name.'\');newfile(\''.$name.'\')" >';
 			$runIndex = 0;
-			if (is_array($this->params['ptclparams'])) {
+			if (is_array($this->params['ptclparams'] ?? null)) {
 				foreach ($this->params['ptclparams'] as $index=>$v) {
-					if ($_POST[$name.'ptclrun']==$v['DEF_id']) {
+					if (($_POST[$name.'ptclrun'] ?? null)==$v['DEF_id']) {
 						$sel = "selected";
 						$runIndex = $index;
 					} else {
@@ -1447,11 +1498,11 @@ class view {
 			}
 			$ptclform.='</select><br />';
 			// Bug: ptclrun is never posted so that $runIndex is always 0
-			if (is_array($this->params['ptclparams'][$runIndex]['labels'])) {
+			if (is_array($this->params['ptclparams'][$runIndex]['labels'] ?? null)) {
 				$labels=$this->params['ptclparams'][$runIndex]['labels'];
 				$ptclform.='Color by:<br /><select name="'.$name.'ptclcolor" id="'.$name.'ptclcolor" onchange="setPtclParam(\''.$name.'\');newfile(\''.$name.'\')" >';
 				foreach (array('d'=>'diameter', 'l'=>'label') as $k=>$paramcolor) {
-					$sel = ($_POST[$name.'ptclcolor']==$k) ? "selected" : "";
+					$sel = (($_POST[$name.'ptclcolor'] ?? null)==$k) ? "selected" : "";
 					$ptclform.= "<option value=\"".$k."\" $sel >".$paramcolor."</option>\n"; 
 				}
 				$ptclform.='</select><br />';
@@ -1575,7 +1626,7 @@ class view {
 		}
 
 		// Various image status buttons
-		$thispreset = $_POST[$this->name.'pre'];
+		$thispreset = $_POST[$this->name.'pre'] ?? null;
 		if ($this->ismaster && $thispreset != 'atlas') {
 			$htmlframe .= '<td><ul style="padding:0; margin:0">';
 			// trash button
@@ -1771,15 +1822,15 @@ function getParticleInfo($sessionId) {
 
 function getPredefinedVars() {
 	### used in xxviewer.php redirected from ,for example, project/report.php
-	$projectId = ($_POST['projectId']) ? $_POST['projectId'] : $_GET['projectId'];
-	$sessionId = ($_POST['sessionId']) ? $_POST['sessionId'] : $_GET['expId'];
-	$scopeId = ($_POST['scopeId']) ? $_POST['scopeId'] : $_GET['scopeId'];
-	$imageId = $_GET['imageId'];
-	$preset = ($_POST) ? $_POST[$_POST['controlpre']] : $_GET['pre'];
+	$projectId = ($_POST['projectId'] ?? null) ?: ($_GET['projectId'] ?? null);
+	$sessionId = ($_POST['sessionId'] ?? null) ?: ($_GET['expId'] ?? null);
+	$scopeId = ($_POST['scopeId'] ?? null) ?: ($_GET['scopeId'] ?? null);
+	$imageId = $_GET['imageId'] ?? null;
+	$preset = ($_POST) ? ($_POST[$_POST['controlpre'] ?? ''] ?? null) : ($_GET['pre'] ?? null);
 	$runId = '';
-	if ($sessionId == $_POST['sessionIdmemo']) {
-		$imageId = ($_POST['imageId']) ? $_POST['imageId'] : $imageId;
-		$runId = $_POST[$_POST['controlview'].'ptclrun'];
+	if ($sessionId == ($_POST['sessionIdmemo'] ?? null)) {
+		$imageId = ($_POST['imageId'] ?? null) ?: $imageId;
+		$runId = $_POST[($_POST['controlview'] ?? '').'ptclrun'] ?? null;
 	}
 	return array($projectId, $sessionId, $imageId, $preset, $runId,$scopeId);
 }

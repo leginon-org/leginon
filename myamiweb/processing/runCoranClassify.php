@@ -16,7 +16,7 @@ require_once "inc/processing.inc";
 require_once "inc/summarytables.inc";
 
 // IF VALUES SUBMITTED, EVALUATE DATA
-if ($_POST['process']) {
+if (($_POST['process'] ?? null)) {
 	runSpiderCoranClassify();
 } else {
 	createSpiderCoranClassifyForm();
@@ -24,14 +24,14 @@ if ($_POST['process']) {
 
 function createSpiderCoranClassifyForm($extra=false, $title='coranClassify.py Launcher', $heading='Spider Coran Classification') {
 	// check if coming directly from a session
-	$expId=$_GET['expId'];
-	$selectAlignId=$_GET['alignId'];
+	$expId=($_GET['expId'] ?? null);
+	$selectAlignId=($_GET['alignId'] ?? null);
 	if ($expId){
 		$sessionId=$expId;
 		$projectId=getProjectId();
 		$formAction=$_SERVER['PHP_SELF']."?expId=$expId";
 	} else {
-		$sessionId=$_POST['sessionId'];
+		$sessionId=($_POST['sessionId'] ?? null);
 		$formAction=$_SERVER['PHP_SELF'];
 		$projectId=getProjectId();
 	}
@@ -78,14 +78,14 @@ function createSpiderCoranClassifyForm($extra=false, $title='coranClassify.py La
 	$sessionpath=getBaseAppionPath($sessioninfo).'/align/';
 
 	// set commit on by default when first loading page, else set
-	$commitcheck = ($_POST['commit']=='on' || !$_POST['process']) ? 'checked' : '';
+	$commitcheck = (($_POST['commit'] ?? null)=='on' || !($_POST['process'] ?? null)) ? 'checked' : '';
 	// Set any existing parameters in form
-	$sessionpathval = ($_POST['outdir']) ? $_POST['outdir'] : $sessionpath;
+	$sessionpathval = (($_POST['outdir'] ?? null)) ? ($_POST['outdir'] ?? null) : $sessionpath;
 	while (file_exists($sessionpathval.'coran'.($coranruns+1)))
 		$coranruns += 1;
-	$runnameval = ($_POST['runname']) ? $_POST['runname'] : 'coran'.($coranruns+1);
-	$rundescrval = $_POST['description'];
-	$numfactors = ($_POST['numfactors']) ? $_POST['numfactors'] : '20';
+	$runnameval = (($_POST['runname'] ?? null)) ? ($_POST['runname'] ?? null) : 'coran'.($coranruns+1);
+	$rundescrval = ($_POST['description'] ?? null);
+	$numfactors = (($_POST['numfactors'] ?? null)) ? ($_POST['numfactors'] ?? null) : '20';
 
 
 	$defaultbin = 3;
@@ -167,7 +167,7 @@ function createSpiderCoranClassifyForm($extra=false, $title='coranClassify.py La
 	echo "  <TABLE CELLPADDING='5' BORDER='0'>\n";
 	echo "  <TR><TD VALIGN='TOP'>\n";
 
-	$maskrad = ($_POST['maskrad']) ? $_POST['maskrad'] : (int) $defaultmaskrad;
+	$maskrad = (($_POST['maskrad'] ?? null)) ? ($_POST['maskrad'] ?? null) : (int) $defaultmaskrad;
 	echo "<INPUT TYPE='text' NAME='maskrad' SIZE='4' VALUE='$maskrad'>\n";
 	echo docpop('maskrad','Mask Radius');
 	echo "<font size='-2'>(&Aring;ngstroms)</font>\n";
@@ -180,7 +180,7 @@ function createSpiderCoranClassifyForm($extra=false, $title='coranClassify.py La
 	echo "<br/>\n";
 	echo "<br/>\n";
 
-	$bin = ($_POST['bin']) ? $_POST['bin'] : $defaultbin;
+	$bin = (($_POST['bin'] ?? null)) ? ($_POST['bin'] ?? null) : $defaultbin;
 	echo "<INPUT TYPE='text' NAME='bin' VALUE='$bin' SIZE='4'>\n";
 	echo docpop('coranbin','Particle binning');
 	echo "<br/>\n";
@@ -205,7 +205,7 @@ function createSpiderCoranClassifyForm($extra=false, $title='coranClassify.py La
 	echo "</table>\n";
 	echo "</form>\n";
 	// first time loading page, set defaults:
-	if (!$_POST['process']) {
+	if (!($_POST['process'] ?? null)) {
 		echo "<script>switchDefaults(document.viewerform.stackval.options[0].value);</script>\n";
 	}
 
@@ -219,16 +219,16 @@ function runSpiderCoranClassify() {
 	/* *******************
 	PART 1: Get variables
 	******************** */
-	$expId=$_GET['expId'];
-	$runname=$_POST['runname'];
-	$outdir=$_POST['outdir'];
-	$stackval=$_POST['stackval'];
+	$expId=($_GET['expId'] ?? null);
+	$runname=($_POST['runname'] ?? null);
+	$outdir=($_POST['outdir'] ?? null);
+	$stackval=($_POST['stackval'] ?? null);
 	list($stackid,$apix,$boxsz) = preg_split('%\|--\|%',$stackval);
-	$maskrad=$_POST['maskrad'];
-	$numfactors=$_POST['numfactors'];
-	$bin=$_POST['bin'];
-	$description=$_POST['description'];
-	$commit = ($_POST['commit']=="on") ? '--commit' : '';
+	$maskrad=($_POST['maskrad'] ?? null);
+	$numfactors=($_POST['numfactors'] ?? null);
+	$bin=($_POST['bin'] ?? null);
+	$description=($_POST['description'] ?? null);
+	$commit = (($_POST['commit'] ?? null)=="on") ? '--commit' : '';
 	
 	/* *******************
 	PART 2: Check for conflicts, if there is an error display the form again

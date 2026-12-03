@@ -16,7 +16,7 @@ require_once "inc/viewer.inc";
 require_once "inc/processing.inc";
 
 // IF VALUES SUBMITTED, EVALUATE DATA
-if ($_POST['process']) {
+if (($_POST['process'] ?? null)) {
 	runMaxLikeAlign();
 } else {
 	createMaxLikeAlignForm();
@@ -24,13 +24,13 @@ if ($_POST['process']) {
 
 function createMaxLikeAlignForm($extra=false, $title='maxlikeAlignment.py Launcher', $heading='Maximum Likelihood Alignment') {
 	// check if coming directly from a session
-	$expId=$_GET['expId'];
+	$expId=($_GET['expId'] ?? null);
 	if ($expId){
 		$sessionId=$expId;
 		$projectId=getProjectId();
 		$formAction=$_SERVER['PHP_SELF']."?expId=$expId";
 	} else {
-		$sessionId=$_POST['sessionId'];
+		$sessionId=($_POST['sessionId'] ?? null);
 		$projectId=getProjectId();
 		$formAction=$_SERVER['PHP_SELF'];
 	}
@@ -117,28 +117,28 @@ function createMaxLikeAlignForm($extra=false, $title='maxlikeAlignment.py Launch
 	}
 
 	// set commit on by default when first loading page, else set
-	$commitcheck = ($_POST['commit']=='on' || !$_POST['process']) ? 'checked' : '';
+	$commitcheck = (($_POST['commit'] ?? null)=='on' || !($_POST['process'] ?? null)) ? 'checked' : '';
 	// Set any existing parameters in form
-	$sessionpathval = ($_POST['outdir']) ? $_POST['outdir'] : $sessionpath;
+	$sessionpathval = (($_POST['outdir'] ?? null)) ? ($_POST['outdir'] ?? null) : $sessionpath;
 	while (file_exists($sessionpathval.'maxlike'.($alignruns+1)))
 		$alignruns += 1;
-	$runname = ($_POST['runname']) ? $_POST['runname'] : 'maxlike'.($alignruns+1);
-	$description = $_POST['description'];
-	$stackidstr = $_POST['stackval'];
+	$runname = (($_POST['runname'] ?? null)) ? ($_POST['runname'] ?? null) : 'maxlike'.($alignruns+1);
+	$description = ($_POST['description'] ?? null);
+	$stackidstr = ($_POST['stackval'] ?? null);
 	list($stackidval) = preg_split('%\|--\|%',$stackidstr);
-	$bin = ($_POST['bin']) ? $_POST['bin'] : '1';
-	$numpart = ($_POST['numpart']) ? $_POST['numpart'] : '3000';
-	$lowpass = ($_POST['lowpass']) ? $_POST['lowpass'] : '10';
-	$highpass = ($_POST['highpass']) ? $_POST['highpass'] : '2000';
-	$numref = ($_POST['numref']) ? $_POST['numref'] : intval(sqrt($numpart));
-	$nproc = ($_POST['nproc']) ? $_POST['nproc'] : '4';
-	$angle = ($_POST['angle']) ? $_POST['angle'] : '5';
-	$clipdiam = ($_POST['clipdiam']) ? $_POST['clipdiam'] : '';
-	$maxiter = ($_POST['maxiter']) ? $_POST['maxiter'] : '15';
-	$mirror = ($_POST['mirror']=='on' || !$_POST['process']) ? 'checked' : '';
-	$savemem = ($_POST['savemem']=='on' || !$_POST['process']) ? 'checked' : '';
-	$distributionval = ($_POST['distribution']) ? $_POST['distribution'] : 'gauss';
-	$fast = ($_POST['fast']=='on' || !$_POST['fast']) ? 'checked' : '';
+	$bin = (($_POST['bin'] ?? null)) ? ($_POST['bin'] ?? null) : '1';
+	$numpart = (($_POST['numpart'] ?? null)) ? ($_POST['numpart'] ?? null) : '3000';
+	$lowpass = (($_POST['lowpass'] ?? null)) ? ($_POST['lowpass'] ?? null) : '10';
+	$highpass = (($_POST['highpass'] ?? null)) ? ($_POST['highpass'] ?? null) : '2000';
+	$numref = (($_POST['numref'] ?? null)) ? ($_POST['numref'] ?? null) : intval(sqrt($numpart));
+	$nproc = (($_POST['nproc'] ?? null)) ? ($_POST['nproc'] ?? null) : '4';
+	$angle = (($_POST['angle'] ?? null)) ? ($_POST['angle'] ?? null) : '5';
+	$clipdiam = (($_POST['clipdiam'] ?? null)) ? ($_POST['clipdiam'] ?? null) : '';
+	$maxiter = (($_POST['maxiter'] ?? null)) ? ($_POST['maxiter'] ?? null) : '15';
+	$mirror = (($_POST['mirror'] ?? null)=='on' || !($_POST['process'] ?? null)) ? 'checked' : '';
+	$savemem = (($_POST['savemem'] ?? null)=='on' || !($_POST['process'] ?? null)) ? 'checked' : '';
+	$distributionval = (($_POST['distribution'] ?? null)) ? ($_POST['distribution'] ?? null) : 'gauss';
+	$fast = (($_POST['fast'] ?? null)=='on' || !($_POST['fast'] ?? null)) ? 'checked' : '';
 
 	echo "<table border='0' class='tableborder'>\n<tr><td valign='top'>\n";
 	echo "<table border='0' cellpadding='5'>\n";
@@ -263,7 +263,7 @@ function createMaxLikeAlignForm($extra=false, $title='maxlikeAlignment.py Launch
 	echo ">\n";
 	$values = array('normal'=>'Normal search', 'narrow'=>'Faster, narrower search', 'wide'=>'Slower, longer search');
 	foreach ($values as $val => $desc) {
-		$checkselection = ($_POST['fastmode']==$val) ? 'selected' : '';
+		$checkselection = (($_POST['fastmode'] ?? null)==$val) ? 'selected' : '';
 		echo " <option value=$val $checkselection>$desc</option>\n";
 	}
 	echo "</select>\n";
@@ -275,7 +275,7 @@ function createMaxLikeAlignForm($extra=false, $title='maxlikeAlignment.py Launch
 	echo "&nbsp;&nbsp;<select name='converge' $converge >\n";
 	$values = array('normal'=>'Normal search', 'fast'=>'Faster, shorter search', 'slow'=>'Slower, longer search');
 	foreach ($values as $val => $desc) {
-		$checkselection = ($_POST['converge']==$val) ? 'selected' : '';
+		$checkselection = (($_POST['converge'] ?? null)==$val) ? 'selected' : '';
 		echo " <option value='$val' $checkselection>$desc</option>\n";
 	}
 	echo "</select>\n";
@@ -309,7 +309,7 @@ function createMaxLikeAlignForm($extra=false, $title='maxlikeAlignment.py Launch
 	echo "</table>\n";
 	echo "</form>\n";
 	// first time loading page, set defaults:
-	if (!$_POST['process']) {
+	if (!($_POST['process'] ?? null)) {
 		echo "<script>switchDefaults(document.viewerform.stackval.options[0].value);</script>\n";
 	}
 
@@ -326,28 +326,28 @@ function createMaxLikeAlignForm($extra=false, $title='maxlikeAlignment.py Launch
 }
 
 function runMaxLikeAlign() {
-	$expId=$_GET['expId'];
-	$runname=$_POST['runname'];
-	$outdir=$_POST['outdir'];
-	$stackval=$_POST['stackval'];
-	$highpass=$_POST['highpass'];
-	$lowpass=$_POST['lowpass'];
-	$numpart=$_POST['numpart'];
-	$numref=$_POST['numref'];
-	$angle=$_POST['angle'];
-	$clipdiam=$_POST['clipdiam'];
-	$maxiter=$_POST['maxiter'];
-	$bin=$_POST['bin'];
-	$description=$_POST['description'];
+	$expId=($_GET['expId'] ?? null);
+	$runname=($_POST['runname'] ?? null);
+	$outdir=($_POST['outdir'] ?? null);
+	$stackval=($_POST['stackval'] ?? null);
+	$highpass=($_POST['highpass'] ?? null);
+	$lowpass=($_POST['lowpass'] ?? null);
+	$numpart=($_POST['numpart'] ?? null);
+	$numref=($_POST['numref'] ?? null);
+	$angle=($_POST['angle'] ?? null);
+	$clipdiam=($_POST['clipdiam'] ?? null);
+	$maxiter=($_POST['maxiter'] ?? null);
+	$bin=($_POST['bin'] ?? null);
+	$description=($_POST['description'] ?? null);
 	//$fast = ($_POST['fast']=="on") ? true : false;
 	$fast = true;
-	$fastmode = $_POST['fastmode'];
-	$converge = $_POST['converge'];
-	$mirror = ($_POST['mirror']=="on") ? true : false;
-	$savemem = ($_POST['savemem']=="on") ? true : false;
-	$commit = ($_POST['commit']=="on") ? true : false;
-	$nproc = ($_POST['nproc']) ? $_POST['nproc'] : 1;
-	$distribution = $_POST['distribution'];
+	$fastmode = ($_POST['fastmode'] ?? null);
+	$converge = ($_POST['converge'] ?? null);
+	$mirror = (($_POST['mirror'] ?? null)=="on") ? true : false;
+	$savemem = (($_POST['savemem'] ?? null)=="on") ? true : false;
+	$commit = (($_POST['commit'] ?? null)=="on") ? true : false;
+	$nproc = (($_POST['nproc'] ?? null)) ? ($_POST['nproc'] ?? null) : 1;
+	$distribution = ($_POST['distribution'] ?? null);
 
 	// get stack id, apix, & box size from input
 	list($stackid,$apix,$boxsz) = preg_split('%\|--\|%',$stackval);

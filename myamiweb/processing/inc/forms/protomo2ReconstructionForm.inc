@@ -17,29 +17,29 @@ session_set_cookie_params(604800);
 
 session_start();
 if (isset($_GET['runname'])) {  //If user is coming from main summary
-	$tiltseries=$_GET['tiltseries'];
-	$outdir=$_GET['outdir'];
-	$runname=$_GET['runname'];
-	$_POST['runname']=$_GET['runname'];
-	$_SESSION['runname']=$_GET['runname'];
+	$tiltseries=($_GET['tiltseries'] ?? null);
+	$outdir=($_GET['outdir'] ?? null);
+	$runname=($_GET['runname'] ?? null);
+	$_POST['runname']=($_GET['runname'] ?? null);
+	$_SESSION['runname']=($_GET['runname'] ?? null);
 }elseif (isset($_GET['tiltseries'])) {  //If user is coming from batch
-	$tiltseries=ltrim($_GET['tiltseries'], '0');
-	$outdir=$_GET['rundir'];
-	$runname='tiltseries'.$_GET['tiltseries'];
+	$tiltseries=ltrim(($_GET['tiltseries'] ?? null), '0');
+	$outdir=($_GET['rundir'] ?? null);
+	$runname='tiltseries'.($_GET['tiltseries'] ?? null);
 	$_SESSION['from_batch']=1;
 }else{
-	$tiltseries=$_SESSION['tiltseries'];
-	$outdir=$_SESSION['outdir'];
-	$runname=$_SESSION['runname'];
+	$tiltseries=($_SESSION['tiltseries'] ?? null);
+	$outdir=($_SESSION['outdir'] ?? null);
+	$runname=($_SESSION['runname'] ?? null);
 }
-$sessionname=$_SESSION['sessionname'];
-$imageinfo=$_SESSION['imageinfo'];
-$protomo_outdir = $_SESSION['protomo_outdir'];
-$preset_size = $_SESSION['preset_size'];
-$preset_search = $_SESSION['preset_search'];
-$preset_type = $_SESSION['preset_type'];
+$sessionname=($_SESSION['sessionname'] ?? null);
+$imageinfo=($_SESSION['imageinfo'] ?? null);
+$protomo_outdir = ($_SESSION['protomo_outdir'] ?? null);
+$preset_size = ($_SESSION['preset_size'] ?? null);
+$preset_search = ($_SESSION['preset_search'] ?? null);
+$preset_type = ($_SESSION['preset_type'] ?? null);
 $unselect=0;
-if (!isset($_SESSION['iter']) or ($_SESSION['erase_refine'] == 1)) {
+if (!isset($_SESSION['iter']) or (($_SESSION['erase_refine'] ?? null) == 1)) {
 	#Find the last iteration
 	for($iter = 1000; $iter > 0; $iter--)
 	{
@@ -61,7 +61,7 @@ if (!isset($_SESSION['iter']) or ($_SESSION['erase_refine'] == 1)) {
 			}
 	}
 }
-if ($_SESSION['erase_refine'] == 1){  //Just using erase_refine as a token
+if (($_SESSION['erase_refine'] ?? null) == 1){  //Just using erase_refine as a token
 	$_SESSION['erase_refine'] = 0;
 }
 
@@ -91,7 +91,7 @@ class Protomo2ReconstructionForm extends BasicLayoutForm
 		$html.= '<hr /><br><center><select name="reconstruction_actions" onchange=submit() style="width:225px">';
 		for ($i = 1; $i < count($action_settings)+1; $i++) {
 			$html.= '<option ';
-			if ($i == $_POST['reconstruction_actions']) {
+			if ($i == ($_POST['reconstruction_actions'] ?? null)) {
 				$html.= 'selected ';
 			}
 			$html.= 'value="'.$i.'">'.$action_settings[$i-1].'</option>';
@@ -104,7 +104,7 @@ class Protomo2ReconstructionForm extends BasicLayoutForm
 		$html.= '<br><select name="reconstruction_method" onchange=submit() style="width:225px">';
 		for ($i = 1; $i < count($method_settings)+1; $i++) {
 			$html.= '<option ';
-			if ($i == $_POST['reconstruction_method']) {
+			if ($i == ($_POST['reconstruction_method'] ?? null)) {
 				$html.= 'selected ';
 			}
 			$html.= 'value="'.$i.'">'.$method_settings[$i-1].'</option>';
@@ -113,12 +113,12 @@ class Protomo2ReconstructionForm extends BasicLayoutForm
 		
 		global $imageinfo;
 		global $protomo_outdir;
-		$tiltseries=$_SESSION['tiltseries'];
-		$_POST['runname']=$_SESSION['runname'];
-		$_POST['outdir']=$_SESSION['outdir'];
-		$_POST['protomo_outdir']=$_SESSION['protomo_outdir'];
+		$tiltseries=($_SESSION['tiltseries'] ?? null);
+		$_POST['runname']=($_SESSION['runname'] ?? null);
+		$_POST['outdir']=($_SESSION['outdir'] ?? null);
+		$_POST['protomo_outdir']=($_SESSION['protomo_outdir'] ?? null);
 		$_POST['pixelsize'] = $imageinfo['pixelsize']*pow(10,10);
-		$recon_iter=$_SESSION['iter'];
+		$recon_iter=($_SESSION['iter'] ?? null);
 		$recon_map_size_x = $imageinfo['dimx'];
 		$recon_map_size_y = $imageinfo['dimy'];
 		$recon_lp_diam_x = round(pow(10,10)*$imageinfo['pixelsize']*8);
@@ -127,9 +127,9 @@ class Protomo2ReconstructionForm extends BasicLayoutForm
 		//------ Set Parameters for the parent class, BasicLoopForm (general Appion params) -----//
 		
 		// Set the publications to be references on the web pages
-		if ($_POST['reconstruction_method'] == 1) {
+		if (($_POST['reconstruction_method'] ?? null) == 1) {
 			$pubList = array('appion-protomo', 'protomo', 'imodctf', 'dose_comp');
-		} elseif ($_POST['reconstruction_method'] == 2 or $_POST['reconstruction_method'] == 3) {
+		} elseif (($_POST['reconstruction_method'] ?? null) == 2 or ($_POST['reconstruction_method'] ?? null) == 3) {
 			$pubList = array('appion-protomo', 'imodctf', 'dose_comp', 'tomo3d1', 'tomo3d2');
 		} else {
 			$pubList = array('appion-protomo', 'imodctf', 'dose_comp');
@@ -172,7 +172,7 @@ class Protomo2ReconstructionForm extends BasicLayoutForm
 		$params->addParam( "recon_iter", $recon_iter, "Refinement Iteration used to generate Reconstruction" );
 		$params->addParam( "reconstruction_actions", $reconstruction_actions, "Reconstruction Actions" );
 		$params->addParam( "reconstruction_method", $reconstruction_method, "Reconstruction Method" );
-		if ($_POST['reconstruction_method'] == 4){
+		if (($_POST['reconstruction_method'] ?? null) == 4){
 			$params->addParam( "recon_map_sampling", $recon_map_sampling, "Stack Sampling" );
 		} else {
 			$params->addParam( "recon_map_sampling", $recon_map_sampling, "Reconstruction Sampling" );
@@ -200,7 +200,7 @@ class Protomo2ReconstructionForm extends BasicLayoutForm
 		// Validations
 		$params->addValidation( "recon_iter", "req" );
 		$params->addValidation( "recon_iter", "num" );
-		if ($_POST['reconstruction_method'] == 1 or $_POST['reconstruction_method'] == 2 or $_POST['reconstruction_method'] == 3){
+		if (($_POST['reconstruction_method'] ?? null) == 1 or ($_POST['reconstruction_method'] ?? null) == 2 or ($_POST['reconstruction_method'] ?? null) == 3){
 			$params->addValidation( "recon_thickness", "req" );
 		}
 		
@@ -227,7 +227,7 @@ class Protomo2ReconstructionForm extends BasicLayoutForm
 		$bestbin1or2 = pathinfo($bestbin1or2_file[0], PATHINFO_EXTENSION);
 		$worst = pathinfo($worst_file[0], PATHINFO_EXTENSION);
 		
-		if ($_POST['reconstruction_actions'] == 2 or $_POST['reconstruction_actions'] == 4){
+		if (($_POST['reconstruction_actions'] ?? null) == 2 or ($_POST['reconstruction_actions'] ?? null) == 4){
 			$html .= "
 			<br />
 			<H4>CTF Correction Parameters ".docpop('ctf_info', '(Info)')."</H4>
@@ -237,13 +237,13 @@ class Protomo2ReconstructionForm extends BasicLayoutForm
 			$html.= '<br><select name="ctf_correct" onchange=submit() style="width:66px">';
 			for ($i = 1; $i < count($ctf_options)+1; $i++) {
 				$html.= '<option ';
-				if ($i == $_POST['ctf_correct']) {
+				if ($i == ($_POST['ctf_correct'] ?? null)) {
 					$html.= 'selected ';
 				}
 				$html.= 'value="'.$i.'">'.$ctf_options[$i-1].'</option>';
 			}
 			$html.= '</select>'; $html.= docpop('ctf_correct', ' Correct for CTF').'<br>';
-			if ($_POST['ctf_correct'] == 1) {
+			if (($_POST['ctf_correct'] ?? null) == 1) {
 				$html.= $params->insertTextField( "amp_contrast_ctf", $fieldSize );
 				$html.= $params->insertTextField( "defocus_difference", $fieldSize );
 				$html.= '<select name="amp_correct" style="width:66px">';
@@ -253,7 +253,7 @@ class Protomo2ReconstructionForm extends BasicLayoutForm
 				$html.= $params->insertTextFieldInRow( "amp_correct_w1", $fieldSize ).'│ ';
 				$html.= $params->insertTextField( "amp_correct_w2", $fieldSize );
 				
-			} elseif ($_POST['ctf_correct'] == 2) {
+			} elseif (($_POST['ctf_correct'] ?? null) == 2) {
 				$html.= '<select name="frame_aligned" style="width:66px">';
 				$html.= '<option selected value="True">True</option>';
 				$html.= '<option value="False">False</option>';
@@ -264,7 +264,7 @@ class Protomo2ReconstructionForm extends BasicLayoutForm
 			}
 		}
 		
-		if ($_POST['reconstruction_actions'] == 3 or $_POST['reconstruction_actions'] == 4){
+		if (($_POST['reconstruction_actions'] ?? null) == 3 or ($_POST['reconstruction_actions'] ?? null) == 4){
 			$html .= "
 			<br>
 			<H4>Dose Compensation Parameters ".docpop('dose_info', '(Info)')."</H4>
@@ -282,7 +282,7 @@ class Protomo2ReconstructionForm extends BasicLayoutForm
 			$html.= $params->insertTextField( "dose_c", $fieldSize );
 		}
 		
-		if ($_POST['reconstruction_method'] == 4){
+		if (($_POST['reconstruction_method'] ?? null) == 4){
 			$html .= "
 			<br />
 			<H4>Stack Parameters ".docpop('stack_info', '(Info)')."</H4>
@@ -298,30 +298,30 @@ class Protomo2ReconstructionForm extends BasicLayoutForm
 		$html.= '<option value="'.$best.'">Best</option>';
 		$html.= '<option value="'.$bestbin1or2.'">Best w/ bin=1or2</option>';
 		$html.= '<option value="'.$worst.'">Worst</option>';
-		for ($i=1; $i <= $_SESSION['iters']; $i++)
+		for ($i=1; $i <= ($_SESSION['iters'] ?? null); $i++)
 		{
-			if ($i == $_SESSION['iter'] and $unselect == 0){
-				$_SESSION['recon_iter'] = $_SESSION['iter'];
+			if ($i == ($_SESSION['iter'] ?? null) and $unselect == 0){
+				$_SESSION['recon_iter'] = ($_SESSION['iter'] ?? null);
 				$html.= '<option selected value="'.$i.'">'.$i.'</option>';
-			}elseif ($i == $_POST['recon_iter']){
-				$_SESSION['recon_iter'] = $_POST['recon_iter'];
+			}elseif ($i == ($_POST['recon_iter'] ?? null)){
+				$_SESSION['recon_iter'] = ($_POST['recon_iter'] ?? null);
 				$html.= '<option selected value="'.$i.'">'.$i.'</option>';
 			}else{
 				$html.= '<option value="'.$i.'">'.$i.'</option>';
 			}
 		}
-		if ($_POST['reconstruction_method'] == 4){
+		if (($_POST['reconstruction_method'] ?? null) == 4){
 			$html.= '</select>'; $html.= docpop('protomo_recon_iter', ' Refinement Iteration used to generate Stack<br>');
 		} else {
 			$html.= '</select>'; $html.= docpop('protomo_recon_iter', ' Refinement Iteration used to generate Reconstruction<br>');
 		}
-		if ($_POST['reconstruction_method'] == 1){
+		if (($_POST['reconstruction_method'] ?? null) == 1){
 			$html.= $params->insertTextField( "recon_map_sampling", $fieldSize );
 			$html.= $params->insertTextField( "recon_map_size_x", $fieldSize );
 			$html.= $params->insertTextField( "recon_map_size_y", $fieldSize );
 			$html.= $params->insertTextField( "recon_thickness", $fieldSize );
 		}
-		if ($_POST['reconstruction_method'] == 2 or $_POST['reconstruction_method'] == 3){
+		if (($_POST['reconstruction_method'] ?? null) == 2 or ($_POST['reconstruction_method'] ?? null) == 3){
 			$html.= $params->insertTextFieldInRow( "recon_map_sampling", $fieldSize ).'│ ';
 			$html.= '<select name="bin_type" style="width:100px">';
 			$html.= '<option selected value="fourier">Fourier</option>';
@@ -331,7 +331,7 @@ class Protomo2ReconstructionForm extends BasicLayoutForm
 			$html.= $params->insertTextField( "recon_thickness", $fieldSize );
 			$html.= $params->insertTextField( "tomo3d_procs", $fieldSize );
 		}
-		if ($_POST['reconstruction_method'] == 4){
+		if (($_POST['reconstruction_method'] ?? null) == 4){
 			$html.= $params->insertTextFieldInRow( "recon_map_sampling", $fieldSize ).'│ ';
 			$html.= '<select name="bin_type" style="width:100px">';
 			$html.= '<option selected value="fourier">Fourier</option>';
@@ -345,7 +345,7 @@ class Protomo2ReconstructionForm extends BasicLayoutForm
 		$html.= $params->insertTextFieldInRow( "negative_recon", $fieldSize ).'│ ';
 		$html.= $params->insertTextField( "positive_recon", $fieldSize );
 		$html.= $params->insertTextField( "defocus_save_recon", $fieldSize );
-		if ($_POST['reconstruction_method'] == 1){
+		if (($_POST['reconstruction_method'] ?? null) == 1){
 			$html.= '<select name="recon_lowpass" style="width:100px">';
 			$html.= '<option value="True">True</option>';
 			$html.= '<option selected value="False">False</option>';
@@ -353,13 +353,13 @@ class Protomo2ReconstructionForm extends BasicLayoutForm
 			$html.= $params->insertTextFieldInRow( "recon_lp_diam_x", $fieldSize ).'│ ';
 			$html.= $params->insertTextField( "recon_lp_diam_y", $fieldSize );
 		}
-		if ($_POST['reconstruction_method'] == 3){
+		if (($_POST['reconstruction_method'] ?? null) == 3){
 			$html.= $params->insertTextField( "tomo3d_sirt_iters", $fieldSize );
 		}
-		if ($_POST['reconstruction_method'] == 2 or $_POST['reconstruction_method'] == 3){
+		if (($_POST['reconstruction_method'] ?? null) == 2 or ($_POST['reconstruction_method'] ?? null) == 3){
 			$html.= $params->insertTextField( "tomo3d_options", $fieldSize2 );
 		}
-		if ($_POST['reconstruction_method'] == 1 or $_POST['reconstruction_method'] == 2 or $_POST['reconstruction_method'] == 3){
+		if (($_POST['reconstruction_method'] ?? null) == 1 or ($_POST['reconstruction_method'] ?? null) == 2 or ($_POST['reconstruction_method'] ?? null) == 3){
 			$html.= $params->insertTextField( "link_recon", $fieldSize2 );
 		}
 		
@@ -372,13 +372,13 @@ class Protomo2ReconstructionForm extends BasicLayoutForm
 			$html.= '<br><select name="pick_tomogram" onchange=submit() style="width:120px">';
 			for ($i = 1; $i < count($pick_tomogram)+1; $i++) {
 				$html.= '<option ';
-				if ($i == $_POST['pick_tomogram']) {
+				if ($i == ($_POST['pick_tomogram'] ?? null)) {
 					$html.= 'selected ';
 				}
 				$html.= 'value="'.$i.'">'.$pick_tomogram[$i-1].'</option>';
 			}
 			$html.= '</select>'; $html.= docpop('pick_tomogram', ' Tomogram Picking Method').'<br>';
-			if ($_POST['pick_tomogram'] == 1) {
+			if (($_POST['pick_tomogram'] ?? null) == 1) {
 				$html.= $params->insertTextFieldInRow( "dog_particle_diam", $fieldSize ).' +- ';
 				$html.= $params->insertTextField( "dog_diam_variance", $fieldSize );
 				$html.= $params->insertTextField( "dog_max_picks", $fieldSize );
@@ -392,7 +392,7 @@ class Protomo2ReconstructionForm extends BasicLayoutForm
 		global $outdir;
 		global $runname;
 		global $tiltseries;
-		$corr_gif_files = glob("$outdir/$runname/media/corrplots/series".sprintf('%04d',$tiltseries).sprintf('%03d',$_SESSION['recon_iter']-1)."*.gif");
+		$corr_gif_files = glob("$outdir/$runname/media/corrplots/series".sprintf('%04d',$tiltseries).sprintf('%03d',($_SESSION['recon_iter'] ?? null)-1)."*.gif");
 		
 		$corr_coa = "loadimg.php?rawgif=1&filename=".$corr_gif_files[0];
 		$corr_cofx = "loadimg.php?rawgif=1&filename=".$corr_gif_files[1];
@@ -401,23 +401,23 @@ class Protomo2ReconstructionForm extends BasicLayoutForm
 		$corr_scl = "loadimg.php?rawgif=1&filename=".$corr_gif_files[4];
 		
 		$html .= "<br>
-			<H4><center><b>Correction Factor Plots for Iteration #".$_SESSION['recon_iter']." ".docpop('corrimageinfo_recon', '(Info)')."</b></center></H4>";
+			<H4><center><b>Correction Factor Plots for Iteration #".($_SESSION['recon_iter'] ?? null)." ".docpop('corrimageinfo_recon', '(Info)')."</b></center></H4>";
 		$html .= '<br><center><table id="" class="display" cellspacing="0" border="1" width=650><tr>';
 		$html .= '<th>Correction Factor (x)</th>';
 		$html .= '<th>Correction Factor (y)</th>';
 		$html .= "</tr><tr>";
-		$html .= '<td><center><a href="protomo2RefineIterationSummary.php?iter='.$_SESSION['recon_iter'].'&outdir='.$outdir.'&runname='.$runname.'&tiltseries='.$tiltseries.'" target="_blank"><img src="'.$corr_cofx.'" alt="cofx" width="325" /></a></center></td>';
-		$html .= '<td><center><a href="protomo2RefineIterationSummary.php?iter='.$_SESSION['recon_iter'].'&outdir='.$outdir.'&runname='.$runname.'&tiltseries='.$tiltseries.'" target="_blank"><img src="'.$corr_cofy.'" alt="cofy" width="325" /></a></center></td>';
+		$html .= '<td><center><a href="protomo2RefineIterationSummary.php?iter='.($_SESSION['recon_iter'] ?? null).'&outdir='.$outdir.'&runname='.$runname.'&tiltseries='.$tiltseries.'" target="_blank"><img src="'.$corr_cofx.'" alt="cofx" width="325" /></a></center></td>';
+		$html .= '<td><center><a href="protomo2RefineIterationSummary.php?iter='.($_SESSION['recon_iter'] ?? null).'&outdir='.$outdir.'&runname='.$runname.'&tiltseries='.$tiltseries.'" target="_blank"><img src="'.$corr_cofy.'" alt="cofy" width="325" /></a></center></td>';
 		$html .= "</tr><tr>";
 		$html .= '<th>Correction Factor for Rotation (degrees)</th>';
 		$html .= '<th>Correction Factor for Scaling</th>';
 		$html .= "</tr><tr>";
-		$html .= '<td><center><a href="protomo2RefineIterationSummary.php?iter='.$_SESSION['recon_iter'].'&outdir='.$outdir.'&runname='.$runname.'&tiltseries='.$tiltseries.'" target="_blank"><img src="'.$corr_rot.'" alt="rot" width="325" /></a></center></td>';
-		$html .= '<td><center><a href="protomo2RefineIterationSummary.php?iter='.$_SESSION['recon_iter'].'&outdir='.$outdir.'&runname='.$runname.'&tiltseries='.$tiltseries.'" target="_blank"><img src="'.$corr_scl.'" alt="scl" width="325" /></a></center></td>';
+		$html .= '<td><center><a href="protomo2RefineIterationSummary.php?iter='.($_SESSION['recon_iter'] ?? null).'&outdir='.$outdir.'&runname='.$runname.'&tiltseries='.$tiltseries.'" target="_blank"><img src="'.$corr_rot.'" alt="rot" width="325" /></a></center></td>';
+		$html .= '<td><center><a href="protomo2RefineIterationSummary.php?iter='.($_SESSION['recon_iter'] ?? null).'&outdir='.$outdir.'&runname='.$runname.'&tiltseries='.$tiltseries.'" target="_blank"><img src="'.$corr_scl.'" alt="scl" width="325" /></a></center></td>';
 		$html .= '</tr><tr></table></center><br><hr />';
 
 		// Only display link to next step in tomo processing if on completed Command page
-		if ($_POST["process"] != "Just Show Command")
+		if (($_POST["process"] ?? null) != "Just Show Command")
 		{
 			$html .= "<br></br>
 			<b><center>[Enter all required parameters and click 'Just Show Command' to proceed]</center></b>";
@@ -435,7 +435,7 @@ class Protomo2ReconstructionForm extends BasicLayoutForm
 		global $tiltseries;
 		global $sessionname;
 		
-		$pixelsize=$_POST['pixelsize'];
+		$pixelsize=($_POST['pixelsize'] ?? null);
 		$command.="--pixelsize=$pixelsize ";
 		$command.="--tiltseries=$tiltseries ";
 		$command.="--sessionname=$sessionname ";
@@ -447,6 +447,7 @@ class Protomo2ReconstructionForm extends BasicLayoutForm
 	// to the next step of the Protomo workflow.
 	public function generateFormFooter()
 	{
+		$html = '';
 		global $tiltseries;
 		global $sessionname;
 		global $runname;
@@ -460,12 +461,12 @@ class Protomo2ReconstructionForm extends BasicLayoutForm
 		$_SESSION['outdir'] = $outdir;
 		$_SESSION['iters'] = $iters;
 		$_SESSION['imageinfo'] = $imageinfo;
-		$_SESSION['thickness'] = $_POST['thickness'];
+		$_SESSION['thickness'] = ($_POST['thickness'] ?? null);
 		$_SESSION['preset_size'] = $preset_size;
 		$_SESSION['preset_search'] = $preset_search;
 		$_SESSION['preset_type'] = $preset_type;
 		
-		if ($_POST["process"] == "Just Show Command" and $_SESSION['from_batch'] == 0)
+		if (($_POST["process"] ?? null) == "Just Show Command" and ($_SESSION['from_batch'] ?? null) == 0)
 		{
 			//$html .= "<br></br>
 				//<a href='runAppionLoop.php?expId=".$this->expId."&form=Protomo2UploadForm'><b><center>[Click here to continue on to <font size='4'>Upload your Reconstruction</font>] <font size='5'>→</font></center></center></b></a>";

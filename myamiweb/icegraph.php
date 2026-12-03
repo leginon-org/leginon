@@ -12,15 +12,15 @@ require_once "inc/graph.inc";
 
 $defaultId= 1445;
 $defaultpreset='hl';
-$sessionId= ($_GET[Id]) ? $_GET[Id] : $defaultId;
-$preset = ($_GET[preset]) ? $_GET[preset] : $defaultpreset;
-$viewdata = ($_GET['vdata']==1) ? true : false;
-$viewsql = $_GET[vs];
+$sessionId= ($_GET['Id'] ?? null) ?: $defaultId;
+$preset = ($_GET['preset'] ?? null) ?: $defaultpreset;
+$viewdata = (($_GET['vdata'] ?? null)==1) ? true : false;
+$viewsql = ($_GET['vs'] ?? null);
 
 $histogram= true;
-$histaxis=($_GET['haxis']) ? $_GET['haxis'] : 'y';
-$width=$_GET['w'];
-$height=$_GET['h'];
+$histaxis=($_GET['haxis'] ?? null) ?: 'y';
+$width=($_GET['w'] ?? null);
+$height=($_GET['h'] ?? null);
 
 $thicknessdata = $leginondata->getIceThickness($sessionId, $preset);
 foreach($thicknessdata as $t) {

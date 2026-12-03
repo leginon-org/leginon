@@ -130,8 +130,8 @@ class QuickStackForm extends BasicLayoutForm
 		$params = $this->getFormParams();
 
 		$fieldSize = 5;
-		$partrunval = ($_POST['partrunid']) ? $_POST['partrunid'] : -1;
-		$binval = ($_POST['bin']) ? $_POST['bin'] : '2';
+		$partrunval = (($_POST['partrunid'] ?? null)) ? ($_POST['partrunid'] ?? null) : -1;
+		$binval = (($_POST['bin'] ?? null)) ? ($_POST['bin'] ?? null) : '2';
 		$html = "";
 		$req = "<font color='red'><B>**</b></font>";
 
@@ -176,7 +176,7 @@ class QuickStackForm extends BasicLayoutForm
 		    $pixelsize = $particle->getPixelSizeFromImgId($imgid)*1e10;
 		}
 		// Determine best box size...
-		if (!$_POST['boxsize']) {
+		if (!($_POST['boxsize'] ?? null)) {
 		    $partdiam = $partrundata[0]['diam'];
 		    $helicalstep = $partrundata[0]['helicalstep'];
 		    //echo "Diameter: $partdiam &Aring;<br/>\n";
@@ -201,7 +201,7 @@ class QuickStackForm extends BasicLayoutForm
 		    //echo "Box size: $defaultboxsize pixels<br/>\n";
 		    $boxszval = $defaultboxsize;
 		} else {
-		    $boxszval = $_POST['boxsize'];
+		    $boxszval = ($_POST['boxsize'] ?? null);
 		}
 		$params->setParamValue("init-boxsize", $boxszval);
 		$html .= $params->insertTextField( "init-boxsize", $fieldSize, "(pixels)", 'quickStack.initboxsize' );
@@ -234,6 +234,7 @@ class QuickStackForm extends BasicLayoutForm
 
 	public function generateAdditionalFormLeft()
 	{
+		$html = '';
 		$this->updateFormParams();
 		$params = $this->getFormParams();
 		$fieldSize = 5;

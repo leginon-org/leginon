@@ -19,12 +19,13 @@ require_once "inc/publication.inc";
 // should begin with uppercase. The _GET array should have the uppercase version. 
 if ( empty($_GET['form']) ) {
 	echo "<FONT COLOR='RED'><B>Missing form type in URL. Unable to load.</B><br></FONT>";
+	exit;
 }
-$form = lcfirst($_GET['form']);
+$form = lcfirst(($_GET['form'] ?? null));
 require_once "inc/forms/$form.inc";
 
 // IF VALUES SUBMITTED, EVALUATE DATA
-if ($_POST['process']) {
+if ($_POST['process'] ?? null) {
 	runAppionLoop();
 }
 // CREATE FORM PAGE
@@ -34,10 +35,10 @@ else {
 
 function createForm($extra=false) {
 	// check if coming directly from a session
-	$expId = $_GET['expId'];
+	$expId = ($_GET['expId'] ?? null);
 
 	// The _GET array should include the actual class name of the form to be displayed
-	$formClass = $_GET['form'];
+	$formClass = ($_GET['form'] ?? null);
 	$form = new $formClass( $expId, $extra );
 
 	//Display the form in depending on  $_POST
@@ -45,16 +46,18 @@ function createForm($extra=false) {
 }
 
 function runAppionLoop() {
+		$command = '';
 	/* ********************************
 	PART 1: Get variables and validate
 	*********************************** */
-	$expId = $_GET['expId'];
-	$formClass = $_GET['form'];
+	$expId = ($_GET['expId'] ?? null);
+	$formClass = ($_GET['form'] ?? null);
 	
 	// We do need to know if the user selected to test an image
-	if ($_POST['testimage']=="on") {
-		if ($_POST['testfilename'])
-			$testimage = $_POST['testfilename'];
+	$testimage = null;
+	if (($_POST['testimage'] ?? null)=="on") {
+		if ($_POST['testfilename'] ?? null)
+			$testimage = ($_POST['testfilename'] ?? null);
 	}	
 	
 	$form = new $formClass($expId, false);
@@ -70,7 +73,7 @@ function runAppionLoop() {
 	/* *******************
 	 PART 2: Copy any needed files to the cluster
 	******************** */
-	$copyCommand = $form->copyFilesToCluster($_POST['processinghost'],$_POST['remoteoutdir']);
+	$copyCommand = $form->copyFilesToCluster($_POST['processinghost'] ?? null,$_POST['remoteoutdir'] ?? null);
 	
 	/* *******************************
 	PART 3: Create program command
@@ -99,9 +102,9 @@ function runAppionLoop() {
 		// display test command
 		$html =  $form->getTestCommand($command );
 		
-		$runname 	  = $_POST['runname'];		
-		$outdir		  = $_POST['outdir'];
-		$testfilename = $_POST['testfilename'];
+		$runname 	  = ($_POST['runname'] ?? null);		
+		$outdir		  = ($_POST['outdir'] ?? null);
+		$testfilename = ($_POST['testfilename'] ?? null);
 		
 		// make sure outdir ends with '/'
 		if (substr($outdir,-1,1)!='/') $outdir.='/';

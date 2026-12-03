@@ -22,7 +22,7 @@ require_once "inc/forms/ddstackForm.inc";
 // Decide which method to enter. If this is our first time through, we create the form.
 // If the form values have already been submitted by the user, we create a processing run command.
 // The POST array is an associative array of variables passed to the current script via the HTTP POST method. 
-if ( $_POST['process'] ) 
+if ( ($_POST['process'] ?? null) ) 
 {
 	// if form values have been submitted, evaluate them and create a command
 	createCommand();
@@ -37,13 +37,13 @@ function createForm( $extra=false, $title='runCatchupDDAlign.py Launcher', $head
 	// ------ Get Project and Session (aka Experiment) Ids ------ //
 	// This is a standard chunck of code that does not often change.
 	// Get the experiment ID that was passed to this script in the URL.
-	$expId = $_GET['expId'];
+	$expId = ($_GET['expId'] ?? null);
 	if ( $expId )
 	{
 		$sessionId = $expId;
 		$formAction = $_SERVER['PHP_SELF']."?expId=$expId";
 	} else {
-		$sessionId = $_POST['sessionId'];
+		$sessionId = ($_POST['sessionId'] ?? null);
 		$formAction = $_SERVER['PHP_SELF'];
 	}
 	$projectId = getProjectId();
@@ -79,13 +79,13 @@ function createForm( $extra=false, $title='runCatchupDDAlign.py Launcher', $head
 	}
 
 	// set commit on by default when first loading page, else set
-	$commitcheck = ($_POST['commit']=='on' || !$_POST['process']) ? 'checked' : '';
+	$commitcheck = (($_POST['commit'] ?? null)=='on' || !($_POST['process'] ?? null)) ? 'checked' : '';
 	// Set any existing parameters in form
 	// These are needed if we submit this as a job
-	$sessionpathval = ($_POST['outdir']) ? $_POST['outdir'] : $sessionpath;
+	$sessionpathval = (($_POST['outdir'] ?? null)) ? ($_POST['outdir'] ?? null) : $sessionpath;
 	while (file_exists($sessionpathval.'ddstack'.($alignruns+1)))
 		$alignruns += 1;
-	$runname = ($_POST['runname']) ? $_POST['runname'] : 'ddstack'.($alignruns+1);
+	$runname = (($_POST['runname'] ?? null)) ? ($_POST['runname'] ?? null) : 'ddstack'.($alignruns+1);
 
 	$ddstackform = new DDStackForm('','Select a dd frame stack to align','ddstack.ddstack' );
 
@@ -169,8 +169,8 @@ function createCommand()
 	/* ***********************************
 	 PART 1: Get variables from POST array and validate
 	 ************************************* */	
-	$stackid = $_POST['ddstack'];
-	$commit = ($_POST['commit']=="on") ? true : false;
+	$stackid = ($_POST['ddstack'] ?? null);
+	$commit = (($_POST['commit'] ?? null)=="on") ? true : false;
 
 	//make sure a stack was selected
 	if (!$stackid)

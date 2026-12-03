@@ -28,12 +28,13 @@ class BasicLoopForm extends BasicLayoutForm
 	// Override this to output the html required to display program specific parameters
 	// This html will be displayed directly below the appion loop params on the left hand side of the form
 	public function generateAdditionalFormLeft() {
+		$html = '';
 		
 		// check if coming directly from a session
 		if ( $this->expId ) {
 			$sessionId = $this->expId;
 		} else {
-			$sessionId = $_POST['sessionId'];
+			$sessionId = ($_POST['sessionId'] ?? null);
 		}
 		
 		// Get the session data
@@ -67,7 +68,7 @@ class BasicLoopForm extends BasicLayoutForm
 		// Modify user profile to set to an advanced user. 
 		// NOTE: this assumes the Appion user name and the username that is used to log in to the processing page are the same.
 		// We may want to change that someday.
-		$displayAdvanced = $_SESSION['advanced_user'];
+		$displayAdvanced = ($_SESSION['advanced_user'] ?? null);
 		$html .= $appionLoopTable->generateForm( $displayAdvanced=$displayAdvanced );
 
 		return $html;

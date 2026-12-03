@@ -11,7 +11,7 @@
  * $path = Path::formatEndPath($path)
  * 
  */
-define('DS', "/");
+if (!defined('DS')) define('DS', "/");
 class Path 
 {
 	// make sure a path ends with a single path separator.
@@ -55,7 +55,7 @@ class Path
 		}
 		
 		// ensure a leading slash on the first param is left on for absolute paths
-		if (substr($args[0], 0, 1) == '/') {
+		if (substr($args[0] ?? '', 0, 1) == '/') {
 		  $paths[0] = '/' . $paths[0];
 		}
 		

@@ -8,7 +8,7 @@ class menu {
 	var $submenudata;
 	var $image_path = "img/";
 
-	function menu($blankimg='', $selectimg='', $image_path='') {
+	function __construct($blankimg='', $selectimg='', $image_path='') {
 		if ($blankimg) $this->blankimg=$blankimg;
 		if ($selectimg) $this->selectimg=$selectimg;
 		if ($image_path) $this->image_path=$image_path;

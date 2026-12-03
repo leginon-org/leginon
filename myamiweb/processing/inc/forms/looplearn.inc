@@ -48,6 +48,7 @@ class looplearn extends BasicLoopForm
 	
 	public function generateAdditionalFormLeft()
 	{
+		$html = '';
 		$this->updateFormParams();
 		$params = $this->getFormParams();
 
@@ -63,6 +64,7 @@ class looplearn extends BasicLoopForm
 	// Generate a form for the parameters that are specific to this program (not Appion params)
 	public function generateAdditionalFormRight()
 	{
+		$html = '';
 		$this->updateFormParams();
 		$params = $this->getFormParams();
 		

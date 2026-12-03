@@ -16,7 +16,7 @@ require_once "inc/processing.inc";
 require_once "inc/summarytables.inc";
 
 // IF VALUES SUBMITTED, EVALUATE DATA
-if ($_POST['process']) {
+if (($_POST['process'] ?? null)) {
 	runCenterParticles();
 }
 
@@ -27,23 +27,23 @@ else {
 
 function createCenterForm($extra=false, $title='centerParticleStack.py Launcher', $heading='Center Particles in a Stack') {
         // check if coming directly from a session
-	$expId=$_GET['expId'];
+	$expId=($_GET['expId'] ?? null);
 
 	$projectId=getProjectId();
 	$formAction=$_SERVER['PHP_SELF']."?expId=$expId";
 
-	$stackId=$_GET['sId'];
+	$stackId=($_GET['sId'] ?? null);
 
 	// save other params to url formaction
 	$formAction.=($stackId) ? "&sId=$stackId" : "";
 
 	// Set any existing parameters in form
-	$description = $_POST['description'];
-	$runname = ($_POST['runname']) ? $_POST['runname'] : 'centered'.$stackId;
-	$mask = ($_POST['mask']) ? $_POST['mask'] : '';
-	$maxshift = ($_POST['maxshift']) ? $_POST['maxshift'] : '';
-	$commitcheck = ($_POST['commit']=='on' || !$_POST['process']) ? 'checked' : '';		
-	if (!$stackId) $stackId = $_POST['stackId'];
+	$description = ($_POST['description'] ?? null);
+	$runname = (($_POST['runname'] ?? null)) ? ($_POST['runname'] ?? null) : 'centered'.$stackId;
+	$mask = (($_POST['mask'] ?? null)) ? ($_POST['mask'] ?? null) : '';
+	$maxshift = (($_POST['maxshift'] ?? null)) ? ($_POST['maxshift'] ?? null) : '';
+	$commitcheck = (($_POST['commit'] ?? null)=='on' || !($_POST['process'] ?? null)) ? 'checked' : '';		
+	if (!$stackId) $stackId = ($_POST['stackId'] ?? null);
 
 	// get outdir path
 	$sessiondata=getSessionList($projectId,$expId);
@@ -145,12 +145,12 @@ function runCenterParticles() {
 	/* *******************
 	PART 1: Get variables
 	******************** */
-	$stackId=$_POST['stackId'];
-	$commit=$_POST['commit'];
-	$mask = $_POST['mask'];
-	$maxshift = $_POST['maxshift'];
-	$box = $_POST['box'];
-	$description=$_POST['description'];
+	$stackId=($_POST['stackId'] ?? null);
+	$commit=($_POST['commit'] ?? null);
+	$mask = ($_POST['mask'] ?? null);
+	$maxshift = ($_POST['maxshift'] ?? null);
+	$box = ($_POST['box'] ?? null);
+	$description=($_POST['description'] ?? null);
 
 	/* *******************
 	PART 2: Check for conflicts, if there is an error display the form again

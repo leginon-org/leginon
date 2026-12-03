@@ -16,7 +16,7 @@ require_once "inc/processing.inc";
 require_once "inc/appionloop.inc";
  
 // IF VALUES SUBMITTED, EVALUATE DATA
-if ($_POST['process']) {
+if ($_POST['process'] ?? null) {
 	runMaskMaker();
 }
 // CREATE FORM PAGE
@@ -28,15 +28,15 @@ function createMaskMakerTable ($cannyminthresh, $cannymaxthresh) {
 	echo "<!-- BEGIN Mask Maker Param -->";
 //	prettytable2();
 //	<TR><td BGCOLOR=#660000 ALIGN=CENTER><FONT COLOR=#DDDDDD>Appion Loop Params</FONT></td></tr>
-	$blur = ($_POST['blur']) ? $_POST['blur'] : '3.5';
-	$minthresh = ($_POST['minthresh']) ? $_POST['minthresh'] : $cannyminthresh;
-	$maxthresh = ($_POST['maxthresh']) ? $_POST['maxthresh'] : $cannymaxthresh;
-	$bin = ($_POST['bin']) ? $_POST['bin'] : '4';
-	$crudstd = ($_POST['crudstd']) ? $_POST['crudstd'] : '';
-	$convolve = ($_POST['convolve']) ? $_POST['convolve'] : '';
-	$masktype = ($_POST['masktype']) ? $_POST['masktype'] : '';
+	$blur = ($_POST['blur'] ?? null) ?: '3.5';
+	$minthresh = ($_POST['minthresh'] ?? null) ?: $cannyminthresh;
+	$maxthresh = ($_POST['maxthresh'] ?? null) ?: $cannymaxthresh;
+	$bin = ($_POST['bin'] ?? null) ?: '4';
+	$crudstd = ($_POST['crudstd'] ?? null) ?: '';
+	$convolve = ($_POST['convolve'] ?? null) ?: '';
+	$masktype = ($_POST['masktype'] ?? null) ?: '';
 	$masktypes = array('crud','edge','aggr');
-	$masktypeval = ($_POST['masktype']) ? $_POST['masktype'] : 'crud';
+	$masktypeval = ($_POST['masktype'] ?? null) ?: 'crud';
 	$masktype = $masktypeval;
 	echo docpop('masktype','<b>Mask Type : </b>');
 	echo "\n<SELECT NAME='masktype'>\n";
@@ -74,15 +74,16 @@ function createMaskMakerTable ($cannyminthresh, $cannymaxthresh) {
 };
 
 function parseMaskMakerParams () {
-	$diam = $_POST[diam];
-	$cdiam = $_POST[cdiam];
-	$minthresh = $_POST[minthresh];
-	$maxthresh = $_POST[maxthresh];
-	$blur = $_POST[blur];
-	$bin = $_POST[bin];
-	$masktype = ($_POST[masktype]);
-	$crudstd = $_POST[crudstd];
-	$convolve = $_POST[convolve];
+		$command = '';
+	$diam = ($_POST['diam'] ?? null);
+	$cdiam = ($_POST['cdiam'] ?? null);
+	$minthresh = ($_POST['minthresh'] ?? null);
+	$maxthresh = ($_POST['maxthresh'] ?? null);
+	$blur = ($_POST['blur'] ?? null);
+	$bin = ($_POST['bin'] ?? null);
+	$masktype = ($_POST['masktype'] ?? null);
+	$crudstd = ($_POST['crudstd'] ?? null);
+	$convolve = ($_POST['convolve'] ?? null);
 
 	$command .=" --diam=$diam";
 	if (is_numeric($cdiam)) $command .=" --cruddiam=$cdiam";
@@ -98,13 +99,14 @@ function parseMaskMakerParams () {
 }
 
 function createMMForm($extra=false, $title='MaskMaker Launcher', $heading='Automated Mask Region Finding with Maskmaker') {
+		$results = '';
 	// check if coming directly from a session
-	$expId = $_GET['expId'];
+	$expId = ($_GET['expId'] ?? null);
 	if ($expId) {
 		$sessionId=$expId;
 		$formAction=$_SERVER['PHP_SELF']."?expId=$expId";
 	}	else {
-		$sessionId=$_POST['sessionId'];
+		$sessionId=($_POST['sessionId'] ?? null);
 		$formAction=$_SERVER['PHP_SELF'];	
 	}
 	$projectId=getProjectId();
@@ -162,15 +164,15 @@ function createMMForm($extra=false, $title='MaskMaker Launcher', $heading='Autom
 	$sessiondata=getSessionList($projectId,$sessionId);
 	$sessioninfo=$sessiondata['info'];
 	$lastrunnumber = $particle->getLastRunNumberForType($sessionId,'ApMaskMakerRunData','name'); 
-  $defrunname = ($_POST['runname']) ? $_POST['runname'] : 'maskrun'.($lastrunnumber+1);
+  $defrunname = ($_POST['runname'] ?? null) ?: 'maskrun'.($lastrunnumber+1);
 
-	$testcheck = ($_POST['testimage']=='on') ? 'CHECKED' : '';
-	$testdisabled = ($_POST['testimage']=='on') ? '' : 'DISABLED';
-	$testvalue = ($_POST['testimage']=='on') ? $_POST['testfilename'] : 'mrc file name';
+	$testcheck = (($_POST['testimage'] ?? null)=='on') ? 'CHECKED' : '';
+	$testdisabled = (($_POST['testimage'] ?? null)=='on') ? '' : 'DISABLED';
+	$testvalue = (($_POST['testimage'] ?? null)=='on') ? ($_POST['testfilename'] ?? null) : 'mrc file name';
 
-	$diam = ($_POST['diam']) ? $_POST['diam'] :'';
-	$cdiam = ($_POST['cdiam']) ? $_POST['cdiam'] :'';
-	$process = ($_POST['process']) ? $_POST['process'] :'';
+	$diam = ($_POST['diam'] ?? null) ?:'';
+	$cdiam = ($_POST['cdiam'] ?? null) ?:'';
+	$process = ($_POST['process'] ?? null) ?:'';
 	echo"
 		<TABLE BORDER=0 CLASS=tableborder CELLPADDING=15>
 			<tr>
@@ -227,16 +229,17 @@ function createMMForm($extra=false, $title='MaskMaker Launcher', $heading='Autom
 }
 
 function runMaskMaker() {
+		$headinfo = '';
 	/* *******************
 	PART 1: Get variables
 	******************** */
 
-	$process = $_POST['process'];
-	$masktype = $_POST['masktype'];
-	$diam = $_POST['diam'];
-	$convolve = $_POST['convolve'];
-	$cdiam = $_POST['cdiam'];
-	$expId = $_GET['expId'];
+	$process = ($_POST['process'] ?? null);
+	$masktype = ($_POST['masktype'] ?? null);
+	$diam = ($_POST['diam'] ?? null);
+	$convolve = ($_POST['convolve'] ?? null);
+	$cdiam = ($_POST['cdiam'] ?? null);
+	$expId = ($_GET['expId'] ?? null);
 
 	/* *******************
 	PART 2: Check for conflicts, if there is an error display the form again
@@ -246,7 +249,7 @@ function runMaskMaker() {
 		createMMForm("<B>ERROR:</B> Specify a particle diameter");
 		exit;
 	}
-	if (!$convolve && $_POST[masktype] == "aggr") {
+	if (!$convolve && ($_POST['masktype'] ?? null) == "aggr") {
 		createMMForm("<B>ERROR:</B> Specify a convolution map threshold");
 		exit;
 	}
@@ -268,10 +271,10 @@ function runMaskMaker() {
 	}
 	$command .= $apcommand;
 	$command .= parseMaskMakerParams($_POST);
-	if ($_POST['testimage']=="on") {
+	if (($_POST['testimage'] ?? null)=="on") {
 		$command .= " --test";
-		if ($_POST['testfilename'])
-			$testimage=$_POST['testfilename'];
+		if ($_POST['testfilename'] ?? null)
+			$testimage=($_POST['testfilename'] ?? null);
 	}
 
 	/* *******************
@@ -292,10 +295,10 @@ function runMaskMaker() {
 	if ($errors) {
 		createMMForm($errors);
 	} else if ($testimage) {
-		$outdir=$_POST[outdir];
+		$outdir=($_POST['outdir'] ?? null);
 		// make sure outdir ends with '/'
 		if (substr($outdir,-1,1)!='/') $outdir.='/';
-		$runname=$_POST[runname];		// add the appion wrapper to the command for display
+		$runname=($_POST['runname'] ?? null);		// add the appion wrapper to the command for display
 		$wrappedcmd = addAppionWrapper($command);
 			
 		if (substr($outdir,-1,1)!='/') $outdir.='/';
@@ -306,7 +309,7 @@ function runMaskMaker() {
 		$results.= "<br />\n";
 		echo $results;
 		
-		$testjpg = ereg_replace(".mrc","",$_POST['testfilename']);
+		$testjpg = ereg_replace(".mrc","",($_POST['testfilename'] ?? null));
 		$jpgimg = $outdir.$runname."/jpgs/".$testjpg.".prtl.jpg";
 		
 		$testjpg=preg_replace("%.mrc%","",$testimage);

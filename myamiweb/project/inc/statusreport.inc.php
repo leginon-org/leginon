@@ -2,7 +2,7 @@
 
 class statusreportdata {
 
-	function statusreportdata($mysql=""){
+	function __construct($mysql=""){
 		$this->mysql = ($mysql) ? $mysql : new mysql(DB_HOST, DB_USER, DB_PASS, DB);
 	}
 
@@ -33,10 +33,10 @@ class statusreportdata {
 		$RstatusreportInfo = $this->mysql->SQLQuery($q);
 		while ($row = mysqli_fetch_array($RstatusreportInfo))
 			$statusreports[]=array(
-			0 => $row[statusreportId], 'statusreportId' => $row[statusreportId],
-			1 => $row[timestamp], 'timestamp' => $row[timestamp],
-			2 => $row[date], 'date' => $row[date],
-			3 => $row[statusreport], 'statusreport' => $row[statusreport] );
+			0 => $row['statusreportId'], 'statusreportId' => $row['statusreportId'],
+			1 => $row['timestamp'], 'timestamp' => $row['timestamp'],
+			2 => $row['date'], 'date' => $row['date'],
+			3 => $row['statusreport'], 'statusreport' => $row['statusreport'] );
 		return $statusreports;
 	}
 
@@ -69,7 +69,7 @@ class statusreportdata {
 			.' projectId="'.$projectId.'" and statusreport="'.$statusreport.'"';
 		$RstatusreportInfo = $this->mysql->SQLQuery($q);
 		$statusreportInfo = mysqli_fetch_array($RstatusreportInfo);
-		return $statusreportInfo[statusreportId];
+		return $statusreportInfo['statusreportId'];
 	}
 
 	function addStatusReport($projectId, $statusreport="") {

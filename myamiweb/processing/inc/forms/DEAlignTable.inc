@@ -79,6 +79,7 @@ class DEAlignTable extends BasicForm
 	// function that is found in the BasicLayoutForm class.
 	public function generateForm( $displayAdvanced=False )
 	{
+		$html = '';
 		$this->updateFormParams();
 		$params = $this->getFormParams();
 		

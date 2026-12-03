@@ -35,11 +35,11 @@ function getNumClassesFromFile ($imagicfile) {
 
 function showReport () {
 	// check if reconstruction is specified
-	if (!$hipId = $_GET['hipId'])
+	if (!$hipId = ($_GET['hipId'] ?? null))
 		$hipId=false;
-	$expId = $_GET['expId'];
+	$expId = ($_GET['expId'] ?? null);
 
-	$projectId=$_GET['projectId'];
+	$projectId=($_GET['projectId'] ?? null);
 	$sessiondata=getSessionList($projectId,$expId);
 	$sessioninfo=$sessiondata['info'];
 	//print_r($sessioninfo);
@@ -78,7 +78,7 @@ function showReport () {
 
 	// --- Get Reconstruction Data
 	$particle = new particledata();
-	$processhost = $_SESSION['processinghost'];
+	$processhost = ($_SESSION['processinghost'] ?? null);
 	$stackId = $particle->getStackIdFromHipId($hipId);
 	$stackparams = $particle->getStackParams($stackId);
 	// get pixel size
@@ -98,7 +98,7 @@ function showReport () {
 		'description'=>$hiprun['description'],
 		'path'=>$hiprun['path'],
 		'refine package'=>$hiprun['package'],
-		'best resolution'=>	sprintf("% 2.2f / % 2.2f &Aring; (%d)", $res[half],$res[rmeas],$res[iter]),
+		'best resolution'=>	sprintf("% 2.2f / % 2.2f &Aring; (%d)", $res['half'],$res['rmeas'],$res['iter']),
 	);
 
 	$particle->displayParameters($title,$reconinfo,array(),$expId);

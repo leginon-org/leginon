@@ -12,6 +12,11 @@ require_once "inc/particledata.inc";
 
 class DDStackSelectTable extends BasicForm
 {
+	// declared for PHP 8.2+ (no dynamic properties)
+	public $particle;
+	public $only_aligned;
+	public $expId;
+
 	protected $ddStackIds; //array of (id=>runname)
 
 	function __construct ($expId, $useDDStack=false, $ddstackid=false )
@@ -37,6 +42,7 @@ class DDStackSelectTable extends BasicForm
 
 	public function generateForm( $displayAdvanced=False )
 	{
+		$html = '';
 		$this->updateFormParams();
 		// Get the form parameters that have been created by the parent class
 		$params = $this->getFormParams();

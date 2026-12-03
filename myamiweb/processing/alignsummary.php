@@ -14,13 +14,13 @@ require_once "inc/project.inc";
 require_once "inc/processing.inc";
 require_once "inc/summarytables.inc";
   
-$expId = $_GET['expId'];
+$expId = ($_GET['expId'] ?? null);
 $projectId = getProjectId();
 //echo "Project ID: ".$projectId." <br/>\n";
 $formAction=$_SERVER['PHP_SELF']."?expId=$expId";
-if($_GET['analysis'])
+if(($_GET['analysis'] ?? null))
 	$formAction.="&analysis=1";
-if ($_GET['showHidden'])
+if (($_GET['showHidden'] ?? null))
 	$formAction.="&showHidden=True";
 
 $javascript.= editTextJava();
@@ -34,13 +34,13 @@ $particle = new particledata();
 
 // find each stack entry in database
 //$stackIds = $particle->getAlignStackIds($expId, True);
-if ($_GET['cluster']) {
+if (($_GET['cluster'] ?? null)) {
 	$stackdatas = $particle->getAlignStackIdsWithCluster($expId, $projectId);
 	$hidestackdatas = $stackdatas;
-} elseif ($_GET['analysis']) {
+} elseif (($_GET['analysis'] ?? null)) {
 	$stackdatas = $particle->getAlignStackIdsWithAnalysis($expId, $projectId);
 	$hidestackdatas = $stackdatas;
-} elseif (!$_GET['showHidden']) {
+} elseif (!($_GET['showHidden'] ?? null)) {
 	$stackdatas = $particle->getAlignStackIds($expId, False);
 	$hidestackdatas = $particle->getAlignStackIds($expId, True);
 } else {
@@ -48,7 +48,7 @@ if ($_GET['cluster']) {
 	$hidestackdatas = $stackdatas;
 }
 
-if (count($stackdatas) != count($hidestackdatas) && !$_GET['showHidden']) {
+if (count($stackdatas) != count($hidestackdatas) && !($_GET['showHidden'] ?? null)) {
 	$numhidden = count($hidestackdatas) - count($stackdatas);
 	echo "<a href='".$formAction."&showHidden=True'>[Show ".$numhidden." hidden aligned stacks]</a><br/><br/>\n";
 }
@@ -59,13 +59,13 @@ if ($stackdatas) {
 	foreach ($stackdatas as $stackdata) {
 		echo "<table cellspacing='8' cellpading='5' class='tablebubble' border='0'>\n";
 		$alignstackid = $stackdata['alignstackid'];
-		if ($_GET['showHidden'])
+		if (($_GET['showHidden'] ?? null))
 			$analysisdatas = $particle->getAnalysisRunForAlignStack($alignstackid, $projectId, true);
 		else
 			$analysisdatas = $particle->getAnalysisRunForAlignStack($alignstackid, $projectId, false);
 		$s = $particle->getAlignStackParams($alignstackid); 
 		if ($analysisdatas || $s['REF|ApCL2DRunData|cl2drun'] || $s['REF|ApXMIPP3CL2DRunData|xmipp3cl2drun'] || $s['REF|ApSIMPLEClusterRunData|simplerun']) {
-			if ($_GET['showHidden'])
+			if (($_GET['showHidden'] ?? null))
 				$clusterruns = $particle->getClusteringRunsForAlignStack($alignstackid, true);
 			else
 				$clusterruns = $particle->getClusteringRunsForAlignStack($alignstackid, false);
@@ -161,7 +161,7 @@ if ($stackdatas) {
 	echo "<B>Session does not contain any aligned stacks.</B>\n";
 }
 
-if (count($stackdatas) != count($hidestackdatas) && !$_GET['showHidden']) {
+if (count($stackdatas) != count($hidestackdatas) && !($_GET['showHidden'] ?? null)) {
 	$numhidden = count($hidestackdatas) - count($stackdatas);
 	echo "<a href='".$formAction."&showHidden=True'>[Show ".$numhidden." hidden aligned stacks]</a><br/><br/>\n";
 }

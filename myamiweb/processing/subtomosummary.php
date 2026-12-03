@@ -14,14 +14,14 @@ require_once "inc/viewer.inc";
 require_once "inc/processing.inc";
   
 // check if coming directly from a session
-$expId = $_GET['expId'];
-$fulltomoId = $_GET['fullId'];
+$expId = ($_GET['expId'] ?? null);
+$fulltomoId = ($_GET['fullId'] ?? null);
 if ($expId && $fulltomoId) {
         $sessionId=$expId;
         $formAction=$_SERVER['PHP_SELF']."?expId=$expId&fullId=$fulltomoId";
 }
 else {
-        $sessionId=$_POST['sessionId'];
+        $sessionId=($_POST['sessionId'] ?? null);
         $formAction=$_SERVER['PHP_SELF'];
 }
 $projectId=getProjectId();
@@ -83,10 +83,10 @@ if ($tomograms) {
 		$centerprint = ($tomogram['full']) ? '('.$center0['x'].','.$center0['y'].')' : 'Full';
 		$offsetprint = $offsetz;
 		// update description
-		if ($_POST['updateDesc'.$tomogramid]) {
-			updateDescription('ApTomogramData', $tomogramid, $_POST['newdescription'.$tomogramid]);
+		if (($_POST['updateDesc'.$tomogramid] ?? null)) {
+			updateDescription('ApTomogramData', $tomogramid, ($_POST['newdescription'.$tomogramid] ?? null));
 
-			$tomogram['description']=$_POST['newdescription'.$tomogramid];
+			$tomogram['description']=($_POST['newdescription'.$tomogramid] ?? null);
 
 		}
 		$tiltseriesnumber = $tomogram['tiltnumber'];
@@ -113,7 +113,7 @@ if ($tomograms) {
 		$html .= "</td>\n";
 
 		# add edit button to description if logged in
-		$descDiv = ($_SESSION['username']) ? editButton($tomogramid,$tomogram['description']) : $tomogram['description'];
+		$descDiv = (($_SESSION['username'] ?? null)) ? editButton($tomogramid,$tomogram['description']) : $tomogram['description'];
 
 		$html .= "<td>$descDiv</td>\n";
 #		$downloadDiv = "<a href=downloadtomo.php?expId=$expId&tomogramId=$tomogramid>[Download Tomogram]</a><br>";

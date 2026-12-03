@@ -16,7 +16,7 @@ require_once "inc/processing.inc";
 require_once "inc/summarytables.inc";
 
 // IF VALUES SUBMITTED, EVALUATE DATA
-if ($_POST['process']) {
+if (($_POST['process'] ?? null)) {
 	runUploadStack();
 }
 
@@ -27,7 +27,7 @@ else {
 
 function createUploadStackForm($extra=false, $title='Upload Stack Launcher', $heading='Upload a stack') {
         // check if coming directly from a session
-	$expId=$_GET['expId'];
+	$expId=($_GET['expId'] ?? null);
 	$projectId=getProjectId();
 	$formAction=$_SERVER['PHP_SELF']."?expId=$expId";
 
@@ -49,17 +49,17 @@ function createUploadStackForm($extra=false, $title='Upload Stack Launcher', $he
 	$defrunname = 'stack'.($stackruns+1);
 
 	// Set any existing parameters in form
-	$runname = ($_POST['runname']) ? $_POST['runname'] : $defrunname;
-	$outdir = ($_POST['outdir']) ? $_POST['outdir'] : $outdir;
-	$description = $_POST['description'];
+	$runname = (($_POST['runname'] ?? null)) ? ($_POST['runname'] ?? null) : $defrunname;
+	$outdir = (($_POST['outdir'] ?? null)) ? ($_POST['outdir'] ?? null) : $outdir;
+	$description = ($_POST['description'] ?? null);
 
-	$apix = ($_POST['apix']) ? $_POST['apix'] : '';
-	$diam = ($_POST['diam']) ? $_POST['diam'] : '';
-	$stackfile = ($_POST['stackfile']) ? $_POST['stackfile'] : '';
+	$apix = (($_POST['apix'] ?? null)) ? ($_POST['apix'] ?? null) : '';
+	$diam = (($_POST['diam'] ?? null)) ? ($_POST['diam'] ?? null) : '';
+	$stackfile = (($_POST['stackfile'] ?? null)) ? ($_POST['stackfile'] ?? null) : '';
 
-	$commitcheck = ($_POST['commit']=='on' || !$_POST['process']) ? 'checked' : '';
-	$ctfcorrectcheck = ($_POST['ctfcorrect']=='on') ? 'checked' : '';
-	$normalizecheck = ($_POST['normalize']=='on' || !$_POST['process']) ? 'checked' : '';
+	$commitcheck = (($_POST['commit'] ?? null)=='on' || !($_POST['process'] ?? null)) ? 'checked' : '';
+	$ctfcorrectcheck = (($_POST['ctfcorrect'] ?? null)=='on') ? 'checked' : '';
+	$normalizecheck = (($_POST['normalize'] ?? null)=='on' || !($_POST['process'] ?? null)) ? 'checked' : '';
 
 	$javascript = writeJavaPopupFunctions('appion');
 
@@ -154,14 +154,14 @@ function runUploadStack() {
 	/* *******************
 	PART 1: Get variables
 	******************** */
-	$diam=$_POST['diam'];
-	$session=$_POST['sessionname'];
-	$description=$_POST['description'];
-	$apix=$_POST['apix'];
-	$stackfile=$_POST['stackfile'];
-	$commit=$_POST['commit'];
-	$normalize=$_POST['normalize'];
-	$ctfcorrect=$_POST['ctfcorrect'];
+	$diam=($_POST['diam'] ?? null);
+	$session=($_POST['sessionname'] ?? null);
+	$description=($_POST['description'] ?? null);
+	$apix=($_POST['apix'] ?? null);
+	$stackfile=($_POST['stackfile'] ?? null);
+	$commit=($_POST['commit'] ?? null);
+	$normalize=($_POST['normalize'] ?? null);
+	$ctfcorrect=($_POST['ctfcorrect'] ?? null);
 
 	/* *******************
 	PART 2: Check for conflicts, if there is an error display the form again

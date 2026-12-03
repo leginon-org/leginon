@@ -86,8 +86,8 @@ function drawsquare($img, $squarepoints, $col) {
 
 function drawcircle($img, $cx, $cy, $size, $col, $shadow=false) {
 	if ($shadow)
-		imagearc($img, $cx+1, $cy+1, $size, $size, 315, 135, 0);
-	imagearc($img, $cx, $cy, $size, $size, 0, 360, $col);
+		imagearc($img, (int)($cx+1), (int)($cy+1), (int)$size, (int)$size, 315, 135, 0);
+	imagearc($img, (int)$cx, (int)$cy, (int)$size, (int)$size, 0, 360, $col);
 }
 
 function shiftpoints($p) {
@@ -113,8 +113,8 @@ function getsquarepoints($cx, $cy, $angle, $size) {
 function imagestringshadow($img, $size, $cx, $cy, $text, $col, $colshadow="") {
 	if (empty($colshadow)) 
 		$colshadow = imagecolorallocate($img, 0, 0, 0); 
-	imagestring($img, $size, $cx+1, $cy+1, $text, $colshadow);
-	imagestring($img, $size, $cx, $cy, $text, $col);
+	imagestring($img, $size, $cx+1, $cy+1, $text ?? '', $colshadow);
+	imagestring($img, $size, $cx, $cy, $text ?? '', $col);
 }
 
 class graphutil {

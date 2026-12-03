@@ -16,9 +16,9 @@ require_once "inc/processing.inc";
 require_once "inc/summarytables.inc";
 require_once "inc/movie.inc";
 
-define (PARTICLE_DB, $_SESSION['processingdb']);
+define (PARTICLE_DB, ($_SESSION['processingdb'] ?? null));
 
-$alignerid = ($_GET['aId']);
+$alignerid = (($_GET['aId'] ?? null));
 
 $particle = new particledata();
 $refinedata = $particle->getProtomoAlignmentInfo($alignerid);

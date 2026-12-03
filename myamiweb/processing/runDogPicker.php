@@ -17,7 +17,7 @@ require_once "inc/appionloop.inc";
 require_once "inc/path.inc";
   
 // IF VALUES SUBMITTED, EVALUATE DATA
-if ($_POST['process']) {
+if ($_POST['process'] ?? null) {
 	runDogPicker();
 }
 // CREATE FORM PAGE
@@ -29,13 +29,13 @@ else {
 function createDogPickerForm($extra=false, $title='DoG Picker Launcher', $heading='Automated Particle Selection with DoG Picker', $results=false) 
 {
 	// check if coming directly from a session
-   $expId = $_GET['expId'];
+   $expId = ($_GET['expId'] ?? null);
 	if ($expId) {
 		$sessionId=$expId;
 		$formAction=$_SERVER['PHP_SELF']."?expId=$expId";
 	}
 	else {
-		$sessionId=$_POST['sessionId'];
+		$sessionId=($_POST['sessionId'] ?? null);
 		$formAction=$_SERVER['PHP_SELF'];	
 	}
 	$projectId=getProjectId();
@@ -81,14 +81,14 @@ function createDogPickerForm($extra=false, $title='DoG Picker Launcher', $headin
 	while (file_exists('dogrun'.($lastrunnumber+1))) {
 		$lastrunnumber += 1;
 	}
-	$defrunname = ($_POST['runname']) ? $_POST['runname'] : 'dogrun'.($lastrunnumber+1);
-	$presetval = ($_POST['preset']) ? $_POST['preset'] : 'en';
-	$testcheck = ($_POST['testimage']=='on') ? 'CHECKED' : '';
-	$testdisabled = ($_POST['testimage']=='on') ? '' : 'DISABLED';
-	$testvalue = ($_POST['testimage']=='on') ? $_POST['testfilename'] : 'mrc file name';
-	$kfactor = ($_POST['kfactor']) ? $_POST['kfactor'] : "";
-	$numslices = ($_POST['numslices']) ? $_POST['numslices'] : "";
-	$sizerange = ($_POST['sizerange']) ? $_POST['sizerange'] : "";
+	$defrunname = ($_POST['runname'] ?? null) ?: 'dogrun'.($lastrunnumber+1);
+	$presetval = ($_POST['preset'] ?? null) ?: 'en';
+	$testcheck = (($_POST['testimage'] ?? null)=='on') ? 'CHECKED' : '';
+	$testdisabled = (($_POST['testimage'] ?? null)=='on') ? '' : 'DISABLED';
+	$testvalue = (($_POST['testimage'] ?? null)=='on') ? ($_POST['testfilename'] ?? null) : 'mrc file name';
+	$kfactor = ($_POST['kfactor'] ?? null) ?: "";
+	$numslices = ($_POST['numslices'] ?? null) ?: "";
+	$sizerange = ($_POST['sizerange'] ?? null) ?: "";
 
 	echo"
 	<TABLE BORDER=0 CLASS=tableborder CELLPADDING=15>
@@ -99,7 +99,7 @@ function createDogPickerForm($extra=false, $title='DoG Picker Launcher', $headin
 		echo"<center><img src='img/dogpicker.jpg' WIDTH='300'></center><br />\n";
 	}
 	createAppionLoopTable($sessiondata, $defrunname, "extract");
-	$diam = ($_POST['diam']) ? $_POST['diam'] : "";
+	$diam = ($_POST['diam'] ?? null) ?: "";
 	echo "<td class='tablebg'>\n";
 	echo "<b>Particle Diameter:</b><br />\n";
 	echo "<input type='text' NAME='diam' value='$diam' size='4'>\n";
@@ -146,16 +146,17 @@ function createDogPickerForm($extra=false, $title='DoG Picker Launcher', $headin
 }
 
 function runDogPicker() {
+		$headinfo = '';
 	/* *******************
 	PART 1: Get variables
 	******************** */
 	
-	$expId   = $_GET['expId'];
-	$outdir  = $_POST['outdir'];
-	$runname = $_POST['runname'];
-	$numslices = (int) $_POST[numslices];
-	$sizerange = $_POST[sizerange];
-	$kfactor = $_POST[kfactor];
+	$expId   = ($_GET['expId'] ?? null);
+	$outdir  = ($_POST['outdir'] ?? null);
+	$runname = ($_POST['runname'] ?? null);
+	$numslices = (int) ($_POST['numslices'] ?? null);
+	$sizerange = ($_POST['sizerange'] ?? null);
+	$kfactor = ($_POST['kfactor'] ?? null);
 	
 	
 	/* *******************
@@ -196,8 +197,8 @@ function runDogPicker() {
 		$command .= " --kfactor=".$kfactor;
 	}
 		
-	if ($_POST['testimage']=="on") {
-		if ($_POST['testfilename']) $testimage=$_POST['testfilename'];
+	if (($_POST['testimage'] ?? null)=="on") {
+		if ($_POST['testfilename'] ?? null) $testimage=($_POST['testfilename'] ?? null);
 		$testimage = preg_replace("% %","\ ",$testimage);
 	}
 
@@ -230,25 +231,25 @@ function runDogPicker() {
 		$results.= "<B>DogPicker Command:</B><br />$wrappedcmd";
 		$results.= "</td></tr></table>\n";
 		$results.= "<br />\n";
-		$testjpg = preg_replace("%.mrc%","",$_POST['testfilename']);
+		$testjpg = preg_replace("%.mrc%","",($_POST['testfilename'] ?? null));
 		$testResultFile = $testjpg.".prtl.jpg";
 		$jpgimg = Path::join($outdir, $runname, "jpgs", $testResultFile);
 		
 		$pathToMaps = Path::join($outdir, $runname, "maps");
 		
-		if ($_POST['process'] != "Just Show Command") {
+		if (($_POST['process'] ?? null) != "Just Show Command") {
 			$filePattern = $testjpg."*.jpg";
 			$pathPattern = Path::join($pathToMaps, $filePattern);
 			# write only the written files
 			$dogmaplist = glob($pathPattern);
-			$results .= writeTestResults($jpgimg, $dogmaplist, $_POST['bin']);
+			$results .= writeTestResults($jpgimg, $dogmaplist, ($_POST['bin'] ?? null));
 		} else {
 			$mapFile = $testjpg.".dogmap1.jpg";
 			$ccclist = array();
 			$cccimg = Path::join($pathToMaps, $mapFile);
 			# does not check if the result jpg is there because missing cccimg is not an error
 			$ccclist[]=$cccimg;
-			$results.= writeTestResults($jpgimg,$ccclist,$bin=$_POST['bin']);			
+			$results.= writeTestResults($jpgimg,$ccclist,$bin=($_POST['bin'] ?? null));			
 		}		
 		
 		createDogPickerForm(false, 'Particle Selection Test Results', 'Particle Selection Test Results', $results);

@@ -32,12 +32,28 @@ class dbemGraph {
 	var $manualscale=false;
 	var $scaletype='linlin';
 	var $is_proportion=false;
+	// declared for PHP 8.2+ (no dynamic properties); null = previous implicit value
+	var $data;
+	var $xname;
+	var $yname;
+	var $xaxistitle;
+	var $yaxistitle;
+	var $title;
+	var $subtitle;
+	var $histogram;
+	var $scalefactor;
+	var $resample_width;
+	var $resample_height;
+	var $xmin;
+	var $xmax;
+	var $ymin;
+	var $ymax;
 
 	function __construct($data, $xname, $yname) {
 		$this->data=&$data;
 		$this->xname=$this->xaxistitle=$xname;
 		$this->yname=$this->yaxistitle=$yname;
-		foreach($data as $t) {
+		foreach(($data ?: array()) as $t) {
 			$this->datax[] = $t[$xname];
 			$this->datay[] = $t[$yname];
 		}
@@ -73,7 +89,8 @@ class dbemGraph {
 
 	function scale_map($val) {
 		$scale=($this->scalefactor) ? $this->scalefactor : 1;
-		return $val/$scale;
+		// e.g. 'timestamp' strings: (float) gives the leading number, as PHP did implicitly
+		return (is_numeric($val) ? $val : (float)$val)/$scale;
 	}
 
 	function scalex($factor) {
@@ -134,8 +151,8 @@ class dbemGraph {
 		} else {
 			// x,y plot
 			$graph->img->SetMargin(50,30,30,60);
-			$graph->title->Set($this->title);
-			$graph->subtitle->Set($this->subtitle);
+			$graph->title->Set($this->title ?? '');
+			$graph->subtitle->Set($this->subtitle ?? '');
 			$graph->SetAlphaBlending();
 
 			$graph->SetScale($this->scaletype); 
@@ -151,6 +168,7 @@ class dbemGraph {
 			$graph->yaxis->SetTitlemargin(35);
 			$graph->yaxis->title->Set($this->yaxistitle);
 			$graph->yaxis->SetTextLabelInterval(3);
+			$scientic_notation = false;
 			if ($scientic_notation)
 				$graph->yaxis->SetLabelFormatCallback('sciCallback');
 
@@ -172,6 +190,7 @@ class dbemGraph {
 				$sp3->mark->SetWidth(3);
 				$graph->Add($sp3);
 			}
+			$xscale = null;
 			if ($this->xname!="unix_timestamp") {
 				$xscale = $this->xmax-$this->xmin;
 				$xscale = ($xscale == 0) ? max($this->datax) - min($this->datax):$xscale;

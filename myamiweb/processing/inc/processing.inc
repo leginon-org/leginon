@@ -41,24 +41,25 @@ function getProjectFromExpId($expId) {
 
 function getProjectId() {
 	// Complicated way to get the project id
-	if ($_GET['expId']) {
-		$projectid = getProjectFromExpId($_GET['expId']);
+	$projectid = null;
+	if ($_GET['expId'] ?? null) {
+		$projectid = getProjectFromExpId($_GET['expId'] ?? null);
 		$_SESSION['projectId'] = $projectid;
 
-	} elseif ($_POST['sessionId']) {
-		$projectid = getProjectFromExpId($_POST['sessionId']);
+	} elseif ($_POST['sessionId'] ?? null) {
+		$projectid = getProjectFromExpId($_POST['sessionId'] ?? null);
 		$_SESSION['projectId'] = $projectid;
 
-	} elseif ($_GET['projectId']) {
-		$projectid = trim($_GET['projectId']);
+	} elseif ($_GET['projectId'] ?? null) {
+		$projectid = trim($_GET['projectId'] ?? '');
 		$_SESSION['projectId'] = $projectid;
 
-	} elseif ($_POST['projectId']) {
-		$projectid = trim($_POST['projectId']);
+	} elseif ($_POST['projectId'] ?? null) {
+		$projectid = trim($_POST['projectId'] ?? '');
 		$_SESSION['projectId'] = $projectid;
 
-	} elseif ($_SESSION['projectId']) {
-		$projectid = trim($_SESSION['projectId']);
+	} elseif ($_SESSION['projectId'] ?? null) {
+		$projectid = trim(($_SESSION['projectId'] ?? null));
 		$_SESSION['projectId'] = $projectid;
 	}
 
@@ -82,7 +83,7 @@ function commafy($input) {
 
 function getProcessString() 
 {
-	return $_POST['process'];
+	return ($_POST['process'] ?? null);
 }
 
 // consider making this a static function in cluster.inc
@@ -95,17 +96,17 @@ function getHosts(){
 
 function getSelectedProcessingHost() 
 {
-	if ($_POST['changehostname']) {
+	if ($_POST['changehostname'] ?? null) {
 		// clusterParamForm may change hostname rather than processinghost
-		$_POST['processinghost'] = $_POST['changehostname'];
+		$_POST['processinghost'] = ($_POST['changehostname'] ?? null);
 	} 
-	if ($_POST['processinghost']) {
+	if ($_POST['processinghost'] ?? null) {
 		// $_SESSION['processinghost'] is changed according to $_POST after
 		// using and is not reset.  This sets it so it won't have conflict
 		// with the default.
-		$_SESSION['processinghost'] = $_POST['processinghost'];
+		$_SESSION['processinghost'] = ($_POST['processinghost'] ?? null);
 	}
-	return $_SESSION['processinghost'];
+	return $_SESSION['processinghost'] ?? null;
 }
 
 function getSelectedHostArray() {
@@ -152,7 +153,7 @@ function getHostForm() {
 	// Add queues
 	if ($hostArray['queues']) {
 		$queues = $hostArray['queues'];
-		$selectedQueue = $_POST['queue'];
+		$selectedQueue = ($_POST['queue'] ?? null);
 		$q = array(); //the list of queue options in the select field
 		
 		if ( count($queues) > 1 ) {
@@ -172,19 +173,20 @@ function getHostForm() {
 }
 
 function getSubmitForm($name="Run", $displayhost=true, $warning=false, $button="On") {
+	$html = '';
 	if ($button == "On") {
-		if ( $_POST['testimage'] )
+		if ( ($_POST['testimage'] ?? null) )
 			# Refresh Test Results avoids resubmit to cluster that would rerun the test
 			$html = "<input type='submit' name='process' value='Refresh Test Results' onclick='pleasewait()'>\n";
 		$html.="<input type='submit' name='process' value='Just Show Command' onclick='pleasewait()'>\n";
 	}
-	if ($displayhost && $_SESSION['username']) {
+	if ($displayhost && ($_SESSION['username'] ?? null)) {
 		$html.=getHostForm();
 	}
 	if ($warning) {
 		$html.="<br/><font class='apcomment'>Submission will NOT run, only output a command that you can copy and paste into a unix shell</font>";
 	}
-	else if ($_SESSION['loggedin']) {
+	else if ($_SESSION['loggedin'] ?? null) {
 		$hostarray = getSelectedHostArray();
 		if (!$hostarray['nojobqueue'])
 			$long_name = $name.' with Job Scheduler';
@@ -230,17 +232,17 @@ function apdivtitle($title) {
 function processing_header($title,$heading=false,$headerstuff=false,$pleaseWait=false,$showmenu=true,$printDiv=false, 
 							$guideURL="http://emg.nysbc.org/redmine/projects/appion/wiki/Appion_Processing") 
 {
-	$expId = $_GET['expId'];
+	$expId = ($_GET['expId'] ?? null);
 	if (!is_numeric($expId) || $expId == 0) {
 		// special case for uploading images to a new session coming from a known project
-		$projectId = $_GET['projectId'];
+		$projectId = ($_GET['projectId'] ?? null);
 		checkProjectAccessPrivilege($projectId); 
 	} else {
 		checkExptAccessPrivilege($expId,'data');
 		$projectId = getProjectId();
 	}
 	// check if logged in
-	if ($_POST['login']) {
+	if ($_POST['login'] ?? null) {
 		$errors = checkLogin();
 	}
 
@@ -259,9 +261,11 @@ function processing_header($title,$heading=false,$headerstuff=false,$pleaseWait=
 	$_SESSION['advanced_user'] = isAdvancedUser();
 
 	// Collect session info from database
+	$session_link = null;
+	$formAction = null;
 	$sessiondata=getSessionList($projectId,$expId);
-	$sessioninfo=$sessiondata['info'];
-	$sessions=$sessiondata['sessions'];
+	$sessioninfo=$sessiondata['info'] ?? null;
+	$sessions=$sessiondata['sessions'] ?? null;
 	$currentproject = $projectdata->getProjectInfo($projectId);
 
 	// Show project & session pulldowns
@@ -314,22 +318,22 @@ function processing_header($title,$heading=false,$headerstuff=false,$pleaseWait=
 	$html.= "<div class='middlebar'>\n"; // open middlebar div
 	$html.= "<div style='float: right; padding:10px'>\n"; // open
 	// login div
-	if ($_SESSION['username']) {
-		$html.='<i>logged in as <b>'.$_SESSION['username'].'</b></i>'."\n";
+	if ($_SESSION['username'] ?? null) {
+		$html.='<i>logged in as <b>'.($_SESSION['username'] ?? null).'</b></i>'."\n";
 		if (!empty($_GET['expId']))
-			$html.='<a class="header" href="endsession.php?expId='.$_GET['expId'].'">[Log Out]</a>'."\n";
+			$html.='<a class="header" href="endsession.php?expId='.($_GET['expId'] ?? null).'">[Log Out]</a>'."\n";
 		else
-			$html.='<a class="header" href="endsession.php?projectId='.$_GET['projectId'].'">[Log Out]</a>'."\n";
+			$html.='<a class="header" href="endsession.php?projectId='.($_GET['projectId'] ?? null).'">[Log Out]</a>'."\n";
 		$_SESSION['loggedin']=true;
 	}
 	else {
-		$expId=$_GET['expId'];
+		$expId=($_GET['expId'] ?? null);
 		$projectId=getProjectId();
 		// retain the original formAction if expId is not specified as in the case of uploadimage
 		if (!empty($expId)) {
 			// Some forms need the class name to be specified in the url.
 			if (!empty($_GET['form'])) {
-				$form = $_GET['form'];
+				$form = ($_GET['form'] ?? null);
 				$formAction=$_SERVER['PHP_SELF']."?expId=$expId&form=$form";
 			} else { 
 				$formAction=$_SERVER['PHP_SELF']."?expId=$expId";
@@ -428,7 +432,7 @@ function processing_footer() {
 
 function displayLogin($formAction) {
 	$html='<form name="loginform" method="post" action="'.$formAction.'">
-Username: <input type="text" name="username" value="'.$_POST['username'].'">
+Username: <input type="text" name="username" value="'.($_POST['username'] ?? '').'">
 Password: <input type="password" name="password">
 <input type="submit" name="login" value="Log In">
 </form>';
@@ -437,17 +441,17 @@ Password: <input type="password" name="password">
 
 function checkLogin() {
 	// if everything is cool, then return nothing
-	if (!$_SESSION['username']) {
-		if (!$_POST['username'] || !$_POST['password'])	
+	if (!($_SESSION['username'] ?? null)) {
+		if (!($_POST['username'] ?? null) || !($_POST['password'] ?? null))	
 			return("Please enter your username and password to server ");
 		$proc_list = (array)getHosts();
 		//Comment 2 lines below if you have multiple hosts with different user authetication.
 		$first_processing_host = $proc_list[0]['host'];		
-		if (!check_ssh($first_processing_host,$_POST['username'],$_POST['password']))
+		if (!check_ssh($first_processing_host,($_POST['username'] ?? null),($_POST['password'] ?? null)))
 			return("Authentication failed to server " . $first_processing_host);
 		## save username and password to the session
-		$_SESSION['username']=$_POST['username'];
-		$_SESSION['password']=$_POST['password'];
+		$_SESSION['username']=($_POST['username'] ?? null);
+		$_SESSION['password']=($_POST['password'] ?? null);
 		unset($_POST['username']);
 		unset($_POST['password']);
 	}
@@ -472,7 +476,7 @@ function getSessionList($projectId,$sessionId){
 	$sessiondata['info']=$leginondata->getSessionInfo($sessionId);
 	$sessiondata['presets']=$leginondata->getTruePresets($sessionId);
 	if ($leginondata->hasManualImages($sessionId)) $sessiondata['presets'][] = 'manual';
-	$sessiondata['currentproject']=$projectdata->getProjectFromSession($sessiondata['info']['Name']);
+	$sessiondata['currentproject']=$projectdata->getProjectFromSession($sessiondata['info']['Name'] ?? null);
 
 	return $sessiondata;
 }
@@ -598,10 +602,12 @@ function addAppionWrapper($command, $processhost=false)
 
 function getAppionWrapper($processhost=false) 
 {
+	$wrapper = null;
 	if ( USE_APPION_WRAPPER ) {
 		if ($processhost === false) {
 			$processhost = getSelectedProcessingHost();
 		}
+		$wrapper = null;
 		if (!empty($processhost)) {
 			$cluster = new Cluster( $processhost );
 			$wrapper = $cluster->getWrapperPath();
@@ -620,25 +626,25 @@ function showOrSubmitCommand($command, $headinfo, $jobtype, $nproc, $testimg=Fal
 		Otherwise displays command to copy and paste into terminal
 
 		Requirements:
-		$_GET['expId']
-		$_POST['runname']
-		$_POST['outdir']
+		($_GET['expId'] ?? null)
+		($_POST['runname'] ?? null)
+		($_POST['outdir'] ?? null)
 		need to be defined and correct
 	*/
-	$expId=$_GET['expId'];
+	$expId=($_GET['expId'] ?? null);
 	// uploadimage jobtype need to be handled differently since it has none of these
 	if ($jobtype != 'uploadimage' && $jobtype != 'etomorecon' && $jobtype !='repair') {
 		// get required inputs
 		if (!is_numeric($expId) || $expId == 0) 
 			return "<B>ERROR:</B> undefined expId";
 		$allow_processing = hasExptAdminPrivilege($expId,'data');
-		$runname=$_POST['runname'];
+		$runname=($_POST['runname'] ?? null);
 		if (empty($runname))
 			return "<B>ERROR:</B> undefined runname";
 		//Only allow alphanumeric _- characters in runname
 		if ($runname != preg_replace("/[^A-Za-z0-9_-]/", "", $runname))
 			return "<b>ERROR:</b> Only alphanumeric characters in runname";
-		$outdir=$_POST['outdir'];
+		$outdir=($_POST['outdir'] ?? null);
 		if (empty($outdir))
 			return "<B>ERROR:</B> undefined outdir";
 			
@@ -648,7 +654,7 @@ function showOrSubmitCommand($command, $headinfo, $jobtype, $nproc, $testimg=Fal
 		$rundir = $outdir.$runname;
 		
 		// set remoterundir from runname and remoteoutdir
-		$remoteoutdir = $_POST['remoteoutdir'];
+		$remoteoutdir = ($_POST['remoteoutdir'] ?? null);
 		if ( !empty($remoteoutdir) ) {
 			if (substr($remoteoutdir,-1,1)!='/')
 				$remoteoutdir.='/';
@@ -657,7 +663,7 @@ function showOrSubmitCommand($command, $headinfo, $jobtype, $nproc, $testimg=Fal
 	} else {
 		if (!is_numeric($expId) || $expId == 0) {
 			// special case for uploading images to a new session coming from a known project
-			$projectId = $_GET['projectId'];
+			$projectId = ($_GET['projectId'] ?? null);
 			$allow_processing = checkProjectExptAdminPrivilege($projectId);
 		} else {
 			$allow_processing = hasExptAdminPrivilege($expId,'data');
@@ -688,16 +694,16 @@ function showOrSubmitCommand($command, $headinfo, $jobtype, $nproc, $testimg=Fal
 	$processhost = getSelectedProcessingHost();
 
 
-	if ($_POST['process'] == "Refresh Test Results" && $testimg) {		
+	if (($_POST['process'] ?? null) == "Refresh Test Results" && $testimg) {		
 		// if we are testing an image, return to the parameter page 
 		return;
 	}	
 
 	// simple ssh in and run.
-	if ($_POST['process'] == "Run Directly on Host" && $jobtype != 'uploadimage') {
+	if (($_POST['process'] ?? null) == "Run Directly on Host" && $jobtype != 'uploadimage') {
 		// Option 1: selected the run button
-		$user = $_SESSION['username'];
-		$password = $_SESSION['password'];
+		$user = ($_SESSION['username'] ?? null);
+		$password = ($_SESSION['password'] ?? null);
 		if (!($user && $password)) {
 			return "<B>ERROR:</B> Enter a user name and password";
 		}
@@ -712,10 +718,10 @@ function showOrSubmitCommand($command, $headinfo, $jobtype, $nproc, $testimg=Fal
 		exit;
 
 	// until uploadimage works with appionJob submission, it is not allowed to do so
-	}	elseif ($_POST['process'] != "Just Show Command" && $jobtype != 'uploadimage') {
+	}	elseif (($_POST['process'] ?? null) != "Just Show Command" && $jobtype != 'uploadimage') {
 		// Option 1: selected the run button
-		$user = $_SESSION['username'];
-		$password = $_SESSION['password'];
+		$user = ($_SESSION['username'] ?? null);
+		$password = ($_SESSION['password'] ?? null);
 		if (!($user && $password)) {
 			return "<B>ERROR:</B> Enter a user name and password";
 		}
@@ -731,9 +737,9 @@ function showOrSubmitCommand($command, $headinfo, $jobtype, $nproc, $testimg=Fal
 		}
 
 		exit;
-	} elseif ($_POST['process'] != "Just Show Command" && $jobtype == 'uploadimage') {
-		$user = $_SESSION['username'];
-		$pass = $_SESSION['password'];
+	} elseif (($_POST['process'] ?? null) != "Just Show Command" && $jobtype == 'uploadimage') {
+		$user = ($_SESSION['username'] ?? null);
+		$pass = ($_SESSION['password'] ?? null);
 
 		// Add the Appion wrapper to support muliple installations of Appion
 		$wrappedcommand =  addAppionWrapper($command, $processhost);
@@ -747,7 +753,7 @@ function showOrSubmitCommand($command, $headinfo, $jobtype, $nproc, $testimg=Fal
 		processing_footer();
 		exit;
 		
-	} elseif ($_POST['process'] == "Just Show Command" && $testimg) {		
+	} elseif (($_POST['process'] ?? null) == "Just Show Command" && $testimg) {		
 		// if we are testing an image with just show command, return to the parameter page 
 		return;
 		
@@ -910,8 +916,8 @@ function addJobSubmitParams( $command, $processhost, $nproc, $ppn, $nodes, $wall
 
 /**************************************/
 function submitAppionCommand($command, $outdir, $runname, $expId, $jobtype, $processinghost, $testimg=False) {
-	$user = $_SESSION['username'];
-	$pass = $_SESSION['password'];
+	$user = ($_SESSION['username'] ?? null);
+	$pass = ($_SESSION['password'] ?? null);
 
 	# TODO create $outdir
 	$logdir = $outdir.'/'.'direct_runlog';
@@ -956,9 +962,9 @@ $xvfb=False, $xtra=False, $nproc=1, $ppn=0, $nodes=0, $walltime="96", $cputime=F
 
 	$processhost = getSelectedProcessingHost();
 	$webserver = $_SERVER['SERVER_ADDR'];
-	$user = $_SESSION['username'];
-	$pass = $_SESSION['password'];
-	$queue = $_POST['queue'];
+	$user = ($_SESSION['username'] ?? null);
+	$pass = ($_SESSION['password'] ?? null);
+	$queue = ($_POST['queue'] ?? null);
 
 	// Add parameters that are only needed if submitting the job from the web server
 	$command = addJobSubmitParams( $command, $processhost, $nproc, $ppn, $nodes, $walltime, $cputime, $queue );
@@ -1110,14 +1116,14 @@ function submitJob($command, $jobtype, $testimg=False,
 		$xvfb=False, $xtra=False, $nproc=12, $ppn=12, $nodes=1, $walltime="96", $cputime=False) {
 			global $DATA_DIRS;
 	
-	$expId=$_GET['expId'];
-	$runname=$_POST['runname'];
-	$outdir=$_POST['outdir'];
+	$expId=($_GET['expId'] ?? null);
+	$runname=($_POST['runname'] ?? null);
+	$outdir=($_POST['outdir'] ?? null);
 	$processhost = getSelectedProcessingHost();
 	$webserver = $_SERVER['SERVER_ADDR'];
-	$user = $_SESSION['username'];
-	$pass = $_SESSION['password'];
-	$queue = $_POST['queue'];
+	$user = ($_SESSION['username'] ?? null);
+	$pass = ($_SESSION['password'] ?? null);
+	$queue = ($_POST['queue'] ?? null);
 	// set rundir from runname and outdir
 	if (substr($outdir,-1,1)!='/')
 		$outdir.='/';

@@ -88,6 +88,7 @@ class DogPicker2Form extends MathParticleForm
 	// getTestResults() return the HTML code needed to display test results from this method
 	static public function getTestResults( $outdir, $runname, $testfilename )
 	{
+		$html = '';
 		$testjpg = preg_replace("%.mrc%","",$testfilename);
 		$testResultFile = $testjpg.".prtl.jpg";
 		$jpgimg = Path::join($outdir, $runname, "jpgs", $testResultFile);
@@ -95,8 +96,8 @@ class DogPicker2Form extends MathParticleForm
 		$pathToMaps = Path::join($outdir, $runname, "maps");
 
 		// Fix me, Not the best way to get binning
-		$bin = $_POST['bin'];		
-		if ($_POST['process'] != "Just Show Command") {
+		$bin = ($_POST['bin'] ?? null);		
+		if (($_POST['process'] ?? null) != "Just Show Command") {
 			$filePattern = $testjpg."*.jpg";
 			$pathPattern = Path::join($pathToMaps, $filePattern);
 			$dogmaplist = glob($pathPattern);

@@ -33,14 +33,14 @@ function getNumClassesFromFile ($imagicfile) {
 $leginondata = new leginondata();
 
 // check if coming directly from a session
-$expId=$_GET['expId'];
+$expId=($_GET['expId'] ?? null);
 if ($expId){
 	$sessionId=$expId;
 	$projectId=getProjectId();
 	$formAction=$_SERVER['PHP_SELF']."?expId=$expId";
 }
 else {
-	$sessionId=$_POST['sessionId'];
+	$sessionId=($_POST['sessionId'] ?? null);
 	$formAction=$_SERVER['PHP_SELF'];  
 }
 
@@ -49,7 +49,7 @@ $sessioninfo = $leginondata->getSessionInfo($expId);
 $javascript = "<script src='../js/viewer.js'></script>\n";
 $javascript.=eulerImgJava();
 
-$hasProcDB = ($_SESSION['processingdb']) ? true : false;
+$hasProcDB = (($_SESSION['processingdb'] ?? null)) ? true : false;
 $data = processing_header("Appion Data Processing","Appion Data Processing", $javascript, $pleaseWait=false,$showmenu=$hasProcDB);
 // --- main window starts here --- //
 if (!$hasProcDB) {

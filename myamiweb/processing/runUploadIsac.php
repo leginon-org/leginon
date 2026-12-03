@@ -17,7 +17,7 @@ require_once "inc/alignJobs.inc";
 require_once "inc/publication.inc";
 
 // IF VALUES SUBMITTED, EVALUATE DATA
-if ($_POST['process']) {
+if (($_POST['process'] ?? null)) {
 	runUploadIsac();
 } else {
 	createUploadIsacForm();
@@ -25,14 +25,14 @@ if ($_POST['process']) {
 
 function createUploadIsacForm($extra=false, $title='uploadSparxISAC.py Launcher', $heading='Upload Sparx ISAC Alignment') {
 	// check if coming directly from a session
-	$expId=$_GET['expId'];
-	$jobId=$_GET['jobId'];
+	$expId=($_GET['expId'] ?? null);
+	$jobId=($_GET['jobId'] ?? null);
 	if ($expId){
 		$sessionId=$expId;
 		$projectId=getProjectId();
 		$formAction=$_SERVER['PHP_SELF']."?expId=$expId";
 	} else {
-		$sessionId=$_POST['sessionId'];
+		$sessionId=($_POST['sessionId'] ?? null);
 		$projectId=getProjectId();
 		$formAction=$_SERVER['PHP_SELF'];
 	}
@@ -50,7 +50,7 @@ function createUploadIsacForm($extra=false, $title='uploadSparxISAC.py Launcher'
 	$isacJob  = $particle->getJobInfoFromId($jobId);
 
 	// set commit on by default when first loading page, else set
-	$commitcheck = ($_POST['commit']=='on' || !$_POST['process']) ? 'checked' : '';
+	$commitcheck = (($_POST['commit'] ?? null)=='on' || !($_POST['process'] ?? null)) ? 'checked' : '';
 
 	$jobId = $isacJob['DEF_id'];
 	echo "<form name='viewerform' method='POST' action='$formAction&jobId=$jobId'>\n";
@@ -135,7 +135,7 @@ function createUploadIsacForm($extra=false, $title='uploadSparxISAC.py Launcher'
 
 
 	// first time loading page, set defaults:
-	if (!$_POST['process']) {
+	if (!($_POST['process'] ?? null)) {
 		echo "<script>switchDefaults(document.viewerform.stackid.options[0].value);</script>\n";
 	}
 
@@ -150,11 +150,11 @@ function runUploadIsac() {
 	/* *******************
 	PART 1: Get variables
 	******************** */
-	$expId=$_GET['expId'];
-	$jobId = $_GET['jobId'];
-	$timestamp=$_POST['timestamp'];
-	$rundir=$_POST['path'];
-	$commit = ($_POST['commit']=="on") ? true : false;
+	$expId=($_GET['expId'] ?? null);
+	$jobId = ($_GET['jobId'] ?? null);
+	$timestamp=($_POST['timestamp'] ?? null);
+	$rundir=($_POST['path'] ?? null);
+	$commit = (($_POST['commit'] ?? null)=="on") ? true : false;
 
 	//make sure a stack was selected
 	//if (!$rundir)

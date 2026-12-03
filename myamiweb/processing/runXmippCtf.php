@@ -16,7 +16,7 @@ require_once "inc/processing.inc";
 require_once "inc/appionloop.inc";
 
 // IF VALUES SUBMITTED, EVALUATE DATA
-if ($_POST['process']) {
+if ($_POST['process'] ?? null) {
 	runCtfEstimate();
 }
 // CREATE FORM PAGE
@@ -26,19 +26,20 @@ else {
 
 // --- parse data and process on submit
 function runCtfEstimate() {
+		$headinfo = '';
 
 	/* *******************
 	PART 1: Get variables
 	******************** */
-	$expId   = $_GET['expId'];
-	$outdir  = $_POST['outdir'];
-	$runname = $_POST['runname'];
+	$expId   = ($_GET['expId'] ?? null);
+	$outdir  = ($_POST['outdir'] ?? null);
+	$runname = ($_POST['runname'] ?? null);
 
 	
 	// parse params
-	$fieldsize=$_POST['fieldsize'];
-	$resmin=$_POST['resmin'];
-	$resmax=$_POST['resmax'];
+	$fieldsize=($_POST['fieldsize'] ?? null);
+	$resmin=($_POST['resmin'] ?? null);
+	$resmax=($_POST['resmax'] ?? null);
 
 	/* *******************
 	PART 2: Check for conflicts, if there is an error display the form again
@@ -102,13 +103,13 @@ function runCtfEstimate() {
 // CREATE FORM PAGE
 function createCtfEstimateForm($extra=false) {
 	// check if coming directly from a session
-	$expId = $_GET['expId'];
+	$expId = ($_GET['expId'] ?? null);
 	if ($expId) {
 		$sessionId=$expId;
 		$formAction=$_SERVER['PHP_SELF']."?expId=$expId";
 	}
 	else {
-		$sessionId=$_POST['sessionId'];
+		$sessionId=($_POST['sessionId'] ?? null);
 		$formAction=$_SERVER['PHP_SELF'];	
 	}
 	$projectId=getProjectId();
@@ -117,7 +118,7 @@ function createCtfEstimateForm($extra=false) {
 	$progname = "Xmipp CTF Estimator";
 	$runbase = "xmippctf";
 
-	$presetval = ($_POST['preset']) ? $_POST['preset'] : 'en';
+	$presetval = ($_POST['preset'] ?? null) ?: 'en';
 	$javafunctions = "";
 	$javafunctions .= writeJavaPopupFunctions('appion');
 	processing_header("$progname Launcher", "$progname", $javafunctions);
@@ -138,12 +139,12 @@ function createCtfEstimateForm($extra=false) {
 	$lastrunnumber = $ctf->getLastRunNumberForType($sessionId,'ApAceRunData','name'); 
 	while (file_exists($sessionpath.$runbase.'run'.($lastrunnumber+1)))
 		$lastrunnumber += 1;
-	$defrunname = ($_POST['runname']) ? $_POST['runname'] : $runbase.'run'.($lastrunnumber+1);
+	$defrunname = ($_POST['runname'] ?? null) ?: $runbase.'run'.($lastrunnumber+1);
 
 	// set defaults and check posted values
-	$form_fieldsz = ($_POST['fieldsize']) ? $_POST['fieldsize'] : 512;
-	$form_resmin = ($_POST['resmin']) ? $_POST['resmin'] : '100';
-	$form_resmax = ($_POST['resmax']) ? $_POST['resmax'] : '10';
+	$form_fieldsz = ($_POST['fieldsize'] ?? null) ?: 512;
+	$form_resmin = ($_POST['resmin'] ?? null) ?: '100';
+	$form_resmax = ($_POST['resmax'] ?? null) ?: '10';
 
 	echo"
 	<TABLE BORDER=0 CLASS=tableborder CELLPADDING=15>

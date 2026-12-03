@@ -104,6 +104,7 @@ class leginondata {
 			return $this->sessions;
 		} else {
 			$comment="description";
+			$wherelike = "";
 			if ($like)
 				$wherelike = "AND s.`name` LIKE '$like' ";
 
@@ -285,7 +286,7 @@ class leginondata {
 		.$sqlwhere
 		."order by a.`DEF_timestamp` DESC limit 1";
 		$sessioninfo = $this->mysql->getSQLResult($q);
-		$outputinfo = $this->getInstrument($sessioninfo[0],$sqlwhere);
+		$outputinfo = $this->getInstrument($sessioninfo[0] ?? null,$sqlwhere);
 		return $outputinfo;
 	}
 
@@ -716,6 +717,8 @@ class leginondata {
 		$has_ViewerImageStatus = $this->mysql->isTable('ViewerImageStatus');
 		$has_PresetData = $this->mysql->isTable('PresetData');
 		$sessionwhere = "a.`REF|SessionData|session`='$sessionId' ";
+		$sessionjoin = "";
+		$defaultname = "";
 		if (!is_numeric($sessionId)) {
 			$sessionwhere = "s.`Name` like '$sessionId' ";
 			$sessionjoin = "left join SessionData s on (s.`DEF_id`=a.`REF|SessionData|session`) ";
@@ -842,7 +845,7 @@ class leginondata {
 				and a.`DEF_id` = '.$fileId.'
 		order by pi.`DEF_timestamp` desc limit 1
 		';
-		list($preset)=$this->mysql->getSQLResult($q);
+		$preset = ($this->mysql->getSQLResult($q))[0] ?? null;
 		return $preset;
 	}
 
@@ -861,7 +864,7 @@ class leginondata {
 			."LEFT JOIN `PresetData` AS `p` ON (`p`.`DEF_id`=`a`.`REF|PresetData|preset`) "
 			."LEFT JOIN `SessionData` AS `s` ON (`s`.`DEF_id`=`a`.`REF|SessionData|session`) "
 			."WHERE `a`.`DEF_id` = '$imageId' ";
-		list($r) = $this->mysql->getSQLResult($q);
+		$r = ($this->mysql->getSQLResult($q))[0] ?? null;
 		return $r;
 	}
 
@@ -893,8 +896,8 @@ class leginondata {
 	function getImagePathFromImageId($imageId) {
 		$q = "select `REF|SessionData|session` as sessionId from AcquisitionImageData "
 			."where `DEF_id`=$imageId";
-		list($r) = $this->mysql->getSQLResult($q);
-		return $this->getImagePath($r['sessionId']);
+		$r = ($this->mysql->getSQLResult($q))[0] ?? null;
+		return $this->getImagePath($r['sessionId'] ?? null);
 	}
 
 	function getPolarTransformInfo($imageId) {
@@ -910,7 +913,7 @@ class leginondata {
 		."LEFT JOIN `AcquisitionImageTargetData` AS `t` ON "
 		."(`t`.`DEF_id`=`a`.`REF|AcquisitionImageTargetData|target`) "
 		."WHERE `a`.`DEF_id`=".$imageId;
-		list($r) = $this->mysql->getSQLResult($q);
+		$r = ($this->mysql->getSQLResult($q))[0] ?? null;
 		$gridId = $r['grid ID'];
 		$insertion = $r['insertion'];
 
@@ -925,7 +928,7 @@ class leginondata {
 		."WHERE `g`.`grid ID`=".$gridId." AND "
 		."`t`.`number`=0 AND "
 		."`g`.`insertion`>$insertion";
-		list($r) = $this->mysql->getSQLResult($q);
+		$r = ($this->mysql->getSQLResult($q))[0] ?? null;
 		$id = $r['id'];
 		return $id;
 	}
@@ -996,7 +999,7 @@ class leginondata {
 		."FROM "
 		."`AcquisitionImageData` AS `a` "
 		."WHERE `a`.`DEF_id`=$id";
-		list($R) = $this->mysql->getSQLResult($q);
+		$R = ($this->mysql->getSQLResult($q))[0] ?? null;
 
 		$q="SELECT "
 		."`a`.`DEF_id` as `id` "
@@ -1042,7 +1045,7 @@ class leginondata {
 			."ON (a2.`REF|PresetData|preset`=p2.`DEF_id`) "
 			."WHERE a1.DEF_id=$imageId "
 			."AND p1.`name`=p2.`name` ";
-		list($r)=$this->mysql->getSQLResult($q);
+		$r = ($this->mysql->getSQLResult($q))[0] ?? null;
 		if ($r['filename']) {
 			return $r['filename'];
 		}
@@ -1147,9 +1150,9 @@ class leginondata {
 	}
 
 	function getFilenameFromId($id, $prepend_path=false) {
-			list($filename) = $this->getFilename($id);
-			$path = ($prepend_path) ? $this->getImagePath($filename['sessionId']) : "";
-			return $path.$filename['filename'];
+			$filename = ($this->getFilename($id))[0] ?? null;
+			$path = ($prepend_path) ? $this->getImagePath($filename['sessionId'] ?? null) : "";
+			return $path.($filename['filename'] ?? '');
 	}
 
 	function getCalibrationIds($calibration, $scopeId=false, $cameraId=false, $limit='', $type='') {
@@ -1326,7 +1329,7 @@ class leginondata {
 			."a.`DEF_id` ='".$imgId."' "
 			."order by mcal.`DEF_id` desc limit 1";
 
-		list($parent) = $this->mysql->getSQLResult($q);
+		$parent = ($this->mysql->getSQLResult($q))[0] ?? null;
 		return $parent;
 	}
 
@@ -1393,7 +1396,7 @@ class leginondata {
 			."where "
 			."fft.`REF|AcquisitionImageData|source` ='".$imgId."' ";
 
-		list($parent) = $this->mysql->getSQLResult($q);
+		$parent = ($this->mysql->getSQLResult($q))[0] ?? null;
 		return $parent;
 	}
 
@@ -1434,7 +1437,7 @@ class leginondata {
 			."on a.`REF|SessionData|session` = s.`DEF_id` "
 			."where "
 			."a.`DEF_id` ='".$imgId."' ";
-		list($r) = $this->mysql->getSQLResult($q);
+		$r = ($this->mysql->getSQLResult($q))[0] ?? null;
 		return $r;
 	}
 
@@ -1445,7 +1448,7 @@ class leginondata {
 		$q = "select `REF|SessionData|session` as sessionId "
 				."from `AcquisitionImageData` "
 				."where `DEF_id` = ".$imgId;
-		list($r) = $this->mysql->getSQLResult($q);
+		$r = ($this->mysql->getSQLResult($q))[0] ?? null;
 		return $r;
 	}
 
@@ -1461,7 +1464,7 @@ class leginondata {
 		$eer_select =	in_array('eer frames', $cameraemfields) ? "c.`eer frames`, ":"";
 		// --- check if image has a parent
 		$parentinfo = $this->getParent($imgId);
-		$parentId = ($parentinfo['parentId']) ? $parentinfo['parentId'] : false;
+		$parentId = ($parentinfo['parentId'] ?? null) ?: false;
 		$parentselect = "";
 		$parentjoin = "";
 		// get target location on parent, even if fake
@@ -1567,7 +1570,7 @@ class leginondata {
 		if ($Rimageinfo === false) return array();
 		$imageinfo = mysqli_fetch_array($Rimageinfo,MYSQLI_ASSOC);
 		// All diffraction mode instrument should have 'Diffr' as a part of the name
-		$imageinfo['is_diffraction'] = (strpos($imageinfo['scope'],'Diffr')!== false) ? true: false;
+		$imageinfo['is_diffraction'] = (strpos($imageinfo['scope'] ?? '','Diffr')!== false) ? true: false;
 		return $imageinfo;
 	}
 
@@ -1577,7 +1580,7 @@ class leginondata {
 		$imginfo = $this->getImageInfo($imgid);
 		// image-shift coma is not mag dependent
 		$m = $this->getImageMatrixCalibration($imgid, $type='image-shift coma', $mag_depend=false);
-		$matrix = matrix($m[a11],$m[a12],$m[a21],$m[a22]);
+		$matrix = matrix($m['a11'],$m['a12'],$m['a21'],$m['a22']);
 		$is_x = $imginfo['image shift x'];
 		$is_y = $imginfo['image shift y'];
 		$vector = array($is_x,$is_y);
@@ -1597,7 +1600,7 @@ class leginondata {
 	function getPhasePlateInfo($pp_usageId) {
 		if ($this->mysql->isTable('PhasePlateUsageData') && $pp_usageId) {
 			$q = "select * from PhasePlateUsageData where `DEF_id`=".$pp_usageId." ";
-			list($r) = $this->mysql->getSQLResult($q);
+			$r = ($this->mysql->getSQLResult($q))[0] ?? null;
 			return $r;
 		}
 	}
@@ -1659,6 +1662,7 @@ class leginondata {
 
 	function getImageRelation($imgId, $preset='', $matchtargetnb=true) {
 		if (!$this->mysql->isTable('PresetData') ||!$this->mysql->isTable('AcquisitionImageTargetData')) return array();
+		$targetnbwhere = '';
 		if ($matchtargetnb) {
 			$targetnbwhere = "siblingtarget.`number`= parenttarget.`number` and ";
 		}
@@ -1735,7 +1739,7 @@ class leginondata {
         if (!$imgId) return;
 		$q = 'select status from ViewerImageStatus '
 				.'where `REF|AcquisitionImageData|image` = '.$imgId.' ';
-		list($r) = $this->mysql->getSQLResult($q);
+		$r = ($this->mysql->getSQLResult($q))[0] ?? null;
         if (!$r) return;
 		return $r['status'];
 	}
@@ -1747,20 +1751,20 @@ class leginondata {
 		$newimage=array();
 		$imageinfo = $this->getImageInfo($imgId);
 		if (	empty($preset)
-			|| $imageinfo['preset']==$preset
+			|| ($imageinfo['preset'] ?? null)==$preset
 			|| in_array($preset, $this->defaulttypes)
 			|| $preset == $this->manualtype
 		) {
-			$newimage['id'] = ($imageinfo['imageId']) ? $imageinfo['imageId'] : $imgId;
-			$newimage['preset'] = ($imageinfo['preset']) ? $imageinfo['preset'] : $preset;
+			$newimage['id'] = ($imageinfo['imageId'] ?? null) ?: $imgId;
+			$newimage['preset'] = ($imageinfo['preset'] ?? null) ?: $preset;
 			return $newimage;
 		}
 		if ($preset == $this->rcttype ) {
 			$rctfilename = $this->getRCTfilename($imgId);
 			// --- get most recent fields
 			$filename = end($this->getFilename($rctfilename,$imageinfo['sessionId']));
-			$newimage[id] = $filename[id];
-			$newimage[preset] = $imageinfo[preset];
+			$newimage['id'] = $filename['id'];
+			$newimage['preset'] = $imageinfo['preset'];
 			return $newimage;
 		}
 
@@ -2067,7 +2071,7 @@ class leginondata {
 			foreach($ref_tables as $table) {
 		$w = ($table=="SessionData") ? $where : " `REF|SessionData|session` = $sessionId ";
 		$q = "select count(DEF_id) as nb from `$table` where $w ";
-		list($r) = $this->mysql->getSQLResult($q);
+		$r = ($this->mysql->getSQLResult($q))[0] ?? null;
 		$nb = $r['nb'];
 		if ($nb) {
 			// $q = "delete from `$table` where $w ";
@@ -2603,7 +2607,7 @@ class leginondata {
 			.'	and p.`REF|SessionData|session` = '.$id.' '
 			.'order by pi.`DEF_timestamp` desc limit 1 '
 			;
-		list($preset)=$this->mysql->getSQLResult($q);
+		$preset = ($this->mysql->getSQLResult($q))[0] ?? null;
 
 		return $preset['pixelsize'] * $preset['binning'];
 	}
@@ -2807,6 +2811,10 @@ class leginondata {
 	}
 
 	function getImageStats($sessionId="", $preset="") {
+		$where = array();
+		$sqlwhere = '';
+		$preselect = '';
+		$prejoin = '';
 
 		if ($sessionId) {
 			$where[] = "`a`.`REF|SessionData|session` = $sessionId";
@@ -2850,7 +2858,7 @@ class leginondata {
 		."ON (`p`.`DEF_id`=`a`.`REF|PresetData|preset`) "
 		."WHERE `a`.`REF|SessionData|session`=$sessionId "
 		.$sqlpreset." limit 1";
-		list($r) = $this->mysql->getSQLResult($q);
+		$r = ($this->mysql->getSQLResult($q))[0] ?? null;
 		$imageId = $r['id'];
 		return $this->getSiblings($imageId);
 	}
@@ -2914,6 +2922,7 @@ class leginondata {
 			."GROUP BY `p`.`name` ";
 		$results = $this->mysql->getSQLResult($q);
 		$defaultname = 'en';
+		$maxcount = 0;
 		foreach ($results as $r) {
 			if ($maxcount < $r['count']) {
 				$maxcount = $r['count'];
@@ -2977,7 +2986,7 @@ class leginondata {
 			.$join_filename
 			."WHERE a.`DEF_id`=".$Id ;
 		$r = $this->mysql->getSQLResult($q);
-		return $r[0];
+		return $r[0] ?? null;
 	}
 
 	function getImageScopeValues($sessionId, $preset="", $scaler_fieldnames=array('intensity',), $xy_fieldnames=array('image shift',), $stats=false) {
@@ -3113,12 +3122,13 @@ class leginondata {
 				."avg(c.`$field`) as `avg`, "
 				."stddev(c.`$field`) as `stddev` "
 				."from ($sub_q) c ";
-			list($r)=$this->mysql->getSQLResult($q);
+			$r = ($this->mysql->getSQLResult($q))[0] ?? null;
 			return $r;
 	}
 
 	function getTimingStats($sessionId, $preset="") {
 			$sub_q=$this->getTiming($sessionId, $preset="", true);
+			if (empty($sub_q)) return array();
 			$q="select "
 				."f.name, count(f.name) as nb, "
 				."sum(f.acquisitiontime) as time_in_sec, "
@@ -3189,7 +3199,7 @@ class leginondata {
 	}
 
 	function getTiming($sessionId, $preset="", $getquery=false) {
-		$test = $this->_getTiming($sessionId, $preset, $false);
+		$ret = $this->_getTiming($sessionId, $preset, false);
 		if (!empty($ret)) {
 			$ret = $this->_getTiming($sessionId, $preset, $getquery,'target');
 		} else {
@@ -3205,6 +3215,7 @@ class leginondata {
 		$target_table = ($target_data_type==='target') ? 'AcquisitionImageTargetData':'EMTargetData';
 		$target_field = ($target_data_type==='target') ? 'REF|AcquisitionImageTargetData|target':'REF|EMTargetData|emtarget';
 		$datatype=($preset) ? array($preset):$this->getDataTypes($sessionId);
+		$sqlsiblings = array();
 		foreach ($datatype as $preset) {
             if ($preset == 'manual') continue;
 			$siblings=$this->getSiblingsfrompreset($sessionId, $preset);
@@ -3218,10 +3229,12 @@ class leginondata {
 			$key -=1;
 			if ($key<0)
 				$key=0;
-			$sibling=$siblings[$key];
-			$sibling_preset = $sibling['s_preset'] ? $sibling['s_preset']: $preset;
+			$sibling=$siblings[$key] ?? null;
+			$sibling_preset = ($sibling['s_preset'] ?? null) ?: $preset;
 			$sqlsiblings[]="(`p`.`name` = '".$preset."' AND `s_p`.`name` = '".$sibling_preset."')";
 		}
+		// no presets to time (e.g. only 'manual', or unknown session)
+		if (empty($sqlsiblings)) return ($getquery) ? '' : array();
 
 			$where[] = "`a`.`REF|SessionData|session` = $sessionId";
 			$where[] = "(`sibling`.`version`=0 or `sibling`.`version` is NULL) ";
@@ -3347,7 +3360,8 @@ class leginondata {
             $field = $fieldInfo->name;
 				if (preg_match("%^REF\|%",$field)){
 					$ref = preg_replace("%^REF\|%",'',$field);
-					$ref .= '|'.preg_replace("%'%","",$row[$i]);
+					// NULL columns: preg_replace(null) gave '' (deprecated since PHP 8.1)
+					$ref .= '|'.preg_replace("%'%","",$row[$i] ?? '');
 					$refinfo = explode("|", $ref);
                     $refid = $refinfo[2];
                     if (!$refid) continue;
@@ -3370,7 +3384,7 @@ class leginondata {
 					if (strstr($f,'exposure time'))
 						$this->formatExposuretime($row[$i]);
 
-					$f .= '|'.preg_replace("%'%","",$row[$i]);
+					$f .= '|'.preg_replace("%'%","",$row[$i] ?? '');
 					if (preg_match("%\n%i", $f)) {
 						$f = preg_replace("%\n|\r%", " ", $f);
 					}
@@ -3587,7 +3601,7 @@ class leginondata {
 			."LEFT JOIN ImageTargetListData tl "
 			."ON t.`REF|ImageTargetListData|list`=tl.DEF_id "
 			."where a.`DEF_id`=".$imgId." ";
-	list($r) = $this->mysql->getSQLResult($q);
+	$r = ($this->mysql->getSQLResult($q))[0] ?? null;
 	return $r;
 	}
 
@@ -4085,6 +4099,7 @@ class leginondata {
 				$esttime= ($totalActive) * $avgtime;
 			} else {
 				$avgtime = 0;
+				$esttime = 0;
 			}
 			$qcount_by_targettype[$ttype] = array($pretext,$totalNew,$totalActive,(int)($avgtime), (int)($esttime));
 		}

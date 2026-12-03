@@ -16,7 +16,7 @@ require_once "inc/processing.inc";
 require_once "inc/appionloop.inc";
 	
 // IF VALUES SUBMITTED, EVALUATE DATA
-if ($_POST['process']) {
+if ($_POST['process'] ?? null) {
 	runTiltAutoAligner();
 }
 // CREATE FORM PAGE
@@ -26,15 +26,16 @@ else {
 
 
 function createTiltAutoAlignerForm($extra=false, $title='Tilt Auto Aligner Launcher', $heading='Tilt Auto Aligner') {
+		$javafunctions = '';
 
 	// check if coming directly from a session
-	 $expId = $_GET['expId'];
+	 $expId = ($_GET['expId'] ?? null);
 	if ($expId) {
 		$sessionId=$expId;
 		$formAction=$_SERVER['PHP_SELF']."?expId=$expId";
 	}
 	else {
-		$sessionId=$_POST['sessionId'];
+		$sessionId=($_POST['sessionId'] ?? null);
 		$formAction=$_SERVER['PHP_SELF'];	
 	}
 	$projectId=getProjectId();
@@ -58,12 +59,12 @@ function createTiltAutoAlignerForm($extra=false, $title='Tilt Auto Aligner Launc
 	$prtlrunIds = $particle->getParticleRunIds($sessionId, True);
 	$prtlruns = count($prtlrunIds);
 	$lastrunnumber = $particle->getLastRunNumberForType($sessionId,'ApSelectionRunData','name'); 
-	$defrunname = ($_POST['runname']) ? $_POST['runname'] : 'autotiltrun'.($lastrunnumber+1);
-	$presetval = ($_POST['preset']) ? $_POST['preset'] : 'en';
-	$prtlrunval = ($_POST['pickrunid']) ? $_POST['pickrunid'] : '';
-	$testcheck = ($_POST['testimage']=='on') ? 'CHECKED' : '';
-	$testdisabled = ($_POST['testimage']=='on') ? '' : 'DISABLED';
-	$testvalue = ($_POST['testimage']=='on') ? $_POST['testfilename'] : 'mrc file name';
+	$defrunname = ($_POST['runname'] ?? null) ?: 'autotiltrun'.($lastrunnumber+1);
+	$presetval = ($_POST['preset'] ?? null) ?: 'en';
+	$prtlrunval = ($_POST['pickrunid'] ?? null) ?: '';
+	$testcheck = (($_POST['testimage'] ?? null)=='on') ? 'CHECKED' : '';
+	$testdisabled = (($_POST['testimage'] ?? null)=='on') ? '' : 'DISABLED';
+	$testvalue = (($_POST['testimage'] ?? null)=='on') ? ($_POST['testfilename'] ?? null) : 'mrc file name';
 
 	echo"
 	<TABLE BORDER=0 CLASS=tableborder CELLPADDING=15>
@@ -111,8 +112,8 @@ function createTiltAutoAlignerForm($extra=false, $title='Tilt Auto Aligner Launc
 		}
 		echo "</SELECT>\n";
 	}
-	$diam = ($_POST['diam']) ? $_POST['diam'] : "";
-	$tiltaxis = ($_POST['tiltaxis']) ? $_POST['tiltaxis'] : "0.0";
+	$diam = ($_POST['diam'] ?? null) ?: "";
+	$tiltaxis = ($_POST['tiltaxis'] ?? null) ?: "0.0";
 	echo"<TD CLASS='tablebg'>\n";
 	echo "<b>Parameters:</b><br/>\n";
 
@@ -132,11 +133,11 @@ function createTiltAutoAlignerForm($extra=false, $title='Tilt Auto Aligner Launc
 		<SELECT NAME='shape'>\n";
 	$shapes = array('plus', 'circle', 'cross', 'point', 'square', 'diamond', );
 	foreach($shapes as $shape) {
-		$s = ($_POST['shape']==$shape) ? 'SELECTED' : '';
+		$s = (($_POST['shape'] ?? null)==$shape) ? 'SELECTED' : '';
 		echo "<OPTION $s>$shape</OPTION>\n";
 	}
 	echo "</SELECT>\n&nbsp;Picking icon shape<br>";
-	$shapesize = (int) $_POST['shapesize'];
+	$shapesize = (int) ($_POST['shapesize'] ?? null);
 	echo"
 		<INPUT TYPE='text' NAME='shapesize' VALUE='$shapesize' SIZE='3'>&nbsp;
 		Picking icon diameter <FONT SIZE=-2><I>(in pixels)</I></FONT>
@@ -147,7 +148,7 @@ function createTiltAutoAlignerForm($extra=false, $title='Tilt Auto Aligner Launc
 		<SELECT NAME='ftype'>\n";
 	$ftypes = array('spider', 'text', 'xml', 'pickle', );
 	foreach($ftypes as $ftype) {
-		$s = ($_POST['ftype']==$ftype) ? 'SELECTED' : '';
+		$s = (($_POST['ftype'] ?? null)==$ftype) ? 'SELECTED' : '';
 		echo "<OPTION $s>$ftype</OPTION>\n";
 	}
 	echo "</SELECT><br>";
@@ -174,12 +175,13 @@ function createTiltAutoAlignerForm($extra=false, $title='Tilt Auto Aligner Launc
 }
 
 function runTiltAutoAligner() {
+		$headinfo = '';
 	/* *******************
 	PART 1: Get variables
 	******************** */
-	$expId   = $_GET['expId'];
-	$outdir  = $_POST['outdir'];
-	$runname = $_POST['runname'];
+	$expId   = ($_GET['expId'] ?? null);
+	$outdir  = ($_POST['outdir'] ?? null);
+	$runname = ($_POST['runname'] ?? null);
 
 	/* *******************
 	PART 2: Check for conflicts, if there is an error display the form again
@@ -204,8 +206,8 @@ function runTiltAutoAligner() {
 	}
 	$command .= $partcommand;
 
-	$pickrunid1=$_POST['pickrunid1'];
-	$pickrunid2=$_POST['pickrunid2'];
+	$pickrunid1=($_POST['pickrunid1'] ?? null);
+	$pickrunid2=($_POST['pickrunid2'] ?? null);
 	if ($pickrunid1 != 'None' && $pickrunid2 != 'None') {
 		$command .= " --pickrunids=$pickrunid1,$pickrunid2";
 	} elseif ($pickrunid1 != 'None') {
@@ -217,10 +219,10 @@ function runTiltAutoAligner() {
 		exit;
 	}
 
-	$ftype=$_POST['ftype'];
+	$ftype=($_POST['ftype'] ?? null);
 	$command .= " --outtype=$ftype";
 
-	$tiltaxis=$_POST['tiltaxis'];
+	$tiltaxis=($_POST['tiltaxis'] ?? null);
 	$command .= " --init-tilt-axis=$tiltaxis";
 
 	/* *******************

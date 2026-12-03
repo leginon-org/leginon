@@ -7,6 +7,8 @@ class button {
 	var $name="";
 	var $type="";
 	var $target="";
+	// declared for PHP 8.2+ (no dynamic properties); null = previous implicit value
+	var $jsaction;
 
 	function __construct($name,$type) {
 		$this->name = $name."_bt";
@@ -42,6 +44,7 @@ class button {
 		$imgname = $this->name.'img';
 		$llink=$this->link;
 		$laction=$this->jsaction;
+		$onclick='';
 		if (!$llink)
 			$llink=$laction;
 		else
@@ -66,6 +69,13 @@ class togglebutton {
 	var $path='img/';
 	var $link=false;
 	var $defaultstate = 'false';
+	// declared for PHP 8.2+ (no dynamic properties); null = previous implicit value
+	var $name;
+	var $imgoff;
+	var $imgon;
+	var $toggle;
+	var $jsaction;
+	var $target;
 
 	function __construct($name, $imgoff, $imgon="") {
 		$this->name = $name."_bt";

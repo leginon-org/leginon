@@ -72,6 +72,7 @@ class TemplateSelectionTable extends BasicForm
 
 	public function generateForm($enable=true)
 	{
+		$html = '';
 		$this->updateFormParams();
 		$params = $this->getFormParams();
 		
@@ -219,6 +220,7 @@ class TemplateSelectionTable extends BasicForm
 
 	// template list and range list html form generation
 	private function generateUsedTemplateForm($used_indices) {
+		$html = '';
 		$params = $this->getFormParams();
 		$availabletemplates = $this->availableTemplates;
 		// get the list of templates
@@ -277,6 +279,7 @@ class TemplateSelectionTable extends BasicForm
 	}
 
 	public function buildCommand($postArray) {
+		$command = '';
 		$params = $this->getFormParams();
 		$command .= parent::buildCommand($postArray);
 		

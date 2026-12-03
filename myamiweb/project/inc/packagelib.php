@@ -6,11 +6,13 @@
  */
 
 class Package {
+	var $mysql;
+
 
 	var $fieldc=19;
 	var $fields=array('packageId', 'projectId', 'confirmId', 'number', 'label', 'expdate', 'expcarrier', 'carriernumber', 'expnumaliquots', 'sampledescription', 'expnote', 'arrivedate', 'arrivetime', 'condition', 'shipmethod', 'temp', 'numaliquots', 'notified', 'note');
 
-	function Package($mysql=""){
+	function __construct($mysql=""){
 		$this->mysql = ($mysql) ? $mysql : new mysql(DB_HOST, DB_USER, DB_PASS, DB_PROJECT);
 	}
 
@@ -32,7 +34,7 @@ class Package {
 		$params["field"]=$this->fields;
 		$params["where"]=$where;
 
-		list($info) = $this->mysql->getData($params);
+		$info = ($this->mysql->getData($params))[0] ?? null;
 		return $info;
 	}
 
@@ -110,7 +112,7 @@ class Package {
 	}
 
 	function format_number($int){
-		$newnumberstr="P".str_pad($int, 3, 0, STR_PAD_LEFT);
+		$newnumberstr="P".str_pad((string)$int, 3, 0, STR_PAD_LEFT);
 		return $newnumberstr;
 	}
 

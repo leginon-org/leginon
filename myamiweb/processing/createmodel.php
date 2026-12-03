@@ -15,12 +15,12 @@ require_once "inc/viewer.inc";
 require_once "inc/processing.inc";
 
 // IF VALUES SUBMITTED, EVALUATE DATA
-if ($_POST['process']) {
+if (($_POST['process'] ?? null)) {
 	runCreateModel();
 }
 
 // IF METHOD IS SELECTED
-elseif ($_POST['selectmethod']) {
+elseif (($_POST['selectmethod'] ?? null)) {
 	createSelectParameterForm();
 }
 
@@ -37,21 +37,21 @@ else {
 
 function createEMANInitialModelForm($extra=false, $title='createModel.py Launcher', $heading='EMAN Common Lines') {
    // check if coming directly from a session
-	$expId=$_GET['expId'];
+	$expId=($_GET['expId'] ?? null);
 	$projectId=getProjectId();
 	$formAction=$_SERVER['PHP_SELF']."?expId=$expId";
 
-	$clusterid=$_GET['clusterid'];
-	$exclude=$_GET['exclude'];
-	$include=$_GET['include'];
+	$clusterid=($_GET['clusterid'] ?? null);
+	$exclude=($_GET['exclude'] ?? null);
+	$include=($_GET['include'] ?? null);
 
 	// Set any existing parameters in form
-	if (!$description) $description = $_POST['description'];
-	if (!$clusterid) $clusterid = $_POST['clusterid'];
-	if (!strlen($exclude)) $exclude = $_POST['exclude'];
-	if (!strlen($include)) $include = $_POST['include'];
-	$commit = ($_POST['commit']=='on' || !$_POST['process']) ? 'checked' : '';
-	$methodcheck = ($_POST['method']) ? $_POST['method']: 'any';
+	if (!$description) $description = ($_POST['description'] ?? null);
+	if (!$clusterid) $clusterid = ($_POST['clusterid'] ?? null);
+	if (!strlen($exclude)) $exclude = ($_POST['exclude'] ?? null);
+	if (!strlen($include)) $include = ($_POST['include'] ?? null);
+	$commit = (($_POST['commit'] ?? null)=='on' || !($_POST['process'] ?? null)) ? 'checked' : '';
+	$methodcheck = (($_POST['method'] ?? null)) ? ($_POST['method'] ?? null): 'any';
 
 	$javafunctions = writeJavaPopupFunctions('appion');
 	processing_header($title,$heading,$javafunctions);
@@ -85,7 +85,7 @@ function createEMANInitialModelForm($extra=false, $title='createModel.py Launche
 				$numclass = $clusterdata['num_classes'];
 				$descript = substr($clusterdata['description'],0,40);
 				echo "<OPTION value='$clusterid'";
-				if ($clusterid == $_POST['clusterid']) echo " SELECTED";
+				if ($clusterid == ($_POST['clusterid'] ?? null)) echo " SELECTED";
 				echo">Cluster $clusterid: $runname ($numclass classes) $descript...</OPTION>\n";
 			}
 			echo "</SELECT>\n<br/>\n<br/>\n";
@@ -176,21 +176,21 @@ function createEMANInitialModelForm($extra=false, $title='createModel.py Launche
 function createSelectParameterForm($extra=false, $title='createModel.py Launcher', $heading='EMAN Common Lines'){
 
 	// get from previous from
-	$expId = $_GET['expId'];
+	$expId = ($_GET['expId'] ?? null);
 	$projectId = getProjectId();
 
 	// from previous form
-	$clusterid = $_POST['clusterid'];
-	$exclude   = $_POST['exclude'];
-	$include   = $_POST['include'];
-	$method    = $_POST['method'];
+	$clusterid = ($_POST['clusterid'] ?? null);
+	$exclude   = ($_POST['exclude'] ?? null);
+	$include   = ($_POST['include'] ?? null);
+	$method    = ($_POST['method'] ?? null);
 
 	// new to this form
-	$rounds = $_POST['rounds'] ? $_POST['rounds'] : 3;
-	$commit = $_POST['commit']=='off' ? '' : ' CHECKED';
-	$descript = $_POST['descript'] ? $_POST['descript'] : '';
-	$mask = $_POST['mask'] ? $_POST['mask'] : '';
-	$imask = $_POST['imask'] ? $_POST['imask'] : '';
+	$rounds = ($_POST['rounds'] ?? null) ? ($_POST['rounds'] ?? null) : 3;
+	$commit = ($_POST['commit'] ?? null)=='off' ? '' : ' CHECKED';
+	$descript = ($_POST['descript'] ?? null) ? ($_POST['descript'] ?? null) : '';
+	$mask = ($_POST['mask'] ?? null) ? ($_POST['mask'] ?? null) : '';
+	$imask = ($_POST['imask'] ?? null) ? ($_POST['imask'] ?? null) : '';
 
 	if (!$clusterid)
 		createEMANInitialModelForm("<B>ERROR:</B> No Cluster ID was selected");
@@ -204,7 +204,7 @@ function createSelectParameterForm($extra=false, $title='createModel.py Launcher
 
 	// set defaults
 	$defoutdir = dirname(dirname($clusterdata['path']))."/models";
-	$outdir = $_POST['outdir'] ? $_POST['outdir'] : $defoutdir;
+	$outdir = ($_POST['outdir'] ?? null) ? ($_POST['outdir'] ?? null) : $defoutdir;
 	if (substr($outdir,-1,1)!='/') $outdir.='/';
 	$models = $particle->getModelsFromProject($projectId, True);
 	if ($models)
@@ -214,7 +214,7 @@ function createSelectParameterForm($extra=false, $title='createModel.py Launcher
 	while (file_exists($outdir.'/emanmodel'.($nummodels+1)))
 		$nummodels += 1;
 	$defrunname = 'emanmodel'.($nummodels+1);
-	$runname = $_POST['runname'] ? $_POST['runname'] : $defrunname;
+	$runname = ($_POST['runname'] ?? null) ? ($_POST['runname'] ?? null) : $defrunname;
 
 	// write out errors, if any came up:
 	if ($extra) {
@@ -225,13 +225,13 @@ function createSelectParameterForm($extra=false, $title='createModel.py Launcher
 	echo"<table class='tablebubble'><tr><td>\n";
 
 	echo "<input type='hidden' name='method' value='$method'>";
-	if( $_POST['method'] == 'csym') {
+	if( ($_POST['method'] ?? null) == 'csym') {
 		echo " <B>EMAN Program: StartCSym for Volumes with Rotational Symmetry</B><br><br>";
-	} elseif ( $_POST['method'] == 'icos') {
+	} elseif ( ($_POST['method'] ?? null) == 'icos') {
 		echo " <B>EMAN Program: StartIcos for Volumes with Icosahedral Symmetry</B><br><br>";
-	} elseif ( $_POST['method'] == 'oct') {
+	} elseif ( ($_POST['method'] ?? null) == 'oct') {
 		echo " <B>EMAN Program: StartOct for Volumes with Octahedral Symmetry</B><br><br>";
-	} elseif ( $_POST['method'] == 'any') {
+	} elseif ( ($_POST['method'] ?? null) == 'any') {
 		echo " <B>EMAN Program: StartAny for Asymmetric Volumes</B><br><br>";
 	}
 
@@ -270,7 +270,7 @@ function createSelectParameterForm($extra=false, $title='createModel.py Launcher
 	echo "<tr><td valign='top' class='tablebg'>\n";
 	echo "<table width='450' border='0'>\n";
 	#Options to display for each EMAN method
-	if($_POST['method'] == 'csym') {
+	if(($_POST['method'] ?? null) == 'csym') {
 		/* **************************
 			C Symmetry
 		************************** */
@@ -284,7 +284,7 @@ function createSelectParameterForm($extra=false, $title='createModel.py Launcher
 			if (strtoupper($sym['eman_name'][0]) == 'C') {
 				if ($sym['symmetry']!='C1') {
 					echo "<option value='$symid'";
-					if ($symid == $_POST['symmetryid'])
+					if ($symid == ($_POST['symmetryid'] ?? null))
 						echo " SELECTED";
 					echo ">".$sym['symmetry'];
 					echo "</option>\n";
@@ -310,7 +310,7 @@ function createSelectParameterForm($extra=false, $title='createModel.py Launcher
 		echo "<font size='-2'><i>&nbsp;(in pixels)</i></font>\n";
 		echo "</td></tr>";
 
-	} elseif ( $_POST['method'] == 'icos') {
+	} elseif ( ($_POST['method'] ?? null) == 'icos') {
 		/* **************************
 			Icosahedral
 		************************** */
@@ -343,7 +343,7 @@ function createSelectParameterForm($extra=false, $title='createModel.py Launcher
 		echo "<font size='-2'><i>&nbsp;(in pixels)</i></font>\n";
 		echo "</td></tr>";
 
-	} elseif ( $_POST['method'] == 'oct') {
+	} elseif ( ($_POST['method'] ?? null) == 'oct') {
 		/* **************************
 			Octahedral
 		************************** */
@@ -367,7 +367,7 @@ function createSelectParameterForm($extra=false, $title='createModel.py Launcher
 		echo "<input type='text' name='partnum' value='$partnum' size='5'>";
 		echo "</td></tr>";
 
-	} elseif ( $_POST['method'] == 'any') {
+	} elseif ( ($_POST['method'] ?? null) == 'any') {
 		/* **************************
 			No Symmetry
 		************************** */
@@ -420,24 +420,24 @@ function runCreateModel() {
 	/* *******************
 	PART 1: Get variables
 	******************** */
-	$clusterid  = $_POST['clusterid'];
-	$commit     = $_POST['commit'];
-	$exclude    = $_POST['exclude'];
-	$include    = $_POST['include'];
-	$method     = $_POST['method'];
-	$symmetryid = $_POST['symmetryid'];
-	$descript   = $_POST['descript'];
+	$clusterid  = ($_POST['clusterid'] ?? null);
+	$commit     = ($_POST['commit'] ?? null);
+	$exclude    = ($_POST['exclude'] ?? null);
+	$include    = ($_POST['include'] ?? null);
+	$method     = ($_POST['method'] ?? null);
+	$symmetryid = ($_POST['symmetryid'] ?? null);
+	$descript   = ($_POST['descript'] ?? null);
 	if ($method == 'csym') {
-		$partnum=$_POST['partnum'];
-		$imask=$_POST['imask'];
+		$partnum=($_POST['partnum'] ?? null);
+		$imask=($_POST['imask'] ?? null);
 	} elseif ($method == 'icos') {
-		$partnum=$_POST['partnum'];
-		$imask=$_POST['imask'];
+		$partnum=($_POST['partnum'] ?? null);
+		$imask=($_POST['imask'] ?? null);
 	} elseif ($method == 'oct') {
-		$partnum=$_POST['partnum'];
+		$partnum=($_POST['partnum'] ?? null);
 	} elseif ($method == 'any') {
-		$mask=$_POST['mask'];
-		$rounds=$_POST['rounds'];
+		$mask=($_POST['mask'] ?? null);
+		$rounds=($_POST['rounds'] ?? null);
 	}
 //	$_POST['runname'] = getTimestring();
 

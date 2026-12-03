@@ -33,7 +33,7 @@ $goodboxes = array(
 	4928, 5120,
 );
 
-if ($_POST['process']) {
+if ($_POST['process'] ?? null) {
 	// IF VALUES SUBMITTED, EVALUATE DATA
 	runMakestack();
 } else {
@@ -43,14 +43,14 @@ if ($_POST['process']) {
 
 function createMakestackForm($extra=false, $title='Makestack.py Launcher', $heading='Create an Image Stack') {
 	// check if coming directly from a session
-	$expId=$_GET['expId'];
+	$expId=($_GET['expId'] ?? null);
 	if ($expId){
 		$sessionId=$expId;
 		$projectId=getProjectId();
 		$formAction=$_SERVER['PHP_SELF']."?expId=$expId";
 	}
 	else {
-		$sessionId=$_POST['sessionId'];
+		$sessionId=($_POST['sessionId'] ?? null);
 		$formAction=$_SERVER['PHP_SELF'];
 	}
 	$projectId=getProjectId();
@@ -73,75 +73,76 @@ function createMakestackForm($extra=false, $title='Makestack.py Launcher', $head
 	$sessionpath=getBaseAppionPath($sessioninfo).'/stacks/';
 
 	//get pixelsize
+	$pixelsize = null;
 	if ($partrunids) {
 		$imgid = $particle->getImgIdFromSelectionRun($partrunids[0]['DEF_id']);
 		$pixelsize = $particle->getPixelSizeFromImgId($imgid)*1e10;
 	}
 
 	// Set any existing parameters in form
-	$rundescrval = ($_POST['description']) ? $_POST['description'] : True;
-	$filetypeval = ($_POST['filetype']) ? $_POST['filetype'] : 'imagic';
-	$sessionpathval = ($_POST['outdir']) ? $_POST['outdir'] : $sessionpath;
+	$rundescrval = ($_POST['description'] ?? null) ?: True;
+	$filetypeval = ($_POST['filetype'] ?? null) ?: 'imagic';
+	$sessionpathval = ($_POST['outdir'] ?? null) ?: $sessionpath;
 	$sessionpathval = (substr($sessionpathval, -1) == '/')? $sessionpathval : $sessionpathval.'/';
 	while (file_exists($sessionpathval.'stack'.($stackruns+1)))
 		$stackruns += 1;
-	$runnameval = ($_POST['runname']) ? $_POST['runname'] : 'stack'.($stackruns+1);
-	$partrunval = ($_POST['partrunid']) ? $_POST['partrunid'] : -1;
-	$labelcheck = ($_POST['labelcheck']=='on') ? 'checked' : '';
-	$labeldisable = ($_POST['labelcheck']=='on') ? '' : 'disabled';
-	$fromstackval = ($_POST['fromstackid']) ? $_POST['fromstackid'] : '0';
-	if ($_POST['fromstackid'] && !$_POST['partrunid']) $partrunval = 0;
-	$massessval = $_POST['massessname'];
+	$runnameval = ($_POST['runname'] ?? null) ?: 'stack'.($stackruns+1);
+	$partrunval = ($_POST['partrunid'] ?? null) ?: -1;
+	$labelcheck = (($_POST['labelcheck'] ?? null)=='on') ? 'checked' : '';
+	$labeldisable = (($_POST['labelcheck'] ?? null)=='on') ? '' : 'disabled';
+	$fromstackval = ($_POST['fromstackid'] ?? null) ?: '0';
+	if (($_POST['fromstackid'] ?? null) && !($_POST['partrunid'] ?? null)) $partrunval = 0;
+	$massessval = ($_POST['massessname'] ?? null);
 	// set phaseflip on by default
-	$phasecheck = ($_POST['ctfcorrect']=='on' || !$_POST['process']) ? 'CHECKED' : '';
-	$boxfilescheck = ($_POST['boxfiles']=='on') ? 'CHECKED' : '';
-	$helicalcheck = ($_POST['helicalcheck']=='on') ? 'CHECKED' : '';
-	$boxmaskcheck = ($_POST['boxmaskcheck']=='on') ? 'CHECKED' : '';
-	$boxdisp = ($_POST['boxmaskcheck']=='on') ? 'block' : 'none';
-	$boxmask = ($_POST['boxmask']) ? $_POST['boxmask'] : '240';
-	$iboxmask = ($_POST['iboxmask']) ? $_POST['iboxmask'] : '0';
-	$boxlen = ($_POST['boxlen']) ? $_POST['boxlen'] : '300';
-	$falloff = ($_POST['falloff']) ? $_POST['falloff'] : '90';
-	$finealigncheck = ($_POST['finealigncheck']=='on') ? 'CHECKED' : '';
-	$inspectcheck = ($_POST['inspected']=='off') ? '' : 'CHECKED';
-	$commitcheck = ($_POST['commit']=='on' || !$_POST['process']) ? 'CHECKED' : '';
+	$phasecheck = (($_POST['ctfcorrect'] ?? null)=='on' || !($_POST['process'] ?? null)) ? 'CHECKED' : '';
+	$boxfilescheck = (($_POST['boxfiles'] ?? null)=='on') ? 'CHECKED' : '';
+	$helicalcheck = (($_POST['helicalcheck'] ?? null)=='on') ? 'CHECKED' : '';
+	$boxmaskcheck = (($_POST['boxmaskcheck'] ?? null)=='on') ? 'CHECKED' : '';
+	$boxdisp = (($_POST['boxmaskcheck'] ?? null)=='on') ? 'block' : 'none';
+	$boxmask = ($_POST['boxmask'] ?? null) ?: '240';
+	$iboxmask = ($_POST['iboxmask'] ?? null) ?: '0';
+	$boxlen = ($_POST['boxlen'] ?? null) ?: '300';
+	$falloff = ($_POST['falloff'] ?? null) ?: '90';
+	$finealigncheck = (($_POST['finealigncheck'] ?? null)=='on') ? 'CHECKED' : '';
+	$inspectcheck = (($_POST['inspected'] ?? null)=='off') ? '' : 'CHECKED';
+	$commitcheck = (($_POST['commit'] ?? null)=='on' || !($_POST['process'] ?? null)) ? 'CHECKED' : '';
 
-	$binval = ($_POST['bin']) ? $_POST['bin'] : '2';
-	$partlimit = $_POST['partlimit'];
-	$lpval = ($_POST['lp']) ? $_POST['lp'] : '';
-	$hpval = ($_POST['hp']) ? $_POST['hp'] : '';
+	$binval = ($_POST['bin'] ?? null) ?: '2';
+	$partlimit = ($_POST['partlimit'] ?? null);
+	$lpval = ($_POST['lp'] ?? null) ?: '';
+	$hpval = ($_POST['hp'] ?? null) ?: '';
 	// ice check params
-	$iceval = ($_POST['icecheck']=='on') ? $_POST['ice'] : '0.8';
-	$icecheck = ($_POST['icecheck']=='on') ? 'CHECKED' : '';
-	$icedisable = ($_POST['icecheck']=='on') ? '' : 'DISABLED';
+	$iceval = (($_POST['icecheck'] ?? null)=='on') ? ($_POST['ice'] ?? null) : '0.8';
+	$icecheck = (($_POST['icecheck'] ?? null)=='on') ? 'CHECKED' : '';
+	$icedisable = (($_POST['icecheck'] ?? null)=='on') ? '' : 'DISABLED';
 	// ctf check params
-	$ctfcheck = ($_POST['aceconf']=='on') ? 'CHECKED' : '';
-	$ctffindcheck = ($_POST['ctffindonly'])=='on' ? 'CHECKED' : '';
-	$ctfdisable = ($_POST['aceconf']=='on') ? '' : 'DISABLED';
-	$ctfval = ($_POST['aceconf']=='on') ? $_POST['ctf'] : '0.8';
-	$ctfrescheck = ($_POST['ctfres']=='on') ? 'CHECKED' : '';
-	$ctfresdisable = ($_POST['ctfres']=='on') ? '' : 'DISABLED';
-	$ctfres80max = ($_POST['ctfres']=='on') ? $_POST['ctfres80max'] : '';
-	$ctfres50max = ($_POST['ctfres']=='on') ? $_POST['ctfres50max'] : '';
-	$ctfres80min = ($_POST['ctfres']=='on') ? $_POST['ctfres80min'] : '';
-	$ctfres50min = ($_POST['ctfres']=='on') ? $_POST['ctfres50min'] : '';
+	$ctfcheck = (($_POST['aceconf'] ?? null)=='on') ? 'CHECKED' : '';
+	$ctffindcheck = ($_POST['ctffindonly'] ?? null)=='on' ? 'CHECKED' : '';
+	$ctfdisable = (($_POST['aceconf'] ?? null)=='on') ? '' : 'DISABLED';
+	$ctfval = (($_POST['aceconf'] ?? null)=='on') ? ($_POST['ctf'] ?? null) : '0.8';
+	$ctfrescheck = (($_POST['ctfres'] ?? null)=='on') ? 'CHECKED' : '';
+	$ctfresdisable = (($_POST['ctfres'] ?? null)=='on') ? '' : 'DISABLED';
+	$ctfres80max = (($_POST['ctfres'] ?? null)=='on') ? ($_POST['ctfres80max'] ?? null) : '';
+	$ctfres50max = (($_POST['ctfres'] ?? null)=='on') ? ($_POST['ctfres50max'] ?? null) : '';
+	$ctfres80min = (($_POST['ctfres'] ?? null)=='on') ? ($_POST['ctfres80min'] ?? null) : '';
+	$ctfres50min = (($_POST['ctfres'] ?? null)=='on') ? ($_POST['ctfres50min'] ?? null) : '';
 	// correlation check params
-	$selexminval = ($_POST['partcutoff']=='on') ? $_POST['correlationmin'] : '0.5';
-	$selexmaxval = ($_POST['partcutoff']=='on') ? $_POST['correlationmax'] : '1.0';
-	$selexcheck = ($_POST['partcutoff']=='on') ? 'CHECKED' : '';
-	$selexdisable = ($_POST['partcutoff']=='on') ? '' : 'DISABLED';
+	$selexminval = (($_POST['partcutoff'] ?? null)=='on') ? ($_POST['correlationmin'] ?? null) : '0.5';
+	$selexmaxval = (($_POST['partcutoff'] ?? null)=='on') ? ($_POST['correlationmax'] ?? null) : '1.0';
+	$selexcheck = (($_POST['partcutoff'] ?? null)=='on') ? 'CHECKED' : '';
+	$selexdisable = (($_POST['partcutoff'] ?? null)=='on') ? '' : 'DISABLED';
 	// density check (checked by default)
-	$invertyescheck = ($_POST['stackinvert']=='yes' || !$_POST['process']) ? 'CHECKED' : '';
-	$invertnocheck = ($_POST['stackinvert']=='yes' || !$_POST['process']) ? '' : 'CHECKED';
+	$invertyescheck = (($_POST['stackinvert'] ?? null)=='yes' || !($_POST['process'] ?? null)) ? 'CHECKED' : '';
+	$invertnocheck = (($_POST['stackinvert'] ?? null)=='yes' || !($_POST['process'] ?? null)) ? '' : 'CHECKED';
 
-	$overridecheck = ($_POST['override']=='on') ? 'CHECKED' : '';
+	$overridecheck = (($_POST['override'] ?? null)=='on') ? 'CHECKED' : '';
 	// defocus pair check
-	$defocpaircheck = ($_POST['stackdfpair']=='on') ? 'checked' : '';
-	$ddnframe = $_POST['ddnframe'];
-	$ddstartframe = $_POST['ddstartframe'];
-	$localCTF = ($_POST['localCTF']=='on') ? 'CHECKED' : '';
-	$forceInsert = ($_POST['forceInsert']=='on' || (!isset($_POST['forceInsert']) && !$_POST) ) ? 'CHECKED' : '';
-	$pixlimitv = ($_POST['pixlimit']) ? $_POST['pixlimit'] : '0';
+	$defocpaircheck = (($_POST['stackdfpair'] ?? null)=='on') ? 'checked' : '';
+	$ddnframe = ($_POST['ddnframe'] ?? null);
+	$ddstartframe = ($_POST['ddstartframe'] ?? null);
+	$localCTF = (($_POST['localCTF'] ?? null)=='on') ? 'CHECKED' : '';
+	$forceInsert = (($_POST['forceInsert'] ?? null)=='on' || (!isset($_POST['forceInsert']) && !$_POST) ) ? 'CHECKED' : '';
+	$pixlimitv = ($_POST['pixlimit'] ?? null) ?: '0';
 
 	$filetypeoptions = array('imagic' => 'IMAGIC', 'relion' => 'RELION');
 	$normoptions = array(
@@ -341,7 +342,7 @@ function createMakestackForm($extra=false, $title='Makestack.py Launcher', $head
 	// Modify user profile to set to an advanced user. 
 	// NOTE: this assumes the Appion user name and the username that is used to log in to the processing page are the same.
 	// We may want to change that someday.
-	if ( !$_SESSION['advanced_user'] ) {	
+	if ( !($_SESSION['advanced_user'] ?? null) ) {	
 		echo "<a id='Advanced_Stack_Options_1_toggle' href='javascript:toggle(\"Advanced_Stack_Options_1\");' style='color:blue'>";
 		echo "Show Advanced Stack Options</a><br/>\n";
 		echo "<div id='Advanced_Stack_Options_1' style='display: none'>\n";
@@ -354,7 +355,7 @@ function createMakestackForm($extra=false, $title='Makestack.py Launcher', $head
 	echo "&nbsp;&nbsp;<select name='normalizemethod' ";
 	echo ">\n";
 	foreach ($normoptions as $key => $text) {
-		$selected = ($_POST['normalizemethod']==$key) ? 'SELECTED':'';
+		$selected = (($_POST['normalizemethod'] ?? null)==$key) ? 'SELECTED':'';
 		echo "<option value='$key' $selected>$text</option>";
 	}
 	echo "</select>\n";
@@ -423,7 +424,7 @@ function createMakestackForm($extra=false, $title='Makestack.py Launcher', $head
 				$label=$row['label'];
 				if ($label == '_trace') $traceconverted = true;
 				if ($label == 'fromtrace' && $traceconverted == true) continue;
-				$sel = (trim($_POST['partlabel'])==$label) ? 'selected' : '';
+				$sel = (trim($_POST['partlabel'] ?? null)==$label) ? 'selected' : '';
 				echo '<option value="'.$label.'" '.$sel.' >'.$label."</option>\n";
 			}
 			echo "</select>\n";
@@ -460,7 +461,7 @@ function createMakestackForm($extra=false, $title='Makestack.py Launcher', $head
 	echo "<br/>\n";
 
 	// Determine best box size...
-	if (!$_POST['boxsize']) {
+	if (!($_POST['boxsize'] ?? null)) {
 		$partdiam = $partrundata[0]['diam'];
 		$helicalstep = $partrundata[0]['helicalstep'];
 		//echo "Diameter: $partdiam &Aring;<br/>\n";
@@ -485,7 +486,7 @@ function createMakestackForm($extra=false, $title='Makestack.py Launcher', $head
 		//echo "Box size: $defaultboxsize pixels<br/>\n";
 		$boxszval = $defaultboxsize;
 	} else {
-		$boxszval = $_POST['boxsize'];
+		$boxszval = ($_POST['boxsize'] ?? null);
 	}
 	echo "<input type='text' id='boxsize' name='boxsize' size='5' value='$boxszval'>\n";
 	echo docpop('boxsize','Box Size');
@@ -502,7 +503,7 @@ function createMakestackForm($extra=false, $title='Makestack.py Launcher', $head
 	echo "<br/>\n";
 	echo "</div>\n";
 
-	$scaledboxval = ($_POST['scaledbox']) ? $_POST['scaledbox'] : $boxszval/$binval;
+	$scaledboxval = ($_POST['scaledbox'] ?? null) ?: $boxszval/$binval;
 	echo "<div id='scaledboxdiv' style='display: none;'>\n";
 	echo "<input type='text' id='scaledbox' name='scaledbox' value='$scaledboxval' size='4'>\n";
 	echo docpop('scaledbox','Scaled Box Size');
@@ -510,7 +511,7 @@ function createMakestackForm($extra=false, $title='Makestack.py Launcher', $head
 	echo "scaled &Aring;/pix: <span id='sc_apix'>".$pixelsize*$binval."</span> Angstroms<br/>\n";
 	echo "</div>\n";
 	
-	$diameterval = ($_POST['diameter']) ? $_POST['diameter'] : $partdiam;
+	$diameterval = ($_POST['diameter'] ?? null) ?: $partdiam;
 	echo "<div id='diameterdiv' style='display: none;'>\n";
 	echo "<input type='text' name='diameter' value='$diameterval' size='4'>\n";
 	echo docpop('stackdiameter','Particle Diameter');
@@ -559,7 +560,7 @@ function createMakestackForm($extra=false, $title='Makestack.py Launcher', $head
 		if (!$phasecheck) echo " disabled";
 		echo ">\n";
 		foreach ($ctfoptions as $key => $text) {
-			$selected = ($_POST['ctfcorrecttype']==$key) ? 'SELECTED':'';
+			$selected = (($_POST['ctfcorrecttype'] ?? null)==$key) ? 'SELECTED':'';
 			echo "<option value='$key' $selected>$text</option>";
 		}
 		echo "</select>\n";
@@ -576,7 +577,7 @@ function createMakestackForm($extra=false, $title='Makestack.py Launcher', $head
 		// NOTE: this assumes the Appion user name and the username that is used to log in to the processing page are the same.
 		// We may want to change that someday.
 
-		if ( !$_SESSION['advanced_user'] ) {
+		if ( !($_SESSION['advanced_user'] ?? null) ) {
 			echo "<a id='Advanced_Ctf_Options_toggle' href='javascript:toggle(\"Advanced_Ctf_Options\");' style='color:blue'>";
 			echo "Show Advanced CTF Options</a><br/>\n";
 			echo "<div id='Advanced_Ctf_Options' style='display: none'>\n";
@@ -615,7 +616,7 @@ function createMakestackForm($extra=false, $title='Makestack.py Launcher', $head
 		if (!$phasecheck) echo " disabled";
 		echo ">\n";
 		foreach ($ctfsortoptions as $key => $text) {
-			$selected = ($_POST['ctfsorttype']==$key) ? 'SELECTED':'';
+			$selected = (($_POST['ctfsorttype'] ?? null)==$key) ? 'SELECTED':'';
 			echo "<option value='$key' $selected>$text</option>";
 		}
 		echo "</select>\n";
@@ -629,7 +630,7 @@ function createMakestackForm($extra=false, $title='Makestack.py Launcher', $head
 		foreach ($ctfruns as $ctfrun) {
 			$ID=$ctfrun['DEF_id'];
 			$ctfname=$ctfrun['name'];
-			$selected = ($_POST['ctfrunID']==$ID) ? 'SELECTED':'';
+			$selected = (($_POST['ctfrunID'] ?? null)==$ID) ? 'SELECTED':'';
 			echo "<option value='$ID' $selected>$ctfname ($ID)</option>";
 		}
 		echo "</select>\n";
@@ -665,8 +666,8 @@ function createMakestackForm($extra=false, $title='Makestack.py Launcher', $head
 		//echo $min."<br/>\n";
 		//echo $max."<br/>\n";
 		// check if user has changed values on submit
-		$minval = ($_POST['dfmin']!=$min && $_POST['dfmin']!='' && $_POST['dfmin']!='-') ? $_POST['dfmin'] : $min;
-		$maxval = ($_POST['dfmax']!=$max && $_POST['dfmax']!='' && $_POST['dfmax']!='-') ? $_POST['dfmax'] : $max;
+		$minval = (($_POST['dfmin'] ?? null)!=$min && ($_POST['dfmin'] ?? null)!='' && ($_POST['dfmin'] ?? null)!='-') ? ($_POST['dfmin'] ?? null) : $min;
+		$maxval = (($_POST['dfmax'] ?? null)!=$max && ($_POST['dfmax'] ?? null)!='' && ($_POST['dfmax'] ?? null)!='-') ? ($_POST['dfmax'] ?? null) : $max;
 		$minval = preg_replace("%E%","e",round($minval,8));
 		$maxval = preg_replace("%E%","e",round($maxval,8));
 		$mindbval = preg_replace("%E%","e",round($min,8));
@@ -699,7 +700,7 @@ function createMakestackForm($extra=false, $title='Makestack.py Launcher', $head
 	// Modify user profile to set to an advanced user. 
 	// NOTE: this assumes the Appion user name and the username that is used to log in to the processing page are the same.
 	// We may want to change that someday.
-	if ( !$_SESSION['advanced_user'] ) {
+	if ( !($_SESSION['advanced_user'] ?? null) ) {
 		echo "<a id='Advanced_Stack_Options_2_toggle' href='javascript:toggle(\"Advanced_Stack_Options_2\");' style='color:blue'>";
 		echo "Show Advanced Stack Options</a><br/>\n";
 		echo "<div id='Advanced_Stack_Options_2' style='display: none'>\n";
@@ -742,7 +743,7 @@ function createMakestackForm($extra=false, $title='Makestack.py Launcher', $head
 
 	// for boxing helical segments
 	if ($storedhelices) {
-		$hstep = ($_POST['boxhstep']) ? $_POST['boxhstep']:'';
+		$hstep = ($_POST['boxhstep'] ?? null) ?:'';
 		echo "<input type='text' name='boxhstep' size='5' value='$hstep'>\n";
 		echo docpop('helicalstep', 'Helical Step');
 		echo " <font SIZE=-2><I>(in &Aring;ngstroms)</I></font>\n";
@@ -862,47 +863,48 @@ function createMakestackForm($extra=false, $title='Makestack.py Launcher', $head
 
 
 function runMakestack() {
+		$headinfo = '';
 	
 	/* *******************
 	PART 1: Get variables
 	******************** */
-	$expId   = $_GET['expId'];
-	$outdir  = $_POST['outdir'];
-	$runname = $_POST['runname'];
+	$expId   = ($_GET['expId'] ?? null);
+	$outdir  = ($_POST['outdir'] ?? null);
+	$runname = ($_POST['runname'] ?? null);
 
-	$description = $_POST['description'];
-	$filetype = $_POST['filetype'];
+	$description = ($_POST['description'] ?? null);
+	$filetype = ($_POST['filetype'] ?? null);
 	
-	$invert = ($_POST['stackinvert']=='yes') ? True : False;
-	$normalizemethod = $_POST['normalizemethod'];
-	$noctf = $_POST['noctf'];
-	$ctfcorrect = ($_POST['ctfcorrect']=='on') ? 'ctfcorrect' : '';
-	$ctfcorrecttype = $_POST['ctfcorrecttype'];
-	$ctfsorttype = $_POST['ctfsorttype'];
-	$ctfrunID = $_POST['ctfrunID'];
-	$stig = ($_POST['stig']=='on') ? 'stig' : '';
-	$commit = ($_POST['commit']=="on") ? 'commit' : '';
-	$stackdfpair = ($_POST['stackdfpair']=="on") ? True : False;
-	$boxfiles = ($_POST['boxfiles']);
-	$boxhstep = ($_POST['boxhstep']);
-	$helicalcheck = ($_POST['helicalcheck']);
-	$finealigncheck = ($_POST['finealigncheck']);
-	$ctffindonly = ($_POST['ctffindonly'])=='on' ? True : False;
-	$ddstartframe = $_POST['ddstartframe'];
-	$ddnframe = $_POST['ddnframe'];
-	$localCTF = ($_POST['localCTF'])=='on' ? True : False;
-	$forceInsert = ($_POST['forceInsert'])=='on' ? True : False;
-	$diameter = ($_POST['diameter']);
+	$invert = (($_POST['stackinvert'] ?? null)=='yes') ? True : False;
+	$normalizemethod = ($_POST['normalizemethod'] ?? null);
+	$noctf = ($_POST['noctf'] ?? null);
+	$ctfcorrect = (($_POST['ctfcorrect'] ?? null)=='on') ? 'ctfcorrect' : '';
+	$ctfcorrecttype = ($_POST['ctfcorrecttype'] ?? null);
+	$ctfsorttype = ($_POST['ctfsorttype'] ?? null);
+	$ctfrunID = ($_POST['ctfrunID'] ?? null);
+	$stig = (($_POST['stig'] ?? null)=='on') ? 'stig' : '';
+	$commit = (($_POST['commit'] ?? null)=="on") ? 'commit' : '';
+	$stackdfpair = (($_POST['stackdfpair'] ?? null)=="on") ? True : False;
+	$boxfiles = ($_POST['boxfiles'] ?? null);
+	$boxhstep = ($_POST['boxhstep'] ?? null);
+	$helicalcheck = ($_POST['helicalcheck'] ?? null);
+	$finealigncheck = ($_POST['finealigncheck'] ?? null);
+	$ctffindonly = ($_POST['ctffindonly'] ?? null)=='on' ? True : False;
+	$ddstartframe = ($_POST['ddstartframe'] ?? null);
+	$ddnframe = ($_POST['ddnframe'] ?? null);
+	$localCTF = ($_POST['localCTF'] ?? null)=='on' ? True : False;
+	$forceInsert = ($_POST['forceInsert'] ?? null)=='on' ? True : False;
+	$diameter = ($_POST['diameter'] ?? null);
 	
-	if ($_POST['boxmaskcheck']=='on') {
-		$boxmask = $_POST['boxmask'].','.$_POST['boxlen'].','.$_POST['iboxmask'].','.$_POST['falloff'];
+	if (($_POST['boxmaskcheck'] ?? null)=='on') {
+		$boxmask = ($_POST['boxmask'] ?? null).','.($_POST['boxlen'] ?? null).','.($_POST['iboxmask'] ?? null).','.($_POST['falloff'] ?? null);
 	}
 
 	// set image inspection selection
 	$norejects=$inspected=0;
-	if ($_POST['checkimage']=="Non-rejected") {
+	if (($_POST['checkimage'] ?? null)=="Non-rejected") {
 		$norejects=1;
-	} elseif ($_POST['checkimage']=="Best") {
+	} elseif (($_POST['checkimage'] ?? null)=="Best") {
 		$norejects=1;
 		$inspected=1;
 	}
@@ -922,9 +924,9 @@ function runMakestack() {
 		createMakestackForm("<b>ERROR:</b> Select an experiment session");
 
 	// get particle runId or from stack id
-	$partrunid=$_POST['partrunid'];
-	$partlabel=(!empty($_POST['partlabel']) && $_POST['labelcheck']=='on') ? $_POST['partlabel'] : '';
-	$fromstackid=$_POST['fromstackid'];
+	$partrunid=($_POST['partrunid'] ?? null);
+	$partlabel=(!empty($_POST['partlabel']) && ($_POST['labelcheck'] ?? null)=='on') ? ($_POST['partlabel'] ?? null) : '';
+	$fromstackid=($_POST['fromstackid'] ?? null);
 	if (!$partrunid && !$fromstackid)
 		createMakestackForm("<b>ERROR:</b> No particle run was selected");
 	if ($partrunid && $fromstackid)
@@ -932,13 +934,13 @@ function runMakestack() {
 
 
 	// binning amount
-	$bin=$_POST['bin'];
+	$bin=($_POST['bin'] ?? null);
 	if ($bin) {
 		if (!is_numeric($bin)) createMakestackForm("<b>ERROR:</b> Binning amount must be an integer");
 	}
 	
 	// box size
-	$boxsize = $_POST['boxsize'];
+	$boxsize = ($_POST['boxsize'] ?? null);
 	if (!$boxsize)
 		createMakestackForm("<b>ERROR:</b> Specify a box size");
 	if (!is_numeric($boxsize) || $boxsize%2==1)
@@ -946,7 +948,7 @@ function runMakestack() {
 
 	# relion can accommodate different box sizes, but have to be even
 	if ($filetype=='relion') {
-		$scaledbox = $_POST['scaledbox'];
+		$scaledbox = ($_POST['scaledbox'] ?? null);
 		if ($scaledbox) {
 			if (!is_numeric($scaledbox) || $scaledbox%2==1)
 				createMakestackForm("<b>ERROR:</b> Scaled box size must be an even integer");
@@ -956,13 +958,13 @@ function runMakestack() {
 		}
 		if (!is_numeric($diameter))
 			createMakestackForm("<b>ERROR:</b> Particle diameter must be an integer");
-		$bgradius = round($diameter/$_POST['apix']/2);
+		$bgradius = round($diameter/($_POST['apix'] ?? null)/2);
 	}
 	else {
 		if ($boxsize % $bin != 0)
 			createMakestackForm("<b>ERROR:</b> Box size must be divisible by bin size");
 
-		if ($_POST['override'] != 'on') {
+		if (($_POST['override'] ?? null) != 'on') {
 			$binnedbox = (int) floor($boxsize/$bin);
 			global $goodboxes;
 			foreach ($goodboxes as $box) {
@@ -979,35 +981,35 @@ function runMakestack() {
 	}
 
 	// lp filter
-	$lp = $_POST['lp'];
+	$lp = ($_POST['lp'] ?? null);
 	if ($lp && !is_numeric($lp)) createMakestackForm("<b>ERROR:</b> low pass filter must be a number");
 
 	// hp filter
-	$hp = $_POST['hp'];
+	$hp = ($_POST['hp'] ?? null);
 	if ($hp && !is_numeric($hp)) createMakestackForm("<b>ERROR:</b> high pass filter must be a number");
 
 	// pixlimit filter
-	$pixlimit = $_POST['pixlimit'];
+	$pixlimit = ($_POST['pixlimit'] ?? null);
 	if ($pixlimit && !is_numeric($pixlimit)) createMakestackForm("<b>ERROR:</b> pixel limit filter must be a number");
 
 	// ctf cutoff
-	if ($_POST['aceconf']=='on') {
-		$ctf=$_POST['ctf'];
+	if (($_POST['aceconf'] ?? null)=='on') {
+		$ctf=($_POST['ctf'] ?? null);
 		if ($ctf > 1 || $ctf < 0 || !$ctf) createMakestackForm("<b>ERROR:</b> CTF cutoff must be between 0 & 1");
 	}
 
 	// ctf resolution
-	if ($_POST['ctfres']=='on') {
-		$ctfres80min=$_POST['ctfres80min'];
+	if (($_POST['ctfres'] ?? null)=='on') {
+		$ctfres80min=($_POST['ctfres80min'] ?? null);
 		if ($ctfres80min && !is_numeric($ctfres80min) )
 			createMakestackForm("<b>ERROR:</b> CTF resolution cutoffs must be a number or blank");
-		$ctfres50min=$_POST['ctfres50min'];
+		$ctfres50min=($_POST['ctfres50min'] ?? null);
 		if ($ctfres50min && !is_numeric($ctfres50min) )
 			createMakestackForm("<b>ERROR:</b> CTF resolution cutoffs must be a number or blank");
-		$ctfres80max=$_POST['ctfres80max'];
+		$ctfres80max=($_POST['ctfres80max'] ?? null);
 		if ($ctfres80max && !is_numeric($ctfres80max) )
 			createMakestackForm("<b>ERROR:</b> CTF resolution cutoffs must be a number or blank");
-		$ctfres50max=$_POST['ctfres50max'];
+		$ctfres50max=($_POST['ctfres50max'] ?? null);
 		if ($ctfres50max && !is_numeric($ctfres50max) )
 			createMakestackForm("<b>ERROR:</b> CTF resolution cutoffs must be a number or blank");
 		if ($ctfres50max && $ctfres50min && $ctfres50max < $ctfres50min )
@@ -1017,9 +1019,9 @@ function runMakestack() {
 	}
 
 	// correlation cutoff
-	if ($_POST['partcutoff']=='on') {
-		$correlationmin=$_POST['correlationmin'];
-		$correlationmax=$_POST['correlationmax'];
+	if (($_POST['partcutoff'] ?? null)=='on') {
+		$correlationmin=($_POST['correlationmin'] ?? null);
+		$correlationmax=($_POST['correlationmax'] ?? null);
 		//if ($correlationmin > 1 || $correlationmin < 0) createMakestackForm("<b>ERROR:</b> correlation Min cutoff must be between 0 & 1");
 		//if ($correlationmax > 1 || $correlationmax < 0) createMakestackForm("<b>ERROR:</b> correlation Max cutoff must be between 0 & 1");
 	}
@@ -1027,24 +1029,24 @@ function runMakestack() {
 	// check defocus cutoffs
 	//echo "MIN :: $_POST[dfmin] :: $_POST[dbmin]<br/>\n";
 	//echo "MAX :: $_POST[dfmax] :: $_POST[dbmax]<br/>\n";
-	$dfmin = ($_POST['dfmin']>=$_POST['dbmin']) ? '' : $_POST['dfmin'];
-	$dfmax = ($_POST['dfmax']<=$_POST['dbmax']) ? '' : $_POST['dfmax'];
+	$dfmin = (($_POST['dfmin'] ?? null)>=($_POST['dbmin'] ?? null)) ? '' : ($_POST['dfmin'] ?? null);
+	$dfmax = (($_POST['dfmax'] ?? null)<=($_POST['dbmax'] ?? null)) ? '' : ($_POST['dfmax'] ?? null);
 	// mask assessment
-	$massessname=$_POST['massessname'];
+	$massessname=($_POST['massessname'] ?? null);
 
 	// check the tilt situation
 	$particle = new particledata();
-	$maxang = $particle->getMaxTiltAngle($expId,$_POST['preset']);
+	$maxang = $particle->getMaxTiltAngle($expId,($_POST['preset'] ?? null));
 	if ($maxang > 5) {
-		$tiltangle = $_POST['tiltangle'];
-		if ($_POST['ctfcorrect']=='on' && $_POST['ctfcorrecttype']!='emantilt' && !($tiltangle=='notilt' || $tiltangle=='lowtilt')) {
+		$tiltangle = ($_POST['tiltangle'] ?? null);
+		if (($_POST['ctfcorrect'] ?? null)=='on' && ($_POST['ctfcorrecttype'] ?? null)!='emantilt' && !($tiltangle=='notilt' || $tiltangle=='lowtilt')) {
 			createMakestackForm("CTF correct does not work on tilted images: $tiltangle ");
 			exit;
 		}
 	}
 
 	// limit the number of particles
-	$partlimit=$_POST['partlimit'];
+	$partlimit=($_POST['partlimit'] ?? null);
 	if ($partlimit) {
 		if (!is_numeric($partlimit)) createMakestackForm("<b>ERROR:</b> Particle limit must be an integer");
 	} else $partlimit="none";
@@ -1098,14 +1100,14 @@ function runMakestack() {
 	$command.="--boxsize=$boxsize ";
 	if ($bin > 1) $command.="--bin=$bin ";
 	if ($ctf) $command.="--ctfcutoff=$ctf ";
-	if ($_POST['ctfres']=='on') {
-		if ($_POST['ctfres80min'])
+	if (($_POST['ctfres'] ?? null)=='on') {
+		if ($_POST['ctfres80min'] ?? null)
 			$command.="--ctfres80min=$ctfres80min ";
-		if ($_POST['ctfres50min'])
+		if ($_POST['ctfres50min'] ?? null)
 			$command.="--ctfres50min=$ctfres50min ";
-		if ($_POST['ctfres80max'])
+		if ($_POST['ctfres80max'] ?? null)
 			$command.="--ctfres80max=$ctfres80max ";
-		if ($_POST['ctfres50max'])
+		if ($_POST['ctfres50max'] ?? null)
 			$command.="--ctfres50max=$ctfres50max ";
 	}
 

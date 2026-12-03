@@ -11,6 +11,10 @@ class histogram {
 	var $data = array();
 	var $debug = false;
 	var $histogramdata = array();
+	var $idealminx;
+	var $idealmaxx;
+	var $idealmaxy;
+	var $factor;
 
 	function __construct($data) {
 		$this->data = $data;

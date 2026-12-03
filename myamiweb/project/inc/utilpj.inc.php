@@ -47,9 +47,9 @@ function data2table($data, $columns=array(), $display_header=false, $tableoption
 		foreach ($fields as $field=>$label) {
 			$l = (is_string($label)) ? $label : $field;
 			if ($projectId) {
-				$html .= "<td><a href='$PHP_SELF?projectId=$projectId&sort=$field'><b>".$l."</b></a></td>";
+				$html .= "<td><a href='".htmlspecialchars($_SERVER['PHP_SELF'] ?? '')."?projectId=$projectId&sort=$field'><b>".$l."</b></a></td>";
 			} else {	
-				$html .= "<td><a href='$PHP_SELF?sort=$field'><b>".$l."</b></a></td>";
+				$html .= "<td><a href='".htmlspecialchars($_SERVER['PHP_SELF'] ?? '')."?sort=$field'><b>".$l."</b></a></td>";
 			}
 		}
 		$html .= "</tr>\n";

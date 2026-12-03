@@ -47,10 +47,10 @@ class motioncor3 extends MakeDDStackForm
 		$params->addParam( "no_keepstack", $nokeepstack, "remove generated stack after uploading aligned sum image" );
 		$params->addParam( "ddstartframe", $ddstartframe, "start frame" );
 		$params->addParam( "ddnframe", $ddnframe, "total frames" );
-		$params->addParam( "MaskCent", $MaskCent,"" );
+		$params->addParam( "MaskCent", null,"" );
 		$params->addParam( "MaskCentrow", $MaskCentrow, "" );
 		$params->addParam( "MaskCentcol", $MaskCentcol, "Mask center coordinates" );
-		$params->addParam( "MaskSize", $MaskSize,"" );
+		$params->addParam( "MaskSize", null,"" );
 		$params->addParam( "MaskSizerows", $MaskSizerows, "");
 		$params->addParam( "MaskSizecols", $MaskSizecols, "Mask size");
 		$params->addParam( "Patchrows", $Patchrows,"");
@@ -79,6 +79,7 @@ class motioncor3 extends MakeDDStackForm
 
 	public function generateAdditionalFormRight()
 	{
+		$html = '';
 		$this->updateFormParams();
 		$params = $this->getFormParams();
 		$fieldSize = 4;

@@ -122,6 +122,7 @@ class rubinsteinParticlePolisher extends BasicLayoutForm
 	// function that is found in the BasicLayoutForm class.
 	public function generateAdditionalFormRight()
 	{
+		$html = '';
 		$this->updateFormParams();
 		$params = $this->getFormParams();
 		
@@ -169,7 +170,7 @@ class rubinsteinParticlePolisher extends BasicLayoutForm
 	
 		// When loading this page the first time, use the switchDefaults javascript function to set 
 		// form parameters based on the currently selected stack.
-		if (!$_POST['process']) {
+		if (!($_POST['process'] ?? null)) {
 			$html.= "<script>switchDefaults(document.viewerform.stack.options[document.viewerform.stack.selectedIndex].value);</script>\n";
 		}
 		
@@ -178,6 +179,7 @@ class rubinsteinParticlePolisher extends BasicLayoutForm
 	
 	public function generateAdditionalFormLeft()
 	{
+		$html = '';
 		$this->updateFormParams();
 		$params = $this->getFormParams();
 		
@@ -271,7 +273,7 @@ class rubinsteinParticlePolisher extends BasicLayoutForm
 		$stackid = $params->getParamValue( "stackid" );
 		$micrographs_per_job = $params->getParamValue('micrographs_per_job');
 
-		if ($_POST['process'] == 'Submit Command to Job Scheduler')
+		if (($_POST['process'] ?? null) == 'Submit Command to Job Scheduler')
 			$msg .="<B>Error: </B> This needs to be run from head node with job scheduler with pasted command.<br>";
 
 		if($particleradius==='')

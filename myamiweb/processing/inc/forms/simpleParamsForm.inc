@@ -48,6 +48,7 @@ class SimpleParamsForm extends BasicForm
 		
 	public function generateForm()
 	{
+		$html = '';
 		$this->updateFormParams();
 		$params = $this->getFormParams();
 		

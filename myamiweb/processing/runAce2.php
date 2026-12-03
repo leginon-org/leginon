@@ -16,7 +16,7 @@ require_once "inc/processing.inc";
 require_once "inc/appionloop.inc";
 
 // IF VALUES SUBMITTED, EVALUATE DATA
-if ($_POST['process']) {
+if ($_POST['process'] ?? null) {
 	runAce2();
 }
 // CREATE FORM PAGE
@@ -37,18 +37,18 @@ else {
 // CREATE FORM PAGE
 function createAce2Form($extra=false) {
 	// check if coming directly from a session
-	$expId = $_GET['expId'];
+	$expId = ($_GET['expId'] ?? null);
 	if ($expId) {
 		$sessionId=$expId;
 		$formAction=$_SERVER['PHP_SELF']."?expId=$expId";
 	}
 	else {
-		$sessionId=$_POST['sessionId'];
+		$sessionId=($_POST['sessionId'] ?? null);
 		$formAction=$_SERVER['PHP_SELF'];	
 	}
 	$projectId=getProjectId();
 
-	$presetval = ($_POST['preset']) ? $_POST['preset'] : 'en';
+	$presetval = ($_POST['preset'] ?? null) ?: 'en';
 	$javafunctions = "
 	<script type='text/javascript'>
 		function enableconf(){
@@ -67,7 +67,7 @@ function createAce2Form($extra=false) {
 	}
 
 	echo"
-	<FORM name='viewerform' method='POST' action='$phpself'>\n";
+	<FORM name='viewerform' method='POST' action=''>\n";
 	$sessiondata=getSessionList($projectId,$sessionId);
 	$sessioninfo=$sessiondata['info'];
 	$presets=$sessiondata['presets'];
@@ -78,15 +78,15 @@ function createAce2Form($extra=false) {
 	$lastrunnumber = $ctf->getLastRunNumberForType($sessionId,'ApAceRunData','name'); 
 	while (file_exists($sessionpath.'acetwo'.($lastrunnumber+1)))
 		$lastrunnumber += 1;
-  $defrunname = ($_POST['runname']) ? $_POST['runname'] : 'acetwo'.($lastrunnumber+1);
-  $binval = ($_POST['binval']) ? $_POST['binval'] : 2;
-  $confcheck = ($_POST['confcheck']== 'on') ? 'CHECKED' : '';
-  $reprocess = ($_POST['reprocess']) ? $_POST['reprocess'] : 0.8;
-  $hpzero = ($_POST['hpzero']) ? $_POST['hpzero'] : '';
-  $hpone = ($_POST['hpone']) ? $_POST['hpone'] : '';
-  $edge1 = ($_POST['edge1']) ? $_POST['edge1'] : 10;
-  $edge2 = ($_POST['edge2']) ? $_POST['edge2'] : 0.001;
-  //$refine2d = ($_POST['refine2d']== 'on') ? 'CHECKED' : '';
+  $defrunname = ($_POST['runname'] ?? null) ?: 'acetwo'.($lastrunnumber+1);
+  $binval = ($_POST['binval'] ?? null) ?: 2;
+  $confcheck = (($_POST['confcheck'] ?? null)== 'on') ? 'CHECKED' : '';
+  $reprocess = ($_POST['reprocess'] ?? null) ?: 0.8;
+  $hpzero = ($_POST['hpzero'] ?? null) ?: '';
+  $hpone = ($_POST['hpone'] ?? null) ?: '';
+  $edge1 = ($_POST['edge1'] ?? null) ?: 10;
+  $edge2 = ($_POST['edge2'] ?? null) ?: 0.001;
+  //$refine2d = (($_POST['refine2d'] ?? null)== 'on') ? 'CHECKED' : '';
 	echo"
 	<TABLE BORDER=0 CLASS=tableborder CELLPADDING=15>
 	<TR>
@@ -167,23 +167,25 @@ function createAce2Form($extra=false) {
 
 // --- parse data and process on submit
 function runAce2() {
+		$headinfo = '';
+		$command = '';
 	
 	/* *******************
 	PART 1: Get variables
 	******************** */
-	$expId   = $_GET['expId'];
-	$outdir  = $_POST['outdir'];
-	$runname = $_POST['runname'];
+	$expId   = ($_GET['expId'] ?? null);
+	$outdir  = ($_POST['outdir'] ?? null);
+	$runname = ($_POST['runname'] ?? null);
 	// parse params
-	//$refine2d=$_POST['refine2d'];
-	$binval=$_POST['binval'];
+	//$refine2d=($_POST['refine2d'] ?? null);
+	$binval=($_POST['binval'] ?? null);
 
-	$hpzero=trim($_POST['hpzero']);
-	$hpone=trim($_POST['hpone']);
-	$edge1=trim($_POST['edge1']);
-	$edge2=trim($_POST['edge2']);
-	$rotblur=trim($_POST['rotblur']);
-	$reprocess=$_POST['reprocess'];
+	$hpzero=trim($_POST['hpzero'] ?? null);
+	$hpone=trim($_POST['hpone'] ?? null);
+	$edge1=trim($_POST['edge1'] ?? null);
+	$edge2=trim($_POST['edge2'] ?? null);
+	$rotblur=trim($_POST['rotblur'] ?? null);
+	$reprocess=($_POST['reprocess'] ?? null);
 	
 	/* *******************
 	PART 2: Check for conflicts, if there is an error display the form again
@@ -195,9 +197,9 @@ function runAce2() {
 	}
 	// check the tilt situation
 	$particle = new particledata();
-	$maxang = $particle->getMaxTiltAngle($_GET['expId']);
+	$maxang = $particle->getMaxTiltAngle($_GET['expId'] ?? null);
 	if ($maxang > 5) {
-		$tiltangle = $_POST['tiltangle'];
+		$tiltangle = ($_POST['tiltangle'] ?? null);
 		if ($tiltangle!='notilt' && $tiltangle!='lowtilt') {
 			createAce2Form("ACE 2 does not work on tilted images");
 			exit;

@@ -14,19 +14,19 @@ require_once "inc/viewer.inc";
 require_once "inc/processing.inc";
   
 // check if coming directly from a session
-$expId = $_GET['expId'];
+$expId = ($_GET['expId'] ?? null);
 if ($expId) {
         $sessionId=$expId;
         $formAction=$_SERVER['PHP_SELF']."?expId=$expId";
 }
 else {
-        $sessionId=$_POST['sessionId'];
+        $sessionId=($_POST['sessionId'] ?? null);
         $formAction=$_SERVER['PHP_SELF'];
 }
-$alignId = $_GET['aId'];
+$alignId = ($_GET['aId'] ?? null);
 if ($alignId) $formAction.="&aId=$alignId";
 
-if ($_GET['showHidden']) {
+if (($_GET['showHidden'] ?? null)) {
 	$showhidden = True;
 	$formAction.="&showHidden=1";
 }
@@ -78,7 +78,7 @@ if ($refinedata) {
 		$title = "Alignment parameters";
 	}
 	$exclude_fields = array('DEF_id','DEF_timestamp','modelid','image','number','rotation','shift x','shift y');
-	for ($i=1;$i < $s[count]; $i++) $exclude_fields[]=$i;
+	for ($i=1;$i < $s['count']; $i++) $exclude_fields[]=$i;
 	$particle->displayParameters($title,$s,$exclude_fields,$expId);
 	$html .= "<br>\n";
 	echo $html;

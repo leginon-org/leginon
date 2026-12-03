@@ -17,7 +17,7 @@ require_once "inc/processing.inc";
 require_once "inc/forms/ddstackSelectTable.inc";
 
 // IF VALUES SUBMITTED, EVALUATE DATA
-if ($_POST['process']) {
+if ($_POST['process'] ?? null) {
 	runTomoAligner();
 }
 
@@ -36,9 +36,11 @@ function buildOutdir($sessioninfo,$tiltseriesnumber) {
 
 function createTomoAlignerForm($extra=false, $title='tomoaligner.py Launcher', $heading='Run Tilt Series Aligner') {
 	// check if coming directly from a session
-	$expId=$_GET['expId'];
-	if ($_GET['lastaId']) {
-		$lastalignerId = $_GET['lastaId'];
+	$expId=($_GET['expId'] ?? null);
+	$lastalignerId = null;
+	$javafunctions = '';
+	if ($_GET['lastaId'] ?? null) {
+		$lastalignerId = ($_GET['lastaId'] ?? null);
 	}
 	$particle = new particledata();
 
@@ -64,28 +66,28 @@ function createTomoAlignerForm($extra=false, $title='tomoaligner.py Launcher', $
 		echo "<input type='hidden' name='sessionname' value='$sessionname'>\n";
 	}
 	// Set any existing parameters in form that does not depend on other values
-	$tiltseriesId = ($_POST['tiltseriesId']) ? $_POST['tiltseriesId'] : NULL;
-	$tiltseriesId2 = ($_POST['tiltseriesId2']) ? $_POST['tiltseriesId2'] : NULL;
+	$tiltseriesId = ($_POST['tiltseriesId'] ?? null) ?: NULL;
+	$tiltseriesId2 = ($_POST['tiltseriesId2'] ?? null) ?: NULL;
 	// Set alignmethod
 	$defaultmethod = ($lastalignerId)? 'protomo': 'leginon';
-	$alignmethod = ($_POST['alignmethod']) ? $_POST['alignmethod'] : $defaultmethod;
-	$leginoncheck = ($_POST['alignmethod'] == 'leginon' || !($_POST['alignmethod'])) ? "CHECKED" : "";
-	$imodcheck = ($_POST['alignmethod'] == 'imod-shift') ? "CHECKED" : "";
+	$alignmethod = ($_POST['alignmethod'] ?? null) ?: $defaultmethod;
+	$leginoncheck = (($_POST['alignmethod'] ?? null) == 'leginon' || !($_POST['alignmethod'] ?? null)) ? "CHECKED" : "";
+	$imodcheck = (($_POST['alignmethod'] ?? null) == 'imod-shift') ? "CHECKED" : "";
 
 	$runtypes = array('leginon'=>'leginon','imod-shift'=>'imodxc','protomo'=>'protomo');
 	$alignruns = $particle->countTomoAlignmentRuns($tiltseriesId);
 	$autorunname = ($alignruns) ? $runtypes[$alignmethod].($alignruns+1):$runtypes[$alignmethod].'1';
-	$runname = ($_POST && $_POST['lasttiltseries']==$tiltseriesId && $_POST['lastalignmethod']==$alignmethod && $_POST['lastrunname'] && $_POST['lastrunname']!=$_POST['runname']) ? $_POST['runname']:$autorunname;
-	$description = $_POST['description'];
+	$runname = ($_POST && ($_POST['lasttiltseries'] ?? null)==$tiltseriesId && ($_POST['lastalignmethod'] ?? null)==$alignmethod && ($_POST['lastrunname'] ?? null) && ($_POST['lastrunname'] ?? null)!=($_POST['runname'] ?? null)) ? ($_POST['runname'] ?? null):$autorunname;
+	$description = ($_POST['description'] ?? null);
 	// protomo2 parameters
-	$maxIteration = $_POST['maxIteration'];
-	$alignSample = $_POST['alignSample'];
-	$windowX = $_POST['windowX'];
-	$windowY = $_POST['windowY'];
-	$LdiameterX = $_POST['LdiameterX'];
-	$LdiameterY = $_POST['LdiameterY'];
-	$HdiameterX = $_POST['HdiameterX'];
-	$HdiameterY= $_POST['HdiameterY'];
+	$maxIteration = ($_POST['maxIteration'] ?? null);
+	$alignSample = ($_POST['alignSample'] ?? null);
+	$windowX = ($_POST['windowX'] ?? null);
+	$windowY = ($_POST['windowY'] ?? null);
+	$LdiameterX = ($_POST['LdiameterX'] ?? null);
+	$LdiameterY = ($_POST['LdiameterY'] ?? null);
+	$HdiameterX = ($_POST['HdiameterX'] ?? null);
+	$HdiameterY= ($_POST['HdiameterY'] ?? null);
 
 	echo"
   <table border=3 class=tableborder>
@@ -97,11 +99,11 @@ function createTomoAlignerForm($extra=false, $title='tomoaligner.py Launcher', $
 	$leginondata = new leginondata();
 	if ($lastalignerId) {
 		$refinedata = $particle->getProtomoAlignmentInfo($lastalignerId);
-		$tiltseriesinfos = $particle ->getTiltSeriesInfo($refinedata[0]['tiltseries']);
+		$tiltseriesinfos = $particle ->getTiltSeriesInfo(($refinedata[0]['tiltseries'] ?? null));
 		//get image size
-		$imageinfo = $leginondata->getImageInfo($refinedata[0]['image']);
-		$imagesize = ($_POST['imagesize']) ? $_POST['imagesize'] : $imageinfo['dimx'];
-		$showncycles = $particle->getTomoAlignerInfoFromAlignmentRun($refinedata[0]['alignrunid'],False);
+		$imageinfo = $leginondata->getImageInfo(($refinedata[0]['image'] ?? null));
+		$imagesize = ($_POST['imagesize'] ?? null) ?: ($imageinfo['dimx'] ?? null);
+		$showncycles = $particle->getTomoAlignerInfoFromAlignmentRun(($refinedata[0]['alignrunid'] ?? null),False);
 		//good  cycle selector
 		$validcycles = $showncycles;
 		$i = 0;
@@ -112,23 +114,24 @@ function createTomoAlignerForm($extra=false, $title='tomoaligner.py Launcher', $
 				$i += 1;
 			}
 		}
-		$alignerkey = (!is_null($_POST['goodcycle'])) ? $_POST['goodcycle'] : count($validcycles)-1;
+		$alignerkey = (!is_null($_POST['goodcycle'] ?? null)) ? ($_POST['goodcycle'] ?? null) : count($validcycles)-1;
 		$alignerselector_array = $particle->getTomoAlignerSelector($validcycles, $alignerkey,'goodcycle');
 		echo "<p>";
 		//get valid region range
-		$goodrefinedata = $particle->getProtomoAlignmentInfo($validcycles[$alignerkey]['alignerid']);
+		$goodrefinedata = $particle->getProtomoAlignmentInfo($validcycles[$alignerkey]['alignerid'] ?? null);
 		$shiftmax = 0;
-		foreach ($goodrefinedata as $r) {
+		foreach ((array)$goodrefinedata as $r) {
 			$shiftmax = ($shiftmax < abs($r['shift x'])) ? abs($r['shift x']) : $shiftmax; 
 			$shiftmax = ($shiftmax < abs($r['shift y'])) ? abs($r['shift y']) : $shiftmax; 
 		}
-		$maxregion = 100 - floor(100 * 2 * $shiftmax / $imagesize);
+		// unknown image size (e.g. invalid lastaId): full region instead of a DivisionByZeroError
+		$maxregion = ($imagesize) ? 100 - floor(100 * 2 * $shiftmax / $imagesize) : 100;
 		echo "<input type='hidden' name='maxregion' value='$maxregion'>\n";
 		//determine accepted alignment numbers
-		$runname = $refinedata[0]['runname'];
-		$refnum = ($_POST['refnum'] && $_POST['refnum'] >= 0) ? $_POST['refnum'] : $refinedata[0]['imgref'];	
-		$minx = ($_POST['minx'] && $_POST['minx'] >= 0) ? $_POST['minx'] : 0;	
-		$maxx = ($_POST['maxx'] && $_POST['maxx'] < count($refinedata)) ? $_POST['maxx'] : count($refinedata)-1;
+		$runname = ($refinedata[0]['runname'] ?? null);
+		$refnum = (($_POST['refnum'] ?? null) && ($_POST['refnum'] ?? null) >= 0) ? ($_POST['refnum'] ?? null) : ($refinedata[0]['imgref'] ?? null);	
+		$minx = (($_POST['minx'] ?? null) && ($_POST['minx'] ?? null) >= 0) ? ($_POST['minx'] ?? null) : 0;	
+		$maxx = (($_POST['maxx'] ?? null) && ($_POST['maxx'] ?? null) < count($refinedata)) ? ($_POST['maxx'] ?? null) : count($refinedata)-1;
 		if ($minx or $maxx != count($refinedata)) {
 			echo "<img border='0' src='tomoaligngraph.php?w=512&h=256&aId=$lastalignerId&box=1&ref=$refnum"
 				."&minx=$minx&maxx=$maxx&expId=$expId'><br/>\n";
@@ -192,14 +195,14 @@ function createTomoAlignerForm($extra=false, $title='tomoaligner.py Launcher', $
 			if ($tiltseriesId2)
 				echo "<br/><b>Bad Tilt Series! Do not use.</b><br/>";
 		}
-		$imageinfo = $leginondata->getImageInfo($tiltseriesinfos[0]['imageid']);
-		$imagesize = ($_POST['imagesize']) ? $_POST['imagesize'] : $imageinfo['dimx'];
+		$imageinfo = $leginondata->getImageInfo($tiltseriesinfos[0]['imageid'] ?? null);
+		$imagesize = ($_POST['imagesize'] ?? null) ?: ($imageinfo['dimx'] ?? null);
 	}
 	echo "<br />\n";
 	echo "<br />\n";
 	echo $ddstackform->generateForm();
 	echo "<br />\n";
-	$outdir=buildOutdir($sessioninfo,$tiltseriesinfos[0]['number']);
+	$outdir=buildOutdir($sessioninfo,$tiltseriesinfos[0]['number'] ?? null);
 	echo "<input type='hidden' name='outdir' value='$outdir'>\n";
 	echo "<input type='hidden' name='imagesize' value='$imagesize'>\n";
 	echo "</td></table>";
@@ -259,6 +262,7 @@ function createTomoAlignerForm($extra=false, $title='tomoaligner.py Launcher', $
 	</tr>
   </table>
 	";
+	$protomocheck = $protomo2check = false; // protomo options no longer on this form
 	if ($protomocheck || $protomo2check) {
 		echo protomoRef();
 	} else {
@@ -273,55 +277,58 @@ function createTomoAlignerForm($extra=false, $title='tomoaligner.py Launcher', $
 }
 
 function runTomoAligner() {
+	$lastalignerId = null;
+	$headinfo = '';
+	$nproc = null;
 	/* *******************
 	PART 1: Get variables
 	******************** */
 
 	$projectId=getProjectId();
-	$expId = $_GET['expId'];
-	$outdir = $_POST['outdir'];
+	$expId = ($_GET['expId'] ?? null);
+	$outdir = ($_POST['outdir'] ?? null);
 
-	$description=$_POST['description'];
+	$description=($_POST['description'] ?? null);
 	
 	/** protomo 2 **/
-	$maxIteration = $_POST['maxIteration'];
-	$alignSample = $_POST['alignSample'];
-	$sampleThickness = $_POST['sampleThickness'];
-	$highestTiltAngle = $_POST['highestTiltAngle'];
-	$windowX = $_POST['windowX'];
-	$windowY = $_POST['windowY'];
-	$lowDiameterX = $_POST['lowDiameterX'];
-	$lowDiameterY = $_POST['lowDiameterY'];
-	$highDiameterX = $_POST['highDiameterX'];
-	$highDiameterY = $_POST['highDiameterY'];
-	$mapSizeX = $_POST['mapSizeX'];
-	$mapSizeY = $_POST['mapSizeY'];
-	$mapSizeZ = $_POST['mapSizeZ'];
+	$maxIteration = ($_POST['maxIteration'] ?? null);
+	$alignSample = ($_POST['alignSample'] ?? null);
+	$sampleThickness = ($_POST['sampleThickness'] ?? null);
+	$highestTiltAngle = ($_POST['highestTiltAngle'] ?? null);
+	$windowX = ($_POST['windowX'] ?? null);
+	$windowY = ($_POST['windowY'] ?? null);
+	$lowDiameterX = ($_POST['lowDiameterX'] ?? null);
+	$lowDiameterY = ($_POST['lowDiameterY'] ?? null);
+	$highDiameterX = ($_POST['highDiameterX'] ?? null);
+	$highDiameterY = ($_POST['highDiameterY'] ?? null);
+	$mapSizeX = ($_POST['mapSizeX'] ?? null);
+	$mapSizeY = ($_POST['mapSizeY'] ?? null);
+	$mapSizeZ = ($_POST['mapSizeZ'] ?? null);
 	/** end of protomo 2 **/
 	
-	$tiltseriesId=$_POST['tiltseriesId'];
-	$tiltseriesId2=$_POST['tiltseriesId2'];
-	$runname=$_POST['runname'];
-	$volume=$_POST['volume'];
-	$sessionname=$_POST['sessionname'];
-	$alignmethod = $_POST['alignmethod'];
-	$setting = $_POST['setting'];
-	$cycle=$_POST['cycle'];
-	if ($_GET['lastaId']) {
-		$lastalignerId = $_GET['lastaId'];
-		$goodcycle = is_numeric($_GET['goodcycle'])? $_GET['goodcycle']: max($cycle-2,0);
-		$goodstart=$_POST['minx'];
-		$goodend=$_POST['maxx'];
+	$tiltseriesId=($_POST['tiltseriesId'] ?? null);
+	$tiltseriesId2=($_POST['tiltseriesId2'] ?? null);
+	$runname=($_POST['runname'] ?? null);
+	$volume=($_POST['volume'] ?? null);
+	$sessionname=($_POST['sessionname'] ?? null);
+	$alignmethod = ($_POST['alignmethod'] ?? null);
+	$setting = ($_POST['setting'] ?? null);
+	$cycle=($_POST['cycle'] ?? null);
+	if ($_GET['lastaId'] ?? null) {
+		$lastalignerId = ($_GET['lastaId'] ?? null);
+		$goodcycle = is_numeric($_GET['goodcycle'] ?? null)? ($_GET['goodcycle'] ?? null): max($cycle-2,0);
+		$goodstart=($_POST['minx'] ?? null);
+		$goodend=($_POST['maxx'] ?? null);
 	}
-	$sample=$_POST['sample'];
-	$region=$_POST['region'];
-	$maxregion=$_POST['maxregion'];
-	$refnum=$_POST['refnum'];
+	$sample=($_POST['sample'] ?? null);
+	$region=($_POST['region'] ?? null);
+	$maxregion=($_POST['maxregion'] ?? null);
+	$refnum=($_POST['refnum'] ?? null);
 
-	$markersize=$_POST['markersize'];
-	$markernumber=$_POST['markernumber'];
-	$reconbin=$_POST['reconbin'];
-	$reconthickness=$_POST['reconthickness'];
+	$markersize=($_POST['markersize'] ?? null);
+	$markernumber=($_POST['markernumber'] ?? null);
+	$reconbin=($_POST['reconbin'] ?? null);
+	$reconthickness=($_POST['reconthickness'] ?? null);
 	/* *******************
 	PART 2: Check for conflicts, if there is an error display the form again
 	******************** */

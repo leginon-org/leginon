@@ -16,7 +16,7 @@ require_once "inc/processing.inc";
 require_once "inc/appionloop.inc";
 
 // IF VALUES SUBMITTED, EVALUATE DATA
-if ($_POST['process']) {
+if ($_POST['process'] ?? null) {
 	runProgram();
 }
 // CREATE FORM PAGE
@@ -37,18 +37,18 @@ else {
 // CREATE FORM PAGE
 function createForm($extra=false) {
 	// check if coming directly from a session
-	$expId = $_GET['expId'];
+	$expId = ($_GET['expId'] ?? null);
 	if ($expId) {
 		$sessionId=$expId;
 		$formAction=$_SERVER['PHP_SELF']."?expId=$expId";
 	}
 	else {
-		$sessionId=$_POST['sessionId'];
+		$sessionId=($_POST['sessionId'] ?? null);
 		$formAction=$_SERVER['PHP_SELF'];	
 	}
 	$projectId=getProjectId();
 
-	$presetval = ($_POST['preset']) ? $_POST['preset'] : 'en';
+	$presetval = ($_POST['preset'] ?? null) ?: 'en';
 	$javafunctions = "
 	<script type='text/javascript'>
 		function enableconf(){
@@ -67,7 +67,7 @@ function createForm($extra=false) {
 	}
 
 	echo"
-	<FORM name='viewerform' method='POST' action='$phpself'>\n";
+	<FORM name='viewerform' method='POST' action=''>\n";
 	$sessiondata=getSessionList($projectId,$sessionId);
 	$sessioninfo=$sessiondata['info'];
 	$presets=$sessiondata['presets'];
@@ -78,14 +78,14 @@ function createForm($extra=false) {
 	$lastrunnumber = $ctf->getLastRunNumberForType($sessionId,'ApAceRunData','name'); 
 	while (file_exists($sessionpath.'interact'.($lastrunnumber+1)))
 		$lastrunnumber += 1;
-  $defrunname = ($_POST['runname']) ? $_POST['runname'] : 'interact'.($lastrunnumber+1);
-  $binval = ($_POST['binval']) ? $_POST['binval'] : 2;
-  $confcheck = ($_POST['confcheck']== 'on') ? 'CHECKED' : '';
-  $reprocess = ($_POST['reprocess']) ? $_POST['reprocess'] : 10;
-  $reslimit = ($_POST['reslimit']) ? $_POST['reslimit'] : 6;
-  $maxdef = ($_POST['maxdef']) ? $_POST['maxdef'] : 7;
-  $mindef = ($_POST['mindef']) ? $_POST['mindef'] : 0.5;
-  //$refine2d = ($_POST['refine2d']== 'on') ? 'CHECKED' : '';
+  $defrunname = ($_POST['runname'] ?? null) ?: 'interact'.($lastrunnumber+1);
+  $binval = ($_POST['binval'] ?? null) ?: 2;
+  $confcheck = (($_POST['confcheck'] ?? null)== 'on') ? 'CHECKED' : '';
+  $reprocess = ($_POST['reprocess'] ?? null) ?: 10;
+  $reslimit = ($_POST['reslimit'] ?? null) ?: 6;
+  $maxdef = ($_POST['maxdef'] ?? null) ?: 7;
+  $mindef = ($_POST['mindef'] ?? null) ?: 0.5;
+  //$refine2d = (($_POST['refine2d'] ?? null)== 'on') ? 'CHECKED' : '';
 	echo"
 	<TABLE BORDER=0 CLASS=tableborder CELLPADDING=15>
 	<TR>
@@ -139,21 +139,22 @@ function createForm($extra=false) {
 
 // --- parse data and process on submit
 function runProgram() {
+		$command = '';
 	
 	/* *******************
 	PART 1: Get variables
 	******************** */
-	$expId   = $_GET['expId'];
-	$outdir  = $_POST['outdir'];
-	$runname = $_POST['runname'];
+	$expId   = ($_GET['expId'] ?? null);
+	$outdir  = ($_POST['outdir'] ?? null);
+	$runname = ($_POST['runname'] ?? null);
 	// parse params
-	//$refine2d=$_POST['refine2d'];
-	$binval=$_POST['binval'];
+	//$refine2d=($_POST['refine2d'] ?? null);
+	$binval=($_POST['binval'] ?? null);
 
-	$reslimit=trim($_POST['reslimit']);
-	$maxdef=trim($_POST['maxdef']);
-	$mindef=trim($_POST['mindef']);
-	$reprocess=trim($_POST['reprocess']);
+	$reslimit=trim($_POST['reslimit'] ?? null);
+	$maxdef=trim($_POST['maxdef'] ?? null);
+	$mindef=trim($_POST['mindef'] ?? null);
+	$reprocess=trim($_POST['reprocess'] ?? null);
 	
 	/* *******************
 	PART 2: Check for conflicts, if there is an error display the form again
@@ -165,9 +166,9 @@ function runProgram() {
 	}
 	// check the tilt situation
 	$particle = new particledata();
-	$maxang = $particle->getMaxTiltAngle($_GET['expId']);
+	$maxang = $particle->getMaxTiltAngle($_GET['expId'] ?? null);
 	if ($maxang > 5) {
-		$tiltangle = $_POST['tiltangle'];
+		$tiltangle = ($_POST['tiltangle'] ?? null);
 		if ($tiltangle!='notilt' && $tiltangle!='lowtilt') {
 			createForm("ACE 2 does not work on tilted images");
 			exit;

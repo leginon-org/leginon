@@ -15,7 +15,7 @@ require_once "inc/viewer.inc";
 require_once "inc/processing.inc";
 
 // IF VALUES SUBMITTED, EVALUATE DATA
-if ($_POST['process']) {
+if (($_POST['process'] ?? null)) {
 	runSubStack();
 }
 // Create the form page
@@ -25,15 +25,15 @@ else {
 
 function createSubStackForm($extra=false, $title='subStack.py Launcher', $heading='Make a Coran-only Stack') {
         // check if coming directly from a session
-	$expId=$_GET['expId'];
+	$expId=($_GET['expId'] ?? null);
 	$projectId=getProjectId();
 	$formAction=$_SERVER['PHP_SELF']."?expId=$expId";
 
-	$reconId = $_GET['reconId'];
-	if (!$reconId) $reconId = $_POST['reconId'];
-	$refId = $_GET['refId'];
-	if (!$refId) $refId = $_POST['refId'];
-	$iter = $_GET['iter'];
+	$reconId = ($_GET['reconId'] ?? null);
+	if (!$reconId) $reconId = ($_POST['reconId'] ?? null);
+	$refId = ($_GET['refId'] ?? null);
+	if (!$refId) $refId = ($_POST['refId'] ?? null);
+	$iter = ($_GET['iter'] ?? null);
 
 	//query the database for parameters
 	$particle = new particledata();
@@ -43,10 +43,10 @@ function createSubStackForm($extra=false, $title='subStack.py Launcher', $headin
 	$formAction .= "&reconId=$reconId&refId=$refId&iter=$iter";
 
 	// Set any existing parameters in form
-	$description = ($_POST['description']) ? $_POST['description'] : '';
-	$runname = ($_POST['runname']) ? $_POST['runname'] : $defrunname;
-	$commitcheck = ($_POST['commit']=='on' || !$_POST['process']) ? 'checked' : '';		
-	$maxjump = ($_POST['maxjump']) ? $_POST['maxjump'] : 20;
+	$description = (($_POST['description'] ?? null)) ? ($_POST['description'] ?? null) : '';
+	$runname = (($_POST['runname'] ?? null)) ? ($_POST['runname'] ?? null) : $defrunname;
+	$commitcheck = (($_POST['commit'] ?? null)=='on' || !($_POST['process'] ?? null)) ? 'checked' : '';		
+	$maxjump = (($_POST['maxjump'] ?? null)) ? ($_POST['maxjump'] ?? null) : 20;
 
 	// get outdir path
 	$sessiondata=getSessionList($projectId,$expId);
@@ -55,7 +55,7 @@ function createSubStackForm($extra=false, $title='subStack.py Launcher', $headin
 	// get path for submission
 	$outdir=getBaseAppionPath($sessioninfo).'/stacks';
 
-	$outdir = ($_POST['outdir']) ? $_POST['outdir'] : $outdir;
+	$outdir = (($_POST['outdir'] ?? null)) ? ($_POST['outdir'] ?? null) : $outdir;
 
 	$javafunctions .= writeJavaPopupFunctions('appion');
 	processing_header($title,$heading,$javafunctions);
@@ -130,9 +130,9 @@ function runSubStack() {
 	/* *******************
 	PART 1: Get variables
 	******************** */
-	$refId = $_GET['refId'];
-	$commit=$_POST['commit'];
-	$description=$_POST['description'];
+	$refId = ($_GET['refId'] ?? null);
+	$commit=($_POST['commit'] ?? null);
+	$description=($_POST['description'] ?? null);
 
 	/* *******************
 	PART 2: Check for conflicts, if there is an error display the form again

@@ -18,11 +18,11 @@ require_once "inc/refineJobsSingleModel.inc";
 require_once "inc/alignJobs.inc";
 
 
-$expId=$_GET['expId'];
+$expId=$_GET['expId'] ?? null;
 $projectId = getProjectId();
 
 // check if coming directly from a session
-if (!is_numeric($expId) && is_numeric($_POST['sessionId'])) {
+if (!is_numeric($expId) && is_numeric($_POST['sessionId'] ?? null)) {
 	$sessionId=$_POST['sessionId'];
 	$expId = $sessionId;
 }
@@ -30,16 +30,122 @@ if (is_numeric($expId)) {
 	$sessionId=$expId;
 	$formAction=$_SERVER['PHP_SELF']."?expId=$expId";;
 } elseif (is_numeric($projectId)) {
-	$sessionId=$_POST['sessionId'];
+	$sessionId=$_POST['sessionId'] ?? null;
 	$formAction=$_SERVER['PHP_SELF']."?projectId=$projectId";;
 }
 
 // Collect session info from database
 $sessiondata=getSessionList($projectId, $sessionId);
-$sessioninfo=$sessiondata['info'];
-$sessions=$sessiondata['sessions'];
+$sessioninfo=$sessiondata['info'] ?? null;
+$sessions=$sessiondata['sessions'] ?? null;
 
 $particle = new particledata();
+
+// Counts/results below are only set when a query finds something; start them as
+// null (the value PHP used for an undefined variable) to avoid PHP 8 warnings.
+$subclusterjobs = array();
+$OptiModdone = null;
+$OptiModqueue = null;
+$OptiModrun = null;
+$ace1run = null;
+$ace2run = null;
+$alignqueue = null;
+$alignrun = null;
+$alignruns = null;
+$analysisdone = null;
+$analysisqueue = null;
+$analysisrun = null;
+$cadone = null;
+$caq = null;
+$carun = null;
+$clinesdone = null;
+$clinesqueue = null;
+$clinesrun = null;
+$clusterdone = null;
+$clusterqueue = null;
+$clusterrun = null;
+$cq = null;
+$cruddone = null;
+$crudqueued = null;
+$crudrun = null;
+$crun = null;
+$ctffindrun = null;
+$ctfqueue = null;
+$dddone = null;
+$ddq = null;
+$ddrun = null;
+$done = null;
+$dq = null;
+$drun = null;
+$hipruns = null;
+$mq = null;
+$mrun = null;
+$ncl2djobs = null;
+$nsimplejobs = null;
+$otrqueue = null;
+$otrrun = null;
+$prtlruns = null;
+$queued = null;
+$rctqueue = null;
+$rctrun = null;
+$relion3dRefineRuns = null;
+$rppdone = null;
+$rppq = null;
+$rpprun = null;
+$running = null;
+$simpledone = null;
+$simplequeue = null;
+$simplerun = null;
+$sq = null;
+$srun = null;
+$stq = null;
+$strun = null;
+$syndone = null;
+$synq = null;
+$synrun = null;
+$tadone = null;
+$tardone = null;
+$tarq = null;
+$tarrun = null;
+$templates = null;
+$tiltqueue = null;
+$tiltrun = null;
+$tiltruns = null;
+$tmq = null;
+$tmrun = null;
+$totalRelion3dRefineRuns = null;
+$totalprtlruns = null;
+$tq = null;
+$trun = null;
+$tsadone = null;
+$tsaq = null;
+$tsarun = null;
+$tsqueue = null;
+$tsruns = null;
+$utdone = null;
+$utq = null;
+$utrun = null;
+$celloption = null;
+$stackruns = null;
+$tomoruns = null;
+$fulltomoruns = null;
+$etomo_sample = null;
+$ctfruns = null;
+$totimgs = null;
+$models = null;
+$maxangle = null;
+$maskruns = null;
+$aligndone = null;
+$tsdone_session = null;
+$tsdone = null;
+$totresult = null;
+$taresults2 = null;
+$taresults = null;
+$num3dvols = null;
+$loopruns = null;
+$ctfq = null;
+$avgtomoruns = null;
+$assessedimgs = null;
 
 if (is_numeric($expId)) {
 	// sort out submitted job information
@@ -134,9 +240,9 @@ if (is_numeric($expId)) {
 		// TODO: Add results
 		// get tomography auto reconstruction stats:
 		$ddresults = array();
-		$dddone = count((array) $subclusterjobs['makeddrawframestack']['done']);
-		$ddrun = count((array) $subclusterjobs['makeddrawframestack']['running']);
-		$ddq = count((array) $subclusterjobs['makeddrawframestack']['queued']);
+		$dddone = count((array) ($subclusterjobs['makeddrawframestack']['done'] ?? null));
+		$ddrun = count((array) ($subclusterjobs['makeddrawframestack']['running'] ?? null));
+		$ddq = count((array) ($subclusterjobs['makeddrawframestack']['queued'] ?? null));
 		$ddresults[] = ($dddone==0) ? "" : "<a href='rawFrameStackReport.php?expId=$sessionId'>$dddone complete</a>";
 		$ddresults[] = ($ddrun==0) ? "" : "<a href='listAppionJobs.php?expId=$sessionId&jobtype=makeddrawframestack'>$ddrun running</a>";
 		$ddresults[] = ($ddq==0) ? "" : "<a href='listAppionJobs.php?expId=$sessionId&jobtype=makeddrawframestack'>$ddq queued</a>";
@@ -144,9 +250,9 @@ if (is_numeric($expId)) {
 		$ddStackform = "MakeDDStackForm";
 
 		$rppresults = array();
-		$rppdone = count((array) $subclusterjobs['particlepolishing']['done']);
-		$rpprun = count((array) $subclusterjobs['particlepolishing']['running']);
-		$rppq = count((array) $subclusterjobs['particlepolishing']['queued']);
+		$rppdone = count((array) ($subclusterjobs['particlepolishing']['done'] ?? null));
+		$rpprun = count((array) ($subclusterjobs['particlepolishing']['running'] ?? null));
+		$rppq = count((array) ($subclusterjobs['particlepolishing']['queued'] ?? null));
 		$rppresults[] = ($rppdone==0) ? "" : "<a href='rppReport.php?expId=$sessionId'>$rppdone complete</a>";
 		$rppresults[] = ($rpprun==0) ? "" : "<a href='listAppionJobs.php?expId=$sessionId&jobtype=particlepolishing'>$rpprun running</a>";
 		$rppresults[] = ($rppq==0) ? "" : "<a href='listAppionJobs.php?expId=$sessionId&jobtype=particlepolishing'>$rppq queued</a>";
@@ -185,9 +291,9 @@ if (is_numeric($expId)) {
 
 	// Automated Masking
 	$results=array();
-	$cruddone = count((array) $subclusterjobs['maskmaker']['done']);
-	$crudrun = count((array) $subclusterjobs['maskmaker']['running']);
-	$crudqueued = count((array) $subclusterjobs['maskmaker']['queued']);
+	$cruddone = count((array) ($subclusterjobs['maskmaker']['done'] ?? null));
+	$crudrun = count((array) ($subclusterjobs['maskmaker']['running'] ?? null));
+	$crudqueued = count((array) ($subclusterjobs['maskmaker']['queued'] ?? null));
 
 	// We can get an inflated count for done if the same job was run more than once.
 	// Not sure yet if $maskruns is for all methods of mask making or just this one...
@@ -222,17 +328,17 @@ if (is_numeric($expId)) {
 	$action = "CTF Estimation";
 	// number of CTF runs was determined above and stored in $ctfruns
 
-	$ace1run = count((array) $subclusterjobs['pyace']['running']);
-	$ace1run = count((array) $subclusterjobs['pyace']['running']);
-	$ace2run = count((array) $subclusterjobs['ace2']['running']);
-	$ace2run += count((array) $subclusterjobs['pyace2']['running']);
-	$ctffindrun = count((array) $subclusterjobs['ctfestimate']['running']);
+	$ace1run = count((array) ($subclusterjobs['pyace']['running'] ?? null));
+	$ace1run = count((array) ($subclusterjobs['pyace']['running'] ?? null));
+	$ace2run = count((array) ($subclusterjobs['ace2']['running'] ?? null));
+	$ace2run += count((array) ($subclusterjobs['pyace2']['running'] ?? null));
+	$ctffindrun = count((array) ($subclusterjobs['ctfestimate']['running'] ?? null));
 
 	// just add up all queued
-	$ctfqueue = count((array) $subclusterjobs['pyace']['queued']);
-	$ctfqueue = count((array) $subclusterjobs['ace2']['queued']);
-	$ctfqueue = count((array) $subclusterjobs['pyace2']['queued']);
-	$ctfqueue = count((array) $subclusterjobs['ctfestimate']['queued']);
+	$ctfqueue = count((array) ($subclusterjobs['pyace']['queued'] ?? null));
+	$ctfqueue = count((array) ($subclusterjobs['ace2']['queued'] ?? null));
+	$ctfqueue = count((array) ($subclusterjobs['pyace2']['queued'] ?? null));
+	$ctfqueue = count((array) ($subclusterjobs['ctfestimate']['queued'] ?? null));
 
 	$ctfresults[] = ($ctfq==0) ? "" : "<a href='listAppionJobs.php?expId=$sessionId&jobtype=pyace'>$ctfq queued</a>";
 
@@ -296,18 +402,18 @@ if (is_numeric($expId)) {
 	$dresults=array();
 	$mresults=array();
 
-	$trun = count((array) $subclusterjobs['templatecorrelator']['running']);
-	$tq = count((array) $subclusterjobs['templatecorrelator']['queued']);
-	$drun = count((array) $subclusterjobs['dogpicker']['running']);
-	$dq = count((array) $subclusterjobs['dogpicker']['queued']);
-	$srun = count((array) $subclusterjobs['signature']['running']);
-	$sq = count((array) $subclusterjobs['signature']['queued']);
-	$mrun = count((array) $subclusterjobs['manualpicker']['running']);
-	$mq = count((array) $subclusterjobs['manualpicker']['queued']);
-	$crun = count((array) $subclusterjobs['contourpicker']['running']);
-	$cq = count((array) $subclusterjobs['contourpicker']['queued']);
-	$tiltrun = count((array) $subclusterjobs['tiltalign']['running']);
-	$tiltqueue = count((array) $subclusterjobs['tiltalign']['queued']);
+	$trun = count((array) ($subclusterjobs['templatecorrelator']['running'] ?? null));
+	$tq = count((array) ($subclusterjobs['templatecorrelator']['queued'] ?? null));
+	$drun = count((array) ($subclusterjobs['dogpicker']['running'] ?? null));
+	$dq = count((array) ($subclusterjobs['dogpicker']['queued'] ?? null));
+	$srun = count((array) ($subclusterjobs['signature']['running'] ?? null));
+	$sq = count((array) ($subclusterjobs['signature']['queued'] ?? null));
+	$mrun = count((array) ($subclusterjobs['manualpicker']['running'] ?? null));
+	$mq = count((array) ($subclusterjobs['manualpicker']['queued'] ?? null));
+	$crun = count((array) ($subclusterjobs['contourpicker']['running'] ?? null));
+	$cq = count((array) ($subclusterjobs['contourpicker']['queued'] ?? null));
+	$tiltrun = count((array) ($subclusterjobs['tiltalign']['running'] ?? null));
+	$tiltqueue = count((array) ($subclusterjobs['tiltalign']['queued'] ?? null));
 
 	$pickresults[] = ($trun==0) ? "" : "<a href='listAppionJobs.php?expId=$sessionId&jobtype=templatecorrelator'>$trun running</a>";
 	$pickresults[] = ($tq==0) ? "" : "<a href='listAppionJobs.php?expId=$sessionId&jobtype=templatecorrelator'>$tq queued</a>";
@@ -365,9 +471,9 @@ if (is_numeric($expId)) {
 	if (!HIDE_FEATURE)
 	{
 		$jobtype = 'contouranalysis';
-		$cadone = count((array) $subclusterjobs[$jobtype]['done']);
-		$carun = count((array) $subclusterjobs[$jobtype]['running']);
-		$caq = count((array) $subclusterjobs[$jobtype]['queued']);
+		$cadone = count((array) ($subclusterjobs[$jobtype]['done'] ?? null));
+		$carun = count((array) ($subclusterjobs[$jobtype]['running'] ?? null));
+		$caq = count((array) ($subclusterjobs[$jobtype]['queued'] ?? null));
 		$caresults[] = ($cadone==0) ? "" : "<a href='sizingsummary.php?expId=$sessionId'>$cadone complete</a>";
 		$caresults[] = ($carun==0) ? "" : "<a href='listAppionJobs.php?expId=$sessionId&jobtype=contouranalysis'>$carun running</a>";
 		$caresults[] = ($caq==0) ? "" : "<a href='listAppionJobs.php?expId=$sessionId&jobtype=contouranalysis'>$caq queued</a>";
@@ -404,9 +510,9 @@ if (is_numeric($expId)) {
 		$sdone = 0; $srun = 0; $sq = 0;
 		$stacktypes = array('makestack', 'makestack2', 'filterstack', 'substack', 'centerparticlestack', 'alignsubstack', 'sortjunkstack');
 		foreach ($stacktypes as $stacktype) {
-			$sdone += count((array) $subclusterjobs[$stacktype]['done']);
-			$srun += count((array) $subclusterjobs[$stacktype]['running']);
-			$sq += count((array) $subclusterjobs[$stacktype]['queued']);
+			$sdone += count((array) ($subclusterjobs[$stacktype]['done'] ?? null));
+			$srun += count((array) ($subclusterjobs[$stacktype]['running'] ?? null));
+			$sq += count((array) ($subclusterjobs[$stacktype]['queued'] ?? null));
 		}
 
 		$totstack = ($sdone > $stackruns-$srun) ? $sdone : $stackruns-$srun;
@@ -449,8 +555,8 @@ if (is_numeric($expId)) {
 		if ($alignstackids=$particle->getAlignStackIds($expId)) {
 			$aligndone = count((array) $alignstackids);
 		}
-		$alignrun = count((array) $subclusterjobs['partalign']['running']);
-		$alignqueue = count((array) $subclusterjobs['partalign']['queued']);
+		$alignrun = count((array) ($subclusterjobs['partalign']['running'] ?? null));
+		$alignqueue = count((array) ($subclusterjobs['partalign']['queued'] ?? null));
 
 		$alignresults[] = ($aligndone==0) ? "" : "<a href='alignlist.php?expId=$sessionId'>$alignruns complete</a>";
 		$alignresults[] = ($alignrun==0) ? "" : "<a href='listAppionJobs.php?expId=$sessionId&jobtype=partalign'>$alignrun running</a>";
@@ -478,8 +584,8 @@ if (is_numeric($expId)) {
 			if ($analysisruns=$particle->getAnalysisRuns($expId, $projectId)) {
 				$analysisdone = count((array) $analysisruns);
 			}
-			$analysisrun = count((array) $subclusterjobs['alignanalysis']['running']);
-			$analysisqueue = count((array) $subclusterjobs['alignanalysis']['queued']);
+			$analysisrun = count((array) ($subclusterjobs['alignanalysis']['running'] ?? null));
+			$analysisqueue = count((array) ($subclusterjobs['alignanalysis']['queued'] ?? null));
 			$analysisresults[] = ($analysisdone==0) ? "" : "<a href='analysislist.php?expId=$sessionId'>$analysisdone complete</a>";
 			$analysisresults[] = ($analysisrun==0) ? "" : "<a href='listAppionJobs.php?expId=$sessionId&jobtype=alignanalysis'>$analysisrun running</a>";
 			$analysisresults[] = ($analysisqueue==0) ? "" : "<a href='listAppionJobs.php?expId=$sessionId&jobtype=alignanalysis'>$analysisqueue queued</a>";
@@ -494,8 +600,8 @@ if (is_numeric($expId)) {
 			if ($clusterstack=$particle->getClusteringStacks($expId, $projectId)) {
 				$clusterdone = count((array) $clusterstack);
 			}
-			$clusterrun = count((array) $subclusterjobs['partcluster']['running']);
-			$clusterqueue = count((array) $subclusterjobs['partcluster']['queued']);
+			$clusterrun = count((array) ($subclusterjobs['partcluster']['running'] ?? null));
+			$clusterqueue = count((array) ($subclusterjobs['partcluster']['queued'] ?? null));
 			$clusterresults[] = ($clusterdone==0) ? "" : "<a href='clusterlist.php?expId=$sessionId'>$clusterdone complete</a>";
 			$clusterresults[] = ($clusterrun==0) ? "" : "<a href='listAppionJobs.php?expId=$sessionId&jobtype=partcluster'>$clusterrun running</a>";
 			$clusterresults[] = ($clusterqueue==0) ? "" : "<a href='listAppionJobs.php?expId=$sessionId&jobtype=partcluster'>$clusterqueue queued</a>";
@@ -519,8 +625,8 @@ if (is_numeric($expId)) {
 		if ($tstacks_session=$particle->getTemplateStacksFromSession($sessionId)) {
 			$tsdone_session = count((array) $tstacks_session);
 		}
-		$tsruns = count((array) $subclusterjobs['templatestack']['running']);
-		$tsqueue = count((array) $subclusterjobs['templatestack']['queued']);
+		$tsruns = count((array) ($subclusterjobs['templatestack']['running'] ?? null));
+		$tsqueue = count((array) ($subclusterjobs['templatestack']['queued'] ?? null));
 		$tsresults[] = ($tsdone_session==0) ? "" : "<a href='selectTemplateStack.php?expId=$sessionId'>$tsdone_session complete</a>";
 		$tsresults[] = ($tsruns==0) ? "" : "<a href='listAppionJobs.php?expId=$sessionId&jobtype=templatestack'>$tsruns running</a>";
 		$tsresults[] = ($tsqueue==0) ? "" : "<a href='listAppionJobs.php?expId=$sessionId&jobtype=templatestack'>$tsqueue queued</a>";
@@ -546,8 +652,8 @@ if (is_numeric($expId)) {
 	/* RCT Volumes */
 	if ($maxangle > 5 && $aligndone >= 1 && $stackruns >= 2 ) {
 		$rctdone = $particle->getNumberOfRctRuns($sessionId);
-		$rctrun = count((array) $subclusterjobs['rctvolume']['running']);
-		$rctqueue = count((array) $subclusterjobs['rctvolume']['queued']);
+		$rctrun = count((array) ($subclusterjobs['rctvolume']['running'] ?? null));
+		$rctqueue = count((array) ($subclusterjobs['rctvolume']['queued'] ?? null));
 		$rctresults[] = ($rctdone > 0) ? "<a href='rctsummary.php?expId=$sessionId'>$rctdone complete</a>" : '';
 		$rctresults[] = ($rctrun==0) ? "" : "<a href='listAppionJobs.php?expId=$sessionId&jobtype=rctvolume'>$rctrun running</a>";
 		$rctresults[] = ($rctqueue==0) ? "" : "<a href='listAppionJobs.php?expId=$sessionId&jobtype=rctvolume'>$rctqueue queued</a>";
@@ -560,8 +666,8 @@ if (is_numeric($expId)) {
 	/* OTR Volumes */
 	if ($maxangle > 5 && $aligndone >= 1 && $stackruns >= 2 ) {
 		$otrdone = $particle->getNumberOfOtrRuns($sessionId);
-		$otrrun = count((array) $subclusterjobs['otrvolume']['running']);
-		$otrqueue = count((array) $subclusterjobs['otrvolume']['queued']);
+		$otrrun = count((array) ($subclusterjobs['otrvolume']['running'] ?? null));
+		$otrqueue = count((array) ($subclusterjobs['otrvolume']['queued'] ?? null));
 		$otrresults[] = ($otrdone > 0) ? "<a href='otrsummary.php?expId=$sessionId'>$otrdone complete</a>" : '';
 		$otrresults[] = ($otrrun==0) ? "" : "<a href='listAppionJobs.php?expId=$sessionId&jobtype=otrvolume'>$otrrun running</a>";
 		$otrresults[] = ($otrqueue==0) ? "" : "<a href='listAppionJobs.php?expId=$sessionId&jobtype=otrvolume'>$otrqueue queued</a>";
@@ -576,8 +682,8 @@ if (is_numeric($expId)) {
 		$OptiModRunsTs = $particle->getAutomatedCommonLinesRunsTs($sessionId);
 		$OptiModRunsCs = $particle->getAutomatedCommonLinesRunsCs($sessionId);
 		$OptiModdone = count(array_merge((array)$OptiModRunsTs, (array)$OptiModRunsCs));
-		$OptiModqueue = count((array) $subclusterjobs['optimod']['queued']);
-		$OptiModrun = count((array) $subclusterjobs['optimod']['running']);
+		$OptiModqueue = count((array) ($subclusterjobs['optimod']['queued'] ?? null));
+		$OptiModrun = count((array) ($subclusterjobs['optimod']['running'] ?? null));
 		$OptiModresults[] = ($OptiModdone > 0) ? "<a href='OptiModSummary.php?expId=$sessionId'>$OptiModdone complete</a>" : '';
 		$OptiModresults[] = ($OptiModrun==0) ? "" : "<a href='listAppionJobs.php?expId=$sessionId&jobtype=optimod'>$OptiModrun running</a>";
 		$OptiModresults[] = ($OptiModqueue==0) ? "" : "<a href='listAppionJobs.php?expId=$sessionId&jobtype=optimod'>$OptiModqueue queued</a>";
@@ -589,9 +695,9 @@ if (is_numeric($expId)) {
 
 	/* EMAN Common Lines */
 	if ($aligndone >= 1 ) {
-		$clinesdone = count((array) $subclusterjobs['createModel']['done']);
-		$clinesqueue = count((array) $subclusterjobs['createModel']['queued']);
-		$clinesrun = count((array) $subclusterjobs['createModel']['running']);
+		$clinesdone = count((array) ($subclusterjobs['createModel']['done'] ?? null));
+		$clinesqueue = count((array) ($subclusterjobs['createModel']['queued'] ?? null));
+		$clinesrun = count((array) ($subclusterjobs['createModel']['running'] ?? null));
 		$clinesresults[] = ($clinesdone==0) ? "" : "<a href='densitysummary.php?expId=$sessionId&jobtype=createModel'>$clinesdone complete</a>";
 		$clinesresults[] = ($clinesrun==0) ? "" : "<a href='listAppionJobs.php?expId=$sessionId&jobtype=createModel'>$clinesrun running</a>";
 		$clinesresults[] = ($clinesqueue==0) ? "" : "<a href='listAppionJobs.php?expId=$sessionId&jobtype=createModel'>$clinesqueue queued</a>";
@@ -607,9 +713,9 @@ if (is_numeric($expId)) {
 		/* SIMPLE Common Lines */
 		// TODO: change the jobtype below for simple
 		if ($aligndone >= 1 ) {
-			$simpledone = count((array) $subclusterjobs['abinitio']['done']);
-			$simplequeue = count((array) $subclusterjobs['abinitio']['queued']);
-			$simplerun = count((array) $subclusterjobs['abinitio']['running']);
+			$simpledone = count((array) ($subclusterjobs['abinitio']['done'] ?? null));
+			$simplequeue = count((array) ($subclusterjobs['abinitio']['queued'] ?? null));
+			$simplerun = count((array) ($subclusterjobs['abinitio']['running'] ?? null));
 			$simpleresults[] = ($simpledone==0) ? "" : "<a href='simpleCommonLinesSummary.php?expId=$sessionId&jobtype=abinitio'>$simpledone complete</a>";
 			$simpleresults[] = ($simplerun==0) ? "" : "<a href='listAppionJobs.php?expId=$sessionId&jobtype=abinitio'>$simplerun running</a>";
 			$simpleresults[] = ($simplequeue==0) ? "" : "<a href='listAppionJobs.php?expId=$sessionId&jobtype=abinitio'>$simplequeue queued</a>";
@@ -744,18 +850,18 @@ if (is_numeric($expId)) {
 
 		// get tomography auto reconstruction stats:
 		$tarresults=array();
-		$tardone = count((array) $subclusterjobs['tomoautorecon']['done']);
-		$tarrun = count((array) $subclusterjobs['tomoautorecon']['running']);
-		$tarq = count((array) $subclusterjobs['tomoautorecon']['queued']);
+		$tardone = count((array) ($subclusterjobs['tomoautorecon']['done'] ?? null));
+		$tarrun = count((array) ($subclusterjobs['tomoautorecon']['running'] ?? null));
+		$tarq = count((array) ($subclusterjobs['tomoautorecon']['queued'] ?? null));
 		$tarresults[] = ($tardone==0) ? "" : "<a href='tomosummary.php?expId=$sessionId'>$tardone complete</a>";
 		$tarresults[] = ($tarrun==0) ? "" : "<a href='listAppionJobs.php?expId=$sessionId&jobtype=tomoautorecon'>$tarrun running</a>";
 		$tarresults[] = ($tarq==0) ? "" : "<a href='listAppionJobs.php?expId=$sessionId&jobtype=tomoautorecon'>$tarq queued</a>";
 
 		// get tomogram upload stats:
 		$utresults=array();
-		$utdone = count((array) $subclusterjobs['uploadtomo']['done']);
-		$utrun = count((array) $subclusterjobs['uploadtomo']['running']);
-		$utq = count((array) $subclusterjobs['uploadtomo']['queued']);
+		$utdone = count((array) ($subclusterjobs['uploadtomo']['done'] ?? null));
+		$utrun = count((array) ($subclusterjobs['uploadtomo']['running'] ?? null));
+		$utq = count((array) ($subclusterjobs['uploadtomo']['queued'] ?? null));
 		$utresults[] = ($utdone==0) ? "" : "<a href='tomosummary.php?expId=$sessionId'>$utdone complete</a>";
 		$utresults[] = ($utrun==0) ? "" : "<a href='listAppionJobs.php?expId=$sessionId&jobtype=uploadtomo'>$utrun running</a>";
 		$utresults[] = ($utq==0) ? "" : "<a href='listAppionJobs.php?expId=$sessionId&jobtype=uploadtomo'>$utq queued</a>";
@@ -787,8 +893,8 @@ if (is_numeric($expId)) {
 		// get full tomogram making stats:
 		$tmresults=array();
 		$tmdone = $fulltomoruns - $etomo_sample;
-		$tmrun = count((array) $subclusterjobs['tomomaker']['running']);
-		$tmq = count((array) $subclusterjobs['tomomaker']['queued']);
+		$tmrun = count((array) ($subclusterjobs['tomomaker']['running'] ?? null));
+		$tmq = count((array) ($subclusterjobs['tomomaker']['queued'] ?? null));
 		$tmresults[] = ($tmdone==0) ? "" : "<a href='tomosummary.php?expId=$sessionId'>$tmdone complete</a>";
 		$tmresults[] = ($tmrun==0) ? "" : "<a href='listAppionJobs.php?expId=$sessionId&jobtype=tomomaker'>$tmrun running</a>";
 		$tmresults[] = ($tmq==0) ? "" : "<a href='listAppionJobs.php?expId=$sessionId&jobtype=tomomaker'>$tmq queued</a>";
@@ -796,8 +902,8 @@ if (is_numeric($expId)) {
 		// get subtomogram making stats:
 		$stresults=array();
 		$stdone = $tomoruns;
-		$strun = count((array) $subclusterjobs['subtomomaker']['running']);
-		$stq = count((array) $subclusterjobs['subtomomaker']['queued']);
+		$strun = count((array) ($subclusterjobs['subtomomaker']['running'] ?? null));
+		$stq = count((array) ($subclusterjobs['subtomomaker']['queued'] ?? null));
 		$stresults[] = ($stdone==0) ? "" : "<a href='tomosummary.php?expId=$sessionId'>$stdone complete</a>";
 		$stresults[] = ($strun==0) ? "" : "<a href='listAppionJobs.php?expId=$sessionId&jobtype=uploadtomo'>$strun running</a>";
 		$stresults[] = ($stq==0) ? "" : "<a href='listAppionJobs.php?expId=$sessionId&jobtype=uploadtomo'>$stq queued</a>";
@@ -836,37 +942,37 @@ if (is_numeric($expId)) {
 
 		// get tomography auto reconstruction stats:
 		$tarresults=array();
-		$tardone = count((array) $subclusterjobs['tomoautorecon']['done']);
-		$tarrun = count((array) $subclusterjobs['tomoautorecon']['running']);
-		$tarq = count((array) $subclusterjobs['tomoautorecon']['queued']);
+		$tardone = count((array) ($subclusterjobs['tomoautorecon']['done'] ?? null));
+		$tarrun = count((array) ($subclusterjobs['tomoautorecon']['running'] ?? null));
+		$tarq = count((array) ($subclusterjobs['tomoautorecon']['queued'] ?? null));
 		$tarresults[] = ($tardone==0) ? "" : "<a href='tomosummary.php?expId=$sessionId'>$tardone complete</a>";
 		$tarresults[] = ($tarrun==0) ? "" : "<a href='listAppionJobs.php?expId=$sessionId&jobtype=tomoautorecon'>$tarrun running</a>";
 		$tarresults[] = ($tarq==0) ? "" : "<a href='listAppionJobs.php?expId=$sessionId&jobtype=tomoautorecon'>$tarq queued</a>";
 
 		// get tomogram upload stats:
 		$utresults=array();
-		$utdone = count((array) $subclusterjobs['uploadtomo']['done']);
-		$utrun = count((array) $subclusterjobs['uploadtomo']['running']);
-		$utq = count((array) $subclusterjobs['uploadtomo']['queued']);
+		$utdone = count((array) ($subclusterjobs['uploadtomo']['done'] ?? null));
+		$utrun = count((array) ($subclusterjobs['uploadtomo']['running'] ?? null));
+		$utq = count((array) ($subclusterjobs['uploadtomo']['queued'] ?? null));
 		$utresults[] = ($utdone==0) ? "" : "<a href='tomosummary.php?expId=$sessionId'>$utdone complete</a>";
 		$utresults[] = ($utrun==0) ? "" : "<a href='listAppionJobs.php?expId=$sessionId&jobtype=uploadtomo'>$utrun running</a>";
 		$utresults[] = ($utq==0) ? "" : "<a href='listAppionJobs.php?expId=$sessionId&jobtype=uploadtomo'>$utq queued</a>";
 
 		// get tilt series shift-only alignement stats:
 		$tsaresults=array();
-		$tsadone = count((array) $subclusterjobs['tomoaligner']['done']);
+		$tsadone = count((array) ($subclusterjobs['tomoaligner']['done'] ?? null));
 		$tsadone = count((array) $particle->getTomoAlignmentRunsFromSession($sessionId, False));
-		$tsarun = count((array) $subclusterjobs['tomoaligner']['running']);
-		$tsaq = count((array) $subclusterjobs['tomoaligner']['queued']);
+		$tsarun = count((array) ($subclusterjobs['tomoaligner']['running'] ?? null));
+		$tsaq = count((array) ($subclusterjobs['tomoaligner']['queued'] ?? null));
 		$tsaresults[] = ($tsadone==0) ? "" : "<a href='tomoalignrunsummary.php?expId=$sessionId'>$tsadone complete</a>";
-		$tsaresults[] = ($tsarun==0) ? "" : "<a href='listAppionJobs.php?expId=$sessionId&jobtype=tomoaligner'>$tarun running</a>";
+		$tsaresults[] = ($tsarun==0) ? "" : "<a href='listAppionJobs.php?expId=$sessionId&jobtype=tomoaligner'>$tsarun running</a>";
 		$tsaresults[] = ($tsaq==0) ? "" : "<a href='listAppionJobs.php?expId=$sessionId&jobtype=tomoaligner'>$tsaq queued</a>";
 
 		// get full tomogram making stats:
 		$tmresults=array();
 		$tmdone = $fulltomoruns - $etomo_sample;
-		$tmrun = count((array) $subclusterjobs['tomomaker']['running']);
-		$tmq = count((array) $subclusterjobs['tomomaker']['queued']);
+		$tmrun = count((array) ($subclusterjobs['tomomaker']['running'] ?? null));
+		$tmq = count((array) ($subclusterjobs['tomomaker']['queued'] ?? null));
 		$tmresults[] = ($tmdone==0) ? "" : "<a href='tomosummary.php?expId=$sessionId'>$tmdone complete</a>";
 		$tmresults[] = ($tmrun==0) ? "" : "<a href='listAppionJobs.php?expId=$sessionId&jobtype=tomomaker'>$tmrun running</a>";
 		$tmresults[] = ($tmq==0) ? "" : "<a href='listAppionJobs.php?expId=$sessionId&jobtype=tomomaker'>$tmq queued</a>";
@@ -874,8 +980,8 @@ if (is_numeric($expId)) {
 		// get subtomogram making stats:
 		$stresults=array();
 		$stdone = $tomoruns;
-		$strun = count((array) $subclusterjobs['subtomomaker']['running']);
-		$stq = count((array) $subclusterjobs['subtomomaker']['queued']);
+		$strun = count((array) ($subclusterjobs['subtomomaker']['running'] ?? null));
+		$stq = count((array) ($subclusterjobs['subtomomaker']['queued'] ?? null));
 		$stresults[] = ($stdone==0) ? "" : "<a href='tomosummary.php?expId=$sessionId'>$stdone complete</a>";
 		$stresults[] = ($strun==0) ? "" : "<a href='listAppionJobs.php?expId=$sessionId&jobtype=uploadtomo'>$strun running</a>";
 		$stresults[] = ($stq==0) ? "" : "<a href='listAppionJobs.php?expId=$sessionId&jobtype=uploadtomo'>$stq queued</a>";
@@ -1032,9 +1138,9 @@ if (is_numeric($expId)) {
 	$action = "Synthetic Data";
 	if ($models != 0) {
 		$synresults=array();
-		$syndone = count((array) $subclusterjobs['syntheticdata']['done']);
-		$synrun = count((array) $subclusterjobs['syntheticdata']['running']);
-		$synq = count((array) $subclusterjobs['syntheticdata']['queued']);
+		$syndone = count((array) ($subclusterjobs['syntheticdata']['done'] ?? null));
+		$synrun = count((array) ($subclusterjobs['syntheticdata']['running'] ?? null));
+		$synq = count((array) ($subclusterjobs['syntheticdata']['queued'] ?? null));
 
 		$synresults[] = ($syndone==0) ? "" : "<a href='stackhierarchy.php?expId=$sessionId&syntheticOnly=True'>$syndone complete</a>";
 		$synresults[] = ($synrun==0) ? "" : "<a href='listAppionJobs.php?expId=$sessionId&jobtype=syntheticdata'>$synrun running</a>";
@@ -1114,9 +1220,9 @@ if (is_numeric($expId)) {
 		// Find number of complete, running and queued jobs
 		$results=array();
 
-		$done = count((array) $subclusterjobs['testsuite']['done']);
-		$running = count((array) $subclusterjobs['testsuite']['running']);
-		$queued = count((array) $subclusterjobs['testsuite']['queued']);
+		$done = count((array) ($subclusterjobs['testsuite']['done'] ?? null));
+		$running = count((array) ($subclusterjobs['testsuite']['running'] ?? null));
+		$queued = count((array) ($subclusterjobs['testsuite']['queued'] ?? null));
 
 		$results[] = ($done==0) ? "" : "<a href='testsuitereport.php?expId=$sessionId'>$done complete</a>";
 		$results[] = ($running==0) ? "" : "<a href='listAppionJobs.php?expId=$sessionId&jobtype=testsuite'>$running running</a>";
@@ -1192,11 +1298,11 @@ $menulink='<span class="expandcontract"><a id="hidelk" href="javascript:m_hideal
 <a href="javascript:m_collapseall()">Contract</a></span>
 </span>';
 
-$menuprocessing="";
+$menuprocesing="";
 	foreach((array)$data as $menu) {
 		$action=$menu['action'][0];
 		$result=$action;
-		if ($menu['result'][0]) $result .= ' : '.$menu['result'][0];
+		if ($menu['result'][0] ?? null) $result .= ' : '.$menu['result'][0];
 		$menuprocesing.=addMenu($result);
 		$menuprocesing.=addSubmenu($menu['newrun'][0], $expId, $projectId);
 	}
@@ -1225,7 +1331,7 @@ $menuprocessing="";
 				$text.="<li>".$submenuname."</li>";
 				// if there are results for the
 				// subfunction, print them out
-				foreach ((array)$submenu['result'] as $res) {
+				foreach ((array)($submenu['result'] ?? null) as $res) {
 					$text.=($res) ? "<li class='sub1'>$res</li>" : "";
 				}
 			}

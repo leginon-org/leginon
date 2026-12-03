@@ -19,7 +19,9 @@ $jmol = false;
 /****************************************
 ****************************************/
 function refine3dsummarytable($selectionid, $mini=false, $showOptions=True) {
-	$expId = $_GET['expId'];
+		$dlink = '';
+		$selectiontable = '';
+	$expId = ($_GET['expId'] ?? null);
 	$particle = new particledata();
 	$selectiontype = $particle->getSelectionParams($selectionid, true);
 	$selectiondatas = $particle->getSelectionParams($selectionid);
@@ -29,10 +31,10 @@ function refine3dsummarytable($selectionid, $mini=false, $showOptions=True) {
 	//echo print_r($selectionstats)."<br/>\n";
 	//echo print_r($selectiondata)."<br/>\n";
 
-	if ($_POST['hideItem'.$selectionid] == 'hide') {
+	if (($_POST['hideItem'.$selectionid] ?? null) == 'hide') {
 		$particle->updateHide('ApSelectionRunData', $selectionid, '1');
 		$selectiondata['hidden'] = 1;
-	} elseif ($_POST['unhideItem'.$selectionid] == 'unhide') {
+	} elseif (($_POST['unhideItem'.$selectionid] ?? null) == 'unhide') {
 		$particle->updateHide('ApSelectionRunData', $selectionid, '0');
 		$selectiondata['hidden'] = 0;
 	}
@@ -46,7 +48,7 @@ function refine3dsummarytable($selectionid, $mini=false, $showOptions=True) {
 		$display_keys['hidden']="<font color='#cc0000'>HIDDEN</font>\n";
 	}
 	elseif ($showOptions) $j.= " <input class='edit' type='submit' name='hideItem".$selectionid."' value='hide'>\n";
-	if ($_SESSION['username'] && $showOptions) $j.="<input class='edit' type='button' onClick='parent.location=\"dropparticles.php?expId=$expId&partId=$selectionid\"' value='delete'>\n";
+	if (($_SESSION['username'] ?? null) && $showOptions) $j.="<input class='edit' type='button' onClick='parent.location=\"dropparticles.php?expId=$expId&partId=$selectionid\"' value='delete'>\n";
 
 	$selectiontable.= apdivtitle($j);
 	//echo $j."<br/>\n";
@@ -85,7 +87,7 @@ function refine3dsummarytable($selectionid, $mini=false, $showOptions=True) {
 			."<a href='multiimgassessor.php?expId=$expId&pickId=$selectionid'>"
 			."view picks in multi-assessor</a>";
 	}
-	if ($selectiondata['trace']) {
+	if ($selectiondata['trace'] ?? null) {
 		if ($selectionstats['total_object_traced'] > 0) {
 			$dlink .= "<a href='analyzeTracedObject.php?expId=$expId&selectionId=$selectionid'>\n";
 			$dlink .= "  &nbsp;Analyze traced objects\n";
@@ -124,7 +126,9 @@ function refine3dsummarytable($selectionid, $mini=false, $showOptions=True) {
 /****************************************
 ****************************************/
 function pickingsummarytable($selectionid, $mini=false, $showOptions=True) {
-	$expId = $_GET['expId'];
+		$dlink = '';
+		$selectiontable = '';
+	$expId = ($_GET['expId'] ?? null);
 	$particle = new particledata();
 	$selectiontype = $particle->getSelectionParams($selectionid, true);
 	$selectiondatas = $particle->getSelectionParams($selectionid);
@@ -134,10 +138,10 @@ function pickingsummarytable($selectionid, $mini=false, $showOptions=True) {
 	//echo print_r($selectionstats)."<br/>\n";
 	//echo print_r($selectiondata)."<br/>\n";
 
-	if ($_POST['hideItem'.$selectionid] == 'hide') {
+	if (($_POST['hideItem'.$selectionid] ?? null) == 'hide') {
 		$particle->updateHide('ApSelectionRunData', $selectionid, '1');
 		$selectiondata['hidden'] = 1;
-	} elseif ($_POST['unhideItem'.$selectionid] == 'unhide') {
+	} elseif (($_POST['unhideItem'.$selectionid] ?? null) == 'unhide') {
 		$particle->updateHide('ApSelectionRunData', $selectionid, '0');
 		$selectiondata['hidden'] = 0;
 	}
@@ -151,7 +155,7 @@ function pickingsummarytable($selectionid, $mini=false, $showOptions=True) {
 		$display_keys['hidden']="<font color='#cc0000'>HIDDEN</font>\n";
 	}
 	elseif ($showOptions) $j.= " <input class='edit' type='submit' name='hideItem".$selectionid."' value='hide'>\n";
-	if ($_SESSION['username'] && $showOptions) $j.="<input class='edit' type='button' onClick='parent.location=\"dropparticles.php?expId=$expId&partId=$selectionid\"' value='delete'>\n";
+	if (($_SESSION['username'] ?? null) && $showOptions) $j.="<input class='edit' type='button' onClick='parent.location=\"dropparticles.php?expId=$expId&partId=$selectionid\"' value='delete'>\n";
 
 	$selectiontable.= apdivtitle($j);
 	//echo $j."<br/>\n";
@@ -190,7 +194,7 @@ function pickingsummarytable($selectionid, $mini=false, $showOptions=True) {
 			."<a href='multiimgassessor.php?expId=$expId&pickId=$selectionid'>"
 			."view picks in multi-assessor</a>";
 	}
-	if ($selectiondata['trace']) {
+	if ($selectiondata['trace'] ?? null) {
 		if ($selectionstats['total_object_traced'] > 0) {
 			$dlink .= "<a href='analyzeTracedObject.php?expId=$expId&selectionId=$selectionid'>\n";
 			$dlink .= "  &nbsp;Analyze traced objects\n";
@@ -231,31 +235,31 @@ function pickingsummarytable($selectionid, $mini=false, $showOptions=True) {
 function stacksummarytable($stackid, $mini=false, $tiny=false, $showOptions=True) {
 	$particle = new particledata();
 	$selectdata = $particle->getStackSelectionRun($stackid);
-	$expId = $selectdata[0]['sessionId'];
+	$expId = ($selectdata[0]['sessionId'] ?? null);
 
 	//synthetic data do not come from a particle selection run
-	if (!$expId) $expId = $_SESSION['expId'];
+	if (!$expId) $expId = ($_SESSION['expId'] ?? null);
 
 	$stackdata = $particle->getStackParams($stackid);
 
-	if ($_POST['updateDesc'.$stackid])
-		updateDescription('ApStackData', $stackid, $_POST['newdescription'.$stackid]);
+	if ($_POST['updateDesc'.$stackid] ?? null)
+		updateDescription('ApStackData', $stackid, ($_POST['newdescription'.$stackid] ?? null));
 
-	if ($_POST['hideItem'.$stackid] == 'hide') {
+	if (($_POST['hideItem'.$stackid] ?? null) == 'hide') {
 		$particle->updateHide('ApStackData', $stackid, '1');
 		$stackdata['hidden']=1;
-	} elseif ($_POST['unhideItem'.$stackid] == 'unhide') {
+	} elseif (($_POST['unhideItem'.$stackid] ?? null) == 'unhide') {
 		$particle->updateHide('ApStackData', $stackid, '0');
 		$stackdata['hidden']='0';
 	}
 
 	$numpart = $particle->getNumStackParticles($stackid);
 
-	$stackname = $stackdata['shownstackname'];
-	$stackfile = $stackdata['path']."/".$stackdata['name'];
+	$stackname = ($stackdata['shownstackname'] ?? null);
+	$stackfile = ($stackdata['path'] ?? null)."/".($stackdata['name'] ?? null);
 	$j = "Stack Info: <a class='aptitle' href='stackreport.php?expId=$expId&sId=$stackid'>"
 		.$stackname."</a> (ID: $stackid)\n";
-	if ($stackdata['hidden'] == 1) {
+	if (($stackdata['hidden'] ?? null) == 1) {
 		$j.= " <font color='#cc0000'>HIDDEN</font>\n";
 		if ($showOptions) $j.= " <input class='edit' type='submit' name='unhideItem".$stackid."' value='unhide'>\n";
 		$display_keys['hidden']="<font color='#cc0000'>HIDDEN</font>\n";
@@ -278,7 +282,7 @@ function stacksummarytable($stackid, $mini=false, $tiny=false, $showOptions=True
 		$j.= "<input class='edit' type='button' onClick='window.open(\"listCTFvalues.php?expId=$expId&sId=$stackid\")' value = 'list per-particle CTF info'>\n";
 
 	## Only allow bake for stacks created from particle selection
-	if ($stackdata['REF|ApSelectionRunData|selectionrun'])
+	if (($stackdata['REF|ApSelectionRunData|selectionrun'] ?? null))
 		$j.="<input class='edit' type='button' onClick='parent.location=\"bakeRecipe.php?expId=$expId&stackid=$stackid\"' value='bake recipe'>\n";
 	$stacktable.= apdivtitle($j);
 	if ($tiny)
@@ -286,23 +290,23 @@ function stacksummarytable($stackid, $mini=false, $tiny=false, $showOptions=True
 
 
 	// if particles were centered, set centered variable
-	if ($stackdata['centered'] == 1) {
+	if (($stackdata['centered'] ?? null) == 1) {
 		$centered = True;
 	}
 
 	// if particles were junk sorted, set junk sorted variable
-	if ($stackdata['junksorted'] == 1) {
+	if (($stackdata['junksorted'] ?? null) == 1) {
 		$junksorted = True;
 	}
 
 	// if particles were masked, set mask variable
-	if ($stackdata['mask']) {
+	if (($stackdata['mask'] ?? null)) {
 		$mask = True;
 	}
 	$stacktable.= "<table border='0' width='700' >\n";
-	$stackavg = $stackdata['path']."/average.mrc";
-	$badstackavg = $stackdata['path']."/badaverage.mrc";
-	$montage = $stackdata['path']."/montage".$stackdata['DEF_id'].".png";
+	$stackavg = ($stackdata['path'] ?? null)."/average.mrc";
+	$badstackavg = ($stackdata['path'] ?? null)."/badaverage.mrc";
+	$montage = ($stackdata['path'] ?? null)."/montage".($stackdata['DEF_id'] ?? null).".png";
 	if (!$mini && file_exists($stackavg)) {
 		$stacktable.= "<tr>\n";
 		$stacktable.= "<td  align='left' rowspan='30' align='center' valign='top'>\n";
@@ -352,13 +356,13 @@ function stacksummarytable($stackid, $mini=false, $tiny=false, $showOptions=True
 	} #endif
 
 	// get pixel size of stack
-	$mpix = ($stackdata['pixelsize']) ? $stackdata['pixelsize'] : $particle->getStackPixelSizeFromStackId($stackid);
+	$mpix = (($stackdata['pixelsize'] ?? null)) ? ($stackdata['pixelsize'] ?? null) : $particle->getStackPixelSizeFromStackId($stackid);
 	$apix=format_angstrom_number($mpix)."/pixel";
 
 	// get box size
-	$boxsz= $stackdata['boxsize']." pixels";
+	$boxsz= ($stackdata['boxsize'] ?? null)." pixels";
 
-	$display_keys['date time'] = $stackdata['DEF_timestamp'];
+	$display_keys['date time'] = ($stackdata['DEF_timestamp'] ?? null);
 
 	// this no longer works
 	$sessiondata = $particle->getSessionData($expId);
@@ -367,16 +371,16 @@ function stacksummarytable($stackid, $mini=false, $tiny=false, $showOptions=True
 			.$sessiondata['name']."</a>&nbsp;\n";
 
 	// break up really long descriptions
-	$descBreaks = addSpaces($stackdata['description'],50);
+	$descBreaks = addSpaces(($stackdata['description'] ?? null),50);
 	// add edit button to description if logged in
-	$descDiv = ($_SESSION['username'] && $showOptions) ? editButton($stackid,$stackdata['description']) : $descBreaks;
+	$descDiv = (($_SESSION['username'] ?? null) && $showOptions) ? editButton($stackid,($stackdata['description'] ?? null)) : $descBreaks;
 	if (!$mini) 
 		$display_keys['description']=$descDiv;
 	else
 		$display_keys['descript']="<font size='-2'>$descDiv</font>\n";
 
 	// Show number of particles
-	$oldnumpart = $particle->getNumStackParticles($stackdata['REF|ApStackData|oldstack']);
+	$oldnumpart = $particle->getNumStackParticles(($stackdata['REF|ApStackData|oldstack'] ?? null));
 	if ($mini)
 		$display_keys['size']= commafy($numpart)." / ".getStackSize($stackdata);
 	elseif ($oldnumpart > $numpart) {
@@ -401,9 +405,9 @@ function stacksummarytable($stackid, $mini=false, $tiny=false, $showOptions=True
 
 	if ($missing != True) {
 		// provide a link to download a stack
-		if (substr($stackdata['name'], -4) == ".hed") {
-			$imgfile = $stackdata['path']."/".substr($stackdata['name'], 0, -4).".img";
-			$hedfile = $stackdata['path']."/".substr($stackdata['name'], 0, -4).".hed";
+		if (substr(($stackdata['name'] ?? null), -4) == ".hed") {
+			$imgfile = ($stackdata['path'] ?? null)."/".substr(($stackdata['name'] ?? null), 0, -4).".img";
+			$hedfile = ($stackdata['path'] ?? null)."/".substr(($stackdata['name'] ?? null), 0, -4).".hed";
 			$stacklink .= "<font size='-2'><a href='download.php?expId=$expId&file=$hedfile'>\n";
 			$stacklink .= "  <img style='vertical-align:middle' src='img/download_arrow.png' border='0' width='16' height='17' alt='download hed file'>hed\n";
 			$stacklink .= "</a>\n";
@@ -411,7 +415,7 @@ function stacksummarytable($stackid, $mini=false, $tiny=false, $showOptions=True
 			$stacklink .= "  <img style='vertical-align:middle' src='img/download_arrow.png' border='0' width='16' height='17' alt='download img file'>img\n";
 			$stacklink .= "</a></font>\n";
 		} else {
-			$ext = substr($stackdata['name'], -3);
+			$ext = substr(($stackdata['name'] ?? null), -3);
 			$stacklink .= "<font size='-2'><a href='download.php?expId=$expId&file=$stackfile'>\n";
 			$stacklink .= "  <img style='vertical-align:middle' src='img/download_arrow.png' border='0' width='16' height='17' alt='download stack'>$ext\n";
 			$stacklink .= "</a></font>\n";
@@ -419,22 +423,22 @@ function stacksummarytable($stackid, $mini=false, $tiny=false, $showOptions=True
 	}
 
 	if ($mini) {
-		$display_keys['path'] = "<font size='-2'>".$stackdata['path']
+		$display_keys['path'] = "<font size='-2'>".($stackdata['path'] ?? null)
 			."/<a href='viewstack.php?file=$stackfile&expId=$expId&stackId=$stackid&ps=$mpix'>"
-			.$stackdata['name']."</a></font>&nbsp;$stacklink\n";
+			.($stackdata['name'] ?? null)."</a></font>&nbsp;$stacklink\n";
 		$display_keys['box/apix'] = $boxsz." / ".$apix;
 	} else {
-		$display_keys['path']=$stackdata['path'];
+		$display_keys['path']=($stackdata['path'] ?? null);
 		$display_keys['stack file']= "<a target='stackview' HREF='viewstack.php?file="
-			."$stackfile&expId=$expId&stackId=$stackid&ps=$mpix'>".$stackdata['name']."</A>&nbsp;$stacklink\n";
+			."$stackfile&expId=$expId&stackId=$stackid&ps=$mpix'>".($stackdata['name'] ?? null)."</A>&nbsp;$stacklink\n";
 		# if stack was created by cenalignint, also view avg & bad stacks
 		if ($centered) {
-			$display_keys['iterative avgs']="<a target='stackview' HREF='viewstack.php?file=".$stackdata['path']
+			$display_keys['iterative avgs']="<a target='stackview' HREF='viewstack.php?file=".($stackdata['path'] ?? null)
 				."/avg.hed&expId=$expId'>avg.hed</A>\n";
 		}
 		// if bad.hed exists provide a link
-		if (file_exists($stackdata['path']."/bad.hed")) {
-			$display_keys['stack file'].=" &nbsp;(<a target='stackview' HREF='viewstack.php?file=".$stackdata['path']
+		if (file_exists(($stackdata['path'] ?? null)."/bad.hed")) {
+			$display_keys['stack file'].=" &nbsp;(<a target='stackview' HREF='viewstack.php?file=".($stackdata['path'] ?? null)
 				."/bad.hed&expId=$expId'>bad.hed</A>)";
 		}
 		$display_keys['box size']=$boxsz;
@@ -443,20 +447,20 @@ function stacksummarytable($stackid, $mini=false, $tiny=false, $showOptions=True
 
 	if (!$mini) {
 		# use values from first of the combined run, if any for now	
-		$pflip = ($stackdata['phaseFlipped']==1) ? "yes" : "no";
-		if ($stackdata['fliptype']) $pflip.= ", ".$stackdata['fliptype'];
-		if ($stackdata['aceCutoff']) $pflip.=" (CTF conf > $stackdata[aceCutoff])";
+		$pflip = (($stackdata['phaseFlipped'] ?? null)==1) ? "yes" : "no";
+		if (($stackdata['fliptype'] ?? null)) $pflip.= ", ".($stackdata['fliptype'] ?? null);
+		if (($stackdata['aceCutoff'] ?? null)) $pflip.=" (CTF conf > $stackdata[aceCutoff])";
 		
 		$display_keys['ctf correct']=$pflip;
 		//$display_keys['raw data'] = print_r($stackdata);
 
-		if ($stackdata['correlationMin']) $display_keys['correlation min']=$stackdata['correlationMin'];
-		if ($stackdata['correlationMax']) $display_keys['correlation max']=$stackdata['correlationMax'];
-		if ($stackdata['minDefocus']) $display_keys['min defocus']=$stackdata['minDefocus'];
-		if ($stackdata['maxDefocus']) $display_keys['max defocus']=$stackdata['maxDefocus'];
-		#$display_keys['density']=($stackdata['inverted']==1) ? 'inverted' : 'not inverted';
-		#$display_keys['normalization']=($stackdata['normalized']==1) ? 'no' : 'yes';
-		if ($stackdata['tiltangle'] && $stackdata['tiltangle']!='all') $display_keys['tilt angle'] = $stackdata['tiltangle'];
+		if (($stackdata['correlationMin'] ?? null)) $display_keys['correlation min']=($stackdata['correlationMin'] ?? null);
+		if (($stackdata['correlationMax'] ?? null)) $display_keys['correlation max']=($stackdata['correlationMax'] ?? null);
+		if (($stackdata['minDefocus'] ?? null)) $display_keys['min defocus']=($stackdata['minDefocus'] ?? null);
+		if (($stackdata['maxDefocus'] ?? null)) $display_keys['max defocus']=($stackdata['maxDefocus'] ?? null);
+		#$display_keys['density']=(($stackdata['inverted'] ?? null)==1) ? 'inverted' : 'not inverted';
+		#$display_keys['normalization']=(($stackdata['normalized'] ?? null)==1) ? 'no' : 'yes';
+		if (($stackdata['tiltangle'] ?? null) && ($stackdata['tiltangle'] ?? null)!='all') $display_keys['tilt angle'] = ($stackdata['tiltangle'] ?? null);
 		//$partruns = $particle->getParticleRunsFromStack($stackid);
 		//print_r($partruns);
 		$partrun = $particle->getStackSelectionRun($stackid);
@@ -467,7 +471,7 @@ function stacksummarytable($stackid, $mini=false, $tiny=false, $showOptions=True
 		}
 	}
 	//echo print_r($stackdata)."<br/><br/>\n";
-	//$display_keys['file type']=$stackdata['fileType'];
+	//$display_keys['file type']=($stackdata['fileType'] ?? null);
 	foreach($display_keys as $k=>$v) {
 	        $stacktable.= formatHtmlRow($k,$v);
 	}
@@ -485,7 +489,7 @@ function ministacksummarytable($stackid) {
 /****************************************
 ****************************************/
 function alignstacksummarytable($alignstackid, $mini=false, $showOptions=True) {
-	$expId = $_GET['expId'];
+	$expId = ($_GET['expId'] ?? null);
 	$particle = new particledata();
 	$stackdata = $particle->getAlignStackParams($alignstackid);
 	//echo print_r($stackdata)."<br/>\n";
@@ -507,13 +511,13 @@ function alignstacksummarytable($alignstackid, $mini=false, $showOptions=True) {
 	else
 		$type = 'score';
 
-	if ($_POST['updateDesc'.$alignstackid])
-		updateDescription('ApAlignStackData', $alignstackid, $_POST['newdescription'.$alignstackid]);
+	if (($_POST['updateDesc'.$alignstackid] ?? null))
+		updateDescription('ApAlignStackData', $alignstackid, ($_POST['newdescription'.$alignstackid] ?? null));
 
-	if ($_POST['hideItem'.$alignstackid] == 'hide') {
+	if (($_POST['hideItem'.$alignstackid] ?? null) == 'hide') {
 		$particle->updateHide('ApAlignStackData', $alignstackid, '1');
 		$stackdata['hidden']='1';
-	} elseif ($_POST['unhideItem'.$alignstackid] == 'unhide') {
+	} elseif (($_POST['unhideItem'.$alignstackid] ?? null) == 'unhide') {
 		$particle->updateHide('ApAlignStackData', $alignstackid, '0');
 		$stackdata['hidden']='0';
 	}
@@ -588,7 +592,7 @@ function alignstacksummarytable($alignstackid, $mini=false, $showOptions=True) {
 	// break up really long descriptions
 	$descBreaks = addSpaces($stackdata['description'],50);
 	// add edit button to description if logged in
-	$descDiv = ($_SESSION['username']) ? editButton($alignstackid, $stackdata['description']) : $descBreaks;
+	$descDiv = (($_SESSION['username'] ?? null)) ? editButton($alignstackid, $stackdata['description']) : $descBreaks;
 
 	$display_keys['date time'] = $stackdata['DEF_timestamp'];
 	$display_keys['description']=$descDiv;
@@ -671,7 +675,7 @@ function alignstacksummarytable($alignstackid, $mini=false, $showOptions=True) {
 
 function recipetable($recipeinfo){
 	// Create an alignment stack recipe summary
-	$expId = $_GET['expId'];
+	$expId = ($_GET['expId'] ?? null);
 	$particle = new particledata();
 
 	# recipe info
@@ -825,20 +829,20 @@ function alignInfoForRecipe($astackid) {
 /****************************************
 ****************************************/
 function analysissummarytable($analysisid, $mini=false) {
-	$expId = $_GET['expId'];
+	$expId = ($_GET['expId'] ?? null);
 	$particle = new particledata();
 	$analysisdata = $particle->getAnalysisParams($analysisid);
 	if ($analysisdata['REF|ApImagicAlignAnalysisData|imagicMSArun']) {
 	        $imagicrun = $particle->getImagicAnalysisParams($analysisid);
 	}
 
-	if ($_POST['updateDesc'.$analysisid])
-		updateDescription('ApAlignAnalysisRunData', $analysisid, $_POST['newdescription'.$analysisid]);
+	if (($_POST['updateDesc'.$analysisid] ?? null))
+		updateDescription('ApAlignAnalysisRunData', $analysisid, ($_POST['newdescription'.$analysisid] ?? null));
 
-	if ($_POST['hideAnalysis'.$analysisid] == 'hide') {
+	if (($_POST['hideAnalysis'.$analysisid] ?? null) == 'hide') {
 		$particle->updateHide('ApAlignAnalysisRunData', $analysisid, '1');
 		$analysisdata['hidden']='1';
-	} elseif ($_POST['unhideAnalysis'.$analysisid] == 'unhide') {
+	} elseif (($_POST['unhideAnalysis'.$analysisid] ?? null) == 'unhide') {
 		$particle->updateHide('ApAlignAnalysisRunData', $analysisid, '0');
 		$analysisdata['hidden']='0';
 	}
@@ -906,7 +910,7 @@ function analysissummarytable($analysisid, $mini=false) {
 	$descBreaks = addSpaces($analysisdata['description'],50);
 
 	// add edit button to description if logged in
-	$descDiv = ($_SESSION['username']) ? editButton($analysisid, $analysisdata['description']) : $descBreaks;
+	$descDiv = (($_SESSION['username'] ?? null)) ? editButton($analysisid, $analysisdata['description']) : $descBreaks;
 
 	$display_keys['date time'] = $analysisdata['DEF_timestamp'];
 	$display_keys['description']=$descDiv;
@@ -960,7 +964,7 @@ function analysissummarytable($analysisid, $mini=false) {
 ****************************************/
 function clustersummarytable($clusterrunid, $mini=false) {
 	$clustertable = "";
-	$expId = $_GET['expId'];
+	$expId = ($_GET['expId'] ?? null);
 	$particle = new particledata();
 	$clusterrun = $particle->getClusteringRunParams($clusterrunid);
 	$clusterrunname = $clusterrun['runname'];
@@ -1075,23 +1079,25 @@ function clustersummarytable($clusterrunid, $mini=false) {
 /****************************************
 ****************************************/
 function modelsummarytable($modelid, $mini=false) {
+	$j = '';
+	$modellink = '';
 	// initialization
 	$modeltable = "";
-	$expId = $_GET['expId'];
+	$expId = ($_GET['expId'] ?? null);
 	$particle = new particledata();
 	$modeldata = $particle->getInitModelInfo($modelid);
-	$modelname = $modeldata['name'];
-	$symdata = $particle->getSymInfo($modeldata['REF|ApSymmetryData|symmetry']);
+	$modelname = ($modeldata['name'] ?? null);
+	$symdata = $particle->getSymInfo(($modeldata['REF|ApSymmetryData|symmetry'] ?? null));
 
-	if ($_POST['hideItem'.$modelid] == 'hide') {
+	if (($_POST['hideItem'.$modelid] ?? null) == 'hide') {
 		$particle->updateHide('ApInitialModelData', $modelid, '1');
 		$modeldata['hidden']=1;
-	} elseif ($_POST['unhideItem'.$modelid] == 'unhide') {
+	} elseif (($_POST['unhideItem'.$modelid] ?? null) == 'unhide') {
 		$particle->updateHide('ApInitialModelData', $modelid, '0');
 		$modeldata['hidden']='0';
 	}
 
-	if ($modeldata['hidden'] == 1) {
+	if (($modeldata['hidden'] ?? null) == 1) {
 		$j.= " <font color='#cc0000'>HIDDEN</font>\n";
 		$j.= " <input class='edit' type='submit' name='unhideItem".$modelid."' value='unhide'>\n";
 		$display_keys['hidden']="<font color='#cc0000'>HIDDEN</font>\n";
@@ -1099,19 +1105,19 @@ function modelsummarytable($modelid, $mini=false) {
 
 	// start table
 	$modeltable .= apdivtitle("Initial model: <span class='aptitle'>$modelname</span> (ID: $modelid) $j\n");
-	//$display_keys['id'] = "<b>".$modeldata['DEF_id']."</b> [<a href='viewmodels.php?expId=$expId'>show all</a>]";
-	$display_keys['date time'] = $modeldata['DEF_timestamp'];
-	$display_keys['description'] = $modeldata['description'];
-	$modelfile = $modeldata['path']."/".$modelname;
+	//$display_keys['id'] = "<b>".($modeldata['DEF_id'] ?? null)."</b> [<a href='viewmodels.php?expId=$expId'>show all</a>]";
+	$display_keys['date time'] = ($modeldata['DEF_timestamp'] ?? null);
+	$display_keys['description'] = ($modeldata['description'] ?? null);
+	$modelfile = ($modeldata['path'] ?? null)."/".$modelname;
 	$modellink .= "&nbsp;(<font size='-2'><a href='download.php?expId=$expId&file=$modelfile'>\n";
 	$modellink .= "  <img style='vertical-align:middle' src='img/download_arrow.png' border='0' width='16' height='17' alt='download model'>";
 	$modellink .= "  &nbsp;download model\n";
 	$modellink .= "</a></font>)\n";
-	$display_keys['path'] = $modeldata['path'];
+	$display_keys['path'] = ($modeldata['path'] ?? null);
 	$display_keys['filename'] = $modelname.$modellink;
-	$display_keys['symmetry'] = "".$symdata['symmetry'].": <i>".$symdata['description']."</i>\n";
-	$display_keys['pixel size'] = format_angstrom_number($modeldata['pixelsize']/1e10)."/pix";
-	$display_keys['box size'] = $modeldata['boxsize']." pixels";
+	$display_keys['symmetry'] = "".($symdata['symmetry'] ?? null).": <i>".($symdata['description'] ?? null)."</i>\n";
+	$display_keys['pixel size'] = format_angstrom_number(($modeldata['pixelsize'] ?? null)/1e10)."/pix";
+	$display_keys['box size'] = ($modeldata['boxsize'] ?? null)." pixels";
 
 	$modeltable .= "<table border='0'>\n";
 	// get first image
@@ -1121,7 +1127,7 @@ function modelsummarytable($modelid, $mini=false) {
 	if ($jmolscript) {
 		$modeltable .= $jmolscript;
 	} else {
-		$allpngs = glob($modeldata['path']."/$modelname*.png");
+		$allpngs = glob(($modeldata['path'] ?? null)."/$modelname*.png");
 		if (count($allpngs) > 4) {
 			$modeltable .= "<table>\n";
 			$modeltable .= "<tr><td>\n";
@@ -1153,11 +1159,11 @@ function modelsummarytable($modelid, $mini=false) {
 			$modeltable .= "<img src='loadimg.php?filename=$allpngs[2]&s=40' height='40' border='0'></a>\n";
 			$modeltable .= "</td></tr></table>\n";
 		} else {
-			$modeltable .= "<img src='loadimg.php?filename=$allpngs[0]&s=120' height='120' border='0'></a>\n";
+			$modeltable .= "<img src='loadimg.php?filename=".($allpngs[0] ?? '')."&s=120' height='120' border='0'></a>\n";
 		}
 	}
-	$modelroot = substr($modeldata['name'], 0, -4);
-	$mrcfile = $modeldata['path']."/".$modelroot.".mrc";
+	$modelroot = substr($modeldata['name'] ?? '', 0, -4);
+	$mrcfile = ($modeldata['path'] ?? null)."/".$modelroot.".mrc";
 	if (file_exists($mrcfile)) {
 	    $modeltable .=  "<div style='text-align:center;'><a target='_blank' href='../ngl/webapp.php?expId=$expId&filename=$mrcfile'>View in NGL Viewer</a></div>\n";
 	}
@@ -1209,11 +1215,11 @@ function JmolJavaScript($modeldata) {
 ****************************************/
 function templateStackEntry($stackInfo, $hidden=False, $mini=False){
         $templateId=$stackInfo['DEF_id'];
-        $expId = (int) $_GET['expId'];
+        $expId = (int) ($_GET['expId'] ?? null);
 	if (!$mini) {
-	        if ($_POST['updateDesc'.$templateId]) {
-	                updateDescription('ApTemplateImageData', $templateId, $_POST['newdescription'.$templateId]);
-	                $stackInfo['description']=$_POST['newdescription'.$templateId];
+	        if (($_POST['updateDesc'.$templateId] ?? null)) {
+	                updateDescription('ApTemplateImageData', $templateId, ($_POST['newdescription'.$templateId] ?? null));
+	                $stackInfo['description']=($_POST['newdescription'.$templateId] ?? null);
 	        }
 	}
         $filename = $stackInfo['path'] ."/".$stackInfo['templatename'];
@@ -1239,7 +1245,7 @@ function templateStackEntry($stackInfo, $hidden=False, $mini=False){
 
         # add edit button to description if logged in
 	if (!$mini) {
-        	$descDiv = ($_SESSION['username']) ? editButton($templateId,$stackInfo['description']) : $stackInfo['description'];
+        	$descDiv = (($_SESSION['username'] ?? null)) ? editButton($templateId,$stackInfo['description']) : $stackInfo['description'];
         	$templatetable.=$descDiv;
 	}
 	else $templatetable.=$stackInfo['description']."<br>\n";
@@ -1258,7 +1264,7 @@ function frealigntable($frealignprepid) {
 	// initialization
 	$table = "";
 
-	$expId = $_GET['expId'];
+	$expId = ($_GET['expId'] ?? null);
 	$particle = new particledata();
 
 	$datas = $particle->getPreparedFrealignJobs($frealignprepid);
@@ -1271,11 +1277,11 @@ function frealigntable($frealignprepid) {
 	$name = $data['name'];
 	$id = $data['DEF_id'];
 
-	if ($_POST['hideItem'.$id] == 'hide') {
+	if (($_POST['hideItem'.$id] ?? null) == 'hide') {
 		$particle->updateHide('ApFrealignPrepareData', $id, '1');
 		$particle->abortClusterJob($data['jobid']);
 		$data['hidden']=1;
-	} elseif ($_POST['unhideItem'.$id] == 'unhide') {
+	} elseif (($_POST['unhideItem'.$id] ?? null) == 'unhide') {
 		$particle->updateHide('ApFrealignPrepareData', $id, '0');
 		$particle->updateClusterJobStatus($data['jobid'], "D");
 		$data['hidden']='0';
@@ -1328,7 +1334,7 @@ function prepRefineTable($jobid) {
 	// initialization
 	$table = "";
 
-	$expId = $_GET['expId'];
+	$expId = ($_GET['expId'] ?? null);
 	$particle = new particledata();
 
 	$datas = $particle->getPreparedRefineJobs($jobid);
@@ -1341,11 +1347,11 @@ function prepRefineTable($jobid) {
 	$name = $data['name'];
 	$id = $data['DEF_id'];	
 
-	if ($_POST['hideItem'.$id] == 'hide') {
+	if (($_POST['hideItem'.$id] ?? null) == 'hide') {
 		$particle->updateHide('ApPrepRefineData', $id, '1');
 		$particle->abortClusterJob($data['jobid']);
 		$data['hidden']=1;
-	} elseif ($_POST['unhideItem'.$id] == 'unhide') {
+	} elseif (($_POST['unhideItem'.$id] ?? null) == 'unhide') {
 		$particle->updateHide('ApPrepRefineData', $id, '0');
 		$particle->updateClusterJobStatus($data['jobid'], "D");
 		$data['hidden']='0';

@@ -13,7 +13,7 @@ foreach ($gradients as $gradient=>$val) {
 	$styles[]=getcss($gradient);
 	$cgradient=preg_replace('%[. #]%','',$gradient);
 	$gradientd = ($val) ? $val: "linear";
-	$sel = ($gradient==$_GET['gr']) ? 'selected' : '';
+	$sel = ($gradient==($_GET['gr'] ?? null)) ? 'selected' : '';
 	$options[]='<option class="c'.$cgradient.'" value="'.$gradient.'" '.$sel.' >'.$gradientd.'</option>'."\n";
 
 	
@@ -54,8 +54,8 @@ echo '<li>
 echo '
 </select>';
 $imgsrc=preg_replace('%map=.*%','',$imgsrc);
-if ($_GET['gr']) {
-	$imgsrc.="map=".$_GET['gr'];
+if ($_GET['gr'] ?? null) {
+	$imgsrc.="map=".($_GET['gr'] ?? null);
 }
 echo " <img alt='selgrad' id='gradimg' src='$imgsrc'>";
 echo '</li>';

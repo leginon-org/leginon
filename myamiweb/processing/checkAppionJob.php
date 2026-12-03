@@ -8,8 +8,8 @@ require_once "inc/processing.inc";
 checkJobs();
 
 function checkJobs($showjob=False,$showall=False,$extra=False) {
-	$expId= $_GET['expId'];
-	$jobId= $_GET['jobId'];
+	$expId= ($_GET['expId'] ?? null);
+	$jobId= ($_GET['jobId'] ?? null);
 	$particle = new particledata();
 
 	processing_header("Appion Job","Appion Job Status",$javafunc);
@@ -24,8 +24,8 @@ function checkJobs($showjob=False,$showall=False,$extra=False) {
 	// will work. Potential problem here if logged in
 	// user,password not same as user,password who
 	// started the job.	Maybe should verify this.
-	$user = $_SESSION['username'];
-	$pass = $_SESSION['password'];
+	$user = ($_SESSION['username'] ?? null);
+	$pass = ($_SESSION['password'] ?? null);
 
 	// get cluster info for specified job
 	$jobinfo = $particle->getJobInfoFromId($jobId);
@@ -40,7 +40,7 @@ function checkJobs($showjob=False,$showall=False,$extra=False) {
 	$host = $jobinfo['cluster'];
 
 	// kill the job if requested
-	if ($_POST['killjob']) {
+	if (($_POST['killjob'] ?? null)) {
 		$cmd = "qdel $clusterjobid";
 		exec_over_ssh($host,$user,$pass,$cmd, True);
 		if ($jobinfo['status'] == 'R') {
@@ -55,7 +55,7 @@ function checkJobs($showjob=False,$showall=False,$extra=False) {
 	}
 	
 	// mark the job broken if requested
-	if ($_POST['brokenjob']) {
+	if (($_POST['brokenjob'] ?? null)) {
 		// only same user can abort job
 		$particle->abortClusterJob($jobId,$user);
 		echo "<font class='apcomment'>Broken job \"".$jobinfo['name']."\" has been marked as aborted</font><br />\n";
@@ -64,7 +64,7 @@ function checkJobs($showjob=False,$showall=False,$extra=False) {
 	}
 	
 	// mark the job done if requested
-	if ($_POST['donejob']) {
+	if (($_POST['donejob'] ?? null)) {
 		// only same user can abort job
 		$particle->markDoneAppionJob($jobId,$user);
 		echo "<font class='apcomment'>Done job \"".$jobinfo['name']."\" has been marked as done</font><br />\n";
@@ -118,9 +118,9 @@ function checkJobs($showjob=False,$showall=False,$extra=False) {
 	// get log file from name of job
 	$logfile = preg_replace("%.job%",".log", $jobinfo['name']);
 	$logpath = $jobinfo['appath']."/".$logfile;
-	if ($_SESSION['loggedin']==True || !function_exists(ssh2_connect)) {
+	if (($_SESSION['loggedin'] ?? null)==True || !function_exists(ssh2_connect)) {
 		if (file_exists($logpath)) {
-			$tail = ($_POST['tail']) ? $_POST['tail'] : '10';
+			$tail = (($_POST['tail'] ?? null)) ? ($_POST['tail'] ?? null) : '10';
 			$statinfo=checkJobStatus($host,$jobinfo['appath'],$logfile,$user,$pass,$tail);
 			if ($statinfo) {
 				echo "<table border='0' width='600' CELLPADDING='5'>\n";

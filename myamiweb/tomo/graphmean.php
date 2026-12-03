@@ -5,11 +5,11 @@ require_once('tomography.php');
 require_once('../inc/jpgraph.php');
 require_once('../inc/jpgraph_line.php');
 
-$tilt_series_id = $_GET['tiltSeriesId'];
+$tilt_series_id = ($_GET['tiltSeriesId'] ?? null);
 if(!$tilt_series_id)
    exit('no tilt series specified');
-$width = $_GET['width'];
-$height = $_GET['height'];
+$width = ($_GET['width'] ?? null);
+$height = ($_GET['height'] ?? null);
 
 $results = $tomography->getMeanValues($tilt_series_id);
 

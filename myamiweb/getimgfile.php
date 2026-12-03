@@ -12,10 +12,10 @@ require_once 'inc/leginon.inc';
 require_once 'inc/image.inc';
 
 $g=true;
-if (!$filename=trim($_GET['id'])) {
+if (!$filename=trim($_GET['id'] ?? null)) {
 	$g=false;
 }
-$t = $_GET['t'];
+$t = ($_GET['t'] ?? null);
 if ($t=='png') {
         $type = "image/png";
 	$ext = "png";
@@ -26,18 +26,18 @@ if ($t=='png') {
 }
 
 
-$autoscale = ($_GET['autoscale']==1) ? true : false;
-$minpix = ($_GET['np']) ? $_GET['np'] : 0;
-$maxpix = ($_GET['xp']) ? $_GET['xp'] : 255;
-$size = $_GET['s'];
-$displaytarget = ($_GET['tg']==1) ? true : false;
-$displayscalebar = ($_GET['sb']==1) ? true : false;
-$fft = ($_GET['fft']==1) ? true : false;
-if (!$filter=$_GET['flt']) 
+$autoscale = (($_GET['autoscale'] ?? null)==1) ? true : false;
+$minpix = ($_GET['np'] ?? null) ?: 0;
+$maxpix = ($_GET['xp'] ?? null) ?: 255;
+$size = ($_GET['s'] ?? null);
+$displaytarget = (($_GET['tg'] ?? null)==1) ? true : false;
+$displayscalebar = (($_GET['sb'] ?? null)==1) ? true : false;
+$fft = (($_GET['fft'] ?? null)==1) ? true : false;
+if (!$filter=($_GET['flt'] ?? null)) 
 	$filter = 'default';
-if (!$fftbin=$_GET['fftbin']) 
+if (!$fftbin=($_GET['fftbin'] ?? null)) 
 	$fftbin = 'b';
-if (!$binning=$_GET['binning']) 
+if (!$binning=($_GET['binning'] ?? null)) 
 	$binning = 'auto';
 
 $displayloadingtime = false;
@@ -55,7 +55,7 @@ if ($g) {
 		'displaytargets' => $displaytarget,
 		'loadtime' => $displayloadingtime,
 		'autoscale' => $autoscale,
-		'ptcl' => urldecode($displayparticle)
+		'ptcl' => urldecode($displayparticle ?? '')
 	);
 
 	$img = getImageFromFile($filename, $params);
@@ -66,11 +66,9 @@ if ($g) {
                 imagepng($img);
         else
                 imagejpeg($img,Null,$quality);
-	imagedestroy($img);
 } else {
 	Header("Content-type: image/png");
 	$blkimg = blankimage();
-	imagedestroy($blkimg);
 }
 
 function getImageFromFile($filename, $params = array()) {

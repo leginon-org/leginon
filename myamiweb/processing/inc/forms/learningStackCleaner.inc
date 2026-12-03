@@ -56,9 +56,10 @@ class LearningStackCleaner extends BasicLayoutForm
 	}
 
 	public function generateForm() {
+		$html = '';
 		// get parent pre-form elements
 		$html  .= parent::generateForm();
-		if ($_GET['stackId']) {
+		if (($_GET['stackId'] ?? null)) {
 			$formClass = get_class($this);
 			$formAction = $_SERVER['PHP_SELF']."?expId=$this->expId&form=$formClass";
 		}
@@ -73,8 +74,8 @@ class LearningStackCleaner extends BasicLayoutForm
 
 		if (!$this->stackIds) {
 			$html = "<font color='red'><B>No Stacks for this Session</B></FONT>\n";
-		} elseif ($_GET['stackId']) {
-			$stackid = $_GET['stackId'];
+		} elseif (($_GET['stackId'] ?? null)) {
+			$stackid = ($_GET['stackId'] ?? null);
 			$html = ministacksummarytable($stackid);
 			$html .= "<form type='hidden' name='stackid' value='$stackid'>\n";
 		} else {

@@ -3,9 +3,9 @@
 require_once('tomography.php');
 
 //header("Content-Type: text/plain");
-$tiltSeriesId = $_GET['tiltSeriesId'];
-$tiltSeriesNumber = $_GET['tiltSeriesNumber'];
-$alabel = $_GET['alignlabel'];
+$tiltSeriesId = ($_GET['tiltSeriesId'] ?? null);
+$tiltSeriesNumber = ($_GET['tiltSeriesNumber'] ?? null);
+$alabel = ($_GET['alignlabel'] ?? null);
 //Use the following to combine two half tilt series separated by 5
 #$numbers = array($tiltSeriesId-5,$tiltSeriesId);
 $numbers = array($tiltSeriesId);
@@ -14,13 +14,14 @@ foreach ($numbers as $tiltSeriesId) {
 	$predictions = $tomography->getPredictionData($tiltSeriesId);
 	$results = $tomography->getTiltSeriesData($tiltSeriesId,$excludeAligned=empty($alabel), $alabel);
 	$n_results = count($results);
-	$first_imageid = $results[0]["imageId"];
+	$first_imageid = $results[0]["imageId"] ?? null;
 	$parents = $tomography->getImageParent($first_imageid);
-	while ($parents[0]['parentId']) {
+	$lastparents = null;
+	while ($parents[0]['parentId'] ?? null) {
 		$lastparents = $parents;
 		$parents = $tomography->getImageParent($parents[0]['parentId']);
 	}
-	$atlas_name = $tomography->getAtlasName($lastparents[0]['parentId']);
+	$atlas_name = $tomography->getAtlasName($lastparents[0]['parentId'] ?? null);
 
 	# look for start of each tilt series
 	$threshold = 0.05;
@@ -31,7 +32,7 @@ foreach ($numbers as $tiltSeriesId) {
         if($i + 1 < $n_results - 1) {
             $d_id1 = abs($results[$i]['id'] - $results[$i + 1]['id']);
             $d_id2 = abs($results[$i - 1]['id'] - $results[$i + 1]['id']);
-            if($d_id1 > $id_id2) {
+            if($d_id1 > $d_id2) {
                 $temp = $results[$i];
                 $results[$i] = $results[$i - 1];
                 $results[$i - 1] = $temp;
@@ -39,7 +40,7 @@ foreach ($numbers as $tiltSeriesId) {
         } else {
             $d_id1 = abs($results[$i]['id'] - $results[$i - 2]['id']);
             $d_id2 = abs($results[$i - 1]['id'] - $results[$i - 2]['id']);
-            if($d_id1 < $id_id2) {
+            if($d_id1 < $d_id2) {
                 $temp = $results[$i];
                 $results[$i] = $results[$i - 1];
                 $results[$i - 1] = $temp;

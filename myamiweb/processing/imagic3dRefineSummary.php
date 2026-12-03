@@ -14,13 +14,13 @@ require_once "inc/viewer.inc";
 require_once "inc/processing.inc";
   
 // check if coming directly from a session
-$expId = $_GET['expId'];
+$expId = ($_GET['expId'] ?? null);
 if ($expId) {
         $sessionId=$expId;
         $formAction=$_SERVER['PHP_SELF']."?expId=$expId";
 }
 else {
-        $sessionId=$_POST['sessionId'];
+        $sessionId=($_POST['sessionId'] ?? null);
         $formAction=$_SERVER['PHP_SELF'];
 }
 $projectId=getProjectId();
@@ -55,9 +55,9 @@ if ($refineruns) {
 		$symmetry = $refineparams[0]['symmetry'];
 
 		// update description
-		if ($_POST['updateDesc'.$refineid]) {
-			updateDescription('ApImagic3dRefineRunData', $refineid, $_POST['newdescription'.$refineid]);
-			$refinerun['description']=$_POST['newdescription'.$refineid];
+		if (($_POST['updateDesc'.$refineid] ?? null)) {
+			updateDescription('ApImagic3dRefineRunData', $refineid, ($_POST['newdescription'.$refineid] ?? null));
+			$refinerun['description']=($_POST['newdescription'.$refineid] ?? null);
 
 		}
 
@@ -97,7 +97,7 @@ if ($refineruns) {
 		$html .= "<td>$refinerun[boxsize]</TD>\n";
 	
 		# add edit button to description if logged in
-		$descDiv = ($_SESSION['username']) ? editButton($refineid,$refinerun['description']) : $refinerun['description'];
+		$descDiv = (($_SESSION['username'] ?? null)) ? editButton($refineid,$refinerun['description']) : $refinerun['description'];
 
 		$html .= "<td>$descDiv</td>\n";
 		$html .= "</tr>\n";

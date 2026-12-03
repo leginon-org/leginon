@@ -13,7 +13,7 @@ require_once "inc/project.inc";
 require_once "inc/processing.inc";
 
 session_destroy();
-$expId = $_GET['expId'];
+$expId = ($_GET['expId'] ?? null);
 $formAction=$_SERVER['PHP_SELF']."?expId=$expId";
 
 processing_header("Align Tilt-Series","Align Tilt-Series Page", $javascript,False);

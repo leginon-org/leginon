@@ -5,9 +5,9 @@ require_once "inc/processing.inc";
 require_once "inc/leginon.inc";
 require_once "inc/project.inc";
 
-$expId= $_GET['expId'];
-$runId = $_GET['rId'];
-$stackId = $_GET['stackId'];
+$expId= ($_GET['expId'] ?? null);
+$runId = ($_GET['rId'] ?? null);
+$stackId = ($_GET['stackId'] ?? null);
 $particle = new particledata();
 
 $projectId=getProjectId();

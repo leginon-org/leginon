@@ -11,9 +11,9 @@ require_once "inc/leginon.inc";
 
 $defaultId=3956;
 $defaultpreset='enn';
-$sessionId=($_GET['expId']) ? $_GET['expId'] : $defaultId;
-$preset=($_GET['preset']) ? $_GET['preset'] : $defaultpreset;
-$viewsql=$_GET['vs'];
+$sessionId=($_GET['expId'] ?? null) ?: $defaultId;
+$preset=($_GET['preset'] ?? null) ?: $defaultpreset;
+$viewsql=($_GET['vs'] ?? null);
 
 #$dir ='/usr/local/temp/';  
 $dir = defined("TEMP_DIR") ? TEMP_DIR:"/tmp/";
@@ -109,6 +109,12 @@ rmdir($path);
 $sessionName = $leginondata->getSessionName($sessionId);
 $archive_file_name = $sessionName . '_xml.zip';
 
+if (!$numfiles || !is_file($zipfile)) {
+	// nothing was archived (ZipArchive writes no file for an empty archive)
+	header("Content-type: text/plain");
+	echo "No image shift data for session $sessionId preset $preset\n";
+	exit;
+}
 header("Content-type: application/zip"); 
     header("Content-Disposition: attachment; filename=$archive_file_name"); 
     header("Pragma: no-cache"); 

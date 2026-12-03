@@ -13,7 +13,7 @@ require_once "inc/project.inc";
 require_once "inc/viewer.inc";
 require_once "inc/processing.inc";
 
-if ($_POST['process']) {
+if (($_POST['process'] ?? null)) {
 	recalculateCriteria();
 }
 else {
@@ -28,14 +28,14 @@ function automatedCommonLinesSummary($extra=False, $title='Common Lines Summary'
 	}
   
 	// check if coming directly from a session
-	$expId = $_GET['expId'];
-	$simpleId = $_GET['simpleId'];
+	$expId = ($_GET['expId'] ?? null);
+	$simpleId = ($_GET['simpleId'] ?? null);
 	if ($expId) {
 		$sessionId=$expId;
 		$formAction=$_SERVER['PHP_SELF']."?expId=$expId&simpleId=$simpleId";
 	}
 	else {
-		$sessionId=$_POST['sessionId'];
+		$sessionId=($_POST['sessionId'] ?? null);
 		$formAction=$_SERVER['PHP_SELF'];
 	}
 	$projectId=getProjectId();
@@ -53,7 +53,7 @@ function automatedCommonLinesSummary($extra=False, $title='Common Lines Summary'
 	$particle = new particledata();
 	$simplerun = $particle->getSIMPLEOrigamiRunInfo($simpleId);
 
-	if ($simplerun) {
+	if ($simplerun) do { // was a loop body in the summary page this was copied from; `continue` leaves the block
 
 		### get all data
 		if ($simpleparamid = $simplerun['REF|ApSIMPLEOrigamiParamsData|simple_params']) {
@@ -95,17 +95,17 @@ function automatedCommonLinesSummary($extra=False, $title='Common Lines Summary'
 		}		
 
 		// add edit button to description if logged in
-		$descDiv = ($_SESSION['username']) ? editButton($simpleid,$simplerun['description']) : $simplerun['description'];
+		$descDiv = (($_SESSION['username'] ?? null)) ? editButton($simpleid,$simplerun['description']) : $simplerun['description'];
 		// hide simple
-		if ($_POST['hideItem'.$simpleid]) {
+		if (($_POST['hideItem'.$simpleid] ?? null)) {
 			echo "Hiding SIMPLE $simpleid\n<br/>\n";
 			$particle->updateHide('ApSIMPLEOrigamiRunData', $simpleid, '1');
 			continue;
 		}
 		// update description
-		if ($_POST['updateDesc'.$simpleid]) {
-			updateDescription('ApSIMPLEOrigamiRunData', $simpleid, $_POST['newdescription'.$simpleid]);
-			$simplerun['description']=$_POST['newdescription'.$simpleid];
+		if (($_POST['updateDesc'.$simpleid] ?? null)) {
+			updateDescription('ApSIMPLEOrigamiRunData', $simpleid, ($_POST['newdescription'.$simpleid] ?? null));
+			$simplerun['description']=($_POST['newdescription'.$simpleid] ?? null);
 		}
 	
 		// display all informationa
@@ -183,7 +183,7 @@ function automatedCommonLinesSummary($extra=False, $title='Common Lines Summary'
 		$html .= "</table>\n";
 		echo $html;
 	
-	} else {
+	} while (false); else {
 		echo "no common lines reconstruction information available";
 	}
 	processing_footer();
