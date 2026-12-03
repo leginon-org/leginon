@@ -13,7 +13,7 @@ include_once "inc/project.inc";
 require_once "inc/graph.inc";
 require_once "inc/imageutil.inc";
 
-define (PARTICLE_DB, $_SESSION['processingdb']);
+define (PARTICLE_DB, ($_SESSION['processingdb'] ?? null));
 
 $aligned_imgid=($_GET['id'] ?? null);
 $size = ($_GET['s'] ?? null) ?: 255;

@@ -10,8 +10,8 @@
 require_once "inc/leginon.inc";
 
 $g=true;
-$opennodes = $_GET['r'];
-if (!$id=$_GET['id']) {
+$opennodes = ($_GET['r'] ?? null);
+if (!$id=($_GET['id'] ?? null)) {
 	$g=false;
 }
 

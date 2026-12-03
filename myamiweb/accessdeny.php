@@ -15,8 +15,8 @@ login_header(PROJECT_TITLE);
 
 $defaulttext = 'You are not an owner of the project nor a guest invited 
 by the owner to the experiment session.';
-$t = $_GET['text'];
-$text = ($_GET['text']) ? $t: $defaulttext;
+$t = ($_GET['text'] ?? null);
+$text = (($_GET['text'] ?? null)) ? $t: $defaulttext;
 
 ?>
 <style>

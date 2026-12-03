@@ -16,12 +16,12 @@ login_header("Appion / Leginon Register");
 <?php
 
 if ($_POST) {
-	$username=$_POST['username'];
-	$password=$_POST['password'];
-	$password2=$_POST['password2'];
-	$email=$_POST['email'];
-	$lastname=$_POST['lastname'];
-	$firstname=$_POST['firstname'];
+	$username=($_POST['username'] ?? null);
+	$password=($_POST['password'] ?? null);
+	$password2=($_POST['password2'] ?? null);
+	$email=($_POST['email'] ?? null);
+	$lastname=($_POST['lastname'] ?? null);
+	$firstname=($_POST['firstname'] ?? null);
 	$register = $dbemauth->register ($username, $password, $password2, $email, $lastname, $firstname);
 	//echo "regis: $register ";
 

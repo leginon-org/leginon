@@ -7,11 +7,11 @@
  */
 require_once "inc/leginon.inc";
 $lastfileid = false;
-$session = ($_GET['session']) ? $_GET['session'] : $_POST['session'];
+$session = (($_GET['session'] ?? null)) ? ($_GET['session'] ?? null) : ($_POST['session'] ?? null);
 $lastfileid = $leginondata->getLastFilenameId($session);
 $strfileid = ($lastfileid) ? "=$lastfileid" : "";
-$refresh = ($_POST['refreshstate']) ? $_POST['refreshstate'] : "false";
-$refreshtime = ($_POST['refreshtime']) ? $_POST['refreshtime'] : "10000";
+$refresh = (($_POST['refreshstate'] ?? null)) ? ($_POST['refreshstate'] ?? null) : "false";
+$refreshtime = (($_POST['refreshtime'] ?? null)) ? ($_POST['refreshtime'] ?? null) : "10000";
 ?>
 <html>
 <head>

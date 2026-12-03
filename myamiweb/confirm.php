@@ -6,9 +6,9 @@ if ($login_check = $dbemauth->is_logged()) {
 	header('Location: '.BASE_URL);
 }
 
-$hash=$_GET['hash'];
+$hash=($_GET['hash'] ?? null);
 
-$username=$_GET['username'];
+$username=($_GET['username'] ?? null);
 
 $confirm = $dbemauth->confirm($hash);
 

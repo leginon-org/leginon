@@ -21,8 +21,8 @@ require_once "inc/leginon.inc";
 
 $defaultId= 2;
 $default_tile_imageId=1;
-$sessionId= (array_key_exists('session',$_GET)) ? $_GET['session'] : $defaultId;
-$tile_imageId = (array_key_exists('id',$_GET) && $_GET['id']) ? $_GET['id'] : $default_tile_imageId;
+$sessionId= (array_key_exists('session',$_GET)) ? ($_GET['session'] ?? null) : $defaultId;
+$tile_imageId = (array_key_exists('id',$_GET) && ($_GET['id'] ?? null)) ? ($_GET['id'] ?? null) : $default_tile_imageId;
 
 $info=$leginondata->getImageInfo($tile_imageId);
 if ($info['parentpreset']) {

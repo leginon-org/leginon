@@ -19,7 +19,7 @@
 <td>
 	<font style='font-size: 12px;'>
 <?php
-		echo $_GET['id'];
+		echo ($_GET['id'] ?? null);
 ?>
 </font>
 </td>

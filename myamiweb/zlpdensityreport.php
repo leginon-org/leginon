@@ -11,9 +11,9 @@ require_once "inc/leginon.inc";
 require_once "inc/project.inc";
 
 $defaultId= 1;
-$sessionId= ($_GET['Id']) ? $_GET['Id'] : $defaultId;
-$maxrate = (is_numeric($_POST['maxr'])) ? $_POST['maxr'] 
-		: (is_numeric($_GET['maxr']) ? $_GET['maxr'] : false);
+$sessionId= (($_GET['Id'] ?? null)) ? ($_GET['Id'] ?? null) : $defaultId;
+$maxrate = (is_numeric(($_POST['maxr'] ?? null))) ? ($_POST['maxr'] ?? null) 
+		: (is_numeric(($_GET['maxr'] ?? null)) ? ($_GET['maxr'] ?? null) : false);
 
 //Block unauthorized user
 checkExptAccessPrivilege($sessionId,'data');

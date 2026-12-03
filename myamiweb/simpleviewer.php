@@ -12,7 +12,7 @@ require_once "inc/leginon.inc";
 require_once "inc/viewer.inc";
 
 // --- Set sessionId
-$sessionId=$_POST['sessionId'];
+$sessionId=($_POST['sessionId'] ?? null);
 $lastId = $leginondata->getLastSessionId();
 $sessionId = (empty($sessionId)) ? $lastId : $sessionId;
 $sessions = $leginondata->getSessions('description');

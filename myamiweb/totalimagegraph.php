@@ -13,21 +13,21 @@ require_once('inc/mysql.inc');
 require_once "inc/image.inc";
 
 $defaultId=1;
-$id= (array_key_exists('id',$_GET) && $_GET['id']) ? $_GET['id'] : $defaultId;
-$histogram = (array_key_exists('hg',$_GET) && $_GET['hg']==1) ? true : false;
-$viewdata = (array_key_exists('vd',$_GET)) ? $_GET['vd']: false;
-$viewsql = (array_key_exists('vs',$_GET)) ? $_GET['vs']: false;
+$id= (array_key_exists('id',$_GET) && ($_GET['id'] ?? null)) ? ($_GET['id'] ?? null) : $defaultId;
+$histogram = (array_key_exists('hg',$_GET) && ($_GET['hg'] ?? null)==1) ? true : false;
+$viewdata = (array_key_exists('vd',$_GET)) ? ($_GET['vd'] ?? null): false;
+$viewsql = (array_key_exists('vs',$_GET)) ? ($_GET['vs'] ?? null): false;
 $cumulative = (!array_key_exists('cu',$_GET) || empty($_GET['cu'])) ? false : true;
-$type = (array_key_exists('type',$_GET)) ? $_GET['type']: '';
+$type = (array_key_exists('type',$_GET)) ? ($_GET['type'] ?? null): '';
 
-$start = (array_key_exists('st',$_GET)) ? $_GET['st']: false;
-$points = (array_key_exists('pt',$_GET)) ? $_GET['pt']: false;
+$start = (array_key_exists('st',$_GET)) ? ($_GET['st'] ?? null): false;
+$points = (array_key_exists('pt',$_GET)) ? ($_GET['pt'] ?? null): false;
 
 $gwidth=800;
 $gheight=400;
 
-$width = (array_key_exists('w',$_GET)) ? $_GET['w']: false;
-$height = (array_key_exists('h',$_GET)) ? $_GET['h']: false;
+$width = (array_key_exists('w',$_GET)) ? ($_GET['w'] ?? null): false;
+$height = (array_key_exists('h',$_GET)) ? ($_GET['h'] ?? null): false;
 
 // determine appropriate timegroup
 $sql = "select DEF_id, year (DEF_timestamp) year from projectexperiments";

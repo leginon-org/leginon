@@ -42,11 +42,11 @@ if (is_array($sel_channels)) {
 }
 
 $defaultId= 1445;
-$sessionId= ($_GET['Id']) ? $_GET['Id'] : $defaultId;
-$maxtemp= (is_numeric($_POST['maxr'])) ? $_POST['maxr'] 
-		: (is_numeric($_GET['maxr']) ? $_GET['maxr'] : false);
-$mintemp= (is_numeric($_POST['minr'])) ? $_POST['minr'] 
-		: (is_numeric($_GET['minr']) ? $_GET['minr'] : false);
+$sessionId= (($_GET['Id'] ?? null)) ? ($_GET['Id'] ?? null) : $defaultId;
+$maxtemp= (is_numeric(($_POST['maxr'] ?? null))) ? ($_POST['maxr'] ?? null) 
+		: (is_numeric(($_GET['maxr'] ?? null)) ? ($_GET['maxr'] ?? null) : false);
+$mintemp= (is_numeric(($_POST['minr'] ?? null))) ? ($_POST['minr'] ?? null) 
+		: (is_numeric(($_GET['minr'] ?? null)) ? ($_GET['minr'] ?? null) : false);
 
 
 // --- Set  experimentId

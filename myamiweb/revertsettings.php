@@ -66,16 +66,16 @@ admin_header('onload="init()"');
 
 
 $title = "Revert Node Settings";
-if ($_POST['userId'] && !$_POST['orig']) {
+if (($_POST['userId'] ?? null) && !($_POST['orig'] ?? null)) {
 	$title = "";
-	if ($_POST['sessionId'] && is_numeric($_POST['sessionId']))
-		$error_html = revertToSession($_POST['userId'],$_POST['sessionId'],$test);
+	if (($_POST['sessionId'] ?? null) && is_numeric(($_POST['sessionId'] ?? null)))
+		$error_html = revertToSession(($_POST['userId'] ?? null),($_POST['sessionId'] ?? null),$test);
 	else
-		$error_html = revertToDefaults($_POST['userId'],$test);
+		$error_html = revertToDefaults(($_POST['userId'] ?? null),$test);
 }
-if ($_POST['orig']) {
+if (($_POST['orig'] ?? null)) {
 	$title = "";
-	if ($_POST['adminId']) {
+	if (($_POST['adminId'] ?? null)) {
 		$leginondata->importTables('xml/leginonDBSchema.xml');
 		require_once("inc/setLeginonDefaultValues.inc");
 		new setLeginonDefaultValues($leginondata->mysql);
@@ -126,7 +126,7 @@ if ($_POST) {
 					$admin_user = $user;
 					continue;
 				}
-				$s = ($user['userId']==$_POST['userId']) ? "selected" : "";
+				$s = ($user['userId']==($_POST['userId'] ?? null)) ? "selected" : "";
 				$firstname = $user['firstname'];
 				$lastname = $user['lastname'];
 				echo "<option value='".$user['userId']."' $s >"
@@ -144,7 +144,7 @@ if ($_POST) {
 			echo "<option value='default' > -- select a session if you want to revert to it -- </option>";
 			foreach($sessions as $session) {
 				if (!is_numeric($session['id'])) continue;
-				$s = ($session['id']==$_POST['sessionId']) ? "selected" : "";
+				$s = ($session['id']==($_POST['sessionId'] ?? null)) ? "selected" : "";
 				$sessionname = $session['name'];
 				echo "<option value='".$session['id']."' $s >"
 					.$sessionname

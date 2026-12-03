@@ -153,7 +153,7 @@ function getDescendants($imgId) {
 function createData() {
   	global $leginondata;
 	$g=true;
-	if (!$imgId=stripslashes($_GET['id'])) {
+	if (!$imgId=stripslashes(($_GET['id'] ?? null))) {
 		$g=false;
 	}
 	if (!$g) {
@@ -161,7 +161,7 @@ function createData() {
 		exit;
 	}
 
-	$preset=$_GET['preset'];
+	$preset=($_GET['preset'] ?? null);
 	// --- find image
 	$newimage = $leginondata->findImage($imgId, $preset);
 	$parentimageId = $newimage['id'];
@@ -226,7 +226,7 @@ function createForm() {
 	$imagetls=$results[0];
 	$dqimagetls=$results[1];
 	$aborting=$results[2];
-	$formAction=$_SERVER['PHP_SELF']."?session=".$_POST['session']."&id=".$_POST['image'];
+	$formAction=$_SERVER['PHP_SELF']."?session=".($_POST['session'] ?? null)."&id=".($_POST['image'] ?? null);
 	?>
 <html>
 	<head>
@@ -316,7 +316,7 @@ function createForm() {
 
 function runQueueRemover() {
 	global $leginondata;
-	$remove = $_POST['remove'];
+	$remove = ($_POST['remove'] ?? null);
 	if ($remove=='Remove Active') {
 		$results=createData();
 		$aborting=$results[2];

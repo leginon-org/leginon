@@ -9,32 +9,32 @@ require_once "inc/image.inc";
 require_once "inc/histogram.inc";
 
 $defaultId= 1445;
-$sessionId= ($_GET['Id']) ? $_GET['Id'] : $defaultId;
+$sessionId= (($_GET['Id'] ?? null)) ? ($_GET['Id'] ?? null) : $defaultId;
 
-$width = $_GET['w'];
-$height = $_GET['h'];
-$viewdata = $_GET['vd'];
-$viewsql = $_GET['vs'];
-$histogram = ($_GET['hg']==1) ? true : false;
-$maxrate = $_GET['maxr'];
-$minrate = $_GET['minr'];
-$optimizedpoint = ($_GET['opt']==1) ? true : false;
+$width = ($_GET['w'] ?? null);
+$height = ($_GET['h'] ?? null);
+$viewdata = ($_GET['vd'] ?? null);
+$viewsql = ($_GET['vs'] ?? null);
+$histogram = (($_GET['hg'] ?? null)==1) ? true : false;
+$maxrate = ($_GET['maxr'] ?? null);
+$minrate = ($_GET['minr'] ?? null);
+$optimizedpoint = (($_GET['opt'] ?? null)==1) ? true : false;
 
-if($ch0 = $_GET['ch0'])
+if($ch0 = ($_GET['ch0'] ?? null))
 	$channels[] = '0';
-if($ch1 = $_GET['ch1'])
+if($ch1 = ($_GET['ch1'] ?? null))
 	$channels[] = '1';
-if($ch2 = $_GET['ch2'])
+if($ch2 = ($_GET['ch2'] ?? null))
 	$channels[] = '2';
-if($ch3 = $_GET['ch3'])
+if($ch3 = ($_GET['ch3'] ?? null))
 	$channels[] = '3';
-if($ch4 = $_GET['ch4'])
+if($ch4 = ($_GET['ch4'] ?? null))
 	$channels[] = '4';
-if($ch5 = $_GET['ch5'])
+if($ch5 = ($_GET['ch5'] ?? null))
 	$channels[] = '5';
-if($ch6 = $_GET['ch6'])
+if($ch6 = ($_GET['ch6'] ?? null))
 	$channels[] = '6';
-if($ch7 = $_GET['ch7'])
+if($ch7 = ($_GET['ch7'] ?? null))
 	$channels[] = '7';
 
 $TEMPERATURE_DB_HOST = 'cronus4';

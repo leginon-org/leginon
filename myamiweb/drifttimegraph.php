@@ -9,11 +9,11 @@ require_once "inc/leginon.inc";
 require_once "inc/image.inc";
 
 $defaultId= 1445;
-$sessionId= ($_GET['Id']) ? $_GET['Id'] : $defaultId;
-$width = $_GET['w'];
-$height = $_GET['h'];
-$viewdata = $_GET['vd'];
-$viewsql = $_GET['vs'];
+$sessionId= (($_GET['Id'] ?? null)) ? ($_GET['Id'] ?? null) : $defaultId;
+$width = ($_GET['w'] ?? null);
+$height = ($_GET['h'] ?? null);
+$viewdata = ($_GET['vd'] ?? null);
+$viewsql = ($_GET['vs'] ?? null);
 
 $ids = array();
 $data = $leginondata->getDriftedImages($sessionId);

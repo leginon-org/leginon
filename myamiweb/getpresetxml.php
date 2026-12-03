@@ -20,9 +20,9 @@ $p[]='mag';
 $p[]='defocus';
 $p[]='pixelsize';
 $p[]='dose';
-$id=$_GET['id'];
-$preset=$_GET['preset'];
-$viewfilename=$_GET['vf'];
+$id=($_GET['id'] ?? null);
+$preset=($_GET['preset'] ?? null);
+$viewfilename=($_GET['vf'] ?? null);
 if ($id) {
 	echo "<font style='font-size: 12px;'>";
 	$xmldata = new xmldata(XML_DATA);

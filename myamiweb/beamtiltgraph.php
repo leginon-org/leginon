@@ -16,9 +16,9 @@ require_once "inc/image.inc";
 require_once "inc/leginon.inc";
 
 $defaultId= 7623;
-$sessionId= ($_GET['Id']) ? $_GET['Id'] : $defaultId;
-$viewdata = ($_GET['vdata']==1) ? true : false;
-$viewsql = $_GET['vs'];
+$sessionId= (($_GET['Id'] ?? null)) ? ($_GET['Id'] ?? null) : $defaultId;
+$viewdata = (($_GET['vdata'] ?? null)==1) ? true : false;
+$viewsql = ($_GET['vs'] ?? null);
 
 // :TODO: the conversion here is hardcoded for now.  Need to use the
 // database query result eventually.
@@ -47,8 +47,8 @@ function TimeCallback($aVal) {
     return Date('H:i',$aVal);
 }
 
-$width = $_GET['w'];
-$height = $_GET['h'];
+$width = ($_GET['w'] ?? null);
+$height = ($_GET['h'] ?? null);
 if (!$datay) {
 	$width = 12;
 	$height = 12;

@@ -37,7 +37,7 @@ tinymce.init({
    image_advtab: true ,
 EOT;
 echo $text;
-$inline = $_GET["inline"];
+$inline = ($_GET["inline"] ?? null);
 if ($inline) echo 'inline: true,';
 echo 'external_filemanager_path:"'.BASE_URL.'filemanager/",'
    .' filemanager_title:"Responsive Filemanager" ,'
@@ -184,8 +184,8 @@ if($_SERVER['REQUEST_METHOD'] === 'POST'){
 			$ctf->mysql->SQLQuery($query);
 		}
 		$data['expId']=$expId;
-		$data['textarea']=$_POST['mytext'];
-		$mytextarea = $_POST['mytext'];
+		$data['textarea']=($_POST['mytext'] ?? null);
+		$mytextarea = ($_POST['mytext'] ?? null);
 		
 		$q = "SELECT textarea from poster WHERE expId = $expId";
 		$r = $ctf->mysql->getSQLResult($q);

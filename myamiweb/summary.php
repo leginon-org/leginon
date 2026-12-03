@@ -12,7 +12,7 @@ require_once "inc/project.inc";
 
 // --- Set  experimentId
 $lastId = $leginondata->getLastSessionId();
-$expId = (empty($_GET['expId'])) ? $lastId : $_GET['expId'];
+$expId = (empty($_GET['expId'])) ? $lastId : ($_GET['expId'] ?? null);
 $numimages = $leginondata->getNumImages($expId);
 
 if ($numimages > 8000 ) {

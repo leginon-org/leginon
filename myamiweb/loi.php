@@ -10,7 +10,7 @@ require_once "inc/leginon.inc";
 require_once "inc/viewer.inc";
 require_once "inc/project.inc";
 
-$refreshtime = ($_POST['refreshtime']) ? $_POST['refreshtime'] : 60;
+$refreshtime = (($_POST['refreshtime'] ?? null)) ? ($_POST['refreshtime'] ?? null) : 60;
 
 // --- get Predefined Variables form GET or POST method --- //
 list($projectId, $sessionId, $imageId, $preset, $runId, $scopeId) = getPredefinedVars();

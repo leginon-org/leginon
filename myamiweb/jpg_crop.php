@@ -6,9 +6,9 @@ require_once "config.php";
 require_once "inc/leginon.inc";
 require_once "inc/image.inc";
 
-$imageId = $_GET['imageId'];
-$size = $_GET['size'] ? $_GET['size']:64;
-$target_number = $_GET['tnumber'] ? $_GET['tnumber']:1;
+$imageId = ($_GET['imageId'] ?? null);
+$size = ($_GET['size'] ?? null) ? ($_GET['size'] ?? null):64;
+$target_number = ($_GET['tnumber'] ?? null) ? ($_GET['tnumber'] ?? null):1;
 $sigma = 0;
 $path = $leginondata->getImagePathFromImageId($imageId);
 $filename = $leginondata->getFilenameFromId($imageId);

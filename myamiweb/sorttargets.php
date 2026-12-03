@@ -5,9 +5,9 @@
 	require_once 'inc/leginon.inc';
 
 	// This script does not take preset, so the imgId needs to be exact.
-	$imgId = ($_GET['id']) ? (int)$_GET['id']:null;
-	$order_list = $_GET['order'];
-	$is_abort = $_GET['abort'];
+	$imgId = (($_GET['id'] ?? null)) ? (int)($_GET['id'] ?? null):null;
+	$order_list = ($_GET['order'] ?? null);
+	$is_abort = ($_GET['abort'] ?? null);
 
 	function subtractOne($n) {
 		return $n-1;

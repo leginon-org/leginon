@@ -13,7 +13,7 @@ require_once "inc/jpgraph_line.php";
 require_once "inc/jpgraph_scatter.php";
 require_once "inc/leginon.inc";
 
-$Id=$_GET['Id'];
+$Id=($_GET['Id'] ?? null);
 
 $goniometer = $leginondata->getGoniometerModel($Id);
 foreach ($goniometer as $k=>$v) {

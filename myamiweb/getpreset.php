@@ -113,7 +113,7 @@ if ($imgId) {
 
 	$nptclsel = ($_GET['psel'] ?? null) ?: 0;
 	$displaynptcl = ($_GET['nptcl'] ?? null) ? true : false;
-	$ptclparams= ($displaynptcl) ? trim($_GET['nptcl']) : false;
+	$ptclparams= ($displaynptcl) ? trim(($_GET['nptcl'] ?? null)) : false;
 	if (defined('PROCESSING') && $ptclparams) {
 			require_once "inc/image.inc";
 			require_once "inc/particledata.inc";

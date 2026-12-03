@@ -19,7 +19,7 @@ else{
 }
 
 // --- set 2nd view's preset
-$presetv1 = ($_POST) ? $_POST['v1pre'] : $_GET['v1pre'];
+$presetv1 = ($_POST) ? ($_POST['v1pre'] ?? null) : ($_GET['v1pre'] ?? null);
 
 // --- Set sessionId
 $lastId = $leginondata->getLastSessionId();

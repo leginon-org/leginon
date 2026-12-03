@@ -17,7 +17,7 @@ if (defined('PROCESSING')) {
 
 // --- Set  experimentId
 $lastId = $leginondata->getLastSessionId();
-$expId = (empty($_GET['expId'])) ? $lastId : $_GET['expId'];
+$expId = (empty($_GET['expId'])) ? $lastId : ($_GET['expId'] ?? null);
 $sessioninfo = $leginondata->getSessionInfo($expId);
 $title = $sessioninfo['Name'];
 
@@ -35,9 +35,9 @@ if($projectdb) {
 function editSessionPurposeTable($expId, $purposev) {
 	// Edit and update Session description
 	global $leginondata;
-	if ( !empty($_POST['purpose']) && $purposev != $_POST['purpose'] ) {
-		$leginondata->updateSessionPurpose($expId, $_POST['purpose']);
-		$purposev = $_POST['purpose'];
+	if ( !empty($_POST['purpose']) && $purposev != ($_POST['purpose'] ?? null) ) {
+		$leginondata->updateSessionPurpose($expId, ($_POST['purpose'] ?? null));
+		$purposev = ($_POST['purpose'] ?? null);
 	}
 	$display .= '
 		<table border="0" cellpadding="0" >

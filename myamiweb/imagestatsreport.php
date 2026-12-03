@@ -11,7 +11,7 @@ require_once "inc/leginon.inc";
 require_once "inc/project.inc";
 
 $defaultId= 1;
-$sessionId= ($_GET['Id']) ? $_GET['Id'] : $defaultId;
+$sessionId= (($_GET['Id'] ?? null)) ? ($_GET['Id'] ?? null) : $defaultId;
 
 //Block unauthorized user
 checkExptAccessPrivilege($sessionId,'data');

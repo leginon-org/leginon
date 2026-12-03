@@ -7,15 +7,15 @@ $is_admin = (privilege('groups')>3);
 if (!$is_admin)
 	redirect(BASE_URL.'accessdeny.php?text=You do not have administrator privilege');
 
-$f_sel_name=$_POST['f_sel_name'];
-$f_name=$_POST['f_name'];
-$f_description=$_POST['f_description'];
-$f_privilegeId=$_POST['f_privilegeId'];
+$f_sel_name=($_POST['f_sel_name'] ?? null);
+$f_name=($_POST['f_name'] ?? null);
+$f_description=($_POST['f_description'] ?? null);
+$f_privilegeId=($_POST['f_privilegeId'] ?? null);
 
 $maintable = "GroupData";
 $id = $leginondata->getId( array('name' => $f_name), $maintable);
 $id = (is_array($id)) ? $id[0] : $id;
-switch ($_POST['bt_action']) {
+switch (($_POST['bt_action'] ?? null)) {
 
 
 	case "get":
@@ -72,7 +72,7 @@ function init() {
 	if (index >=0) {
 		document.data.f_sel_name.options[index].selected = true;
 		document.data.f_sel_name.focus();
-<?php if ($_POST['f_name'] && $_POST['bt_action']!='remove') { ?>
+<?php if (($_POST['f_name'] ?? null) && ($_POST['bt_action'] ?? null)!='remove') { ?>
 	} else {
 		document.data.f_description.focus();
 	}

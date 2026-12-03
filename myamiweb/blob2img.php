@@ -1,9 +1,9 @@
 <?php
 require_once "inc/particledata.inc";
-$field = $_GET['f'];
-$id = $_GET['id'];
-$n_width = $_GET['w'];
-$n_height = $_GET['h'];
+$field = ($_GET['f'] ?? null);
+$id = ($_GET['id'] ?? null);
+$n_width = ($_GET['w'] ?? null);
+$n_height = ($_GET['h'] ?? null);
 $ctf = new particledata;
 $blob = $ctf->getCTFBlobs($field, $id);
 header("Content-type: image/png");

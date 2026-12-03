@@ -20,8 +20,8 @@ foreach($instrumenthosts as $host) {
 	$models = $leginondata->getGoniometerModelsByHost($host);
 	if ($models) $validhosts[] = $host;
 }
-$selectedhost = ($_POST['host'])? $_POST['host']:$validhosts[0];
-$selectedmodelId = $_POST['modelId'];
+$selectedhost = (($_POST['host'] ?? null))? ($_POST['host'] ?? null):$validhosts[0];
+$selectedmodelId = ($_POST['modelId'] ?? null);
 if (!$selectedhost) {
 	$models= $leginondata->getAllGoniometerModels();
 } else {

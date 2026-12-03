@@ -9,10 +9,10 @@ require_once "inc/leginon.inc";
 require_once "inc/image.inc";
 
 $defaultId= 1445;
-$sessionId= ($_GET['Id']) ? $_GET['Id'] : $defaultId;
-$histogram = ($_GET['hg']==1) ? true : false;
-$viewdata = $_GET['vd'];
-$viewsql = $_GET['vs'];
+$sessionId= (($_GET['Id'] ?? null)) ? ($_GET['Id'] ?? null) : $defaultId;
+$histogram = (($_GET['hg'] ?? null)==1) ? true : false;
+$viewdata = ($_GET['vd'] ?? null);
+$viewsql = ($_GET['vs'] ?? null);
 
 
 //query order reversed so that sql dump shows the all autofocus results
@@ -79,8 +79,8 @@ foreach ($data3 as $foc) {
 		$data3y[] = 0.0;
 }
 
-$width = $_GET['w'];
-$height = $_GET['h'];
+$width = ($_GET['w'] ?? null);
+$height = ($_GET['h'] ?? null);
 
 if (!$data1x && !$data1y) {
 	$width = 12;

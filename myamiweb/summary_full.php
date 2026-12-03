@@ -19,7 +19,7 @@ if (defined('PROCESSING')) {
 
 // --- Set  experimentId
 $lastId = $leginondata->getLastSessionId();
-$expId = (empty($_GET['expId'])) ? $lastId : $_GET['expId'];
+$expId = (empty($_GET['expId'])) ? $lastId : ($_GET['expId'] ?? null);
 // used by the defocus section below; before, only set inside the image-stats loop
 $sessionId = $expId;
 $sessioninfo = $leginondata->getSessionInfo($expId);
@@ -94,9 +94,9 @@ if (!empty($sessioninfo)) {
 function editSessionPurposeTable($expId, $purposev) {
 	// Edit and update Session description
 	global $leginondata;
-	if ( !empty($_POST['purpose']) && $purposev != $_POST['purpose'] ) {
-		$leginondata->updateSessionPurpose($expId, $_POST['purpose']);
-		$purposev = $_POST['purpose'];
+	if ( !empty($_POST['purpose']) && $purposev != ($_POST['purpose'] ?? null) ) {
+		$leginondata->updateSessionPurpose($expId, ($_POST['purpose'] ?? null));
+		$purposev = ($_POST['purpose'] ?? null);
 	}
 	$display = '
 		<table border="0" cellpadding="0" >
@@ -586,8 +586,8 @@ if (!empty($comments)) {
 <tr>
 <td colspan="2">
 <?php
-$minres = (is_numeric($_POST['mres'] ?? null)) ? $_POST['mres'] 
-		: (is_numeric($_GET['mres'] ?? null) ? $_GET['mres'] : false);
+$minres = (is_numeric($_POST['mres'] ?? null)) ? ($_POST['mres'] ?? null) 
+		: (is_numeric($_GET['mres'] ?? null) ? ($_GET['mres'] ?? null) : false);
 
 if ($ptcl) {
 echo divtitle("CTF");
@@ -662,8 +662,8 @@ echo divtitle("Particles");
 $sessionId=$expId;
 if ($ptcl && $particle->hasParticleData($sessionId)) {
 	$inspectcheck=(($_POST['onlyinspected'] ?? null)=='on') ? 'CHECKED' : '';
-	$mselexval=(is_numeric($_POST['mselex'] ?? null)) ? $_POST['mselex'] 
-			: (is_numeric($_GET['mselex'] ?? null) ? $_GET['mselex'] : false);
+	$mselexval=(is_numeric($_POST['mselex'] ?? null)) ? ($_POST['mselex'] ?? null) 
+			: (is_numeric($_GET['mselex'] ?? null) ? ($_GET['mselex'] ?? null) : false);
 	echo"<FORM NAME='prtl' method='POST' action='".$_SERVER['REQUEST_URI']."'>
 	     <INPUT TYPE='CHECKBOX' name='onlyinspected' $inspectcheck onclick='javascript:document.prtl.submit()'>Don't use particles from discarded images<BR>
 	     <INPUT CLASS='field' NAME='mselex' TYPE='text' size='5' VALUE='$mselexval'>Minimum correlation value

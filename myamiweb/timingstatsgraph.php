@@ -17,11 +17,11 @@ require_once "inc/leginon.inc";
 
 $defaultId= 1445;
 $defaultpreset='hl';
-$histogram = ($_GET['hg']==1) ? true : false;
-$sessionId= ($_GET['Id']) ? $_GET['Id'] : $defaultId;
-$preset = ($_GET['preset']) ? $_GET['preset'] : $defaultpreset;
-$viewdata = ($_GET['vdata']==1) ? true : false;
-$viewsql = $_GET['vs'];
+$histogram = (($_GET['hg'] ?? null)==1) ? true : false;
+$sessionId= (($_GET['Id'] ?? null)) ? ($_GET['Id'] ?? null) : $defaultId;
+$preset = (($_GET['preset'] ?? null)) ? ($_GET['preset'] ?? null) : $defaultpreset;
+$viewdata = (($_GET['vdata'] ?? null)==1) ? true : false;
+$viewsql = ($_GET['vs'] ?? null);
 $data_name='acquisitiontime';
 
 $timingdata = $leginondata->getTiming($sessionId, $preset);
@@ -44,8 +44,8 @@ function TimeCallback($aVal) {
     return Date('H:i',$aVal);
 }
 
-$width = $_GET['w'];
-$height = $_GET['h'];
+$width = ($_GET['w'] ?? null);
+$height = ($_GET['h'] ?? null);
 if (!$datay) {
 	$width = 12;
 	$height = 12;

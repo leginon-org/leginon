@@ -2,10 +2,10 @@
 require_once "inc/leginon.inc";
 require_once "inc/image.inc";
 
-$sessionId = $_GET['sessionId'];
-$imageId = $_GET['imageId'];
-$name = $_GET['name'];
-$comment = $_GET['comment'];
+$sessionId = ($_GET['sessionId'] ?? null);
+$imageId = ($_GET['imageId'] ?? null);
+$name = ($_GET['name'] ?? null);
+$comment = ($_GET['comment'] ?? null);
 
 $dbc = $leginondata->mysql;
 

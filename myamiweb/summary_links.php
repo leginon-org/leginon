@@ -19,7 +19,7 @@ if (defined('PROCESSING')) {
 
 // --- Set  experimentId
 $lastId = $leginondata->getLastSessionId();
-$expId = (empty($_GET['expId'])) ? $lastId : $_GET['expId'];
+$expId = (empty($_GET['expId'])) ? $lastId : ($_GET['expId'] ?? null);
 $sessioninfo = $leginondata->getSessionInfo($expId);
 $title = $sessioninfo['Name'];
 
@@ -92,9 +92,9 @@ if (!empty($sessioninfo)) {
 function editSessionPurposeTable($expId, $purposev) {
 	// Edit and update Session description
 	global $leginondata;
-	if ( !empty($_POST['purpose']) && $purposev != $_POST['purpose'] ) {
-		$leginondata->updateSessionPurpose($expId, $_POST['purpose']);
-		$purposev = $_POST['purpose'];
+	if ( !empty($_POST['purpose']) && $purposev != ($_POST['purpose'] ?? null) ) {
+		$leginondata->updateSessionPurpose($expId, ($_POST['purpose'] ?? null));
+		$purposev = ($_POST['purpose'] ?? null);
 	}
 	$display .= '
 		<table border="0" cellpadding="0" >
@@ -524,8 +524,8 @@ if (!empty($comments)) {
 <tr>
 <td colspan="2">
 <?php
-$minres = (is_numeric($_POST['mres'])) ? $_POST['mres'] 
-		: (is_numeric($_GET['mres']) ? $_GET['mres'] : false);
+$minres = (is_numeric(($_POST['mres'] ?? null))) ? ($_POST['mres'] ?? null) 
+		: (is_numeric(($_GET['mres'] ?? null)) ? ($_GET['mres'] ?? null) : false);
 
 if ($ptcl) {
 echo divtitle("CTF");

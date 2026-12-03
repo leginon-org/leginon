@@ -731,7 +731,7 @@ function from_POST() {
   $keys=array_keys($_POST);
 	foreach(func_get_args() as $arg) {
 		if (in_array($arg,$keys)) {
-			$r[]=trim($_POST[$arg]);
+			$r[]=trim(($_POST[$arg] ?? null));
 		}
 	}
   return $r;

@@ -59,7 +59,7 @@
 	 <tr>
 <td colspan=4 valign=top height=512 width=512 >
 <?php
-$iframesize = ($_GET["ifs"]==1) ? 'width=100% height=100% ' : 'width="512" height="512"';
+$iframesize = (($_GET["ifs"] ?? null)==1) ? 'width=100% height=100% ' : 'width="512" height="512"';
 $src = 'src="getiframeimage.php"';
 ?>
 <iframe id=iframeimg name="picturebox" <?php

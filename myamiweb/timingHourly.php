@@ -62,8 +62,8 @@ if (privilege('groups') < 3 ){
 
 <?php
 
-if (isset($_GET["page"])) { $page  = $_GET["page"]; } else { $page=1; };
-if (isset($_GET["limit"])) { $page  = $_GET["limit"]; } else { $limit=20; };
+if (isset($_GET["page"])) { $page  = ($_GET["page"] ?? null); } else { $page=1; };
+if (isset($_GET["limit"])) { $page  = ($_GET["limit"] ?? null); } else { $limit=20; };
 $scopes = $leginondata->getScopesForSelection();
 
 

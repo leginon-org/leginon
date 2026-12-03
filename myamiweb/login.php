@@ -22,8 +22,8 @@ if(!empty($errMsg)){
 	error_log("An error with the database connection has occured.".print_r($errMsg, TRUE));
 }
 
-$username=trim($_POST['username']);
-$passwd=trim($_POST['password']);
+$username=trim(($_POST['username'] ?? null));
+$passwd=trim(($_POST['password'] ?? null));
 
 if(!empty($_POST['anonymous'])){
 	$username = 'Anonymous';

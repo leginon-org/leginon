@@ -26,12 +26,12 @@ function redux_request_string($request_string) {
 }
 if($_POST){
 
-	$powerValue = ($_POST['power'] == "false") ? false : true;
+	$powerValue = (($_POST['power'] ?? null) == "false") ? false : true;
 
 	$imagerequest = new imageRequester();
-	$reply = $imagerequest->requestImage($_POST['filename'],$_POST['oFormat'],
-		array($_POST['shapeX'],$_POST['shapeY']),
-		$_POST['scaleType'],$_POST['scaleMin'],$_POST['scaleMax'],
+	$reply = $imagerequest->requestImage(($_POST['filename'] ?? null),($_POST['oFormat'] ?? null),
+		array(($_POST['shapeX'] ?? null),($_POST['shapeY'] ?? null)),
+		($_POST['scaleType'] ?? null),($_POST['scaleMin'] ?? null),($_POST['scaleMax'] ?? null),
 		0,false,$powerValue);
 	
 	header('Content-Type: image/jpeg');
@@ -47,75 +47,75 @@ if($_POST){
 	<table>
 	<tr>
 		<td>MRC Source File Location</td>
-		<td><input type="text" name="filename" size="55" value="<?php if($_POST) echo $_POST['filename']; ?>" /></td>
+		<td><input type="text" name="filename" size="55" value="<?php if($_POST) echo ($_POST['filename'] ?? null); ?>" /></td>
 	</tr>
 	<tr>
 		<td>Output format</td>
 		<td>
 			<select name="oFormat">
-				<option value="JPEG" <?php if($_POST['oFormat'] == "JPEG") echo "selected"; ?>>JPEG</option>
-				<option value="GIF" <?php if($_POST['oFormat'] == "GIF") echo "selected"; ?>>GIF</option>
-				<option value="TIFF" <?php if($_POST['oFormat'] == "TIFF") echo "selected"; ?>>TIFF</option>
-				<option value="PNG" <?php if($_POST['oFormat'] == "PNG") echo "selected"; ?>>PNG</option>
-				<option value="MRC" <?php if($_POST['oFormat'] == "MRC") echo "selected"; ?>>MRC</option>
+				<option value="JPEG" <?php if(($_POST['oFormat'] ?? null) == "JPEG") echo "selected"; ?>>JPEG</option>
+				<option value="GIF" <?php if(($_POST['oFormat'] ?? null) == "GIF") echo "selected"; ?>>GIF</option>
+				<option value="TIFF" <?php if(($_POST['oFormat'] ?? null) == "TIFF") echo "selected"; ?>>TIFF</option>
+				<option value="PNG" <?php if(($_POST['oFormat'] ?? null) == "PNG") echo "selected"; ?>>PNG</option>
+				<option value="MRC" <?php if(($_POST['oFormat'] ?? null) == "MRC") echo "selected"; ?>>MRC</option>
 			</select>			
 		</td>
 	</tr>
 	<tr>
 		<td>Pad Shape</td>
 		<td>
-			x-asix : <input type="text" name="padShapeX" size="4" value="<?php if($_POST) echo $_POST['padShapeX']; ?>" />&nbsp;
-			y-asix : <input type="text" name="padShapeY" size="4" value="<?php if($_POST) echo $_POST['padShapeY']; ?>" />
+			x-asix : <input type="text" name="padShapeX" size="4" value="<?php if($_POST) echo ($_POST['padShapeX'] ?? null); ?>" />&nbsp;
+			y-asix : <input type="text" name="padShapeY" size="4" value="<?php if($_POST) echo ($_POST['padShapeY'] ?? null); ?>" />
 		</td>
 	</tr>
 	<tr>
 		<td>Pad Position</td>
 		<td>
-			x-asix : <input type="text" name="padPosX" size="4" value="<?php if($_POST) echo $_POST['padPosX']; ?>" />&nbsp;
-			y-asix : <input type="text" name="padPosY" size="4" value="<?php if($_POST) echo $_POST['padPosY']; ?>" />
+			x-asix : <input type="text" name="padPosX" size="4" value="<?php if($_POST) echo ($_POST['padPosX'] ?? null); ?>" />&nbsp;
+			y-asix : <input type="text" name="padPosY" size="4" value="<?php if($_POST) echo ($_POST['padPosY'] ?? null); ?>" />
 		</td>
 	</tr>
 	<tr>
 		<td>Pad value</td>
-		<td><input type="text" name="padValue" size="2" value="<?php if($_POST) echo $_POST['padValue']; ?>" /> (float)</td>
+		<td><input type="text" name="padValue" size="2" value="<?php if($_POST) echo ($_POST['padValue'] ?? null); ?>" /> (float)</td>
 	</tr>
 	<tr>
 		<td>Power</td>
 		<td>
-			<input type="radio" name="power" value="true" <?php if($_POST['power'] == "true") echo "checked"; ?>>TRUE
-			<input type="radio" name="power" value="false" <?php if($_POST['power'] == "false") echo "checked"; ?>>FALSE
+			<input type="radio" name="power" value="true" <?php if(($_POST['power'] ?? null) == "true") echo "checked"; ?>>TRUE
+			<input type="radio" name="power" value="false" <?php if(($_POST['power'] ?? null) == "false") echo "checked"; ?>>FALSE
 		</td>
 	</tr>
 	<tr>
 		<td>Mask Radius</td>
-		<td><input type="text" name="maskRadius" size="2" value="<?php if($_POST) echo $_POST['maskRadius']; ?>" /> (float)</td>
+		<td><input type="text" name="maskRadius" size="2" value="<?php if($_POST) echo ($_POST['maskRadius'] ?? null); ?>" /> (float)</td>
 	</tr>
 	<tr>
 		<td>Shape</td>
 		<td>
-			x-asix : <input type="text" name="shapeX" size="4" value="<?php if($_POST) echo $_POST['shapeX']; ?>" />&nbsp;
-			y-asix : <input type="text" name="shapeY" size="4" value="<?php if($_POST) echo $_POST['shapeY']; ?>" />
+			x-asix : <input type="text" name="shapeX" size="4" value="<?php if($_POST) echo ($_POST['shapeX'] ?? null); ?>" />&nbsp;
+			y-asix : <input type="text" name="shapeY" size="4" value="<?php if($_POST) echo ($_POST['shapeY'] ?? null); ?>" />
 		</td>
 	</tr>
 	<tr>
 		<td>LPF</td>
-		<td><input type="text" name="lpf" size="2" value="<?php if($_POST) echo $_POST['lpf']; ?>" /> (float)</td>
+		<td><input type="text" name="lpf" size="2" value="<?php if($_POST) echo ($_POST['lpf'] ?? null); ?>" /> (float)</td>
 	</tr>
 	<tr>
 		<td>Scale minimum</td>
-		<td><input type="text" name="scaleMin" size="2" value="<?php if($_POST) echo $_POST['scaleMin']; ?>" /> (float)</td>
+		<td><input type="text" name="scaleMin" size="2" value="<?php if($_POST) echo ($_POST['scaleMin'] ?? null); ?>" /> (float)</td>
 	</tr>
 	<tr>
 		<td>Scale Maximum</td>
-		<td><input type="text" name="scaleMax" size="2" value="<?php if($_POST) echo $_POST['scaleMax']; ?>" /> (float)</td>
+		<td><input type="text" name="scaleMax" size="2" value="<?php if($_POST) echo ($_POST['scaleMax'] ?? null); ?>" /> (float)</td>
 	</tr>
 	<tr>
 		<td>Scale Type</td>
 		<td>
 			<select name="scaleType">
-				<option value="minmax" <?php if($_POST['scaleType'] == "minmax") echo "selected"; ?>>minmax</option>
-				<option value="stdev" <?php if($_POST['scaleType'] == "stdev") echo "selected"; ?>>stdev</option>
-				<option value="cdf" <?php if($_POST['scaleType'] == "cdf") echo "selected"; ?>>cdf</option>
+				<option value="minmax" <?php if(($_POST['scaleType'] ?? null) == "minmax") echo "selected"; ?>>minmax</option>
+				<option value="stdev" <?php if(($_POST['scaleType'] ?? null) == "stdev") echo "selected"; ?>>stdev</option>
+				<option value="cdf" <?php if(($_POST['scaleType'] ?? null) == "cdf") echo "selected"; ?>>cdf</option>
 			</select>
 		</td>
 	</tr>

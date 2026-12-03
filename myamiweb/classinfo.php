@@ -17,9 +17,9 @@ require_once "inc/particledata.inc";
 require_once "inc/image.inc";
 require_once "inc/leginon.inc";
 
-$refinement=$_GET['refinement'];
-$width = $_GET['w'];
-$height = $_GET['h'];
+$refinement=($_GET['refinement'] ?? null);
+$width = ($_GET['w'] ?? null);
+$height = ($_GET['h'] ?? null);
 
 $particle = new particledata();
 $numclasses=$particle->getNumClasses($refinement);

@@ -13,14 +13,14 @@ require_once "inc/leginon.inc";
 <head>
 </head>
 <?php
-$template = $_GET['tmpl'];
-$preset = $_GET['preset'];
-$session = $_GET['session'];
-$id= $_GET['id'];
-$size=$_GET['s'];
-$quality=$_GET['t'];
-$minpix=$_GET['np'];
-$maxpix=$_GET['xp'];
+$template = ($_GET['tmpl'] ?? null);
+$preset = ($_GET['preset'] ?? null);
+$session = ($_GET['session'] ?? null);
+$id= ($_GET['id'] ?? null);
+$size=($_GET['s'] ?? null);
+$quality=($_GET['t'] ?? null);
+$minpix=($_GET['np'] ?? null);
+$maxpix=($_GET['xp'] ?? null);
 $src = ($template) ?
 	"$template?preset=$preset&session=$session&id=$id&t=$quality&s=$size&np=$minpix&xp=$maxpix&sb=1" :
 	"img/empty.gif"	

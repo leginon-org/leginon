@@ -9,12 +9,12 @@ require_once "inc/leginon.inc";
 require_once "inc/image.inc";
 
 $defaultId= 1445;
-$sessionId= ($_GET['Id']) ? $_GET['Id'] : $defaultId;
-$histogram = ($_GET['hg']==1) ? true : false;
-$maxrate = $_GET['maxr'];
-$minrate = $_GET['minr'];
-$viewdata = $_GET['vd'];
-$viewsql = $_GET['vs'];
+$sessionId= (($_GET['Id'] ?? null)) ? ($_GET['Id'] ?? null) : $defaultId;
+$histogram = (($_GET['hg'] ?? null)==1) ? true : false;
+$maxrate = ($_GET['maxr'] ?? null);
+$minrate = ($_GET['minr'] ?? null);
+$viewdata = ($_GET['vd'] ?? null);
+$viewsql = ($_GET['vs'] ?? null);
 
 $result = $leginondata->getDriftDataFromSessionId($sessionId);
 $driftdata = $result[0];
@@ -53,8 +53,8 @@ foreach ($data as $drift) {
 	$datax[] = $drift['unix_timestamp'];
 	$datay[] = $drift['rate'] * $ratescalefactor;
 }
-$width = $_GET['w'];
-$height = $_GET['h'];
+$width = ($_GET['w'] ?? null);
+$height = ($_GET['h'] ?? null);
 if (!$datax && !$datay) {
 	$width = 12;
 	$height = 12;

@@ -21,7 +21,7 @@ login_header("My Preferences");
 <?php
 $haspass = $dbemauth->hasPassword($username);
 if ($_POST) {
-	if ($_POST['submit']=='update') {
+	if (($_POST['submit'] ?? null)=='update') {
 		$chpass=false;
 		foreach($_POST as $k=>$v)
 			if ($k!='submit'){
@@ -29,7 +29,7 @@ if ($_POST) {
 				$$k = addslashes($v);
 			}
 		//can not use addslashes on checkbox value
-		$advanced = ($_POST['advanced']=='on') ? 1:0;
+		$advanced = (($_POST['advanced'] ?? null)=='on') ? 1:0;
 			
 		if (!$haspass)
 			$chpass=true;
@@ -198,38 +198,38 @@ exit();
 	exit;
 
 $comment_pref = new ViewerPreference;
-$commentId = $_POST['commentId'];
-$categoryId = $_POST['categoryId'];
+$commentId = ($_POST['commentId'] ?? null);
+$categoryId = ($_POST['categoryId'] ?? null);
 
-$viewcomment = $_POST['viewcomment'];
-$viewmyexp = $_POST['myexponly'];
-$viewstat = $_POST['viewstat'];
+$viewcomment = ($_POST['viewcomment'] ?? null);
+$viewmyexp = ($_POST['myexponly'] ?? null);
+$viewstat = ($_POST['viewstat'] ?? null);
 
-if ($_POST['v']=="save") {
+if (($_POST['v'] ?? null)=="save") {
 	if ($username)
 		$comment_pref->update_pref($username, $viewcomment, $viewmyexp, $viewstat);
 }
 
-if ($_POST['p']=="Del") {
+if (($_POST['p'] ?? null)=="Del") {
 	$comment_pref->del_comment_setting($commentId);
 }
-if ($_POST['c']=="Add") {
-	$name = $_POST['cat_lbl'];
+if (($_POST['c'] ?? null)=="Add") {
+	$name = ($_POST['cat_lbl'] ?? null);
 	$comment_pref->add_category($commentId, $name);
 }
-if ($_POST['p']=="Add") {
-	$name = $_POST['comment_name'];
+if (($_POST['p'] ?? null)=="Add") {
+	$name = ($_POST['comment_name'] ?? null);
 	if($username && $name)
 		$comment_pref->add_comment_setting($username, $name);
 }
-if ($_POST['c']=='Del') {
+if (($_POST['c'] ?? null)=='Del') {
 	if($username && $categoryId)
 		$comment_pref->del_category($categoryId);
 }
-$addsession = $_POST['addsession'];
-$delsession = $_POST['delsession'];
-$sessionId = $_POST['sessionId'];
-$commentsessionId = $_POST['commentsessionId'];
+$addsession = ($_POST['addsession'] ?? null);
+$delsession = ($_POST['delsession'] ?? null);
+$sessionId = ($_POST['sessionId'] ?? null);
+$commentsessionId = ($_POST['commentsessionId'] ?? null);
 if ($addsession && $sessionId && $username && $commentId) {
 	$comment_pref->add_comment_session($username, $commentId, $sessionId);
 } else 
@@ -295,7 +295,7 @@ View my experiment only
 if ($mycommentpref) {
 	echo '<select name="commentId" size="5" >';
 	foreach ($mycommentpref as $pref) {
-		$s = ($pref['id']==$_POST['commentId']) ? "selected" : "";
+		$s = ($pref['id']==($_POST['commentId'] ?? null)) ? "selected" : "";
 		echo "<option value='".$pref['id']."' $s >".$pref['name']."</option>\n";
 	}
 	echo '</select>';

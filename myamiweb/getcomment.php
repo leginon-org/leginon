@@ -19,9 +19,9 @@ $imageId = $newimage['id'];
 function editImageCommentTable($sessionId, $imageId, $commentv) {
 	// Edit and update Session description
 	global $leginondata;
-	if ( !empty($_POST['comment']) && $commentv != $_POST['comment'] ) {
-		$leginondata->updateImageComment($sessionId, $imageId, $_POST['comment']);
-		$commentv = $_POST['comment'];
+	if ( !empty($_POST['comment']) && $commentv != ($_POST['comment'] ?? null) ) {
+		$leginondata->updateImageComment($sessionId, $imageId, ($_POST['comment'] ?? null));
+		$commentv = ($_POST['comment'] ?? null);
 	}
 	$display = '
 			<form name="commentform" method="POST" action="'.($_SERVER['REQUEST_URI'] ?? '').'">

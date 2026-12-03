@@ -8,17 +8,17 @@ if (privilege('groups') < 2)
 
 $leginondata->mysql->setSQLHost("default");
 
-$f_sel_name=$_POST['f_sel_name'];
-$f_name=$_POST['f_name'];
-$f_description=$_POST['f_description'];
-$f_hostname=$_POST['f_hostname'];
-$f_hidden=$_POST['f_hidden'];
-$f_type=$_POST['f_type'];
+$f_sel_name=($_POST['f_sel_name'] ?? null);
+$f_name=($_POST['f_name'] ?? null);
+$f_description=($_POST['f_description'] ?? null);
+$f_hostname=($_POST['f_hostname'] ?? null);
+$f_hidden=($_POST['f_hidden'] ?? null);
+$f_type=($_POST['f_type'] ?? null);
 
 $maintable = "InstrumentData";
 $id = $f_sel_name;
 
-switch ($_POST['bt_action']) {
+switch (($_POST['bt_action'] ?? null)) {
 
 
 	case "get":

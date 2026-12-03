@@ -37,7 +37,7 @@ $filearray = $leginondata->getDeletionList(0);
 $filecount = 0;
 $status = 'Mark as Deleted';
 foreach ($filearray as $file) {
-	if ($_POST['markasdeleted']=='Mark as Deleted') {
+	if (($_POST['markasdeleted'] ?? null)=='Mark as Deleted') {
 		$imageId = $file['imageId'];
 		$sessionId = $file['sessionId'];
 		$leginondata-> setImageDeletionStatus($imageId,$sessionId, 'deleted');

@@ -4,10 +4,10 @@ require_once "inc/leginon.inc";
 // This script is called from js/viewer.js to update image viewer status
 // in the database
 
-$imageId = $_GET['imageId'];
-$sessionId = $_GET['sessionId'];
-$s = $_GET['s'];
-switch ($_GET['s']) {
+$imageId = ($_GET['imageId'] ?? null);
+$sessionId = ($_GET['sessionId'] ?? null);
+$s = ($_GET['s'] ?? null);
+switch (($_GET['s'] ?? null)) {
 	case "ex":
 		$status = "exemplar";
 		break;
@@ -17,7 +17,7 @@ switch ($_GET['s']) {
 	default:
 		$status = "hidden";
 }
-$preset = $_GET['p'];
+$preset = ($_GET['p'] ?? null);
 $newimage = $leginondata->findImage($imageId, $preset);
 $imageId = $newimage['id'];
 

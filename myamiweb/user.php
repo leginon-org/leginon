@@ -11,7 +11,7 @@ $is_admin = (privilege('users')>3);
 if (privilege('users') < 3)
 	redirect(BASE_URL.'accessdeny.php?text=You do not have administrator privilege');
 
-$orderBy = $_GET['sort'];
+$orderBy = ($_GET['sort'] ?? null);
 $userdata = new user();
 $allUsers = $userdata->getUsers($orderBy);
 

@@ -10,19 +10,19 @@
 require_once "inc/leginon.inc";
 
 $g=true;
-if (!$session=stripslashes($_GET['session'])) {
+if (!$session=stripslashes(($_GET['session'] ?? null))) {
 	$g=false;
 }
-if (!$table=stripslashes($_GET['table'])) {
+if (!$table=stripslashes(($_GET['table'] ?? null))) {
 	$table="AcquisitionImageData";
 }
-if (!$id=stripslashes($_GET['id'])) {
+if (!$id=stripslashes(($_GET['id'] ?? null))) {
 	$g=false;
 }
-if (!$preset=stripslashes($_GET['preset'])) {
+if (!$preset=stripslashes(($_GET['preset'] ?? null))) {
 	// $g=false;
 }
-$t = $_GET['t'];
+$t = ($_GET['t'] ?? null);
 if ($t=='png') {
         $type = "image/png";
 } else {
@@ -30,10 +30,10 @@ if ($t=='png') {
 	$quality=$t;
 }
 
-$minpix = $_GET['np'];
-$maxpix = $_GET['xp'];
-$size = $_GET['s'];
-$displaytarget = ($_GET['tg']==1) ? true : false;
+$minpix = ($_GET['np'] ?? null);
+$maxpix = ($_GET['xp'] ?? null);
+$size = ($_GET['s'] ?? null);
+$displaytarget = (($_GET['tg'] ?? null)==1) ? true : false;
 
 
 if ($size) {

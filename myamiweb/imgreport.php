@@ -16,16 +16,16 @@ if (defined('PROCESSING')) {
 }
 
 // display data tree ?
-$displaytreevalue  = ($_POST) ? (($_POST['datatree']=='on') ? "off" : "on") : "off";
+$displaytreevalue  = ($_POST) ? ((($_POST['datatree'] ?? null)=='on') ? "off" : "on") : "off";
 $displaytree = ($displaytreevalue == 'on') ? true : false;
 
-if(!$imgId=$_GET['id']) {
+if(!$imgId=($_GET['id'] ?? null)) {
 	// --- if Id is not set, get the last acquired image from db
 	$sessionId = $leginondata->getLastSessionId();
 	$imgId = $leginondata->getLastFilenameId($sessionId);
 }
 
-$preset=$_GET['preset'];
+$preset=($_GET['preset'] ?? null);
 
 // --- find image
 $newimage = $leginondata->findImage($imgId, $preset);

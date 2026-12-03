@@ -12,10 +12,10 @@ require_once "inc/leginon.inc";
 if (!defined('PROCESSING')) exit;
 require_once "inc/particledata.inc";
 
-$imgId=$_GET['id'];
-$preset=$_GET['preset'];
-$ctftype = $_GET['ctf'];
-$runId = $_GET['r'];
+$imgId=($_GET['id'] ?? null);
+$preset=($_GET['preset'] ?? null);
+$ctftype = ($_GET['ctf'] ?? null);
+$runId = ($_GET['r'] ?? null);
 
 $newimage = $leginondata->findImage($imgId, $preset);
 $imgId = $newimage['id'];

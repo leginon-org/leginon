@@ -2,22 +2,22 @@
 
 require_once "inc/leginon.inc";
 
-$id=$_GET['id'];
-$tg = ($_GET['tg']) ? '&tg=1' : '';
-$sb = ($_GET['sb']) ? '&sb=1' : '';
-$minpix = ($_GET['np']) ? '&np='.$_GET['np'] : '';
-$maxpix = ($_GET['xp']) ? '&xp='.$_GET['xp'] : '';
-$fft = ($_GET['fft']) ? '&fft='.$_GET['fft'] : '';
-$filter = ($_GET['flt']) ? '&flt='.$_GET['flt'] : '';
-$binning = ($_GET['binning']) ? '&binning='.$_GET['binning'] : '';
-$fftbin = ($_GET['fftbin']) ? '&fftbin='.$_GET['fftbin'] : '';
-$autoscale = ($_GET['autoscale']) ? '&autoscale='.$_GET['autoscale'] : '';
-$psel = ($_GET['psel']) ? '&psel='.urlencode($_GET['psel']) : ''; 
+$id=($_GET['id'] ?? null);
+$tg = (($_GET['tg'] ?? null)) ? '&tg=1' : '';
+$sb = (($_GET['sb'] ?? null)) ? '&sb=1' : '';
+$minpix = (($_GET['np'] ?? null)) ? '&np='.($_GET['np'] ?? null) : '';
+$maxpix = (($_GET['xp'] ?? null)) ? '&xp='.($_GET['xp'] ?? null) : '';
+$fft = (($_GET['fft'] ?? null)) ? '&fft='.($_GET['fft'] ?? null) : '';
+$filter = (($_GET['flt'] ?? null)) ? '&flt='.($_GET['flt'] ?? null) : '';
+$binning = (($_GET['binning'] ?? null)) ? '&binning='.($_GET['binning'] ?? null) : '';
+$fftbin = (($_GET['fftbin'] ?? null)) ? '&fftbin='.($_GET['fftbin'] ?? null) : '';
+$autoscale = (($_GET['autoscale'] ?? null)) ? '&autoscale='.($_GET['autoscale'] ?? null) : '';
+$psel = (($_GET['psel'] ?? null)) ? '&psel='.urlencode(($_GET['psel'] ?? null)) : ''; 
 
 $options = $tg.$sb.$minpix.$maxpix.$fft.$filter.$fftbin.$binning.$autoscale.$psel;
 
 $filename = $leginondata->getFilenameFromId($id);
-$imgsrc = "getimg.php?preset=".$_GET['preset']."&session=".$_GET['session']."&id=".$id."&t=png&s=0".$options;
+$imgsrc = "getimg.php?preset=".($_GET['preset'] ?? null)."&session=".($_GET['session'] ?? null)."&id=".$id."&t=png&s=0".$options;
 ?>
 <html>
 <head>

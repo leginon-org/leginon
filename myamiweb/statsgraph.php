@@ -22,10 +22,10 @@ function getColorMap($v) {
 
 $defaultId= 1445;
 $defaultpreset='en';
-$sessionId= ($_GET['Id']) ? $_GET['Id'] : $defaultId;
-$preset = ($_GET['preset']) ? $_GET['preset'] : $defaultpreset;
-$viewdata = ($_GET['vdata']==1) ? true : false;
-$viewsql = $_GET['vs'];
+$sessionId= (($_GET['Id'] ?? null)) ? ($_GET['Id'] ?? null) : $defaultId;
+$preset = (($_GET['preset'] ?? null)) ? ($_GET['preset'] ?? null) : $defaultpreset;
+$viewdata = (($_GET['vdata'] ?? null)==1) ? true : false;
+$viewsql = ($_GET['vs'] ?? null);
 
 $stats = $leginondata->getRelatedStats($sessionId, $preset);
 

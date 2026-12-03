@@ -11,7 +11,7 @@ $is_admin = (privilege('users')>3);
 if (!$is_admin)
 	redirect(BASE_URL.'accessdeny.php?text=You do not have administrator privilege');
 
-$userId = $_GET['userId'];
+$userId = ($_GET['userId'] ?? null);
 $groups = $leginondata->getGroups('name');
 $userdata = new user();
 
@@ -37,14 +37,14 @@ if($_POST){
 			$userinfo[$k] = addslashes($v);
 		}
 	//can not use addslashes on checkbox value
-	$noleginon = ($_POST['noleginon']=='on') ? 1:0;
+	$noleginon = (($_POST['noleginon'] ?? null)=='on') ? 1:0;
 	$userinfo['noleginon'] = $noleginon;
-	$advanced = ($_POST['advanced']=='on') ? 1:0;
+	$advanced = (($_POST['advanced'] ?? null)=='on') ? 1:0;
 	$userinfo['advanced'] = $advanced;
 	
 	if(!$haspass)
 		$chpass=true;
-	if($_POST['submit']=='update'){
+	if(($_POST['submit'] ?? null)=='update'){
 		$updateProfile=$dbemauth->updateUser($userId, $username, $firstname, $lastname, $title, $institution, 
 											$dept, $address, $city, $statecountry, $zip, $phone, $fax, $email, 
 											$url, $chpass, $mypass1, $mypass2, $groupId, $noleginon, $advanced);

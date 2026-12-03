@@ -9,9 +9,9 @@
 
 require_once "inc/leginon.inc";
 $defaultId= 1445;
-$sessionId= ($_GET['Id']) ? $_GET['Id'] : $defaultId;
-$maxrate = (is_numeric($_POST['maxr'])) ? $_POST['maxr'] 
-		: (is_numeric($_GET['maxr']) ? $_GET['maxr'] : false);
+$sessionId= (($_GET['Id'] ?? null)) ? ($_GET['Id'] ?? null) : $defaultId;
+$maxrate = (is_numeric(($_POST['maxr'] ?? null))) ? ($_POST['maxr'] ?? null) 
+		: (is_numeric(($_GET['maxr'] ?? null)) ? ($_GET['maxr'] ?? null) : false);
 #$slow=($_POST['slow']) ? int ($_POST['slow']) : 0;
 #$sloo=($_GET['slow']);
 #$slow = (is_numeric($_POST['slow'])) ? $_POST['slow'] 

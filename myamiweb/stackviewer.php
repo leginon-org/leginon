@@ -1,6 +1,6 @@
 <?php
 
-if (!$filename=$_POST['file'])
+if (!$filename=($_POST['file'] ?? null))
 	$filename = $filenames[0];
 
 function getimagicfilenames($file) {
@@ -114,7 +114,7 @@ echo "stack: $file_hed";
 echo "<br \>";
 echo "#images: $n_images";
 echo "<br \>";
-$lastimg=($_POST['endimg']) ? $_POST['endimg'] : 20;
+$lastimg=(($_POST['endimg'] ?? null)) ? ($_POST['endimg'] ?? null) : 20;
 echo $lastimg;
 ?>
 

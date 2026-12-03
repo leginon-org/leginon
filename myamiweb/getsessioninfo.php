@@ -12,7 +12,7 @@ if(empty($_GET['q'])) {
 	echo '&nbsp;';
 } else {
 	//Remove whitespace from beginning & end of passed search.
-	$search = preg_split('% %',($_GET['q']));
+	$search = preg_split('% %',(($_GET['q'] ?? null)));
 	foreach ($search as $s) {
 		$word = trim($s);
 		if (!$word)

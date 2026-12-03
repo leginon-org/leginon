@@ -73,12 +73,12 @@ function printResult($qresult,$qtype='',$ttype='', $is_queue=true) {
 <?php return;
 	}
 // --- Set sessionId
-$selected_sessionId = ($_GET['expId']);
+$selected_sessionId = (($_GET['expId'] ?? null));
 
 if (!$selected_sessionId) {
 	$lastId = $leginondata->getLastSessionId();
-	$defaultsession= ($_GET['expId']) ? $_GET['expId']: $lastId;
-	$sessionId = ($_POST['sessionId']) ? $_POST['sessionId'] : $defaultsession;
+	$defaultsession= (($_GET['expId'] ?? null)) ? ($_GET['expId'] ?? null): $lastId;
+	$sessionId = (($_POST['sessionId'] ?? null)) ? ($_POST['sessionId'] ?? null) : $defaultsession;
 
 	if(!$sessions)
 		$sessions = $leginondata->getSessions('description', $projectId);

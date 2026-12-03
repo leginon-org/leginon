@@ -45,7 +45,7 @@ function setDatabase($expId="") {
 	}
 	if (!$expId) {
 		if (!empty($_GET['session'])) {
-			$expId=$_GET['session'];
+			$expId=($_GET['session'] ?? null);
 		} else {
 			$expId=$leginondata->getLastSessionId();
 		}

@@ -3,7 +3,7 @@
 
 
 // --- full path to dir with video.
-$file = htmlspecialchars($_GET["file"]);
+$file = htmlspecialchars(($_GET["file"] ?? null));
 $parts=explode("/",$file);
 $filename=end($parts);
 $ext=strrchr($filename, ".");

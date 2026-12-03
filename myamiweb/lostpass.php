@@ -3,7 +3,7 @@ require_once "inc/login.inc";
 login_header("Lost password");
 if (!empty($_POST)) {
 	
-	$lostpass = $dbemauth->lostpwd($_POST['email']);
+	$lostpass = $dbemauth->lostpwd(($_POST['email'] ?? null));
 	$result = "<p>";
 	if ($lostpass == 2) {
 

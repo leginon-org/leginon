@@ -9,9 +9,9 @@
 require_once "inc/leginon.inc";
 require_once "inc/particledata.inc";
 
-$sessionId= $_GET['Id'];
-$viewdata = ($_GET['vd']==1) ? true : false;
-$viewsql = ($_GET['vs']==1) ? true : false;
+$sessionId= ($_GET['Id'] ?? null);
+$viewdata = (($_GET['vd'] ?? null)==1) ? true : false;
+$viewsql = (($_GET['vs'] ?? null)==1) ? true : false;
 
 $particle = new particledata();
 
