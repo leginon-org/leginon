@@ -2575,6 +2575,7 @@ class leginondata {
 		."d1.interval as `interval`, "
 		."@val/d1.interval as `rate` ";
 
+		$sqlgroup = '';
 		if ($group) {
 			$select = "UNIX_TIMESTAMP(d1.`DEF_timestamp`) as `timestamp`, "
 			."t.`REF|AcquisitionImageData|image` as imageId, "
@@ -2611,6 +2612,8 @@ class leginondata {
 			.'order by pi.`DEF_timestamp` desc limit 1 '
 			;
 		$preset = ($this->mysql->getSQLResult($q))[0] ?? null;
+		// no calibration found: caller falls back to pixels
+		if (!$preset) return 0;
 
 		return $preset['pixelsize'] * $preset['binning'];
 	}

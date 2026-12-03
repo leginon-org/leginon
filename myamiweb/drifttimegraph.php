@@ -21,6 +21,7 @@ foreach ($data as $d) {
 	$ids[]=$d['imageId'];
 }
 $datay=array();
+$dt=array();
 $total=0;
 if ($ids && $dt = $leginondata->getDriftTime($ids)) {
 	foreach ($dt as $d) {

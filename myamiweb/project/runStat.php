@@ -15,7 +15,8 @@ if (privilege('projects')) {
 	redirect(BASE_URL.'login.php?ln='.$redirect);
 }
 
-$legdb = new mysql(DB_HOST, DB_USER, DB_PASS, $dbname);
+// $dbname was never set here; TiltSeriesData (checked below) is in the leginon db
+$legdb = new mysql(DB_HOST, DB_USER, DB_PASS, DB_LEGINON);
 
 function getStatistic($dbname) {
 	$legdb = new mysql(DB_HOST, DB_USER, DB_PASS, $dbname);
@@ -257,7 +258,8 @@ if (empty($latestRunTimestamp) || strtotime($latestRunTimestamp) < strtotime("-1
 		$q = "SELECT count(DEF_id) from ScriptProgramRun";
 		$r = mysqli_query($link, $q) or die("Query error: " . mysqli_error($link));
 		$row = mysqli_fetch_row($r);
-		$numOfApProjects += count((int)$row[0]) == 0 ? 0 : 1;
+		// count() of an int was always 1 (TypeError in PHP 8); count projects that have runs
+		$numOfApProjects += ((int)$row[0] == 0) ? 0 : 1;
 		
 		/* get number of Sessions with processed data */
 		$q = "select count(distinct `REF|leginondata|SessionData|session`), 
@@ -413,7 +415,7 @@ if (empty($latestRunTimestamp) || strtotime($latestRunTimestamp) < strtotime("-1
 			$totalStacksParticles.", ".$totalReconRun.", ".$totalReconIterations.", ".$totalClassifiedParticles.", ".
 			$totalTemplates.", ".$totalInitialModels.", '".$firstExptRunTime."')";
 
-echo $q;
+	// (a debug "echo $q;" here printed the INSERT statement into the page)
 	$r = mysqli_query($link, $q) or die("Query error: " . mysqli_error($link));
 }
 	
@@ -427,7 +429,7 @@ $totalCTF = $aceRun + $ace2Run + $ctfindRun;
 		<td><table border="1"  cellpadding="5" cellspacing="0" width="100%">
 			<tr><td><b># Project</b></td><td><b># Experiments</b></td><td><b>First Experiment (Date)</b><td><b>Last Experiment (Date)</b></td>
 			<td><b># Processing Runs</b></td><td><b>First Run (Date)</b></td><td><b>Last Run (Date)</b></td></tr>
-			<tr align="center"><td><?php var_dump($totalNumProjects); echo number_format($totalNumProjects); ?></td>
+			<tr align="center"><td><?php echo number_format($totalNumProjects); ?></td>
 			<td><?php echo number_format($totalNumSessionUnderProjects); ?></td>
 			<td><?php echo $firstSessionTime ?></td>
 			<td><?php echo $lastSessionTime ?></td>
@@ -478,8 +480,8 @@ $totalCTF = $aceRun + $ace2Run + $ctfindRun;
 			<tr><td><b>Institution</b></td><td><b># Projects</b></td><td><b># Sessions</b></td></tr>
 	<?php
 	if(isset($_GET['dateFrom']) and isset($_GET['dateTo'])){
-		$dateFrom = date('Y-m-d', strtotime($_GET['dateFrom']));
-		$dateTo = date('Y-m-d', strtotime($_GET['dateTo']));
+		$dateFrom = date('Y-m-d', strtotime(($_GET['dateFrom'] ?? null)));
+		$dateTo = date('Y-m-d', strtotime(($_GET['dateTo'] ?? null)));
 		$q = "SELECT userdetails.`institution`, count( DISTINCT projectexperiments.`REF|projects|project` ), count( DISTINCT projectexperiments.`REF|leginondata|SessionData|session` )
 	FROM projectexperiments
 	LEFT JOIN projectowners ON projectowners.`REF|projects|project` = projectexperiments.`REF|projects|project`

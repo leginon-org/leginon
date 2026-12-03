@@ -17,14 +17,15 @@ $viewdata = ($_GET['vd'] ?? null);
 $viewsql = ($_GET['vs'] ?? null);
 
 $result = $leginondata->getDriftDataFromSessionId($sessionId);
-$driftdata = $result[0];
-$unit = $result[1];
+$driftdata = $result[0] ?? array();
+$unit = $result[1] ?? '';
 if ($viewsql) {
 	$sql = $leginondata->mysql->getSQLQuery();
 	echo $sql;
 	exit;
 }
 
+$data = array();
 foreach ($driftdata as $drift) {
 	$id = $drift['targetId'];
 	$data[$id] = $drift;
@@ -42,6 +43,8 @@ function TimeCallback($aVal) {
 }
 
 $ratescalefactor = 1.0;
+$datax = array();
+$datay = array();
 if ($unit === 'Meters') {
 	$ratescalefactor = 1e10;
 	$unit = 'Angstrom';

@@ -90,7 +90,8 @@ if ($type=="r") {
 				$k = array();
 				foreach ($timekeys as $t) $k[] = sprintf('%02d', (int) $rowInner[$t]);
 				// combine data from different appiondb
-				$keyedData[implode('-',$k)] += $rowInner[$alias];
+				$key = implode('-',$k);
+				$keyedData[$key] = ($keyedData[$key] ?? 0) + $rowInner[$alias];
 			}
 		}
 	}
@@ -104,6 +105,8 @@ if ($type=="r") {
 
 	// put the data into seperate arrays for display
 	$displayData = array();
+	// x axis starts from the first year, as for the session and image graphs below
+	$year0 = (int) explode('-', (string) array_key_first($keyedData))[0];
 	foreach ($keyedData as $time=>$nruns) {
 		$keyedTime = array();
 		if ( $time ){
@@ -112,12 +115,16 @@ if ($type=="r") {
 		} else {
 			foreach ($timekeys as $j=>$k) { $keyedTime[$k]="empty"; };
 		}
-		$datax[] = ($keyedTime['year']-$year0)*12+$keyedTime['month'];
+		if ($timegroup == 'month') {
+			$datax[] = ($keyedTime['year']-$year0)*12+$keyedTime['month'];
+		} else {
+			$datax[] = (int) $keyedTime['year'];
+		}
 		if(!$cumulative){
 			$datay[] = $nruns;
 		} else {
 			$index = count($datay)-1;
-			$datay[] = $datay[$index] + $nruns;
+			$datay[] = ($datay[$index] ?? 0) + $nruns;
 		}
 		$displayData[] = array_merge($keyedTime, array("$alias"=>$datay[count($datay)-1]));
 	}
@@ -213,6 +220,7 @@ graphData($datax, $datay, $gwidth, $gheight, $histogram, $gtitle, $yaxistitle);
 
 function graphData($datax, $datay, $width, $height, $histogram, $title, $yaxistitle='')
 {
+	global $timegroup;
 	if (!$datax && !$datay) {
 		$width = 12;
 		$height = 12;
@@ -241,7 +249,8 @@ function graphData($datax, $datay, $width, $height, $histogram, $title, $yaxisti
 			$graph->title->Set($title);
 			$graph->SetAlphaBlending();
 			$graph->SetScale("intlin");
-			$graph->xaxis->scale->SetAutoMin(0);
+			// x is months since the first year, or the year itself for yearly groups
+			$graph->xaxis->scale->SetAutoMin(($timegroup == 'year') ? min($datax) : 0);
 			$graph->yaxis->scale->SetAutoMin(0);
 			$graph->xaxis->SetLabelFormatCallback('TimeCallback');
 			$graph->xaxis->SetLabelAngle(90);

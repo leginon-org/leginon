@@ -20,7 +20,7 @@ $maxrate = (is_numeric(($_POST['maxr'] ?? null))) ? ($_POST['maxr'] ?? null)
 $data = array();
 if ($driftdata = $leginondata->getDriftDataFromSessionId($sessionId)) {
 foreach ($driftdata[0] as $drift) {
-	$id = (int) $drift[0]['imageId'];
+	$id = (int) $drift['imageId'];
 	$data[$id] = $drift;
 }
 }
@@ -32,6 +32,7 @@ $title = $sessioninfo['Name'];
 
 function getFrameDriftGraphs($expId) {
 	global $leginondata;
+	$html = '';
 	$align_source_presets = $leginondata->getFrameSavedPresets($expId);
 	if (!empty($align_source_presets)) {
 		foreach($align_source_presets as $preset) {
