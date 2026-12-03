@@ -31,6 +31,9 @@ require_once "inc/path.inc";
 
 class leginondata {
 
+	// between-image timing: a gap longer than this many times the preset's median gap is a pause
+	const PAUSE_FACTOR = 20;
+
 	var $mysql;
 	var $crlf = "\n";
 	var $ffttypes = array('focpow', 'fft');
@@ -3186,14 +3189,21 @@ class leginondata {
 		$retarray = array();
 		foreach ((array)$diffarray as $key=>$presetarray) {
 			if (count($presetarray) < 2) continue;
-			$res1 = array_stats($presetarray);
+			// median/min/max describe all gaps between images of this preset
+			$all = array_stats($presetarray);
+			// mean/stdev describe the typical time between images: gaps longer than
+			// PAUSE_FACTOR x the median (breaks, overnight pauses) are left out
+			$cutoff = self::PAUSE_FACTOR * $all['median'];
+			$kept = ($all['median'] > 0) ? array_filter($presetarray, function($v) use ($cutoff) { return $v <= $cutoff; }) : $presetarray;
+			$res1 = array_stats($kept);
 			$retarray[$key]['name'] = $key;
 			$retarray[$key]['time'] = round($res1['mean'],3);
 			$retarray[$key]['mean'] = round($res1['mean'],3);
 			$retarray[$key]['stdev'] = round($res1['stddev'],3);
-			$retarray[$key]['median'] = round($res1['median'],3);
-			$retarray[$key]['max'] = round($res1['max'],3);
-			$retarray[$key]['min'] = round($res1['min'],3);
+			$retarray[$key]['median'] = round($all['median'],3);
+			$retarray[$key]['max'] = round($all['max'],3);
+			$retarray[$key]['min'] = round($all['min'],3);
+			$retarray[$key]['npauses'] = count($presetarray) - count($kept);
 		}
 		return $retarray;
 	}

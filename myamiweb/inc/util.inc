@@ -694,31 +694,29 @@ function ls($dir, $filter="") {
 }
 
 function array_stats($a) {
+	// min, max and median use all values. mean and stddev use all values for
+	// up to 12 of them; above that, 10% are trimmed from each end (robust to outliers).
+	$a = array_values($a);
 	sort($a, SORT_NUMERIC);
-	$min = $a[0];
 	$len = count($a);
+	if ($len == 0) {
+		return array('median'=>null, 'max'=>null, 'min'=>null, 'mean'=>null, 'stddev'=>null);
+	}
+	$min = $a[0];
 	$max = $a[$len-1];
-	$sum = 0.0;
-	$sumsq = 0.0;
 
-	if($len > 12) {
-		$err = 0.10;
-		$bot = $len*$err;
-		$top = ($len-1.0)*(1.0 - $err);
-	} else {
-		$top = $len-1;
-		$bot = 0;
-	}
-	for ($i = intval($bot); $i < intval($top); $i++) {
-		$sum += $a[$i];
-		$sumsq += $a[$i]*$a[$i];
-	}
+	// median: middle value, or average of the two middle values
+	$mid = intdiv($len, 2);
+	$median = ($len % 2) ? $a[$mid] : ($a[$mid-1] + $a[$mid]) / 2;
 
-	// array keys must be int; (int) truncates exactly as the implicit float-key conversion did
-	$median = ($len & 1) ? ($a[(int)($len/2)]+$a[(int)($len/2+1)])/2 : $a[(int)($len/2)];
-	$mean = $sum/$len;
-	$var = ($len > 1) ? ($sumsq - $len*$mean*$mean) / ($len-1) : 0;
-	$stddev = sqrt($var);
+	$trim = ($len > 12) ? intval($len * 0.10) : 0;
+	$used = array_slice($a, $trim, $len - 2*$trim);
+	$n = count($used);
+	$mean = array_sum($used) / $n;
+	$sumsqdev = 0.0;
+	foreach ($used as $v) $sumsqdev += ($v - $mean) * ($v - $mean);
+	// sample standard deviation over the values used for the mean
+	$stddev = ($n > 1) ? sqrt($sumsqdev / ($n - 1)) : 0;
 
 	$results['median'] = $median;
 	$results['max'] = $max;
