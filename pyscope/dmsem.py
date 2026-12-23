@@ -1071,3 +1071,27 @@ class GatanK3(GatanK2Base):
 		# pixel size on Gatan K3 as super resolution.  TODO: need confirmation.
 		return {'x': 2.5e-6, 'y': 2.5e-6}
 
+class GatanCeltic(GatanK3):
+	# Celtic-k3f has similar format and behavior to K3
+	# camsize is in super resolution
+	binning_limits = [1,2,4,8]
+	soft_crop = True
+	name = 'GatanCeltic'
+	config_opt_name = 'k3'
+	try:
+		# Not yet transition to always use k3
+		cameraid = configs[config_opt_name]['camera_id']
+		if cameraid is None:
+			cameraid = configs['k2']['camera_id']
+	except:
+		pass
+	readmodes = {'linear': 3, 'super resolution': 4}
+	ed_mode = 'super resolution'
+	if simulation:
+		hw_proc = 'none'
+	else:
+		hw_proc = 'dark+gain'
+
+	def getPixelSize(self):
+		# pixel size on Gatan K3/Celtic-k3f as super resolution.
+		return {'x': 2.29e-6, 'y': 2.29e-6}
